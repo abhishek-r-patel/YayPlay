@@ -1,6 +1,6 @@
 # Testing and deployment
 
-**Status:** The build is in progress. The latest local unit run passed 60 tests,
+**Status:** The build is in progress. The latest local unit run passed 62 tests,
 including ten-player setup and turn advance;
 the production build and 17 isolated Chromium tests passed. Mocked room
 flows cover two phones, a spectator, a draw with a lost confirmation, and a
@@ -215,9 +215,12 @@ ends after local and approved disposable-project testing.
 3. Configure the implemented public Vite variables in the hosting dashboard,
    choose the Vite build command and `dist` output directory, and deploy over
    HTTPS only after separate owner approval.
-4. **Vercel:** configure an SPA rewrite to `index.html` for client routes,
-   preserving real static assets. **Cloudflare Pages:** use its SPA fallback;
-   verify that project routing and any custom `_redirects` do not override it.
+4. **Vercel:** the local `vercel.json` defines SPA rewrites while excluding
+   missing asset paths. Local tests check the rewrite patterns; Vercel has not
+   yet verified or served them. After approved deployment, test real assets,
+   missing assets and direct routes on Vercel. **Cloudflare Pages:** use its
+   SPA fallback; verify that project routing and any custom `_redirects` do
+   not override it.
 5. On the deployed URL, directly open and refresh `/host`, `/join`, and
    `/join/<CODE>`; test QR origin, remote join, authorization, reconnect and
    a complete game on separate real devices. Local passing checks are not

@@ -12,9 +12,9 @@
 - The decisions in this document were agreed in the planning conversation.
   They are not evidence that the app, policies or integrations work yet.
 - The owner approved Git initialization and creation of an empty private
-  GitHub repository, followed by the proposed initial baseline commit. No
-  push has been made. Preserve existing work and obtain separate approval
-  before further commits, pushing, deleting or overwriting unrelated work.
+  GitHub repository, followed by the proposed initial baseline commit and its
+  push to `main`. Preserve existing work and obtain separate approval before
+  further commits, pushing, deleting or overwriting unrelated work.
 
 ## Current state
 
@@ -29,7 +29,7 @@ selected authorization rules, but do not prove cross-network devices or
 complete authorization. Recovery, provider limits and full gameplay still
 need the verification gates below.
 
-The latest `npm test` passed 60 tests, including ten-player setup and turn
+The latest `npm test` passed 62 tests, including ten-player setup and turn
 advance. `npm run build` passed its TypeScript
 check and production build, and the isolated Chromium suite passed 17 tests:
 local fonts, accessible icons, code entry, QR scanner states, enlarged text, missing
@@ -102,10 +102,12 @@ chose one new private GitHub repository, separate `beta` and `main` branches,
 two Vercel projects (`beta-yayplay` and `yayplay` respectively), and a
 separate Free Supabase project for live if the account has capacity. Plan
 both, but verify beta before deploying main. The owner will sign in where
-needed. With explicit approval, Git was initialized locally and an empty
-private GitHub repository was created and added as `origin`; the initial
-baseline commit was then authorized. No code has been pushed, and no Vercel
-project, Supabase setting or deployment has been changed.
+needed. With explicit approval, Git was initialized locally, the private
+GitHub repository was created and added as `origin`, and the initial baseline
+was committed and pushed to `main`. Local and remote `main` matched after the
+push. The `beta` branch was created locally for the approved hosting changes
+but has not been pushed. No Vercel project, Supabase setting or deployment
+has been changed.
 
 The owner chose real CAPTCHA for the internet-accessible beta. Switching the
 existing test database from the always-passing test CAPTCHA means the current
@@ -121,11 +123,10 @@ projects, subject to account and organization limits; verify actual capacity.
    temporary files; checks confirmed the local test environment and temporary
    link metadata are ignored. A local redacted scan reported no secrets in 77
    Git-eligible files at that point. The personal pre-commit secret-scan hook
-   was installed and verified. Continue to
-   inspect the complete proposed file list,
-   ignored files and generated artifacts; scan for secrets without printing
-   them. Ask separately before committing or pushing; propose the initial commit contents and
-   messages for approval. Never stage private `.env` files, local
+   was installed and verified, and the staged scan passed before the approved
+   initial commit. The approved push to the private repository was verified.
+   Ask separately before further commits or pushes and propose their contents
+   and messages for approval. Never stage private `.env` files, local
    credentials or generated output; review the placeholder-only
    `.env.example` before including it. Alternatives: keep only local files, or use one private
    repository; the latter supports the requested Git-connected deployments.
@@ -134,16 +135,17 @@ projects, subject to account and organization limits; verify actual capacity.
    `docs/`; edit `.gitignore` only if the inspection identifies a necessary
    protection, and update this plan and `README.md`. Do not edit environment
    files or applied migrations.
-2. **Prepare static hosting.** With approval, add `vercel.json` for Vite SPA
-   deep links while preserving real static assets; test `/host`, `/join`, a
-   direct room-code URL, static assets and missing assets. Configure Vercel
+2. **Prepare static hosting.** With approval, local `vercel.json` was added
+   for Vite SPA deep links; local pattern tests cover page routes and missing
+   asset exclusions. Actual Vercel routing, static assets and missing assets
+   remain unverified until an approved deployment. Configure Vercel
    projects separately, each with its intended production branch and its own
    public `VITE_` values. Disable or safely restrict other branch and preview
    deployments per project; confirm the actual Vercel controls before
    connecting Git, because a connection can automatically deploy. Avoid
    assuming an unlisted beta URL is private. Alternatives: one Vercel project
    with previews, or two projects; two preserve the owner's chosen separation.
-   Planned paths: create `vercel.json`; edit `tests/app.e2e.spec.ts`,
+   Paths created: `vercel.json` and `src/tests/vercelRoutes.test.ts`. Edit
    `README.md`, `docs/ARCHITECTURE.md`, `docs/TESTING_AND_DEPLOYMENT.md`, and
    this plan. No additional dependency is planned.
 3. **Configure and verify beta.** After explicit project-specific approval,

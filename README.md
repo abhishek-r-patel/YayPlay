@@ -36,7 +36,8 @@ $env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e
 
 See [testing and deployment](docs/TESTING_AND_DEPLOYMENT.md) for browser
 prerequisites, test-file settings, guarded real-service tests and outstanding
-checks.
+checks. Vercel routing is configured locally but has not been verified on a
+deployment.
 
 ## Safety and cost
 
