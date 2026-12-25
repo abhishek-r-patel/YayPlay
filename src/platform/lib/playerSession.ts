@@ -1,0 +1,284 @@
+import type { RealtimeChannel } from '@supabase/supabase-js'
+import type { GameAction } from '../../games/color-clash/types'
+import type { JoinResult } from './clientRoom'
+import { requestSeat, roomAvailable } from './clientRoom'
+import { applyGame, applyHand, applyLobby, initialClientState } from './clientState'
+import type { ClientState } from './clientState'
+import { actionPayload, parseActionResult } from './protocol'
+import { broadcast, channel, ingressTopic, privateTopic, roomTopic, subscribe } from './realtime'
+import { parseGameSnapshot, parseLobbySnapshot, parsePrivateHand } from './snapshots'
+import { getSupabase } from './supabase'
+
+export type PlayerStatus = {
+  state: ClientState
+  connected: boolean
+  pending: boolean
+  canRetry: boolean
+  expired: boolean
+}
+
+type PendingAction = {
+  id: string
+  gameId: string
+  payload: ReturnType<typeof actionPayload>
+  attempts: number
+  timer: number | null
+}
+
+type Listeners = { onUpdate: (status: PlayerStatus) => void; onError: (message: string) => void }
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : 'The room encountered an unexpected error.'
+}
+
+export class PlayerSession {
+  private readonly publicChannel: RealtimeChannel
+  private readonly joinChannel: RealtimeChannel
+  private readonly input: RealtimeChannel
+  private output: RealtimeChannel | null = null
+  private outputGameId: string | null = null
+  private retiringOutput = false
+  private readonly down = new Set<string>()
+  private state = initialClientState()
+  private serial: Promise<void> = Promise.resolve()
+  private pending: PendingAction | null = null
+  private minimumVersion: number | null = null
+  private lastSync = 0
+  private lastSnapshot = Date.now()
+  private lastAvailabilityCheck = 0
+  private expired = false
+  private timer: number | null = null
+  private syncTimer: number | null = null
+  private started = false
+  private closed = false
+
+  constructor(private readonly join: JoinResult, private readonly listeners: Listeners) {
+    this.publicChannel = channel(roomTopic(join.room))
+    this.joinChannel = channel(`${roomTopic(join.room)}:join`)
+    this.input = channel(ingressTopic(join.room, join.participant.playerId))
+  }
+
+  private synchronized(): boolean {
+    const { game, hand } = this.state
+    const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
+    if (game && member?.role === 'spectator') return true
+    return !!game && !!hand && game.gameId === hand.gameId && game.version === hand.version
+  }
+
+  private update(): void {
+    const confirmed = this.minimumVersion === null ||
+      (!!this.state.game && !!this.state.hand &&
+        this.state.game.version >= this.minimumVersion && this.state.hand.version >= this.minimumVersion)
+    if (confirmed) this.minimumVersion = null
+    this.listeners.onUpdate({
+      state: this.state,
+      connected: this.started && !this.expired && this.down.size === 0 && Date.now() - this.lastSnapshot < 45000,
+      pending: this.pending !== null || !confirmed,
+      canRetry: this.pending !== null && this.pending.attempts >= 3,
+      expired: this.expired,
+    })
+  }
+
+  private schedule(work: () => Promise<void>): void {
+    this.serial = this.serial.then(async () => {
+      if (!this.closed) await work()
+    }).catch((error: unknown) => {
+      if (!this.closed) this.listeners.onError(message(error))
+    })
+  }
+
+  private status(key: string, connected: boolean, error?: Error): void {
+    if (this.closed || (key === 'output' && this.retiringOutput)) return
+    const recovering = connected && this.down.has(key)
+    if (connected) this.down.delete(key)
+    else {
+      this.down.add(key)
+      this.listeners.onError(error?.message ?? 'The room connection was interrupted.')
+    }
+    this.update()
+    if (recovering && this.started) this.schedule(async () => {
+      if (key === 'input') await this.track()
+      await this.sync()
+    })
+  }
+
+  private async track(): Promise<void> {
+    const result = await this.input.track({})
+    if (result !== 'ok') throw new Error('Could not announce this phone to the host.')
+  }
+
+  async connect(): Promise<void> {
+    this.publicChannel.on('broadcast', { event: 'room:lobby_state' }, ({ payload }) => {
+      this.schedule(async () => {
+        const lobby = parseLobbySnapshot(payload, this.join.room.id)
+        this.lastSnapshot = Date.now()
+        this.state = applyLobby(this.state, lobby)
+        const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
+        const gameId = member?.role === 'player' ? this.state.gameId : null
+        if (gameId !== this.outputGameId) {
+          await this.changeOutput(gameId)
+          await this.sync()
+        }
+        this.update()
+      })
+    })
+    this.publicChannel.on('broadcast', { event: 'game:public_state' }, ({ payload }) => {
+      this.schedule(async () => {
+        const game = parseGameSnapshot(payload, this.join.room.id)
+        this.lastSnapshot = Date.now()
+        this.state = applyGame(this.state, game)
+        this.update()
+        if (this.state.gameId !== game.gameId || !this.synchronized()) await this.sync()
+      })
+    })
+    await subscribe(this.publicChannel, (connected, error) => this.status('public', connected, error))
+    if (this.closed) throw new Error('The room was closed.')
+    await subscribe(this.joinChannel, (connected, error) => this.status('join', connected, error))
+    if (this.closed) throw new Error('The room was closed.')
+    await subscribe(this.input, (connected, error) => this.status('input', connected, error))
+    if (this.closed) throw new Error('The room was closed.')
+    await this.track()
+    if (this.closed) throw new Error('The room was closed.')
+    this.started = true
+    this.update()
+    await this.sync()
+    if (this.closed) throw new Error('The room was closed.')
+    this.timer = window.setInterval(() => this.schedule(async () => {
+      this.update()
+      if (!this.state.members.length || (this.state.gameId !== null && !this.synchronized())) await this.sync()
+      if (!this.expired && Date.now() - this.lastSnapshot >= 30000 &&
+          Date.now() - this.lastAvailabilityCheck >= 30000) {
+        this.lastAvailabilityCheck = Date.now()
+        if (!await roomAvailable(this.join.room.id)) {
+          this.expired = true
+          this.listeners.onError('This room ended or your seat expired. Rejoin explicitly; a lost host game cannot be recovered.')
+          this.update()
+        }
+      }
+    }), 3000)
+  }
+
+  private async changeOutput(gameId: string | null): Promise<void> {
+    if (this.pending?.timer !== null && this.pending?.timer !== undefined) window.clearTimeout(this.pending.timer)
+    this.pending = null
+    this.minimumVersion = null
+    if (this.output) {
+      const old = this.output
+      this.output = null
+      this.outputGameId = null
+      this.retiringOutput = true
+      try {
+        const result = await getSupabase().removeChannel(old)
+        if (result !== 'ok') throw new Error('Could not close the previous game connection.')
+      } finally {
+        this.down.delete('output')
+        this.retiringOutput = false
+      }
+    }
+    if (this.closed) throw new Error('The room was closed.')
+    if (gameId === null) return
+    const output = channel(privateTopic(this.join.room, this.join.participant.playerId, gameId))
+    this.output = output
+    this.outputGameId = gameId
+    output.on('broadcast', { event: 'game:private_hand' }, ({ payload }) => {
+      this.schedule(async () => {
+        const hand = parsePrivateHand(payload, this.join.room.id, this.join.participant.playerId)
+        this.state = applyHand(this.state, hand)
+        this.update()
+        if (!this.synchronized()) await this.sync()
+      })
+    })
+    output.on('broadcast', { event: 'room:action_result' }, ({ payload }) => {
+      this.schedule(async () => {
+        const result = parseActionResult(payload, this.join.room.id, gameId)
+        if (!this.pending || this.pending.gameId !== gameId || result.actionId !== this.pending.id) return
+        if (this.pending.timer !== null) window.clearTimeout(this.pending.timer)
+        this.pending = null
+        this.minimumVersion = result.version
+        if (result.status === 'rejected') this.listeners.onError(result.reason ?? 'The action was rejected.')
+        this.update()
+        await this.sync()
+      })
+    })
+    await subscribe(output, (connected, error) => this.status('output', connected, error))
+  }
+
+  private async sync(): Promise<void> {
+    if (!this.started || this.closed || this.expired) return
+    const remaining = 1000 - (Date.now() - this.lastSync)
+    if (remaining > 0) {
+      if (this.syncTimer === null) this.syncTimer = window.setTimeout(() => {
+        this.syncTimer = null
+        this.schedule(() => this.sync())
+      }, remaining)
+      return
+    }
+    this.lastSync = Date.now()
+    const payload = { v: 1, roomId: this.join.room.id, event: 'room:sync_request' }
+    const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
+    await broadcast(member?.role === 'player' ? this.input : this.joinChannel, 'room:sync_request', payload)
+  }
+
+  private async sendPending(): Promise<void> {
+    const pending = this.pending
+    if (!pending || this.closed) return
+    pending.attempts++
+    try {
+      await broadcast(this.input, 'game:action', pending.payload)
+    } catch (error) {
+      this.listeners.onError(`Action delivery is uncertain: ${message(error)}`)
+    }
+    if (this.pending !== pending || this.closed) return
+    if (pending.attempts >= 3) {
+      this.listeners.onError('No confirmation arrived. Sync or retry the same action.')
+      await this.sync()
+      this.update()
+      return
+    }
+    pending.timer = window.setTimeout(() => this.schedule(() => this.sendPending()), 2000)
+    this.update()
+  }
+
+  dispatch(action: GameAction): void {
+    this.schedule(async () => {
+      const game = this.state.game
+      if (this.expired || this.pending || this.minimumVersion !== null || !game || !this.synchronized() ||
+          this.down.size > 0 || Date.now() - this.lastSnapshot >= 45000) {
+        throw new Error('Wait for your phone to synchronize before acting.')
+      }
+      const id = crypto.randomUUID()
+      this.pending = { id, gameId: game.gameId, payload: actionPayload(this.join.room.id, game.gameId, id, game.version, action), attempts: 0, timer: null }
+      this.update()
+      await this.sendPending()
+    })
+  }
+
+  retry(): void {
+    this.schedule(async () => {
+      if (!this.pending || this.pending.attempts < 3) return
+      this.pending.attempts = 0
+      await this.sendPending()
+    })
+  }
+
+  requestSync(): void {
+    this.schedule(() => this.sync())
+  }
+
+  seat(requested: boolean): void {
+    this.schedule(async () => {
+      await requestSeat(this.join.room.id, requested)
+      await this.sync()
+    })
+  }
+
+  async disconnect(): Promise<void> {
+    this.closed = true
+    if (this.timer !== null) window.clearInterval(this.timer)
+    if (this.syncTimer !== null) window.clearTimeout(this.syncTimer)
+    if (this.pending?.timer !== null && this.pending?.timer !== undefined) window.clearTimeout(this.pending.timer)
+    const channels = [this.publicChannel, this.joinChannel, this.input, ...(this.output ? [this.output] : [])]
+    const results = await Promise.all(channels.map((target) => getSupabase().removeChannel(target)))
+    if (results.some((result) => result !== 'ok')) throw new Error('Could not close all room connections.')
+  }
+}
