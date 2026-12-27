@@ -29,18 +29,14 @@ schedules are installed in the test project and the latest checked hourly run su
 the daily job's first run and broader real-service testing remain unfinished. Use
 synthetic names and the dedicated disposable project.
 
-The test project's CAPTCHA has since been changed to a real beta widget.
-Auth reports Turnstile enabled with a secret. The owner reports creating a room,
-joining two players, playing turns and reconnecting a refreshed player in real
-browsers; device and browser details and the flow were not independently
-observed. On the deployed host page, the integrated
-browser could not resolve a Cloudflare challenge request and room creation
-remained disabled; the machine's DNS resolved the challenge host separately.
-This does not establish whether the same failure occurs on real devices.
-The existing hosted automated integration and
-browser tests use test tokens and cannot sign in against this configuration.
-Local sign-in using the old test site key also fails; the real widget currently
-allows only the beta hostname. Local mocked tests are unaffected.
+The approved `yayplay-testdb` project now has its CAPTCHA disabled for the
+closed beta. Vercel protects Production and Preview pages with a server-only
+beta password and a signed seven-day cookie. Direct Supabase calls are still
+publicly possible with the anon key, so this configuration is limited to
+disposable beta/test data and must not be used for main/live. The hosted
+integration test passed after the cutover. A four-session hosted browser run
+reached gameplay, exposed a retry/rate-limit interaction and is waiting for the
+30-per-hour anonymous sign-in quota to reset before its fixed rerun.
 
 ## Local verification
 
