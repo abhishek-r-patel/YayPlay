@@ -44,7 +44,6 @@ export class HostSession {
   private readonly retiring = new Set<string>()
   private readonly scheduled = new Set<string>()
   private readonly syncTimes = new Map<string, number>()
-  private readonly actionRates = new Map<string, { tokens: number; updatedAt: number }>()
   private members: Member[] = []
   private authority: GameAuthority | null = null
   private revision = 0
@@ -172,20 +171,6 @@ export class HostSession {
     return true
   }
 
-  private allowAction(id: string): boolean {
-    const now = Date.now()
-    const bucket = this.actionRates.get(id) ?? { tokens: 4, updatedAt: now }
-    bucket.tokens = Math.min(4, bucket.tokens + Math.max(0, now - bucket.updatedAt) * 2 / 1000)
-    bucket.updatedAt = Math.max(now, bucket.updatedAt)
-    if (bucket.tokens < 1) {
-      this.actionRates.set(id, bucket)
-      return false
-    }
-    bucket.tokens--
-    this.actionRates.set(id, bucket)
-    return true
-  }
-
   private async remove(target: RealtimeChannel, key: string): Promise<void> {
     this.retiring.add(key)
     try {
@@ -275,18 +260,20 @@ export class HostSession {
             this.listeners.onError('An invalid game action was rejected.')
             return
           }
-          if (!this.allowAction(member.id)) {
-            if (this.allowSync(`rate:${member.id}`)) this.schedule(async () => {
-              const state = this.authority?.snapshot()
-              const output = this.outbound.get(member.id)
-              if (!state || !output || action.gameId !== state.gameId) return
-              if (!this.authority) return
-              const result = this.authority.rejectRateLimited(member.id, action)
-              await broadcast(output, 'room:action_result', {
-                v: 1, roomId: this.room.id, event: 'room:action_result', gameId: state.gameId,
-                ...result,
+          const authority = this.authority
+          if (!authority) return
+          const cached = authority.cachedResult(member.id, action)
+          if (cached) {
+            if (this.allowSync(`retry:${member.id}:${action.actionId}`)) {
+              this.schedule(async () => {
+                const output = this.outbound.get(member.id)
+                if (!output) return
+                await broadcast(output, 'room:action_result', {
+                  v: 1, roomId: this.room.id, event: 'room:action_result', gameId: action.gameId, ...cached,
+                })
+                await this.publish()
               })
-            })
+            }
             return
           }
           this.schedule(async () => {
