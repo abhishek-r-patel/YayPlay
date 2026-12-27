@@ -45,6 +45,10 @@ allows only the beta hostname. Local mocked tests are unaffected.
 
 - `npm test` runs local unit and mocked room tests. `npm run build` runs
   TypeScript checking and builds the app.
+- `npm run test:release-path` tests the pull-request path rules. CI runs
+  `check:release-path` with the pull request's base and head branches.
+- `npm run test:migration-target` tests the branch, confirmation and project
+  safeguards used by the manual hosted migration workflows.
 - Run `$env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e` in PowerShell
   to use the locally installed Chromium. Playwright starts Vite in development
   mode with placeholder service settings, independently of the default testdb
@@ -460,10 +464,15 @@ discard it or assume it is safe to push.
    tests and documentation shipped with a feature or fix keep that type.
 2. With the necessary approvals, run the local checks on the feature-branch
    head, push it and open a pull request to `beta`. Run the isolated browser
-   suite, and relevant database or hosted checks when safe and approved. Once
-   configured, pull-request checks and security scanning must pass on the
-   latest commit. Branch protections, CI and security scanning have not been
-   verified for YayPlay; do not report them as active. If a required check is
+   suite, and relevant database or hosted checks when safe and approved. The
+   CI workflow runs release-path validation, secret scanning, release-path
+   tests, unit tests, the production build and isolated Chromium browser
+   tests. CodeQL checks JavaScript and TypeScript on pull requests and the
+   release branches. These checks must pass on the latest commit
+   once the workflow is active. Branch protection still requires a GitHub plan
+   that supports rules for private repositories; do not report it as active.
+   Hosted database tests remain a separate approved gate because CI must never
+   receive a credential for the shared test project. If a required check is
    missing or cannot run, stop and report the gap rather than treating it as
    passed or weakening it.
 3. After approval and passing checks, merge to `beta` and verify the actual
@@ -487,6 +496,35 @@ A frontend rollback does not undo database changes: identify a compatible
 frontend and schema, and use a reviewed corrective migration where needed.
 Never delete data as a rollback shortcut. Testdb is for synthetic preview,
 demo and test data, never production data.
+
+### Hosted migration workflows
+
+Database migrations are never automatic. Run them only after the reviewed
+migration, app compatibility, rollback and required beta/live checks are
+approved:
+
+- **Beta:** open `Migrate beta testdb` from the `beta` branch, type
+  `migrate-testdb`, and approve the `beta-testdb` GitHub environment. The
+  workflow accepts only the pinned `yayplay-testdb` project reference.
+- **Live:** open `Migrate live database` from `main`, type `migrate-live`, and
+  approve the `production-live` GitHub environment. The workflow refuses to
+  run until the live project reference is configured and its database URL
+  matches that reference.
+
+Each workflow previews pending migrations before applying them and never
+pushes seed data or Vault secrets. Configure these GitHub environment values
+after the relevant environment exists:
+
+| Environment | Secret | Variable |
+| --- | --- | --- |
+| `beta-testdb` | `SUPABASE_TESTDB_DB_URL` | Project reference is pinned in the workflow |
+| `production-live` | `SUPABASE_LIVE_DB_URL` | `SUPABASE_LIVE_PROJECT_REF` |
+
+Use a database URL with a password and do not put it in repository files.
+Configure a required reviewer for `production-live`, and for `beta-testdb` if
+the GitHub plan supports environment protection rules. Environment names and
+secrets are not proof that provider credentials are configured; a workflow
+run reports missing values as a failed target check.
 
 ## Deployment and remaining checks
 
