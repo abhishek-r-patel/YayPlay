@@ -17,7 +17,7 @@ export default defineConfig({
   testMatch: hosted ? '**/*.hosted.spec.ts' : '**/*.e2e.spec.ts',
   use: { baseURL: 'http://127.0.0.1:4178' },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 4178 --strictPort',
+    command: `vite --mode ${hosted ? 'testdb' : 'development'} --host 127.0.0.1 --port 4178 --strictPort`,
     url: 'http://127.0.0.1:4178',
     reuseExistingServer: false,
     env: hosted ? {
