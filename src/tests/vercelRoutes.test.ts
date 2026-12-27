@@ -17,7 +17,7 @@ function destination(path: string): string | undefined {
 
 describe('Vercel rewrite patterns', () => {
   it('serves the app for direct and unknown page routes', () => {
-    for (const path of ['/host', '/join', '/join/ABC234', '/join/abc-234', '/join/a.b', '/unknown/page']) {
+    for (const path of ['/host', '/join', '/display', '/join/ABC234', '/join/abc-234', '/join/a.b', '/unknown/page']) {
       expect(destination(path)).toBe('/index.html')
     }
   })

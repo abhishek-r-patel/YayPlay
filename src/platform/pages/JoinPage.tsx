@@ -1,21 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, LogIn, LogOut, RefreshCw, RotateCcw, UserRoundMinus, UserRoundPlus } from 'lucide-react'
-import PhoneView from '../../games/color-clash/PhoneView'
+import { Check, Clipboard, KeyRound, LogIn, LogOut, RefreshCw, RotateCcw, UserRoundMinus, UserRoundPlus } from 'lucide-react'
+import PhoneView from '../../games/yuno/PhoneView'
 import { HumanCheck } from '../components/lobby/HumanCheck'
 import { QrScanner } from '../components/lobby/QrScanner'
+import { avatarColors, PlayerDetails } from '../components/lobby/PlayerDetails'
+import { RoomStandings } from '../components/lobby/RoomStandings'
 import { useIdentity } from '../components/lobby/useIdentity'
-import { forgetParticipant, joinRoom, readParticipant } from '../lib/clientRoom'
+import { forgetParticipant, joinRoom, readParticipant, recoverRoom } from '../lib/clientRoom'
 import type { Participant } from '../lib/clientRoom'
 import { PlayerSession } from '../lib/playerSession'
 import type { PlayerStatus } from '../lib/playerSession'
 import { normalizeCode } from '../lib/roomCode'
 import type { Role } from '../types/room'
-
-const avatarColors = [
-  { name: 'Red', value: '#b71c1c' }, { name: 'Blue', value: '#0d47a1' },
-  { name: 'Green', value: '#1b5e20' }, { name: 'Yellow', value: '#ffe082' },
-  { name: 'Purple', value: '#7b1fa2' }, { name: 'Pink', value: '#ad1457' },
-]
+import { forgetGuestPreferences, readGuestPreferences, saveGuestPreferences } from '../lib/guestPreferences'
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : 'Could not join the room.'
@@ -38,16 +35,25 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   const [participant, setParticipant] = useState<Participant | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [remembered, setRemembered] = useState(false)
+  const [recovering, setRecovering] = useState(false)
+  const [recoveryCode, setRecoveryCode] = useState('')
 
   useEffect(() => {
     mounted.current = true
     try {
       const previous = readParticipant()
+      const preferences = readGuestPreferences()
       setSaved(previous)
+      if (preferences.error) setError(preferences.error)
       if (previous) {
         setName(previous.name)
         setColor(previous.color)
         if (!initialCode) setCode(previous.roomCode)
+      } else if (preferences.value) {
+        setName(preferences.value.name)
+        setColor(preferences.value.color)
+        setRemembered(true)
       }
     } catch (reason) {
       setError(errorText(reason))
@@ -61,8 +67,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
     }
   }, [initialCode])
 
-  const connect = async (input: { roomCode: string; name: string; color: string; role: Role; playerId: string }) => {
-    const result = await joinRoom(input)
+  const attach = async (result: Awaited<ReturnType<typeof joinRoom>>) => {
     if (!mounted.current) return
     const active = new PlayerSession(result, {
       onUpdate: (value) => { if (mounted.current) setStatus(value) },
@@ -77,6 +82,28 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
       try { await active.disconnect() } catch (cleanup) { text += ` Cleanup failed: ${errorText(cleanup)}` }
       if (session.current === active) session.current = null
       throw new Error(text)
+    }
+
+  }
+
+  const connect = async (input: {
+    roomCode: string; name: string; color: string; role: Role; playerId: string; recoveryCode?: string | null
+  }) =>
+    attach(await joinRoom(input))
+
+  const recover = async () => {
+    if (busy || joining.current) return
+    joining.current = true
+    setBusy(true)
+    setError(null)
+    try {
+      const playerId = await identity.establish()
+      await attach(await recoverRoom({ roomCode: code, recoveryCode, playerId }))
+    } catch (reason) {
+      if (mounted.current) setError(errorText(reason))
+    } finally {
+      joining.current = false
+      if (mounted.current) setBusy(false)
     }
   }
 
@@ -102,6 +129,9 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
     try {
       const playerId = await identity.establish()
       await connect({ roomCode: code, name, color, role, playerId })
+      const preferenceError = saveGuestPreferences({ name: name.trim(), color })
+      setRemembered(true)
+      if (preferenceError) setError(preferenceError)
     } catch (reason) {
       if (mounted.current) setError(errorText(reason))
     } finally {
@@ -116,6 +146,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
     const current = session.current
     session.current = null
     try {
+      await current.leaveMatch()
       await current.disconnect()
       forgetParticipant()
       setSaved(null)
@@ -135,9 +166,9 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
     setShowCodeEndCaret(normalizeCode(input.value).length === 6 &&
       input.selectionStart === input.value.length && input.selectionEnd === input.value.length)
   }
-  return <main className="page phone-page">
+  return <main className="page phone-page join-page">
     <header className="masthead">
-      <a className="brand" href="/">YayPlay</a>
+      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay</a>
       <span className="soft-label">PHONE CONTROLLER</span>
     </header>
     {error && <div className="notice" role="alert">
@@ -149,8 +180,14 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
       <h1>Join the party.</h1>
       {saved && identity.state.phase !== 'loading' &&
         (identity.state.phase !== 'ready' || identity.state.userId !== saved.playerId) &&
-        <p className="notice">Your previous session is unavailable. You can join as a new participant, but the old seat cannot be recovered.</p>}
-      <form onSubmit={(event) => { event.preventDefault(); void submit() }}>
+        <p className="notice">Your previous session is unavailable. Use your private recovery code to reclaim the seat, or explicitly join as a new participant.</p>}
+      <div className="join-mode" role="group" aria-label="Join or recover">
+        <button type="button" className={`button ${recovering ? 'button-secondary' : 'button-primary'}`}
+          aria-pressed={!recovering} onClick={() => setRecovering(false)}><LogIn aria-hidden="true" />New join</button>
+        <button type="button" className={`button ${recovering ? 'button-primary' : 'button-secondary'}`}
+          aria-pressed={recovering} onClick={() => setRecovering(true)}><KeyRound aria-hidden="true" />Recover seat</button>
+      </div>
+      <form onSubmit={(event) => { event.preventDefault(); void (recovering ? recover() : submit()) }}>
         <div className="room-code-field">
           <label htmlFor="room-code">Join via Room Code</label>
           <div className="room-code-input">
@@ -173,15 +210,19 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
             setShowCodeEndCaret(false)
           }} />
         </div>
-        <label htmlFor="player-name">Player name</label>
-        <input id="player-name" value={name} onChange={(event) => setName(event.target.value)}
-          autoComplete="nickname" maxLength={48} required />
-        <fieldset><legend>Avatar color</legend><div className="avatar-options">
-          {avatarColors.map((option) => <label key={option.value} className="avatar-choice">
-            <input type="radio" name="color" checked={color === option.value} onChange={() => setColor(option.value)} />
-            <span className="avatar" style={{ backgroundColor: option.value }} aria-hidden="true" />{option.name}
-          </label>)}
-        </div></fieldset>
+        {recovering ? <>
+          <label htmlFor="recovery-code">Private recovery code</label>
+          <input id="recovery-code" value={recoveryCode} onChange={(event) =>
+            setRecoveryCode(event.target.value.toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '').slice(0, 8))}
+            autoComplete="off" maxLength={8} required />
+          <p className="field-help">Eight characters. Anyone who gets this code may take the seat. A successful claim replaces it.</p>
+        </> : <PlayerDetails name={name} color={color} onNameChange={setName} onColorChange={setColor} />}
+        {remembered && <button type="button" className="button button-quiet preference-forget" onClick={() => {
+          const forgetError = forgetGuestPreferences()
+          setRemembered(false)
+          setName('')
+          setError(forgetError)
+        }}>Forget saved guest details</button>}
         <fieldset className="role-fieldset"><legend>Join as</legend>
           <div className="role-options">
             <label className="role-choice">
@@ -199,13 +240,25 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
         {identity.state.phase === 'verify' && <HumanCheck siteKey={identity.state.siteKey} resetKey={identity.resetKey} onChange={identity.setToken} />}
         <button type="submit" className="button button-primary" disabled={busy || identity.state.phase === 'loading' ||
           identity.state.phase === 'error' || (identity.state.phase === 'verify' && !identity.token)}>
-          <LogIn aria-hidden="true" />{busy ? 'Connecting…' : 'Join room'}
+          {recovering ? <KeyRound aria-hidden="true" /> : <LogIn aria-hidden="true" />}
+          {busy ? 'Connecting…' : recovering ? 'Recover seat' : 'Join room'}
         </button>
       </form>
     </section> : <>
       <section className="phone-room">
         <span className="eyebrow">ROOM {participant.roomCode}</span>
         <h1>Hi, {participant.name}!</h1>
+        {participant.recoveryCode && <div className="recovery-code-panel">
+          <KeyRound aria-hidden="true" />
+          <div><span>Private seat recovery code</span><strong>{participant.recoveryCode}</strong></div>
+          <button type="button" className="button button-secondary" onClick={() => {
+            void navigator.clipboard.writeText(participant.recoveryCode!).then(
+              () => setError(null),
+              () => setError('Could not copy the recovery code. Select and save it manually.'),
+            )
+          }}><Clipboard aria-hidden="true" />Copy</button>
+          <p>Save this privately. It expires with the room and can be used to take this seat after a lost tab session.</p>
+        </div>}
         <p role="status">{status?.expired ? 'Room ended or seat expired' : status?.connected ? 'Connected to the room' : 'Host unreachable or reconnecting…'}</p>
         {member && <p>{member.role === 'player' ? 'Playing' : member.requestedRole === 'player' ? 'Watching · Waiting for a seat' : 'Watching as spectator'}</p>}
         {member?.role === 'spectator' && <button type="button" className="button button-secondary" disabled={!status?.connected}
@@ -217,6 +270,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
       {status?.state.game ? <PhoneView game={status.state.game} hand={status.state.hand} playerId={participant.playerId}
         connected={status.connected} pending={status.pending} onAction={(action) => session.current?.dispatch(action)} /> :
         <p role="status">Waiting for the host to start a game…</p>}
+      <RoomStandings standings={status?.state.standings ?? []} />
       {status?.canRetry && <button type="button" className="button button-secondary" onClick={() => session.current?.retry()}><RotateCcw aria-hidden="true" />Retry the same action</button>}
       <div className="phone-actions">
         <button type="button" className="button button-secondary" onClick={() => session.current?.requestSync()}><RefreshCw aria-hidden="true" />Sync room</button>

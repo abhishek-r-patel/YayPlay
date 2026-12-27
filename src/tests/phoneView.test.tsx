@@ -1,29 +1,34 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import PhoneView from '../games/color-clash/PhoneView'
-import type { PublicGame } from '../games/color-clash/types'
+import PhoneView from '../games/yuno/PhoneView'
+import type { PublicGame } from '../games/yuno/types'
 import type { PrivateHand } from '../platform/types/room'
 
 const game: PublicGame = {
-  gameId: 'game', version: 2, phase: 'turn', current: 0, direction: 1, activeColor: 'red',
+  gameId: 'game', version: 2, round: 1, dealer: 0, phase: 'turn', current: 0,
+  direction: 1, activeColor: 'red',
   players: [
     { id: 'one', name: 'Alex', color: '#b71c1c', connected: true },
     { id: 'two', name: 'Sam', color: '#0d47a1', connected: true },
   ],
+  eligiblePlayerIds: ['one', 'two'], scores: { one: 0, two: 0 }, dqPlayerIds: [],
   counts: { one: 1, two: 7 }, topCard: { id: 'top', color: 'red', kind: 'number', value: 4 },
-  drawCount: 90, callPlayerId: null, callDeadline: null, winnerId: null,
+  drawCount: 90, challengePlayerId: null, challengeDeadline: null,
+  drawnCardPlayable: false, lastCardPlayerId: null,
+  roundWinnerId: null, roundPoints: 0, winnerId: null, walkover: false,
   turnDurationMs: null, turnDeadline: null, disconnectDeadline: null,
 }
 const hand: PrivateHand = {
   gameId: 'game', version: 2, cards: [{ id: 'card', color: 'red', kind: 'number', value: 7 }],
-  playableCardIds: ['card'],
+  playableCardIds: ['card'], drawnCardId: null, challengeReveal: null,
 }
 
-function render(playerId: string, playerHand: PrivateHand | null) {
-  return renderToStaticMarkup(<PhoneView game={game} hand={playerHand} playerId={playerId} connected pending={false} onAction={() => {}} />)
+function render(playerId: string, playerHand: PrivateHand | null, override: Partial<PublicGame> = {}) {
+  return renderToStaticMarkup(<PhoneView game={{ ...game, ...override }} hand={playerHand}
+    playerId={playerId} connected pending={false} onAction={() => {}} />)
 }
 
-describe('Color Clash phone view', () => {
+describe('Yuno phone view', () => {
   it('only enables a matching version of the player hand', () => {
     expect(render('one', hand)).toContain('Your turn')
     expect(render('one', { ...hand, version: 1 })).toContain('Syncing your cards')
@@ -37,10 +42,19 @@ describe('Color Clash phone view', () => {
     expect(markup).not.toContain('Draw card')
   })
 
-  it('shows the last-card countdown without an em dash', () => {
-    const calling = { ...game, phase: 'call' as const, callPlayerId: 'one', callDeadline: Date.now() + 5000 }
-    const markup = renderToStaticMarkup(<PhoneView game={calling} hand={hand} playerId="one" connected pending={false} onAction={() => {}} />)
-    expect(markup).toContain('Call now: approximately')
-    expect(markup).not.toContain('—')
+  it('shows call and catch controls without a fixed countdown', () => {
+    expect(render('one', hand, { lastCardPlayerId: 'one' })).toContain('Call last card!')
+    expect(render('one', hand, { lastCardPlayerId: 'two' })).toContain('Catch missed call')
+  })
+
+  it('shows accept/challenge only to the affected Wild Draw Four player', () => {
+    const markup = render('one', hand, {
+      phase: 'challenge', challengePlayerId: 'one', challengeDeadline: Date.now() + 60_000,
+    })
+    expect(markup).toContain('Accept four')
+    expect(markup).toContain('Challenge')
+    expect(render('two', { ...hand, cards: [] }, {
+      phase: 'challenge', challengePlayerId: 'one', challengeDeadline: Date.now() + 60_000,
+    })).not.toContain('Accept four')
   })
 })

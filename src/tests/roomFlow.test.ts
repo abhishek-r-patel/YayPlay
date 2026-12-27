@@ -34,6 +34,13 @@ const fake = vi.hoisted(() => {
     gameId: '',
     dropResults: 0,
     actions: [] as unknown[],
+    settlements: [] as Array<{
+      winnerParticipantId: string
+      placements: Array<{
+        participantId: string; placement: number | null; disqualified: boolean; points: number
+      }>
+      walkover: boolean
+    }>,
   }
 })
 
@@ -45,7 +52,23 @@ vi.mock('../platform/lib/hostRoom', async (importOriginal) => ({
     const member = fake.members.find((entry) => entry.id === id)
     if (member) member.connected = connected
   },
-  startRoomGame: async () => fake.gameId,
+  startRoomGame: async () => ({
+    gameId: fake.gameId,
+    roster: fake.members.filter((member) => member.role === 'player').map((member) => ({
+      userId: member.id, participantId: crypto.randomUUID(),
+    })),
+  }),
+  fetchRoomStandings: async () => [],
+  settleMatch: async (
+    _roomId: string,
+    _matchId: string,
+    winnerParticipantId: string,
+    placements: Array<{
+      participantId: string; placement: number | null; disqualified: boolean; points: number
+    }>,
+    _fingerprint: string,
+    walkover: boolean,
+  ) => { fake.settlements.push({ winnerParticipantId, placements, walkover }) },
   returnToLobby: async () => {},
   closeRoom: async () => {},
 }))
@@ -97,7 +120,7 @@ import { HostSession } from '../platform/lib/hostSession'
 import type { HostStatus } from '../platform/lib/hostSession'
 import { PlayerSession } from '../platform/lib/playerSession'
 import type { PlayerStatus } from '../platform/lib/playerSession'
-import * as rules from '../games/color-clash/logic'
+import * as rules from '../games/yuno/logic'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -105,6 +128,7 @@ afterEach(() => {
   fake.members.length = 0
   fake.dropResults = 0
   fake.actions.length = 0
+  fake.settlements.length = 0
 })
 
 describe('mocked room flow', () => {
@@ -164,7 +188,7 @@ describe('mocked room flow', () => {
       await two.connect()
       await watcher.connect()
       await vi.waitFor(() => expect(observed.host?.members.filter((member) => member.connected)).toHaveLength(3))
-      host.start(null)
+      host.start('yuno', { turnSeconds: 'off' })
       await vi.waitFor(() => {
         expect(errors).toEqual([])
         expect(observed.first?.state.hand?.cards).toHaveLength(7)
@@ -213,8 +237,12 @@ describe('mocked room flow', () => {
       state.hands[players[0]!.id] = [first, last]
       state.hands[players[1]!.id] = remaining.splice(0, 7)
       state.drawPile = remaining
+      state.drawPile[state.drawPile.length - 1] = {
+        id: crypto.randomUUID(), color: 'yellow', kind: 'number', value: first.value === 9 ? 8 : 9,
+      }
       state.activeColor = 'red'
       state.current = 0
+      state.scores[players[0]!.id] = 499
       return state
     })
     const room = { id: crypto.randomUUID(), code: 'ABC234' }
@@ -238,7 +266,7 @@ describe('mocked room flow', () => {
       fake.members.push(...members)
       await one.connect()
       await two.connect()
-      host.start(null)
+      host.start('yuno', { turnSeconds: 'off' })
       await vi.waitFor(() => {
         expect(observed.first?.state.hand?.cards).toHaveLength(2)
         expect(observed.first?.pending).toBe(false)
@@ -247,18 +275,25 @@ describe('mocked room flow', () => {
       const firstCard = observed.first!.state.hand!.cards[0]!
       one.dispatch({ type: 'play', cardId: firstCard.id })
       await vi.waitFor(() => {
-        expect(observed.first?.state.game?.phase).toBe('call')
+        expect(observed.first?.state.game?.phase).toBe('turn')
+        expect(observed.first?.state.game?.lastCardPlayerId).toBe(members[0]!.id)
         expect(observed.first?.pending).toBe(false)
       }, { timeout: 5000 })
       one.dispatch({ type: 'call' })
       await vi.waitFor(() => {
         expect(observed.second?.state.game?.players[observed.second.state.game.current]?.id).toBe(members[1]!.id)
-        expect(observed.second?.pending).toBe(false)
+        expect(observed.first?.state.game?.lastCardPlayerId).toBeNull()
+        expect(observed.first?.pending).toBe(false)
       }, { timeout: 5000 })
       two.dispatch({ type: 'draw' })
       await vi.waitFor(() => {
+        expect(observed.second?.state.hand?.cards).toHaveLength(8)
+        expect(observed.second?.state.game?.phase).toBe('turn')
+      }, { timeout: 5000 })
+      await vi.waitFor(() => {
         expect(observed.first?.state.game?.players[observed.first.state.game.current]?.id).toBe(members[0]!.id)
         expect(observed.first?.pending).toBe(false)
+        expect(observed.first?.state.hand?.version).toBe(observed.first?.state.game?.version)
       }, { timeout: 5000 })
       const lastCard = observed.first!.state.hand!.cards[0]!
       one.dispatch({ type: 'play', cardId: lastCard.id })
@@ -266,6 +301,8 @@ describe('mocked room flow', () => {
         expect(observed.first?.state.game?.phase).toBe('finished')
         expect(observed.second?.state.game?.winnerId).toBe(members[0]!.id)
       }, { timeout: 5000 })
+      expect(fake.settlements).toHaveLength(1)
+      expect(fake.settlements[0]?.placements.map((entry) => entry.placement)).toEqual([1, 2])
       host.lobby()
       await vi.waitFor(() => {
         expect(observed.first?.state.game).toBeNull()

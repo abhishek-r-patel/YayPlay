@@ -1,12 +1,12 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
-import type { GameAction } from '../../games/color-clash/types'
+import type { GameAction } from '../../games/yuno/types'
 import type { JoinResult } from './clientRoom'
 import { requestSeat, roomAvailable } from './clientRoom'
-import { applyGame, applyHand, applyLobby, initialClientState } from './clientState'
+import { applyGame, applyHand, applyLobby, applyStandings, initialClientState } from './clientState'
 import type { ClientState } from './clientState'
 import { actionPayload, parseActionResult } from './protocol'
 import { broadcast, channel, ingressTopic, privateTopic, roomTopic, subscribe } from './realtime'
-import { parseGameSnapshot, parseLobbySnapshot, parsePrivateHand } from './snapshots'
+import { parseGameSnapshot, parseLobbySnapshot, parsePrivateHand, parseStandingsSnapshot } from './snapshots'
 import { getSupabase } from './supabase'
 
 export type PlayerStatus = {
@@ -23,6 +23,8 @@ type PendingAction = {
   payload: ReturnType<typeof actionPayload>
   attempts: number
   timer: number | null
+  resolve?: () => void
+  reject?: (reason: Error) => void
 }
 
 type Listeners = { onUpdate: (status: PlayerStatus) => void; onError: (message: string) => void }
@@ -114,6 +116,13 @@ export class PlayerSession {
         this.lastSnapshot = Date.now()
         this.state = applyLobby(this.state, lobby)
         const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
+        if (this.started && !member) {
+          this.expired = true
+          this.listeners.onError('Your seat is no longer part of this room. The room closed, expired, or you left between rounds.')
+          this.update()
+          await this.disconnect()
+          return
+        }
         const gameId = member?.role === 'player' ? this.state.gameId : null
         if (gameId !== this.outputGameId) {
           await this.changeOutput(gameId)
@@ -129,6 +138,14 @@ export class PlayerSession {
         this.state = applyGame(this.state, game)
         this.update()
         if (this.state.gameId !== game.gameId || !this.synchronized()) await this.sync()
+      })
+    })
+    this.publicChannel.on('broadcast', { event: 'room:standings' }, ({ payload }) => {
+      this.schedule(async () => {
+        const standings = parseStandingsSnapshot(payload, this.join.room.id)
+        this.lastSnapshot = Date.now()
+        this.state = applyStandings(this.state, standings.revision, standings.standings)
+        this.update()
       })
     })
     await subscribe(this.publicChannel, (connected, error) => this.status('public', connected, error))
@@ -160,6 +177,7 @@ export class PlayerSession {
 
   private async changeOutput(gameId: string | null): Promise<void> {
     if (this.pending?.timer !== null && this.pending?.timer !== undefined) window.clearTimeout(this.pending.timer)
+    this.pending?.reject?.(new Error('The game changed before the action was confirmed.'))
     this.pending = null
     this.minimumVersion = null
     if (this.output) {
@@ -192,10 +210,14 @@ export class PlayerSession {
       this.schedule(async () => {
         const result = parseActionResult(payload, this.join.room.id, gameId)
         if (!this.pending || this.pending.gameId !== gameId || result.actionId !== this.pending.id) return
-        if (this.pending.timer !== null) window.clearTimeout(this.pending.timer)
+        const pending = this.pending
+        if (pending.timer !== null) window.clearTimeout(pending.timer)
         this.pending = null
         this.minimumVersion = result.version
-        if (result.status === 'rejected') this.listeners.onError(result.reason ?? 'The action was rejected.')
+        if (result.status === 'rejected') {
+          this.listeners.onError(result.reason ?? 'The action was rejected.')
+          pending?.reject?.(new Error(result.reason ?? 'The action was rejected.'))
+        } else pending?.resolve?.()
         this.update()
         await this.sync()
       })
@@ -231,6 +253,7 @@ export class PlayerSession {
     if (this.pending !== pending || this.closed) return
     if (pending.attempts >= 3) {
       this.listeners.onError('No confirmation arrived. Sync or retry the same action.')
+      pending.reject?.(new Error('No confirmation arrived for the action.'))
       await this.sync()
       this.update()
       return
@@ -240,17 +263,33 @@ export class PlayerSession {
   }
 
   dispatch(action: GameAction): void {
-    this.schedule(async () => {
+    void this.submit(action).catch((error: unknown) => this.listeners.onError(message(error)))
+  }
+
+  private async submit(action: GameAction): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      this.schedule(async () => {
       const game = this.state.game
       if (this.expired || this.pending || this.minimumVersion !== null || !game || !this.synchronized() ||
           this.down.size > 0 || Date.now() - this.lastSnapshot >= 45000) {
-        throw new Error('Wait for your phone to synchronize before acting.')
+        reject(new Error('Wait for your phone to synchronize before acting.'))
+        return
       }
       const id = crypto.randomUUID()
-      this.pending = { id, gameId: game.gameId, payload: actionPayload(this.join.room.id, game.gameId, id, game.version, action), attempts: 0, timer: null }
+      this.pending = {
+        id, gameId: game.gameId,
+        payload: actionPayload(this.join.room.id, game.gameId, id, game.version, action),
+        attempts: 0, timer: null, resolve, reject,
+      }
       this.update()
       await this.sendPending()
     })
+    })
+  }
+
+  async leaveMatch(): Promise<void> {
+    if (this.state.game?.phase !== 'round-ended') return
+    await this.submit({ type: 'leave-match' })
   }
 
   retry(): void {
@@ -277,6 +316,7 @@ export class PlayerSession {
     if (this.timer !== null) window.clearInterval(this.timer)
     if (this.syncTimer !== null) window.clearTimeout(this.syncTimer)
     if (this.pending?.timer !== null && this.pending?.timer !== undefined) window.clearTimeout(this.pending.timer)
+    this.pending?.reject?.(new Error('The room connection closed before the action was confirmed.'))
     const channels = [this.publicChannel, this.joinChannel, this.input, ...(this.output ? [this.output] : [])]
     const results = await Promise.all(channels.map((target) => getSupabase().removeChannel(target)))
     if (results.some((result) => result !== 'ok')) throw new Error('Could not close all room connections.')

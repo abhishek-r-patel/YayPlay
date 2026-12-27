@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import { categories, games } from '../games/registry'
+
+const referenceGames = [
+  'Quiz Show',
+  'Four in a Row',
+  'Word Rush',
+  'Memory Match',
+  'Doodle Dash',
+  'Colour Clash',
+  'Simon Says',
+  'Category Crunch',
+  'Fib Finder',
+  'Dots and Boxes',
+  'Noughts and Crosses',
+  'Snakes and Ladders',
+  'Snap!',
+  'Make 21',
+  'Battleships',
+]
+
+const originalGames = [
+  'Bluff / Cheat',
+  'Cabo',
+  'Bumper Blobs',
+  'Hot Potato Meteor',
+  'Bomb Pass',
+  'Bomb Defuse',
+  'Pass the Poison',
+  'Mini-Golf Showdown',
+  '3D Pictionary',
+  'Ludo Blitz',
+]
+
+describe('shared game catalogue', () => {
+  it('merges all reference games with the existing card game', () => {
+    expect(games).toHaveLength(26)
+    expect(games.map((game) => game.name)).toEqual(expect.arrayContaining([
+      ...referenceGames,
+      ...originalGames,
+      'Yuno',
+    ]))
+  })
+
+  it('keeps only Yuno playable under its own ID and groups every entry', () => {
+    expect(games.filter((game) => game.status === 'playable'))
+      .toMatchObject([{ id: 'yuno', name: 'Yuno' }])
+    expect(new Set(games.map((game) => game.id)).size).toBe(games.length)
+    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(25)
+    expect(games.every((game) => categories.includes(game.category))).toBe(true)
+    expect(games.every((game) => game.players.length > 0)).toBe(true)
+    expect(games.find((game) => game.id === 'yuno')?.settings.map((setting) => setting.key)).toEqual(['turnSeconds'])
+    expect(categories).toEqual(['Board', 'Card', 'Creative', 'Party', 'Puzzle', 'Word'])
+    expect(games.map((game) => `${game.category}:${game.name}`)).toEqual([
+      'Board:Battleships',
+      'Board:Dots and Boxes',
+      'Board:Four in a Row',
+      'Board:Ludo Blitz',
+      'Board:Noughts and Crosses',
+      'Board:Snakes and Ladders',
+      'Card:Bluff / Cheat',
+      'Card:Cabo',
+      'Card:Make 21',
+      'Card:Snap!',
+      'Card:Yuno',
+      'Creative:3D Pictionary',
+      'Creative:Doodle Dash',
+      'Party:Bomb Defuse',
+      'Party:Bomb Pass',
+      'Party:Bumper Blobs',
+      'Party:Colour Clash',
+      'Party:Fib Finder',
+      'Party:Hot Potato Meteor',
+      'Party:Mini-Golf Showdown',
+      'Party:Pass the Poison',
+      'Party:Quiz Show',
+      'Party:Simon Says',
+      'Puzzle:Memory Match',
+      'Word:Category Crunch',
+      'Word:Word Rush',
+    ])
+  })
+})

@@ -253,20 +253,22 @@ test('TV game view falls back to a readable board without WebGL', async ({ page 
   await page.evaluate(async () => {
     const reactPath = '/node_modules/.vite/deps/react.js'
     const domPath = '/node_modules/.vite/deps/react-dom_client.js'
-    const viewPath = '/src/games/color-clash/HostView.tsx'
+    const viewPath = '/src/games/yuno/HostView.tsx'
     const { default: React } = await import(reactPath)
     const { default: { createRoot } } = await import(domPath)
     const { default: HostView } = await import(viewPath)
     const container = document.createElement('div')
     document.body.replaceChildren(container)
     const game = {
-      gameId: 'game', version: 1, phase: 'turn', current: 0, direction: 1, activeColor: 'red',
+      gameId: 'game', version: 1, round: 1, dealer: 0, phase: 'turn', current: 0, direction: 1, activeColor: 'red',
       players: [
         { id: 'one', name: 'Alex', color: '#b71c1c', connected: true },
         { id: 'two', name: 'Sam', color: '#0d47a1', connected: true },
       ],
+      eligiblePlayerIds: ['one', 'two'], scores: { one: 0, two: 0 }, dqPlayerIds: [],
       counts: { one: 3, two: 5 }, topCard: { id: 'top', color: 'red', kind: 'number', value: 4 },
-      drawCount: 90, callPlayerId: null, callDeadline: null, winnerId: null,
+      drawCount: 90, challengePlayerId: null, challengeDeadline: null, drawnCardPlayable: false,
+      lastCardPlayerId: null, roundWinnerId: null, roundPoints: 0, winnerId: null, walkover: false,
       turnDurationMs: null, turnDeadline: null, disconnectDeadline: null,
     }
     createRoot(container).render(React.createElement(HostView, { game, onEnd: () => {}, onBackToLobby: () => {} }))
@@ -282,25 +284,27 @@ test('winner entrance shakes unless reduced motion is requested', async ({ page 
   await page.evaluate(async () => {
     const reactPath = '/node_modules/.vite/deps/react.js'
     const domPath = '/node_modules/.vite/deps/react-dom_client.js'
-    const viewPath = '/src/games/color-clash/HostView.tsx'
+    const viewPath = '/src/games/yuno/HostView.tsx'
     const { default: React } = await import(reactPath)
     const { default: { createRoot } } = await import(domPath)
     const { default: HostView } = await import(viewPath)
     const container = document.createElement('div')
     document.body.replaceChildren(container)
     const game = {
-      gameId: 'game', version: 1, phase: 'finished', current: 0, direction: 1, activeColor: 'red',
+      gameId: 'game', version: 1, round: 1, dealer: 0, phase: 'finished', current: 0, direction: 1, activeColor: 'red',
       players: [
         { id: 'one', name: 'Alex', color: '#b71c1c', connected: true },
         { id: 'two', name: 'Sam', color: '#0d47a1', connected: true },
       ],
+      eligiblePlayerIds: ['one', 'two'], scores: { one: 520, two: 80 }, dqPlayerIds: [],
       counts: { one: 0, two: 5 }, topCard: { id: 'top', color: 'red', kind: 'number', value: 4 },
-      drawCount: 90, callPlayerId: null, callDeadline: null, winnerId: 'one',
+      drawCount: 90, challengePlayerId: null, challengeDeadline: null, drawnCardPlayable: false,
+      lastCardPlayerId: null, roundWinnerId: 'one', roundPoints: 80, winnerId: 'one', walkover: false,
       turnDurationMs: null, turnDeadline: null, disconnectDeadline: null,
     }
     createRoot(container).render(React.createElement(HostView, { game, onEnd: () => {}, onBackToLobby: () => {} }))
   })
-  await expect(page.getByRole('heading', { name: 'Alex (Player 1) wins!' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Alex (Player 1) reaches 500!' })).toBeVisible()
   const moved = await page.locator('.podium').evaluate((element) => {
     const animation = element.getAnimations()[0]
     if (!animation) return false
@@ -318,7 +322,7 @@ test('phone hand chooses a Wild color before sending an action', async ({ page }
   await page.evaluate(async () => {
     const reactPath = '/node_modules/.vite/deps/react.js'
     const domPath = '/node_modules/.vite/deps/react-dom_client.js'
-    const viewPath = '/src/games/color-clash/PhoneView.tsx'
+    const viewPath = '/src/games/yuno/PhoneView.tsx'
     const { default: React } = await import(reactPath)
     const { default: { createRoot } } = await import(domPath)
     const { default: PhoneView } = await import(viewPath)
@@ -326,19 +330,21 @@ test('phone hand chooses a Wild color before sending an action', async ({ page }
     const result = document.createElement('output')
     document.body.replaceChildren(container, result)
     const game = {
-      gameId: 'game', version: 1, phase: 'turn', current: 0, direction: 1, activeColor: 'red',
+      gameId: 'game', version: 1, round: 1, dealer: 0, phase: 'turn', current: 0, direction: 1, activeColor: 'red',
       players: [
         { id: 'one', name: 'Alex', color: '#b71c1c', connected: true },
         { id: 'two', name: 'Sam', color: '#0d47a1', connected: true },
       ],
+      eligiblePlayerIds: ['one', 'two'], scores: { one: 0, two: 0 }, dqPlayerIds: [],
       counts: { one: 2, two: 7 }, topCard: { id: 'top', color: 'red', kind: 'number', value: 4 },
-      drawCount: 90, callPlayerId: null, callDeadline: null, winnerId: null,
+      drawCount: 90, challengePlayerId: null, challengeDeadline: null, drawnCardPlayable: false,
+      lastCardPlayerId: null, roundWinnerId: null, roundPoints: 0, winnerId: null, walkover: false,
       turnDurationMs: null, turnDeadline: null, disconnectDeadline: null,
     }
     const hand = {
       gameId: 'game', version: 1,
       cards: [{ id: 'wild', color: null, kind: 'wild' }, { id: 'blue', color: 'blue', kind: 'number', value: 2 }],
-      playableCardIds: ['wild'],
+      playableCardIds: ['wild'], drawnCardId: null, challengeReveal: null,
     }
     createRoot(container).render(React.createElement(PhoneView, {
       game, hand, playerId: 'one', connected: true, pending: false,

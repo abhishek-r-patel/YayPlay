@@ -1,5 +1,5 @@
-import type { PublicGame } from '../../games/color-clash/types'
-import type { Member, PrivateHand } from '../types/room'
+import type { PublicGame } from '../../games/yuno/types'
+import type { Member, PrivateHand, RoomStanding } from '../types/room'
 import type { LobbySnapshot } from './snapshots'
 
 export type ClientState = {
@@ -8,10 +8,17 @@ export type ClientState = {
   members: Member[]
   game: PublicGame | null
   hand: PrivateHand | null
+  standings: RoomStanding[]
+  standingsRevision: number
 }
 
 export function initialClientState(): ClientState {
-  return { revision: -1, gameId: null, members: [], game: null, hand: null }
+  return { revision: -1, gameId: null, members: [], game: null, hand: null, standings: [], standingsRevision: -1 }
+}
+
+export function applyStandings(state: ClientState, revision: number, standings: RoomStanding[]): ClientState {
+  if (revision <= state.standingsRevision) return state
+  return { ...state, standingsRevision: revision, standings }
 }
 
 export function applyLobby(state: ClientState, lobby: LobbySnapshot): ClientState {

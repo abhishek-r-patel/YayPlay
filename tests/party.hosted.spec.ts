@@ -18,8 +18,8 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     const roomCode = host.locator('.room-code')
     await expect(roomCode).toBeVisible({ timeout: 30000 })
     roomCreated = true
-    const code = (await roomCode.innerText()).replace(/[^A-Z0-9]/g, '')
-    expect(code).toHaveLength(6)
+    const code = await roomCode.innerText()
+    expect(code).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/)
 
     for (const [page, name, role] of [
       [first, 'Test One', 'player'],
@@ -38,8 +38,8 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     await expect(host.getByText('Test One', { exact: true })).toBeVisible({ timeout: 30000 })
     await expect(host.getByText('Test Two', { exact: true })).toBeVisible({ timeout: 30000 })
     await host.getByRole('button', { name: 'Select game' }).click()
-    await expect(host.getByRole('button', { name: 'Start Color Clash' })).toBeEnabled({ timeout: 30000 })
-    await host.getByRole('button', { name: 'Start Color Clash' }).click()
+    await expect(host.getByRole('button', { name: 'Start Yuno' })).toBeEnabled({ timeout: 30000 })
+    await host.getByRole('button', { name: 'Start Yuno' }).click()
     await expect(first.getByRole('button', { name: 'Draw card' })).toBeVisible({ timeout: 30000 })
     await expect(second.getByRole('button', { name: 'Draw card' })).toBeVisible({ timeout: 30000 })
     await expect(spectator.getByText(/Watching ·/)).toBeVisible({ timeout: 30000 })
@@ -116,7 +116,7 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     await expect(second.getByRole('status').filter({ hasText: /wins!/ })).toBeVisible({ timeout: 10000 })
     await expect(spectator.getByRole('status').filter({ hasText: /wins!/ })).toBeVisible({ timeout: 10000 })
     await host.getByRole('button', { name: 'Back to lobby' }).click()
-    await expect(host.getByRole('button', { name: 'Start Color Clash' })).toBeEnabled({ timeout: 30000 })
+    await expect(host.getByRole('button', { name: 'Start Yuno' })).toBeEnabled({ timeout: 30000 })
     await expect(first.getByText('Waiting for the host to start a game…')).toBeVisible({ timeout: 30000 })
     await expect(second.getByText('Waiting for the host to start a game…')).toBeVisible({ timeout: 30000 })
     await expect(spectator.getByText('Waiting for the host to start a game…')).toBeVisible({ timeout: 30000 })
