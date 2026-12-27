@@ -1,6 +1,6 @@
 # YayPlay implementation plan
 
-Start with the [P01-P13 tracker](#platform-delivery-tracker) for task IDs,
+Start with the [P01-P14 tracker](#platform-delivery-tracker) for task IDs,
 dependencies, estimates and status. The [technical plans](#implementation-phases-and-paths)
 retain the detailed scope, file paths, alternatives and release conditions.
 
@@ -654,11 +654,14 @@ it is not P01. No new game is included. The letters match the existing
 | [P11](#p11) | Private history and guest conversion | P | 6 | 6 | Planned |
 | [P12](#p12) | Public results and Hall of Fame | F | 8 | 9 | Planned |
 | [P13](#p13) | Combined verification and release readiness | V | 5 | 5 | Planned |
+| [P14](#p14) | Post-build legal and public-launch readiness | New | 5 | TBD | Deferred until all approved games and features are built |
 | **Total** | **Including P01 and the P01A estimate** | | **81** | **82.25** | |
 
 **Effort:** one block is six hours of work, not a calendar day. Fractions
 allow smaller tasks. P02-P13 total 66 blocks (396 hours), a planning point
 within the original 37-62 day range, not an extra estimate to add to it.
+P14 is not included in this estimate; size it after its jurisdiction and
+review scope are established.
 For comparison only, that range's midpoint is 49.5 days at eight hours per
 day. P01 now adds 1.25 blocks for preparation, device testing and recording.
 P01A is a preliminary 15-block (90-hour) estimate; allow 12-20 blocks
@@ -1009,6 +1012,40 @@ planning and testing documents are updated for this phase.
 | P13.3 | Accessibility | Check phone and tablet controls, screen readers, keyboard, TV remote, viewing distance, zoom, contrast and reduced motion. | P13.1 | 1 | Planned |
 | P13.4 | Data and operations | Verify reviewed access boundaries, expired-room cleanup, history retention, public withdrawal behavior, usage and no-charge limits. | P13.1 | 1 | Planned |
 | P13.5 | Release decision | Record pass/fail/not run, unresolved blockers, compatible rollback and owner acceptance. Hold if a required gate fails; no automatic deployment. | P13.2-P13.4 | 1 | Planned |
+
+### P14
+
+**Post-build legal and public-launch readiness (deferred).** Start only after
+all games and platform features approved for the product are built, including
+any future game phases, and P13 is complete. This is a planning gate before
+an open public launch, not authorization to change the current beta, deploy,
+or make hosted changes. Legal requirements depend on the actual operator,
+audience, launch jurisdictions, data flows and whether the product takes
+payments; obtain qualified legal review rather than treating this checklist
+as a legal opinion.
+
+| ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
+| --- | --- | --- | --- | ---: | --- |
+| P14.1 | Scope and legal review | Record launch jurisdictions, operator details, intended age group and monetization plans with the owner and qualified counsel. Resolve whether business/contact disclosures, grievance handling or child-specific requirements apply. | All approved game and feature phases, P13 | TBD | Deferred |
+| P14.2 | Data and service inventory | Inventory each shipped game's data, browser storage, forms, identity/recovery flows, sharing/publication, retention/deletion and third-party services/scripts against the deployed app. | P14.1 | TBD | Deferred |
+| P14.3 | Notices and consent | Draft and review accurate privacy, terms and support/contact information. Decide which notices and consent controls are required; gate non-essential tracking where applicable. Do not invent addresses, contacts, data practices or policy claims. | P14.1-P14.2 | TBD | Deferred |
+| P14.4 | Consumer and content review | Check product/privacy/availability claims, reviews, urgency and pricing for accuracy; verify asset permissions and image alternatives. Add payment, pricing, refund and cancellation disclosures only if monetization or a payment provider is approved. | P14.1-P14.3 | TBD | Deferred |
+| P14.5 | Readiness evidence | Record counsel's review, owner decisions, policy-to-implementation checks, unresolved issues and any required fixes. Hold open public launch on unresolved applicable legal, privacy or accessibility blockers; do not claim that AI review guarantees compliance. | P14.1-P14.4 | TBD | Deferred |
+
+**Alternatives considered:** fold this into P13 now, or defer it as a separate
+gate. Defer it because the review must describe the finished games, features,
+data flows and launch configuration; doing it earlier risks stale notices and
+missed collection paths. P13 remains the technical verification phase and is
+not replaced by legal review.
+
+**Paths:** this planning entry edits `docs/IMPLEMENTATION_PLAN.md` only. The
+later implementation is expected to review `src/platform/App.tsx`,
+`src/platform/index.css`, `docs/PRD.md`, `docs/ARCHITECTURE.md`,
+`docs/REALTIME_AND_DB.md`, `docs/UI_UX_DESIGN.md` and
+`docs/TESTING_AND_DEPLOYMENT.md`; create or change policy/contact pages and
+tests only after P14.1-P14.2 establish the applicable requirements and exact
+scope. No payment pages, cookie banner, legal identity or policy text are
+pre-approved by this plan entry.
 
 ## Implementation phases and paths
 
