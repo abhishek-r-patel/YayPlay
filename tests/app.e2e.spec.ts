@@ -115,6 +115,34 @@ test('home shows the merged catalogue and an honest Hall of Fame preview', async
   await expect(page.locator('.leaderboard-row')).toHaveCount(0)
 })
 
+test('game artwork falls back when missing and upcoming cards remain locked but hoverable', async ({ page }) => {
+  await page.route('**/game-art/battleships.webp', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/game-art/yuno.webp', (route) => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450"><rect width="1200" height="450" fill="#00a492"/></svg>',
+  }))
+  await page.goto('/')
+  const yuno = page.locator('.game-tile-featured').filter({
+    has: page.getByRole('heading', { name: 'Yuno', exact: true }),
+  })
+  const customArtwork = yuno.locator('.game-artwork-image')
+  await expect(customArtwork).toBeVisible()
+  await expect.poll(() => customArtwork.evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBe(1200)
+  const comingSoon = page.locator('.game-tile-coming-soon').filter({
+    has: page.getByRole('heading', { name: 'Battleships', exact: true }),
+  })
+  await comingSoon.scrollIntoViewIfNeeded()
+  await expect(comingSoon.locator('.game-artwork-default')).toBeVisible()
+  await expect(comingSoon.locator('.game-artwork-image')).toHaveCount(0)
+  await expect(comingSoon.getByRole('button')).toHaveCount(0)
+  await expect(comingSoon.getByRole('link')).toHaveCount(0)
+  await expect(comingSoon.locator('.game-artwork-default')).toHaveCSS('filter', 'grayscale(1)')
+  await comingSoon.hover()
+  await expect.poll(() => comingSoon.evaluate((card) => getComputedStyle(card).transform))
+    .not.toBe('none')
+})
+
 test('core pages fit narrow phone widths without horizontal scrolling', async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 900 })

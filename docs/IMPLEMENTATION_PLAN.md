@@ -851,7 +851,7 @@ on both surfaces. [Shared scope and paths](#u-shared-screens-and-library)
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P03.1 | Game cards | Render responsive cards with icons, accents, real metadata and availability. Lead with Yuno; keep all 25 upcoming titles locked. | - | 0.5 | Implemented locally |
+| P03.1 | Game cards | Render responsive cards with optional local artwork and a bundled fallback, icons, accents, real metadata and availability. Lead with Yuno; keep all 25 upcoming titles locked, muted and hoverable. | - | 0.5 | Implemented locally; artwork fallback and locked hover verified |
 | P03.2 | Filters | Add All plus the registry categories to home and lobby. Keep filters independent and preserve host selection when hidden. | P03.1 | 0.5 | Implemented locally |
 | P03.3 | How to play | Illustrate creating a room, joining by QR or code and starting Yuno. Remove TV-only instructions without implying a live separate display. | - | 0.5 | Implemented locally |
 | P03.4 | Browse checks | Test locked-only categories, missing duration, focus, result announcements and narrow layouts. Home never selects a game for a room. | P03.1-P03.3 | 0.5 | Browser checks passed |
