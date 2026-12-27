@@ -7,7 +7,8 @@ old, still-connected game channel did not receive the next game's private
 update. A hosted browser test also covered a draw, phone refresh, last-card
 call, winner and return to the lobby. Broader
 authorization, scheduled cleanup and abuse-control checks remain release
-gates. The build is in progress.
+gates. Host/player Realtime completed a hosted round; separate display and
+physical-device coverage remain open.
 
 ## Approved hybrid target (partly implemented locally)
 
@@ -30,8 +31,8 @@ Hosting is not tied to a TV: the host may use a phone, tablet, laptop or TV.
 A TV or laptop may show the shared public dashboard, and the host is intended
 to participate as a player from the same device. The local v2 platform
 implements both goals. The supporting migration is applied to the disposable
-test database, while hosted authorization remains unverified with the current
-frontend. `/host` owns the authoritative
+test database. The host/player flow passed a hosted round; separate display
+and broader physical-device authorization remain unverified. `/host` owns the authoritative
 session, while `/join` creates a separate participant session.
 
 The optional host seat is bound to `auth.uid()` during room creation or an
@@ -105,13 +106,14 @@ All topics use `private: true`, and public Realtime access is disabled.
 Policies authorize **both** subscribing/reading and publishing by room UUID,
 current unexpired membership, role, topic and direction:
 
-**Implemented locally, pending hosted verification:** Yuno's rules upgrade adds a
+**Implemented and deployed to beta:** Yuno's rules upgrade adds a
 private challenge reveal to the eligible challenger's existing authorized
 output, never the public topic or the challenged player's topic. The v3
-draft stores only a bcrypt recovery verifier, atomically rebinds the seat,
+applied v3 migration stores only a bcrypt recovery verifier, atomically rebinds the seat,
 rotates the one-time code, fences the old identity and limits attempts. It does
 not recover the host or establish a permanent account. See
-[P01A](IMPLEMENTATION_PLAN.md#p01a); no hosted operation is approved.
+[P01A](IMPLEMENTATION_PLAN.md#p01a). A hosted round passed; recovery and
+challenge-isolation device cases remain separately unverified.
 
 | Topic | Read/subscribe | Publish | Purpose |
 | --- | --- | --- | --- |

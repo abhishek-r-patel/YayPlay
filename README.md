@@ -4,8 +4,8 @@ YayPlay is a free-tier hobby party-game platform. A supported phone, tablet,
 laptop or TV can host a room. The local build supports an optional `/display`
 dashboard and Host & Play private controls. The v2 platform and v3 recovery
 migrations are applied to the approved disposable test database, but the
-current frontend is deployed with them on beta and hosted authorization remains
-in verification. Yuno's UNO-based rounds, challenge reveal and seat recovery are
+current frontend is deployed with them on beta and its hosted host/player
+round has been verified. Yuno's UNO-based rounds, challenge reveal and seat recovery are
 deployed to the password-protected beta. See the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for verified work and
 remaining release checks, the [product requirements](docs/PRD.md) for the
@@ -15,9 +15,10 @@ catalogue and rules.
 ## Run locally
 
 Install the project's Node.js dependencies with `npm ci` (not rerun during the
-latest verification). Put the approved test project's public Supabase URL,
-public key and Turnstile site key in `.env.testdb.local`, using the variable
-names shown in `.env.example`. The test file is ignored by Git. The default
+latest verification). Put the approved test project's public Supabase URL and
+public key in `.env.testdb.local`, plus `VITE_BETA_ACCESS_ENABLED=true` for
+the current no-CAPTCHA testdb flow. Use the variable names shown in
+`.env.example`. The test file is ignored by Git. The default
 development command uses testdb mode and rejects a missing or non-test project
 URL before serving the app.
 
@@ -53,12 +54,12 @@ $env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e
 
 See [testing and deployment](docs/TESTING_AND_DEPLOYMENT.md) for browser
 prerequisites, test-file settings, guarded real-service tests and outstanding
-checks. Vercel routing is configured locally but has not been verified on a
-deployment.
+checks. Vercel password routing is configured and verified on beta.
 
 ## Safety and cost
 
 Only free services or no-charge free tiers are approved. Do not enable paid
-upgrades or billable overages. The approved beta hostname uses a real CAPTCHA
-widget; never use test-only CAPTCHA settings in a public release. Keep secrets
+upgrades or billable overages. The approved closed beta is password-gated and
+uses password-only anonymous sign-in against disposable testdb. Main/live is
+separate and must keep a real CAPTCHA. Never reuse testdb settings there. Keep secrets
 out of source and obtain approval before changing hosted settings or deploying.

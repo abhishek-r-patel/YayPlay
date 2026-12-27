@@ -6,12 +6,14 @@ bundled Fredoka and Nunito fonts. The local browser preview was checked at
 desktop and phone widths; automated browser checks cover narrow layouts. A
 real TV and assistive-technology walkthrough remain open. The P02 launcher,
 filters, P06 host controls, P07 display client and P08 room standings are
-implemented locally; hosted authorization is not complete. The Hall of Fame
+deployed to beta. Host/player flows passed a hosted round; separate display,
+physical-TV and broader authorization checks remain open. The Hall of Fame
 remains a data-free preview; see
 [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the phase boundary and
 verification. The compact launcher and the initial live dashboard now
 follow the sections below. The v2 migration is applied to the disposable test
-database, but the current frontend still awaits hosted verification.
+database and one hosted host/player round passed; separate display and
+physical-TV checks remain open.
 
 ## Theme and accessibility
 
@@ -54,8 +56,9 @@ touch and keyboard controls, readable non-color labels, and a 2D fallback.
 
 Use locally bundled Nunito for body text and controls, and Fredoka for the
 brand, headings, game titles and countdowns, with system sans-serif fallbacks.
-Use bold Nunito for buttons and names. Keep room codes monospaced for clarity.
-Both fonts use the SIL Open Font License; their license files are bundled
+Use bold Nunito for buttons and names. Use locally bundled Chakra Petch Bold
+for six-character room codes on host, join and dashboard entry surfaces.
+All three fonts use the SIL Open Font License; their license files are bundled
 alongside them.
 Proposed mobile type scale: body 16 px, secondary 14 px, headings 24/32 px,
 and prominent page headings 40 px; never shrink essential controls to fit.
@@ -92,7 +95,7 @@ laptop or TV can host; a TV/laptop can optionally show shared public
 information. A host is intended to play from the same device, with private
 controls kept distinct from common information. The local host page now has
 private controls for a confirmed player seat; the supporting migration is
-un-applied. The proposed
+applied to testdb and deployed to beta. The proposed
 [device roles](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles) separate
 private host controls from a read-only shared display.
 
@@ -168,9 +171,15 @@ manual entry and inline error recovery throughout.
   the lobby, but keep game selection a host action.
 - **Footer:** place the tagline below the YayPlay brand.
 - **Host setup:** use one focused panel with a short explanation, verification
-  and an obvious Create room action. For the future Host & play option,
+  and an obvious Create room action. Show a persistent warning that the host
+  browser owns the live game and must stay open. For the future Host & play option,
   preview the entered nickname and avatar color as they will appear in the
   roster. Host only should not require a player profile.
+- While room transitions or Start are pending, lock selection/settings and
+  disable repeated transition actions. Disable Sync after room expiry and hide
+  role controls during seat recovery because the recovered server role is fixed.
+- Phone timers sit above turn or challenge controls. Use the same red urgency
+  treatment as the host display so a decision cannot expire without warning.
 - **Room lobby:** lead with a single instruction, an oversized six-character
   code on the left and a QR on a plain white field on the right. Keep all
   six characters inside the panel. Put the short manual join address below
@@ -195,8 +204,9 @@ manual entry and inline error recovery throughout.
   scales to fill the banner without distortion, cropping edges as needed, so
   keep its subject near the center. If art is absent or fails to load, show
   the bundled `public/game-art/default.svg` artwork. Keep upcoming games
-  visibly muted, including their art, while preserving readable text and a
-  non-selectable card with hover feedback.
+  visibly muted across artwork, icon, category, badge and metadata, including
+  a softer title color. Keep the playable card colorful and prominent while
+  preserving readable text and a non-selectable card with hover feedback.
 - On home and in the host lobby, use **All** plus Party, Word, Puzzle,
   Creative, Board and Card filters drawn from the registry. Each shelf
   starts on All, with Yuno first. Do not add a library route.
@@ -238,6 +248,11 @@ the display never ends the host's room. See the
 
 Only completed games the host opted to publish may contribute to this
 page, including its totals. Keep private room results separate.
+
+Use the same compact result hierarchy for Yuno's in-room round and match
+screens: trophy accent, short winner heading, readable standings rows, and a
+clear primary next action. Timed active play places a red countdown at the top
+of the host view so it remains visible independently of the 3D table.
 
 1. **Summary:** use compact, tinted panels with icons, labels and prominent
    values. Start with published games played. Omit unsupported statistics
