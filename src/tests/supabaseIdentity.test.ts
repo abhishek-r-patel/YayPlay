@@ -10,6 +10,14 @@ vi.mock('@supabase/supabase-js', () => ({
 }))
 
 beforeEach(() => {
+  vi.stubGlobal('sessionStorage', {
+    clear: vi.fn(),
+    getItem: vi.fn(() => null),
+    key: vi.fn(() => null),
+    length: 0,
+    removeItem: vi.fn(),
+    setItem: vi.fn(),
+  } satisfies Storage)
   vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co')
   vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'synthetic-public-key')
   auth.getSession.mockResolvedValue({ data: { session: null }, error: null })
@@ -20,6 +28,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
   vi.clearAllMocks()
 })
 
