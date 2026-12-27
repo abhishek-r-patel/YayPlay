@@ -1,6 +1,6 @@
 # Realtime and data
 
-**Status:** Agreed target contract; the reviewed migration is applied only to
+**Status:** Agreed target contract; the v2/v3 migrations are applied to
 the approved disposable test project. Real private-channel isolation, presence
 and stale-game subscription tests passed after an initial channel error. An
 old, still-connected game channel did not receive the next game's private
@@ -9,10 +9,53 @@ call, winner and return to the lobby. Broader
 authorization, scheduled cleanup and abuse-control checks remain release
 gates. The build is in progress.
 
+## Approved hybrid target (partly implemented locally)
+
+Use private Realtime for live actions and public/private state updates. Add
+database persistence for completed results/history and recovery checkpoints,
+so the product can provide durable outcomes and recovery
+behavior without polling the database for every live update. The current app
+does not persist game state, hands or results, and a host refresh still loses
+the live game.
+
+The applied v2/v3 migrations implement temporary room results and player-seat recovery,
+but host-save checkpoints, profiles and history remain unbuilt. Review the
+[Phase 2 data contract](#phase-2-data-contract), privacy, access, retention,
+free-tier usage and each new migration first. This direction does not approve
+hosted schema changes or data operations.
+
+## Device roles
+
+Hosting is not tied to a TV: the host may use a phone, tablet, laptop or TV.
+A TV or laptop may show the shared public dashboard, and the host is intended
+to participate as a player from the same device. The local v2 platform
+implements both goals. The supporting migration is applied to the disposable
+test database, while hosted authorization remains unverified with the current
+frontend. `/host` owns the authoritative
+session, while `/join` creates a separate participant session.
+
+The optional host seat is bound to `auth.uid()` during room creation or an
+explicit lobby operation. The client never supplies a host player ID. A
+separate read-only dashboard uses a display-only membership and cannot become
+a player. Keep authorization based on server membership and private channel
+policies, not device type or possession of a room code.
+
+### Dashboard boundary
+
+The local `/display` flow initializes a room session only after explicit
+connection. It counts one authenticated display toward
+the spectator limit, with server-enforced display-only membership. Admission
+must be safe to repeat for the same display and room without consuming another
+slot. A failed connection must not fall back to a player or normal spectator.
+Only presence and public-state sync are needed from the display. No private
+hand, seat request, game action, host control or new public channel. Recheck
+membership and room identity on reconnect; never resume by code alone.
+
 ## Boundaries and lifecycle
 
-Supabase Realtime Broadcast suits transient game messages: no live gameplay
-database writes and no replay/history. It can drop, duplicate or delay messages;
+In the current implementation, Supabase Realtime Broadcast carries transient
+game messages: there are no live gameplay database writes and no replay or
+history. It can drop, duplicate or delay messages;
 the host keeps the game in memory and sends full snapshots. Postgres/Auth are
 still used for anonymous identities, atomic room-code reservations and
 server-managed membership. Creation, joining, leaving, cleanup and identity
@@ -58,14 +101,25 @@ All topics use `private: true`, and public Realtime access is disabled.
 Policies authorize **both** subscribing/reading and publishing by room UUID,
 current unexpired membership, role, topic and direction:
 
+**Implemented locally, pending hosted verification:** Yuno's rules upgrade adds a
+private challenge reveal to the eligible challenger's existing authorized
+output, never the public topic or the challenged player's topic. The v3
+draft stores only a bcrypt recovery verifier, atomically rebinds the seat,
+rotates the one-time code, fences the old identity and limits attempts. It does
+not recover the host or establish a permanent account. See
+[P01A](IMPLEMENTATION_PLAN.md#p01a); no hosted operation is approved.
+
 | Topic | Read/subscribe | Publish | Purpose |
 | --- | --- | --- | --- |
 | `room:<CODE>:<ROOM_ID>` | Host and room members | Host only | Lobby and public game snapshots |
 | `room:<CODE>:<ROOM_ID>:join` | Host and room members | Host and room members | Untrusted hints and public sync requests |
-| `room:<CODE>:<ROOM_ID>:in:<USER_ID>` | Host and that member | That member only | Presence, requests and player actions |
+| `room:<CODE>:<ROOM_ID>:in:<USER_ID>` | Host and that ordinary member | That member only | Presence, requests and player actions |
+| `room:<CODE>:<ROOM_ID>:display:<USER_ID>` | Host and that display | That display only | Presence; no player actions |
 | `room:<CODE>:<ROOM_ID>:out:<USER_ID>:<GAME_ID>` | Host and that player | Host only | That player's hand and action results |
 
-`USER_ID` is the anonymous Auth user UUID, not a name. The host obtains
+`USER_ID` is the anonymous Auth user UUID, not a name. A display cannot use
+the normal ingress or private hand topic, and its server-set `display_only`
+flag cannot be converted to a player. The host obtains
 authorized membership from the server, never from a hint. Spectators have
 their own ingress topic but no private hand topic, and the host rejects
 spectator gameplay actions.
@@ -277,15 +331,109 @@ cleanup outcomes without logging names, hands, tokens or secrets. Suspected
 policy failures are a release blocker; do not work around them by enabling
 public Realtime access.
 
-## Post-v1 persistence (not required by v1)
+## Phase 2 data contract
 
-Potential additions include opt-in session analytics, saved custom decks,
-leaderboards and a separately designed host-refresh recovery store. No hands
-or personal data should be stored for analytics by default. A future schema
-could include `persistent_rooms(id, status, saved_state, expires_at)` and
-`leaderboard_entries(id, room_id, display_name, score, created_at)`; this is
-conceptual, **not v1 SQL or an approved migration**. Privacy, retention,
-consent, authorization and data deletion require separate design and approval.
+**Proposal, not live schema.** Use reviewed database functions with explicit
+grants, row-level access controls and no direct client table writes. Separate
+room data, private profile data and public projections. Proposed new tables:
+
+| Slice | Data and access | Lifetime |
+| --- | --- | --- |
+| R | The applied v2/v3 schema uses `yay_room_participants`, `yay_matches` and `yay_match_players` for stable room-scoped participants, frozen rosters, cumulative points, tied placements, DQ and walkover metadata. Recovered identities reuse the same participant row. Host submits; verified room members and host read standings. | Deny at close/expiry even before cleanup. Delete with room. |
+| H | `yay_checkpoints`: one versioned, private game save per active room, readable and writable only by its original host. | Remove on finish, abort or closure; inaccessible at expiry, purge with room. |
+| P | `yay_profiles`: private mapping from permanent Auth identity to profile, chosen public alias/color and ranking preference. `yay_profile_links`: temporary confirmed room association. | Profiles persist across sessions. Pending links expire after five minutes or room end, whichever comes first; confirmed links end with room or unlink. |
+| P | `yay_personal_results`: own game, outcome, rank, points, DQ/walkover status and time; only owning profile can view or delete. | Until player deletion; no room foreign key that would erase history. |
+| F | `yay_public_matches`: immutable published placements with match-specific aliases, game and time. No guest records or profile links in the public response. | Indefinite; app owner only may remove via reviewed operation. |
+| F | `yay_ranked_wins`: one eligible win per completed match, related privately to its personal result and publication. | Delete with personal result, publication removal or ranking withdrawal. Never rebuild from old public pages. |
+
+Keep raw Auth IDs in restricted identity/membership mappings, not permanent
+result rows. Use stable room-scoped participant keys for results with a
+private mapping to the verified session that survives seat changes until
+room cleanup. Never authorize by nickname, avatar, local storage or room
+code. The local P01A seat-recovery credential has its own
+reviewed verification and identity-rebinding controls.
+No emails, credentials, hands or join information in result responses or
+logs. A public read returns only the approved fields, never internal keys.
+
+### Room settlement and publication
+
+1. Fix publication (default off) at new room creation. Return just the policy
+   for a verified pre-join code check, not a roster. Bind admission to the
+   checked room and policy; on code reuse or changed notice show it again.
+   Existing rooms remain private. Inform a playing host and anyone linking
+   a profile before participation. Do not publish email or provider names.
+2. Start locks the room and freezes the playing roster, match ID, profile
+   eligibility and ranking consent version. Only pre-linked players can
+   appear on a public match. Do not allow one profile to represent multiple
+   seats in a match. Guests and profiles share room standings, with one win
+   for each completed Yuno game and ties by equal totals.
+3. Under the same room lock verify original host, live lease, current
+   match and roster. Validate game-specific scores and placements, DQ and
+   walkover status; do not derive Yuno placements solely from cards left.
+   Enforce one winner and no duplicate/missing rows. The host is trusted
+   for game events, not the source of profile IDs or consent. In one
+   transaction settle the room, private copies, eligible public rows and
+   ranked win, then discard the checkpoint. No result on early end.
+   Enforce one settlement per match and return its outcome on identical
+   retries, including an unchanged retry after the room returns to the lobby.
+   Never replay inserts.
+4. Publish only the frozen profile rows in opted-in rooms, preserving
+   placements, no guest data, no guest-only match. Ranked wins additionally
+   require unchanged active opt-in at finish and exclude Yuno walkovers.
+   Group by profile, overall and
+   per title; equal wins share rank. Use the chosen alias, not a provider
+   identity. No opt-in backfill. Serialize deletion and withdrawal against
+   settlement. Remove contributions atomically, invalidate old consent on
+   withdrawal, and recompute totals from remaining wins. Public snapshots
+   are independent of personal deletion. Review retention for family play.
+
+### Private linking and imports
+
+The room client remains anonymous. The profile client authenticates separately
+using Google or an email code. A database function binds a short-lived,
+single-use link request to the calling anonymous room participant. The verified
+profile session confirms it and the original room session explicitly accepts
+the intended profile. Revalidate both sides, room lifetime and uniqueness
+before binding. Never copy credentials between clients, send them in URLs
+or allow the host to assign profiles. Keep the live hand channel unchanged.
+Cancel, sign-out or expiration invalidates unconfirmed requests. Sign-out
+detaches future saving; explain any already-started publication before exit.
+
+Allow a linked participant to select their own completed room records and
+the in-progress match for private saving. For a race with settlement, lock
+and either mark the pending save or import the finished result once. Require
+active membership and original participation. Do not claim by a new seat or
+after expiry. Mark claims on temporary room results so retries, relinking,
+account switches or personal deletion cannot duplicate or reclaim a result.
+On denial retain gameplay and display a reason. Keep private history free
+of other participants' details. Scope cleanup to temporary data only.
+
+### Host save and restore
+
+- Store schema version, room/match IDs, host generation, game and lobby
+  versions, settings, ordered roster, all hands and ordered piles, current
+  turn, direction, color, phase, pending effect/caller, remaining turn,
+  call and disconnect durations, and processed action IDs with request
+  fingerprints and outcomes. Do not send this record over Realtime.
+- Stage changes from the last committed state. Check owner, lease, generation,
+  expected version and match before committing. Never announce acceptance
+  before commit. On timeout stop input, reconcile the saved version and
+  retry the same operation if absent. Do not deal again or run clocks against
+  unconfirmed state. Measure writes, save size and action receipt growth
+  for long games before rollout. Hold release if free limits cannot support it.
+- On host refresh, check the same tab's anonymous identity and unexpired
+  room before new-room creation. Validate schema, deck integrity, roster,
+  effects and versions. Claim a new host generation atomically so stale
+  tabs cannot save, renew or close the room. Cached channel access does not
+  instantly cease: bind snapshots to the confirmed generation. Re-establish
+  subscriptions; clients ignore older generations and wait for fresh matching
+  public and private versions. No new hand to released seats.
+- Show paused state; on explicit Resume rebuild deadlines from saved durations,
+  reconcile actual presence, resume lease renewal and send fresh snapshots.
+  Do not extend the lease just by opening the recovery prompt. A finished
+  game restores its podium from R, not a playable save. A missing, corrupt,
+  incompatible or expired active save is never silently replaced. Offer a
+  safe exit, or Retry for a transient failure.
 
 References: [Realtime authorization](https://supabase.com/docs/guides/realtime/authorization),
 [Realtime limits](https://supabase.com/docs/guides/realtime/limits),

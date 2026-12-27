@@ -36,7 +36,11 @@ function parseActionMessage(value: unknown): ActionMessage {
       !isRecord(value.action)) throw new Error('Invalid action message.')
   const action = value.action
   let parsed: GameAction
-  if ((action.type === 'draw' || action.type === 'call') && Object.keys(action).length === 1) {
+  if ((action.type === 'draw' || action.type === 'call' || action.type === 'catch' ||
+      action.type === 'keep-drawn' || action.type === 'accept-draw-four' ||
+      action.type === 'challenge-draw-four' || action.type === 'dismiss-challenge' ||
+      action.type === 'leave-match') &&
+      Object.keys(action).length === 1) {
     parsed = { type: action.type }
   } else if (action.type === 'play' && Object.keys(action).every((key) => ['type', 'cardId', 'color'].includes(key)) &&
       typeof action.cardId === 'string' && UUID.test(action.cardId) &&
@@ -44,6 +48,12 @@ function parseActionMessage(value: unknown): ActionMessage {
     parsed = action.color === undefined
       ? { type: 'play', cardId: action.cardId }
       : { type: 'play', cardId: action.cardId, color: action.color }
+  } else if ((action.type === 'choose-color' || action.type === 'play-drawn') &&
+      Object.keys(action).every((key) => ['type', 'color'].includes(key)) &&
+      (action.type === 'play-drawn' ? action.color === undefined || isColor(action.color) : isColor(action.color))) {
+    parsed = action.type === 'choose-color'
+      ? { type: 'choose-color', color: action.color as Color }
+      : { type: 'play-drawn', ...(action.color === undefined ? {} : { color: action.color as Color }) }
   } else {
     throw new Error('Invalid action message.')
   }
@@ -63,12 +73,52 @@ export class GameAuthority {
     return structuredClone(this.state)
   }
 
+  replace(state: GameState): void {
+    this.state = structuredClone(state)
+  }
+
   advanceClock(now: number): void {
     this.state = tick(this.state, now)
   }
 
   setConnection(playerId: string, connected: boolean, now: number): void {
     this.state = setPlayerConnection(this.state, playerId, connected, now)
+  }
+
+  rebindPlayer(oldPlayerId: string, newPlayerId: string): void {
+    if (oldPlayerId === newPlayerId || !this.state.players.some((player) => player.id === oldPlayerId)) return
+    if (this.state.players.some((player) => player.id === newPlayerId)) {
+      throw new Error('The recovered identity is already a player.')
+    }
+    const next = structuredClone(this.state)
+    next.players = next.players.map((player) => player.id === oldPlayerId ? { ...player, id: newPlayerId } : player)
+    next.hands[newPlayerId] = next.hands[oldPlayerId]!
+    delete next.hands[oldPlayerId]
+    next.scores[newPlayerId] = next.scores[oldPlayerId] ?? 0
+    delete next.scores[oldPlayerId]
+    next.eligiblePlayerIds = next.eligiblePlayerIds.map((id) => id === oldPlayerId ? newPlayerId : id)
+    next.dqPlayerIds = next.dqPlayerIds.map((id) => id === oldPlayerId ? newPlayerId : id)
+    if (next.drawnChoice?.playerId === oldPlayerId) next.drawnChoice.playerId = newPlayerId
+    if (next.lastCard?.playerId === oldPlayerId) next.lastCard.playerId = newPlayerId
+    if (next.challenge) {
+      if (next.challenge.actorId === oldPlayerId) next.challenge.actorId = newPlayerId
+      if (next.challenge.targetId === oldPlayerId) next.challenge.targetId = newPlayerId
+    }
+    if (next.challengeReveal?.[oldPlayerId]) {
+      next.challengeReveal[newPlayerId] = next.challengeReveal[oldPlayerId]!
+      delete next.challengeReveal[oldPlayerId]
+    }
+    if (next.challengeReveal) {
+      for (const reveal of Object.values(next.challengeReveal)) {
+        if (reveal.challengedPlayerId === oldPlayerId) reveal.challengedPlayerId = newPlayerId
+      }
+    }
+    if (next.roundWinnerId === oldPlayerId) next.roundWinnerId = newPlayerId
+    if (next.winnerId === oldPlayerId) next.winnerId = newPlayerId
+    next.version++
+    this.state = next
+    for (const key of [...this.actions.keys()]) if (key.startsWith(`${oldPlayerId}:`)) this.actions.delete(key)
+    this.buckets.delete(oldPlayerId)
   }
 
   cachedResult(actorId: string, input: unknown): ActionResult | null {
@@ -125,7 +175,8 @@ export class GameAuthority {
     if (message.gameId !== this.state.gameId) {
       result = reject('This game is no longer active.')
     } else if (message.expectedVersion !== this.state.version &&
-        !(message.action.type === 'call' && this.state.phase === 'call' && message.expectedVersion <= this.state.version)) {
+        !(message.action.type === 'call' && this.state.phase === 'turn' &&
+          message.expectedVersion <= this.state.version)) {
       result = reject('The game state changed. Please sync and try again.')
     } else {
       try {

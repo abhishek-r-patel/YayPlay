@@ -1,23 +1,388 @@
+import { GAME_NAME as yunoName } from './yuno/types'
+
+export type GameIcon =
+  | 'lightbulb'
+  | 'type'
+  | 'layout-grid'
+  | 'pen-tool'
+  | 'palette'
+  | 'repeat'
+  | 'list-checks'
+  | 'scale'
+  | 'hash'
+  | 'dices'
+  | 'circle-dot'
+  | 'layers'
+  | 'spade'
+  | 'target'
+
+export type GameSettingDefinition =
+  | {
+      key: string
+      label: string
+      kind: 'select'
+      options: ReadonlyArray<{ value: string; label: string }>
+      default: string
+    }
+  | {
+      key: string
+      label: string
+      kind: 'number'
+      min: number
+      max: number
+      step: number
+      default: number
+    }
+  | {
+      key: string
+      label: string
+      kind: 'boolean'
+      enabledLabel: string
+      default: boolean
+      hasSafeContent: boolean
+    }
+
+export type GameSettings = Record<string, string | number | boolean>
+
 export type GameEntry = {
+  id: string
   name: string
   category: string
   description: string
+  icon: GameIcon
+  accent: 'teal' | 'pink' | 'green' | 'amber'
   status: 'playable' | 'coming-soon'
-  players?: string
+  players: string
+  duration?: string
+  settings: ReadonlyArray<GameSettingDefinition>
 }
 
 export const games: GameEntry[] = [
-  { name: 'Color Clash', category: 'Cards', description: 'Match colors, make moves, and be first to empty your hand.', status: 'playable', players: '2–10 players' },
-  { name: 'Bluff / Cheat', category: 'Cards', description: 'Keep a straight face.', status: 'coming-soon' },
-  { name: 'Cabo', category: 'Cards', description: 'A little memory goes a long way.', status: 'coming-soon' },
-  { name: 'Bumper Blobs', category: 'Action & Physics', description: 'A colorful collision course.', status: 'coming-soon' },
-  { name: 'Hot Potato Meteor', category: 'Action & Physics', description: 'Don’t get caught holding it.', status: 'coming-soon' },
-  { name: 'Bomb Pass', category: 'Action & Physics', description: 'Pass it before time runs out.', status: 'coming-soon' },
-  { name: 'Bomb Defuse', category: 'Bluffing', description: 'Work together under pressure.', status: 'coming-soon' },
-  { name: 'Pass the Poison', category: 'Bluffing', description: 'Trust is part of the game.', status: 'coming-soon' },
-  { name: 'Mini-Golf Showdown', category: 'Precision', description: 'Line up your perfect shot.', status: 'coming-soon' },
-  { name: '3D Pictionary', category: 'Creative & Trivia', description: 'Make a masterpiece together.', status: 'coming-soon' },
-  { name: 'Ludo Blitz', category: 'Board & Dice', description: 'A fresh spin on game night.', status: 'coming-soon' },
+  {
+    id: 'quiz-show',
+    name: 'Quiz Show',
+    category: 'Party',
+    description: 'Big-screen trivia where every phone becomes a buzzer.',
+    icon: 'lightbulb',
+    accent: 'teal',
+    status: 'coming-soon',
+    players: '2–8',
+    duration: '10–20 min',
+    settings: [],
+  },
+  {
+    id: 'colour-clash',
+    name: 'Colour Clash',
+    category: 'Party',
+    description: 'Read the word, ignore the ink, and tap the colour you see.',
+    icon: 'palette',
+    accent: 'pink',
+    status: 'coming-soon',
+    players: '2–8',
+    duration: '5 min',
+    settings: [],
+  },
+  {
+    id: 'simon-says',
+    name: 'Simon Says',
+    category: 'Party',
+    description: 'Repeat a pattern as it grows each round.',
+    icon: 'repeat',
+    accent: 'amber',
+    status: 'coming-soon',
+    players: '2–8',
+    duration: '5 min',
+    settings: [],
+  },
+  {
+    id: 'fib-finder',
+    name: 'Fib Finder',
+    category: 'Party',
+    description: 'Write a convincing fib, then spot the truth.',
+    icon: 'scale',
+    accent: 'pink',
+    status: 'coming-soon',
+    players: '2–8',
+    duration: '5 min',
+    settings: [],
+  },
+  {
+    id: 'word-rush',
+    name: 'Word Rush',
+    category: 'Word',
+    description: 'One category, one letter, sixty seconds, everyone types.',
+    icon: 'type',
+    accent: 'pink',
+    status: 'coming-soon',
+    players: '2–8',
+    duration: '10 min',
+    settings: [],
+  },
+  {
+    id: 'category-crunch',
+    name: 'Category Crunch',
+    category: 'Word',
+    description: 'Find answers in the same category without matching.',
+    icon: 'list-checks',
+    accent: 'green',
+    status: 'coming-soon',
+    players: '2–8',
+    duration: '6 min',
+    settings: [],
+  },
+  {
+    id: 'memory-match',
+    name: 'Memory Match',
+    category: 'Puzzle',
+    description: 'Flip your own board and find the pairs.',
+    icon: 'layout-grid',
+    accent: 'green',
+    status: 'coming-soon',
+    players: '1–6',
+    duration: '5 min',
+    settings: [],
+  },
+  {
+    id: 'doodle-dash',
+    name: 'Doodle Dash',
+    category: 'Creative',
+    description: 'Draw on your phone while everyone else guesses.',
+    icon: 'pen-tool',
+    accent: 'teal',
+    status: 'coming-soon',
+    players: '3–8',
+    duration: '15 min',
+    settings: [],
+  },
+  {
+    id: 'four-in-a-row',
+    name: 'Four in a Row',
+    category: 'Board',
+    description: 'Drop discs to line up four on the big-screen board.',
+    icon: 'circle-dot',
+    accent: 'pink',
+    status: 'coming-soon',
+    players: '2',
+    duration: '5–10 min',
+    settings: [],
+  },
+  {
+    id: 'dots-and-boxes',
+    name: 'Dots and Boxes',
+    category: 'Board',
+    description: 'Connect the dots and claim the boxes.',
+    icon: 'layout-grid',
+    accent: 'teal',
+    status: 'coming-soon',
+    players: '2–4',
+    duration: '10 min',
+    settings: [],
+  },
+  {
+    id: 'noughts-and-crosses',
+    name: 'Noughts and Crosses',
+    category: 'Board',
+    description: 'Take turns and make three in a row.',
+    icon: 'hash',
+    accent: 'pink',
+    status: 'coming-soon',
+    players: '2',
+    duration: '5 min',
+    settings: [],
+  },
+  {
+    id: 'snakes-and-ladders',
+    name: 'Snakes and Ladders',
+    category: 'Board',
+    description: 'Race to square 100; ladders lift and snakes drop.',
+    icon: 'dices',
+    accent: 'amber',
+    status: 'coming-soon',
+    players: '2–6',
+    duration: '15 min',
+    settings: [],
+  },
+  {
+    id: 'battleships',
+    name: 'Battleships',
+    category: 'Board',
+    description: 'Hide your fleet, then search the grid.',
+    icon: 'target',
+    accent: 'teal',
+    status: 'coming-soon',
+    players: '2–6',
+    duration: '10 min',
+    settings: [],
+  },
+  {
+    id: 'yuno',
+    name: yunoName,
+    category: 'Card',
+    description: 'Match colors, make moves, and be first to empty your hand.',
+    icon: 'layers',
+    accent: 'teal',
+    status: 'playable',
+    players: '2–10',
+    settings: [{
+      key: 'turnSeconds',
+      label: 'Turn timer',
+      kind: 'select',
+      default: 'off',
+      options: [
+        { value: 'off', label: 'Off' },
+        { value: '30', label: '30 seconds' },
+        { value: '60', label: '60 seconds' },
+        { value: '90', label: '90 seconds' },
+      ],
+    }],
+  },
+  {
+    id: 'snap',
+    name: 'Snap!',
+    category: 'Card',
+    description: 'Be first to claim the matching cards.',
+    icon: 'layers',
+    accent: 'amber',
+    status: 'coming-soon',
+    players: '2–8',
+    duration: '5 min',
+    settings: [],
+  },
+  {
+    id: 'make-21',
+    name: 'Make 21',
+    category: 'Card',
+    description: 'Get close to 21 without going over.',
+    icon: 'spade',
+    accent: 'green',
+    status: 'coming-soon',
+    players: '2–6',
+    duration: '10 min',
+    settings: [],
+  },
+  {
+    id: 'bluff-cheat',
+    name: 'Bluff / Cheat',
+    category: 'Card',
+    description: 'Keep a straight face.',
+    icon: 'scale',
+    accent: 'pink',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
+  {
+    id: 'cabo',
+    name: 'Cabo',
+    category: 'Card',
+    description: 'A little memory goes a long way.',
+    icon: 'layers',
+    accent: 'teal',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
+  {
+    id: 'bumper-blobs',
+    name: 'Bumper Blobs',
+    category: 'Party',
+    description: 'A colorful collision course.',
+    icon: 'circle-dot',
+    accent: 'green',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
+  {
+    id: 'hot-potato-meteor',
+    name: 'Hot Potato Meteor',
+    category: 'Party',
+    description: 'Don’t get caught holding it.',
+    icon: 'target',
+    accent: 'amber',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
+  {
+    id: 'bomb-pass',
+    name: 'Bomb Pass',
+    category: 'Party',
+    description: 'Pass it before time runs out.',
+    icon: 'target',
+    accent: 'pink',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
+  {
+    id: 'bomb-defuse',
+    name: 'Bomb Defuse',
+    category: 'Party',
+    description: 'Work together under pressure.',
+    icon: 'dices',
+    accent: 'amber',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
+  {
+    id: 'pass-the-poison',
+    name: 'Pass the Poison',
+    category: 'Party',
+    description: 'Trust is part of the game.',
+    icon: 'scale',
+    accent: 'green',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
+  {
+    id: 'mini-golf-showdown',
+    name: 'Mini-Golf Showdown',
+    category: 'Party',
+    description: 'Line up your perfect shot.',
+    icon: 'hash',
+    accent: 'green',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
+  {
+    id: '3d-pictionary',
+    name: '3D Pictionary',
+    category: 'Creative',
+    description: 'Make a masterpiece together.',
+    icon: 'pen-tool',
+    accent: 'teal',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
+  {
+    id: 'ludo-blitz',
+    name: 'Ludo Blitz',
+    category: 'Board',
+    description: 'A fresh spin on game night.',
+    icon: 'dices',
+    accent: 'pink',
+    status: 'coming-soon',
+    players: 'TBD',
+    settings: [],
+  },
 ]
 
-export const categories = ['Cards', 'Action & Physics', 'Bluffing', 'Precision', 'Creative & Trivia', 'Board & Dice']
+export const categories = ['Board', 'Card', 'Creative', 'Party', 'Puzzle', 'Word']
+
+const categoryOrder = new Map(categories.map((category, index) => [category, index]))
+
+games.sort((left, right) => {
+  const categoryDifference =
+    (categoryOrder.get(left.category) ?? categories.length) -
+    (categoryOrder.get(right.category) ?? categories.length)
+  return categoryDifference || left.name.localeCompare(right.name)
+})
+
+export function findGame(gameId: string): GameEntry | undefined {
+  return games.find((game) => game.id === gameId)
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import type { PublicGame } from '../../../games/color-clash/types'
+import type { PublicGame } from '../../../games/yuno/types'
+import { drawCardFace } from '../../../games/yuno/cardArt'
 
 const colors = { red: 0xb71c1c, blue: 0x0d47a1, green: 0x1b5e20, yellow: 0xffe082 }
 
@@ -64,34 +65,27 @@ export function TableScene({ game, onFailure }: Props) {
     arrow.rotation.z = game.direction === 1 ? -Math.PI / 2 : Math.PI / 2
     scene.add(arrow)
 
-    const canvas = document.createElement('canvas')
-    canvas.width = 256
-    canvas.height = 384
-    const context = canvas.getContext('2d')
-    if (!context) {
+    let canvas: HTMLCanvasElement
+    try {
+      canvas = drawCardFace(game.topCard)
+    } catch (error) {
+      console.error('Table card artwork is unavailable.', error)
       renderer.dispose()
       renderer.domElement.remove()
       failure.current()
       return
     }
-    const top = game.topCard
-    const fill = top.color === null ? '#343c55' : `#${colors[top.color].toString(16).padStart(6, '0')}`
-    context.fillStyle = fill
-    context.fillRect(0, 0, 256, 384)
-    context.strokeStyle = '#ffffff'
-    context.lineWidth = 12
-    context.strokeRect(12, 12, 232, 360)
-    context.fillStyle = top.color === 'yellow' ? '#101321' : '#ffffff'
-    context.textAlign = 'center'
-    context.textBaseline = 'middle'
-    context.font = 'bold 52px sans-serif'
-    const label = top.kind === 'number' ? String(top.value) :
-      ({ skip: 'SKIP', reverse: 'REVERSE', draw2: '+2', wild: 'WILD', wild4: '+4' }[top.kind])
-    context.fillText(label, 128, 180, 210)
     const texture = new THREE.CanvasTexture(canvas)
     texture.colorSpace = THREE.SRGBColorSpace
-    const card = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 2.3), new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }))
-    card.rotation.x = -Math.PI / 2
+    const card = new THREE.Group()
+    const cardBody = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, .04, 2.25),
+      new THREE.MeshStandardMaterial({ color: 0xf3e7f2, roughness: .7 }),
+    )
+    const cardFace = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 2.3), new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide }))
+    cardFace.rotation.x = -Math.PI / 2
+    cardFace.position.y = .025
+    card.add(cardBody, cardFace)
     card.position.y = .23
     scene.add(card)
 
@@ -123,7 +117,7 @@ export function TableScene({ game, onFailure }: Props) {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let frame = 0
     const render = () => {
-      if (!reduceMotion) card.rotation.z += .004
+      if (!reduceMotion) card.rotation.y += .004
       renderer.render(scene, camera)
       if (!reduceMotion) frame = requestAnimationFrame(render)
     }

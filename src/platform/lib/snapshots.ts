@@ -1,15 +1,16 @@
-import { COLORS } from '../../games/color-clash/types'
-import type { Card, Color, Player, PublicGame } from '../../games/color-clash/types'
-import { decodeHand } from '../../games/color-clash/wire'
-import type { Member, PrivateHand } from '../types/room'
+import { COLORS } from '../../games/yuno/types'
+import type { Card, ChallengeReveal, Color, Player, PublicGame } from '../../games/yuno/types'
+import { decodeHand } from '../../games/yuno/wire'
+import type { Member, PrivateHand, RoomStanding } from '../types/room'
 import { parseMembers } from './hostRoom'
 import { validatePayloadSize } from './realtime'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const GAME_KEYS = [
-  'gameId', 'version', 'players', 'activeColor', 'direction', 'current', 'phase',
-  'callPlayerId', 'callDeadline', 'winnerId', 'turnDurationMs', 'turnDeadline',
-  'disconnectDeadline', 'counts', 'topCard', 'drawCount',
+  'gameId', 'version', 'round', 'dealer', 'players', 'eligiblePlayerIds', 'scores', 'dqPlayerIds',
+  'activeColor', 'direction', 'current', 'phase', 'lastCardPlayerId', 'roundWinnerId',
+  'roundPoints', 'winnerId', 'walkover', 'turnDurationMs', 'turnDeadline', 'disconnectDeadline',
+  'counts', 'topCard', 'drawCount', 'challengePlayerId', 'challengeDeadline', 'drawnCardPlayable',
 ]
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -71,20 +72,28 @@ export function parsePublicGame(value: unknown): PublicGame {
   if (!record(value) || !exact(value, GAME_KEYS) || !id(value.gameId) ||
       !count(value.version, Number.MAX_SAFE_INTEGER) || !color(value.activeColor) ||
       (value.direction !== 1 && value.direction !== -1) ||
-      (value.phase !== 'turn' && value.phase !== 'call' && value.phase !== 'finished') ||
-      !timestamp(value.callDeadline) || !timestamp(value.turnDeadline) || !timestamp(value.disconnectDeadline) ||
+      !['opening', 'turn', 'draw-choice', 'challenge', 'round-ended', 'finished'].includes(String(value.phase)) ||
+      !timestamp(value.challengeDeadline) || !timestamp(value.turnDeadline) || !timestamp(value.disconnectDeadline) ||
       (value.turnDurationMs !== null && value.turnDurationMs !== 30000 &&
         value.turnDurationMs !== 60000 && value.turnDurationMs !== 90000) ||
-      (value.callPlayerId !== null && !id(value.callPlayerId)) ||
+      (value.challengePlayerId !== null && !id(value.challengePlayerId)) ||
+      (value.lastCardPlayerId !== null && !id(value.lastCardPlayerId)) ||
+      (value.roundWinnerId !== null && !id(value.roundWinnerId)) ||
       (value.winnerId !== null && !id(value.winnerId)) ||
-      !count(value.drawCount, 108) || !record(value.counts)) throw new Error('Invalid public game.')
+      typeof value.drawnCardPlayable !== 'boolean' || typeof value.walkover !== 'boolean' ||
+      !count(value.round, 10_000) || !count(value.roundPoints, 1_000_000) ||
+      !Array.isArray(value.eligiblePlayerIds) || !Array.isArray(value.dqPlayerIds) ||
+      !record(value.scores) || !count(value.drawCount, 108) || !record(value.counts)) throw new Error('Invalid public game.')
   const players = parsePlayers(value.players)
   if (!count(value.current, players.length - 1) ||
-      (value.callPlayerId !== null && !players.some((player) => player.id === value.callPlayerId)) ||
+      (value.challengePlayerId !== null && !players.some((player) => player.id === value.challengePlayerId)) ||
+      (value.lastCardPlayerId !== null && !players.some((player) => player.id === value.lastCardPlayerId)) ||
+      (value.roundWinnerId !== null && !players.some((player) => player.id === value.roundWinnerId)) ||
       (value.winnerId !== null && !players.some((player) => player.id === value.winnerId)) ||
-      (value.phase === 'call' ? value.callPlayerId === null || value.callDeadline === null :
-        value.callPlayerId !== null || value.callDeadline !== null) ||
-      (value.phase === 'finished') !== (value.winnerId !== null) ||
+      (value.phase === 'challenge' ? value.challengePlayerId === null || value.challengeDeadline === null :
+        value.challengePlayerId !== null || value.challengeDeadline !== null) ||
+      (value.phase === 'round-ended' && value.roundWinnerId === null) ||
+      (value.phase !== 'round-ended' && value.phase !== 'finished' && value.roundWinnerId !== null) ||
       Object.keys(value.counts).length !== players.length) throw new Error('Invalid public game.')
   const counts: Record<string, number> = {}
   for (const player of players) {
@@ -92,13 +101,30 @@ export function parsePublicGame(value: unknown): PublicGame {
     if (!count(cards, 108)) throw new Error('Invalid public game.')
     counts[player.id] = cards
   }
+  const eligiblePlayerIds = value.eligiblePlayerIds
+  const dqPlayerIds = value.dqPlayerIds
+  if (!eligiblePlayerIds.every((entry): entry is string => typeof entry === 'string' && id(entry)) ||
+      !dqPlayerIds.every((entry): entry is string => typeof entry === 'string' && id(entry)) ||
+      eligiblePlayerIds.some((entry) => !players.some((player) => player.id === entry)) ||
+      dqPlayerIds.some((entry) => !players.some((player) => player.id === entry)) ||
+      !count(value.dealer, players.length - 1)) throw new Error('Invalid public game.')
+  const scores: Record<string, number> = {}
+  for (const player of players) {
+    const points = value.scores[player.id]
+    if (!count(points, 1_000_000)) throw new Error('Invalid public score.')
+    scores[player.id] = points
+  }
+  const phase = value.phase as PublicGame['phase']
   return {
-    gameId: value.gameId, version: value.version, players, activeColor: value.activeColor,
-    direction: value.direction, current: value.current, phase: value.phase,
-    callPlayerId: value.callPlayerId, callDeadline: value.callDeadline, winnerId: value.winnerId,
+    gameId: value.gameId, version: value.version, round: value.round, dealer: value.dealer,
+    players, eligiblePlayerIds, dqPlayerIds, scores, activeColor: value.activeColor,
+    direction: value.direction, current: value.current, phase,
+    lastCardPlayerId: value.lastCardPlayerId, roundWinnerId: value.roundWinnerId,
+    roundPoints: value.roundPoints, winnerId: value.winnerId, walkover: value.walkover,
     turnDurationMs: value.turnDurationMs, turnDeadline: value.turnDeadline,
     disconnectDeadline: value.disconnectDeadline, counts, topCard: parseCard(value.topCard),
-    drawCount: value.drawCount,
+    drawCount: value.drawCount, challengePlayerId: value.challengePlayerId,
+    challengeDeadline: value.challengeDeadline, drawnCardPlayable: value.drawnCardPlayable,
   }
 }
 
@@ -110,10 +136,36 @@ export function parseLobbySnapshot(value: unknown, roomId: string): LobbySnapsho
       value.v !== 1 || value.roomId !== roomId || value.event !== 'room:lobby_state' ||
       !count(value.revision, Number.MAX_SAFE_INTEGER) || (value.gameId !== null && !id(value.gameId)) ||
       !Array.isArray(value.members) || value.members.some((member: unknown) =>
-        !record(member) || !exact(member, ['id', 'name', 'color', 'role', 'requestedRole', 'connected']))) {
+        !record(member) || !(exact(member, ['id', 'name', 'color', 'role', 'requestedRole', 'connected']) ||
+          exact(member, ['id', 'name', 'color', 'role', 'requestedRole', 'connected', 'displayOnly'])))) {
     throw new Error('Invalid lobby update.')
   }
+
   return { revision: value.revision, gameId: value.gameId, members: parseMembers(value.members) }
+}
+
+export type StandingsSnapshot = { revision: number; standings: RoomStanding[] }
+
+export function parseStandingsSnapshot(value: unknown, roomId: string): StandingsSnapshot {
+  validatePayloadSize(value)
+  if (!record(value) || !exact(value, ['v', 'roomId', 'event', 'revision', 'standings']) ||
+      value.v !== 1 || value.roomId !== roomId || value.event !== 'room:standings' ||
+      !count(value.revision, Number.MAX_SAFE_INTEGER) || !Array.isArray(value.standings)) {
+    throw new Error('Invalid room standings.')
+  }
+  const seen = new Set<string>()
+  const standings = value.standings.map((entry: unknown): RoomStanding => {
+    if (!record(entry) || !exact(entry, ['id', 'name', 'color', 'wins']) || !id(entry.id) ||
+        seen.has(entry.id) || typeof entry.name !== 'string' || entry.name.trim() !== entry.name ||
+        [...entry.name].length < 1 || [...entry.name].length > 24 ||
+        typeof entry.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(entry.color) ||
+        !count(entry.wins, Number.MAX_SAFE_INTEGER)) {
+      throw new Error('Invalid room standings.')
+    }
+    seen.add(entry.id)
+    return { id: entry.id, name: entry.name, color: entry.color, wins: entry.wins }
+  })
+  return { revision: value.revision, standings }
 }
 
 export function parseGameSnapshot(value: unknown, roomId: string): PublicGame {
@@ -127,11 +179,43 @@ export function parseGameSnapshot(value: unknown, roomId: string): PublicGame {
 
 export function parsePrivateHand(value: unknown, roomId: string, playerId: string): PrivateHand {
   validatePayloadSize(value)
-  if (!record(value) || !exact(value, ['v', 'roomId', 'event', 'gameId', 'playerId', 'version', 'cards']) ||
+  if (!record(value) || !exact(value, ['v', 'roomId', 'event', 'gameId', 'playerId', 'version',
+      'cards', 'drawnCardId', 'challengeReveal']) ||
       value.v !== 1 || value.roomId !== roomId || value.event !== 'game:private_hand' ||
       value.playerId !== playerId || !id(value.gameId) || !count(value.version, Number.MAX_SAFE_INTEGER)) {
     throw new Error('Invalid private hand.')
   }
   const hand = decodeHand(value.cards)
-  return { gameId: value.gameId, version: value.version, ...hand }
+  if (value.drawnCardId !== null && (typeof value.drawnCardId !== 'string' || !id(value.drawnCardId) ||
+      !hand.cards.some((card) => card.id === value.drawnCardId))) throw new Error('Invalid drawn card.')
+  let challengeReveal: ChallengeReveal | null = null
+  if (value.challengeReveal !== null) {
+    const reveal = value.challengeReveal
+    if (!record(reveal) || !exact(reveal, ['challengedPlayerId', 'cards', 'legal', 'outcome']) ||
+        typeof reveal.challengedPlayerId !== 'string' || !id(reveal.challengedPlayerId) ||
+        typeof reveal.legal !== 'boolean' || (reveal.outcome !== 'guilty' && reveal.outcome !== 'not-guilty')) {
+      throw new Error('Invalid private challenge reveal.')
+    }
+    const decoded = decodeHand(Array.isArray(reveal.cards) ? reveal.cards.map((card) =>
+      card && typeof card === 'object' && !Array.isArray(card) ? encodeRevealCard(card) : card) : reveal.cards)
+    challengeReveal = {
+      challengedPlayerId: reveal.challengedPlayerId, legal: reveal.legal, outcome: reveal.outcome,
+      cards: decoded.cards,
+    }
+  }
+  return {
+    gameId: value.gameId, version: value.version, ...hand,
+    drawnCardId: value.drawnCardId as string | null, challengeReveal,
+  }
+}
+
+function encodeRevealCard(value: Record<string, unknown>): unknown {
+  if (typeof value.id !== 'string') return value
+  if (value.kind === 'wild' || value.kind === 'wild4') return [value.id, value.kind === 'wild' ? 'w' : 'f', false]
+  const color = { red: 'r', blue: 'b', green: 'g', yellow: 'y' }[String(value.color) as Color]
+  const face = value.kind === 'number' ? String(value.value)
+    : value.kind === 'skip' ? 's'
+      : value.kind === 'reverse' ? 'r'
+        : value.kind === 'draw2' ? 'd' : ''
+  return [value.id, `${color ?? ''}${face}`, false]
 }

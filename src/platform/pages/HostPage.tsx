@@ -1,18 +1,26 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowLeft, Play, Plus, X } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, Play, Plus, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import type { PublicGame } from '../../games/color-clash/types'
+import { GAME_NAME, type PublicGame } from '../../games/yuno/types'
+import { findGame } from '../../games/registry'
+import type { GameSettings as GameSettingsValue } from '../../games/registry'
+import { GameSettings } from '../components/lobby/GameSettings'
+import { avatarColors, PlayerDetails } from '../components/lobby/PlayerDetails'
 import { GamePicker } from '../components/lobby/GamePicker'
 import { HumanCheck } from '../components/lobby/HumanCheck'
+import { PlayerList } from '../components/lobby/PlayerList'
+import { RoomStandings } from '../components/lobby/RoomStandings'
 import { useIdentity } from '../components/lobby/useIdentity'
-import { closeRoom, createHostRoom } from '../lib/hostRoom'
+import { closeRoom, createHostRoom, createPlayingHostRoom, setHostSeat } from '../lib/hostRoom'
 import { HostSession } from '../lib/hostSession'
 import type { HostStatus } from '../lib/hostSession'
-import { formatCode } from '../lib/roomCode'
 import type { RoomInfo } from '../types/room'
+import { defaultGameSettings } from '../lib/gameSettings'
+import PhoneView from '../../games/yuno/PhoneView'
+import { YunoGuide } from '../../games/yuno/YunoGuide'
 
-const HostView = lazy(() => import('../../games/color-clash/HostView'))
+const HostView = lazy(() => import('../../games/yuno/HostView'))
 
 class TableBoundary extends Component<{ children: ReactNode; game: PublicGame; onEnd: () => void }, { failed: boolean }> {
   state = { failed: false }
@@ -44,8 +52,21 @@ export function HostPage() {
   const [status, setStatus] = useState<HostStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [selected, setSelected] = useState(false)
-  const [seconds, setSeconds] = useState<'off' | '30' | '60' | '90'>('off')
+  const [hostPlays, setHostPlays] = useState(false)
+  const [hostName, setHostName] = useState('')
+  const [hostColor, setHostColor] = useState(avatarColors[0]!.value)
+  const [revealHand, setRevealHand] = useState(false)
+  const [selectedGameId, setSelectedGameId] = useState<string | null>(null)
+  const [gameSettings, setGameSettings] = useState<GameSettingsValue>({})
+  const selectedGame = selectedGameId ? findGame(selectedGameId) : undefined
+  const connectedPlayers = status?.members.filter((member) => member.role === 'player' && member.connected).length ?? 0
+  const startReason = !selectedGame
+    ? 'Select a playable game to continue.'
+    : !status?.connected
+      ? 'Wait for the room connection.'
+      : connectedPlayers < 2
+        ? 'At least two connected players are needed.'
+        : 'Ready to start.'
 
   useEffect(() => {
     mounted.current = true
@@ -57,6 +78,18 @@ export function HostPage() {
     }
   }, [])
 
+  useEffect(() => {
+    const hide = () => setRevealHand(false)
+    document.addEventListener('visibilitychange', hide)
+    window.addEventListener('blur', hide)
+    return () => {
+      document.removeEventListener('visibilitychange', hide)
+      window.removeEventListener('blur', hide)
+    }
+  }, [])
+
+  useEffect(() => setRevealHand(false), [status?.game?.gameId])
+
   const create = async () => {
     if (busy || creating.current) return
     creating.current = true
@@ -65,7 +98,7 @@ export function HostPage() {
     let active: HostSession | null = null
     try {
       await identity.establish()
-      const created = await createHostRoom()
+      const created = hostPlays ? await createPlayingHostRoom(hostName, hostColor) : await createHostRoom()
       if (!mounted.current) {
         await closeRoom(created.id)
         return
@@ -100,7 +133,8 @@ export function HostPage() {
       await current.disconnect(true)
       setRoom(null)
       setStatus(null)
-      setSelected(false)
+      setSelectedGameId(null)
+      setGameSettings({})
     } catch (reason) {
       setRoom(null)
       setStatus(null)
@@ -112,57 +146,141 @@ export function HostPage() {
 
   return <main className="page host-page">
     <header className="masthead">
-      <a className="brand" href="/">YayPlay</a>
-      <span className="soft-label">HOST ON TV</span>
+      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay</a>
+      <span className="soft-label">BIG SCREEN HOST</span>
     </header>
+    <YunoGuide />
     {error && <div className="notice" role="alert">{error}</div>}
     {!room ? <section className="room-setup">
       <span className="eyebrow">LET'S PLAY TOGETHER</span>
       <h1>Host game night.</h1>
-      <p>Create a room, then share its code or QR with your friends.</p>
+      <p>Host from a phone, tablet, laptop or TV, then share the room code or QR.</p>
+      <fieldset className="host-role-fieldset">
+        <legend>How will you host?</legend>
+        <div className="role-options">
+          <label className="role-choice">
+            <input type="radio" name="host-role" checked={!hostPlays} onChange={() => setHostPlays(false)} />
+            <span>Host only</span>
+          </label>
+          <label className="role-choice">
+            <input type="radio" name="host-role" checked={hostPlays} onChange={() => setHostPlays(true)} />
+            <span>Host &amp; play</span>
+          </label>
+        </div>
+      </fieldset>
+      {hostPlays && <div className="host-player-details">
+        <PlayerDetails name={hostName} color={hostColor} onNameChange={setHostName}
+          onColorChange={setHostColor} nameLabel="Host nickname" />
+        <p className="field-help">Use this only on a private screen. Your hand is hidden until you reveal it.</p>
+      </div>}
       {identity.state.phase === 'loading' && <p role="status">Preparing your room…</p>}
       {identity.state.phase === 'error' && <p role="alert">{identity.state.message}</p>}
       {identity.state.phase === 'verify' && <HumanCheck siteKey={identity.state.siteKey} resetKey={identity.resetKey} onChange={identity.setToken} />}
       <button type="button" className="button button-primary" disabled={busy || identity.state.phase === 'loading' ||
-        identity.state.phase === 'error' || (identity.state.phase === 'verify' && !identity.token)} onClick={() => void create()}>
+        identity.state.phase === 'error' || (hostPlays && !hostName.trim()) ||
+        (identity.state.phase === 'verify' && !identity.token)} onClick={() => void create()}>
         <Plus aria-hidden="true" />{busy ? 'Creating room…' : 'Create room'}
       </button>
     </section> : <>
       <section className="room-banner">
-        <div><span className="eyebrow">JOIN AT {window.location.host}</span><h1 className="room-code">{formatCode(room.code)}</h1>
+        <div><span className="eyebrow">JOIN AT {window.location.host}</span><h1 className="room-code">{room.code}</h1>
           <p>Scan the QR code or enter this code on your phone.</p>
-          <p role="status">{status?.connected ? 'Room connected' : 'Reconnecting room…'}</p>
+          <p className={`connection-pill ${status?.connected ? 'connection-online' : 'connection-pending'}`} role="status">
+            <span aria-hidden="true" />{status?.connected ? 'Room connected' : 'Reconnecting room…'}
+          </p>
         </div>
         <div className="qr"><QRCodeSVG value={`${window.location.origin}/join/${room.code}`} size={150} title="Join this room" /></div>
       </section>
-      {status?.game ? <TableBoundary game={status.game} onEnd={() => session.current?.lobby()}>
-        <Suspense fallback={<p role="status">Loading the game table…</p>}>
-          <HostView game={status.game} onEnd={() => session.current?.lobby()} onBackToLobby={() => session.current?.lobby()} />
-        </Suspense>
-      </TableBoundary> : <>
+      {status?.game ? <>
+        {status.game.phase === 'finished' && status.resultStatus !== 'saved' ? <section className="notice result-pending" role="status">
+          <span className="eyebrow">FINISHED</span>
+          <h2>{status.resultStatus === 'failed' ? 'The result could not be saved.' : 'Saving the room result…'}</h2>
+          <p>{status.resultError ?? 'Keep this host page open while YayPlay confirms the result. The winner is not final yet.'}</p>
+          {status.resultStatus === 'failed' && <button type="button" className="button button-secondary"
+            onClick={() => session.current?.requestSync()}>Retry save</button>}
+        </section> : <>
+          <TableBoundary game={status.game} onEnd={() => session.current?.lobby()}>
+            <Suspense fallback={<p role="status">Loading the game table…</p>}>
+              <HostView game={status.game} onEnd={() => session.current?.lobby()}
+                onBackToLobby={() => session.current?.lobby()} onNextRound={() => session.current?.nextRound()} />
+            </Suspense>
+          </TableBoundary>
+          {status.game.phase === 'finished' && <RoomStandings standings={status.standings} />}
+        </>}
+        {status.localPlayerId && <section className="host-private-controls">
+          <div className="host-private-heading">
+            <div><span className="eyebrow">PRIVATE HOST CONTROLS</span><h2>Your hand</h2></div>
+            <button type="button" className="button button-secondary" onClick={() => setRevealHand((value) => !value)}>
+              {revealHand ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+              {revealHand ? 'Hide hand' : 'Reveal hand'}
+            </button>
+          </div>
+          <p>Keep this device private. Switching away hides your hand again.</p>
+          {revealHand && <PhoneView game={status.game} hand={status.localHand} playerId={status.localPlayerId}
+            connected={status.connected} pending={status.localPending} onAction={(action) => session.current?.dispatchLocal(action)} />}
+        </section>}
+      </> : <>
         <section className="room-members">
-          <h2>Players and spectators</h2>
-          {status?.members.length ? <ul>{status.members.map((member, index) => <li key={member.id}>
-            <span className="avatar" style={{ backgroundColor: member.color }} aria-hidden="true" />
-            <strong>{member.name}</strong> · {member.role === 'player' ? `Player ${index + 1}` : 'Spectator'}
-            {member.role === 'spectator' && member.requestedRole === 'player' ? ' · Waiting for a seat' : ''}
-            {' · '}{member.connected ? 'Connected' : 'Disconnected'}
-          </li>)}</ul> : <p>Waiting for friends to join…</p>}
+          <div className="section-heading">
+            <div><span className="eyebrow">THE ROOM</span><h2>Players and spectators</h2></div>
+            <span className="soft-label">{status?.members.length ?? 0} joined</span>
+          </div>
+          <PlayerList members={status?.members ?? []} />
+          <div className="host-seat-controls">
+            {room.hostUserId && status?.members.some((member) => member.id === room.hostUserId) ? <>
+              <button type="button" className="button button-secondary" disabled={busy}
+                onClick={() => {
+                  void (async () => {
+                    setBusy(true)
+                    try {
+                      await setHostSeat(room.id, false, hostName, hostColor)
+                      session.current?.requestSync()
+                    } catch (reason) { setError(errorText(reason)) }
+                    finally { setBusy(false) }
+                  })()
+                }}>
+                <UserRoundMinus aria-hidden="true" />Leave player seat
+              </button>
+            </> : <>
+              <PlayerDetails name={hostName} color={hostColor} onNameChange={setHostName}
+                onColorChange={setHostColor} nameLabel="Host nickname" />
+              <button type="button" className="button button-secondary" disabled={busy || !hostName.trim()}
+                onClick={() => {
+                  void (async () => {
+                    setBusy(true)
+                    try {
+                      await setHostSeat(room.id, true, hostName, hostColor)
+                      session.current?.requestSync()
+                    } catch (reason) { setError(errorText(reason)) }
+                    finally { setBusy(false) }
+                  })()
+                }}>
+                <UserRoundPlus aria-hidden="true" />Join as player
+              </button>
+            </>}
+          </div>
         </section>
-        <GamePicker onSelect={() => setSelected(true)} selected={selected} />
+        <RoomStandings standings={status?.standings ?? []} />
         <section className="start-game">
-          <label htmlFor="turn-time">Turn timer</label>
-          <select id="turn-time" value={seconds} onChange={(event) => {
-            const value = event.target.value
-            if (value === 'off' || value === '30' || value === '60' || value === '90') setSeconds(value)
-          }}><option value="off">Off</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select>
-          <button type="button" className="button button-primary" disabled={!selected || !status?.connected ||
-            status.members.filter((member) => member.role === 'player' && member.connected).length < 2}
-          onClick={() => session.current?.start(seconds === 'off' ? null : seconds === '30' ? 30 : seconds === '60' ? 60 : 90)}>
-            <Play aria-hidden="true" />Start Color Clash
+          <span className="eyebrow">GAME SETUP</span>
+          <h2>{selectedGame ? selectedGame.name : 'Choose a game'}</h2>
+          <p className="start-summary">{connectedPlayers} connected {connectedPlayers === 1 ? 'player' : 'players'}</p>
+          {selectedGame && <GameSettings game={selectedGame} value={gameSettings} onChange={setGameSettings} />}
+          <button type="button" className="button button-primary" disabled={!selectedGame || !status?.connected ||
+            connectedPlayers < 2 || status.starting}
+            onClick={() => {
+              if (selectedGame) session.current?.start(selectedGame.id, gameSettings)
+            }}>
+            <Play aria-hidden="true" />{status?.starting ? 'Starting…' : `Start ${selectedGame?.name ?? GAME_NAME}`}
           </button>
-          <p>At least two connected players are needed.</p>
+          <p role="status">{startReason}</p>
         </section>
+        <GamePicker selectedId={selectedGameId ?? undefined} onSelect={(id) => {
+          const game = findGame(id)
+          if (!game) return
+          setSelectedGameId(id)
+          setGameSettings(defaultGameSettings(game.settings))
+        }} />
       </>}
       <button type="button" className="button button-secondary end-room" disabled={busy} onClick={() => void endRoom()}><X aria-hidden="true" />End room</button>
     </>}

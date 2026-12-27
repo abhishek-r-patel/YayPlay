@@ -1,6 +1,6 @@
-import { COLORS } from '../../games/color-clash/types'
-import type { Color, GameAction } from '../../games/color-clash/types'
-import type { ActionResult } from '../../games/color-clash/authority'
+import { COLORS } from '../../games/yuno/types'
+import type { Color, GameAction } from '../../games/yuno/types'
+import type { ActionResult } from '../../games/yuno/authority'
 import { validatePayloadSize } from './realtime'
 
 export type InboundAction = {
@@ -34,14 +34,29 @@ export function parseActionEnvelope(value: unknown, roomId: string): InboundActi
       !isRecord(value.action)) throw new Error('Invalid game action.')
   const action = value.action
   let parsed: GameAction
-  if ((action.type === 'DRAW_CARD' || action.type === 'CALL_LAST_CARD') && keysOnly(action, ['type'])) {
-    parsed = { type: action.type === 'DRAW_CARD' ? 'draw' : 'call' }
+  if ((action.type === 'DRAW_CARD' || action.type === 'CALL_LAST_CARD' || action.type === 'CATCH_LAST_CARD' ||
+      action.type === 'KEEP_DRAWN' || action.type === 'ACCEPT_DRAW_FOUR' ||
+      action.type === 'CHALLENGE_DRAW_FOUR' || action.type === 'DISMISS_CHALLENGE' ||
+      action.type === 'LEAVE_MATCH') &&
+      keysOnly(action, ['type'])) {
+    const type = {
+      DRAW_CARD: 'draw', CALL_LAST_CARD: 'call', CATCH_LAST_CARD: 'catch', KEEP_DRAWN: 'keep-drawn',
+      ACCEPT_DRAW_FOUR: 'accept-draw-four', CHALLENGE_DRAW_FOUR: 'challenge-draw-four',
+      DISMISS_CHALLENGE: 'dismiss-challenge', LEAVE_MATCH: 'leave-match',
+    } as const
+    parsed = { type: type[action.type] }
   } else if (action.type === 'PLAY_CARD' && keysOnly(action, ['type', 'cardId', 'color']) &&
       typeof action.cardId === 'string' && UUID.test(action.cardId) &&
       (action.color === undefined || isColor(action.color))) {
     parsed = action.color === undefined
       ? { type: 'play', cardId: action.cardId }
       : { type: 'play', cardId: action.cardId, color: action.color }
+  } else if ((action.type === 'CHOOSE_COLOR' || action.type === 'PLAY_DRAWN') &&
+      keysOnly(action, ['type', 'color']) &&
+      (action.type === 'CHOOSE_COLOR' ? isColor(action.color) : action.color === undefined || isColor(action.color))) {
+    parsed = action.type === 'CHOOSE_COLOR'
+      ? { type: 'choose-color', color: action.color as Color }
+      : { type: 'play-drawn', ...(action.color === undefined ? {} : { color: action.color as Color }) }
   } else {
     throw new Error('Invalid game action.')
   }
@@ -57,7 +72,17 @@ export function isSyncRequest(value: unknown, roomId: string): boolean {
 export function actionPayload(roomId: string, gameId: string, actionId: string, expectedVersion: number, action: GameAction) {
   const wireAction = action.type === 'play'
     ? { type: 'PLAY_CARD', cardId: action.cardId, ...(action.color === undefined ? {} : { color: action.color }) }
-    : { type: action.type === 'draw' ? 'DRAW_CARD' : 'CALL_LAST_CARD' }
+    : action.type === 'choose-color'
+      ? { type: 'CHOOSE_COLOR', color: action.color }
+      : action.type === 'play-drawn'
+        ? { type: 'PLAY_DRAWN', ...(action.color === undefined ? {} : { color: action.color }) }
+        : {
+            type: {
+              draw: 'DRAW_CARD', call: 'CALL_LAST_CARD', catch: 'CATCH_LAST_CARD', 'keep-drawn': 'KEEP_DRAWN',
+              'accept-draw-four': 'ACCEPT_DRAW_FOUR', 'challenge-draw-four': 'CHALLENGE_DRAW_FOUR',
+              'dismiss-challenge': 'DISMISS_CHALLENGE', 'leave-match': 'LEAVE_MATCH',
+            }[action.type],
+          }
   const payload = { v: 1, roomId, event: 'game:action', gameId, actionId, expectedVersion, action: wireAction }
   parseActionEnvelope(payload, roomId)
   return payload

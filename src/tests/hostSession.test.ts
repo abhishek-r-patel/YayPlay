@@ -14,8 +14,12 @@ const fake = vi.hoisted(() => {
   return {
     FakeChannel, channels: new Map<string, FakeChannel>(),
     sent: [] as Array<{ topic: string; event: string; payload: unknown }>,
-    members: [] as Array<{ id: string; name: string; color: string; role: 'player'; requestedRole: 'player'; connected: boolean }>,
+    members: [] as Array<{
+      id: string; name: string; color: string; role: 'player' | 'spectator';
+      requestedRole: 'player' | 'spectator'; connected: boolean; displayOnly?: boolean
+    }>,
     gameId: '',
+    gameStarts: 0,
   }
 })
 
@@ -26,7 +30,17 @@ vi.mock('../platform/lib/hostRoom', () => ({
     const member = fake.members.find((entry) => entry.id === id)
     if (member) member.connected = connected
   },
-  startRoomGame: async () => fake.gameId,
+  startRoomGame: async () => {
+    fake.gameStarts += 1
+    return {
+      gameId: fake.gameId,
+      roster: fake.members.filter((member) => member.role === 'player').map((member) => ({
+        userId: member.id, participantId: crypto.randomUUID(),
+      })),
+    }
+  },
+  fetchRoomStandings: async () => [],
+  settleMatch: async () => {},
   returnToLobby: async () => {},
   closeRoom: async () => {},
 }))
@@ -59,6 +73,7 @@ afterEach(() => {
   fake.channels.clear()
   fake.sent.length = 0
   fake.members.length = 0
+  fake.gameStarts = 0
 })
 
 describe('authoritative host session', () => {
@@ -93,7 +108,7 @@ describe('authoritative host session', () => {
     const host = new HostSession(room, { onUpdate: () => {}, onError: (error) => errors.push(error) })
     try {
       await host.connect()
-      host.start(null)
+      host.start('yuno', { turnSeconds: 'off' })
       await vi.waitFor(() => expect(fake.sent.some((item) => item.event === 'game:public_state')).toBe(true))
       const publicMessage = fake.sent.find((item) => item.event === 'game:public_state')?.payload
       expect(publicMessage).toBeDefined()
@@ -125,6 +140,82 @@ describe('authoritative host session', () => {
       const last = fake.sent.filter((item) => item.event === 'game:public_state').at(-1)?.payload
       expect(last).toMatchObject({ state: { version: publicMessage.state.version + 1 } })
       expect(errors).toEqual([])
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
+  it('keeps a playing host hand local and routes it through the same authority', async () => {
+    vi.stubGlobal('window', globalThis)
+    const hostUserId = crypto.randomUUID()
+    const other = crypto.randomUUID()
+    const room = { id: crypto.randomUUID(), code: 'ABC234', contractVersion: 2 as const, hostUserId, hostPlayerId: hostUserId }
+    fake.gameId = crypto.randomUUID()
+    fake.members.push(
+      { id: hostUserId, name: 'Host', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
+      { id: other, name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+    )
+    const statuses: Array<{ localPlayerId: string | null; handSize: number }> = []
+    const host = new HostSession(room, {
+      onUpdate: (status) => statuses.push({ localPlayerId: status.localPlayerId, handSize: status.localHand?.cards.length ?? 0 }),
+      onError: () => {},
+    })
+
+    try {
+      await host.connect()
+      host.start('yuno', { turnSeconds: 'off' })
+      await vi.waitFor(() => expect(statuses.some((status) => status.handSize >= 7)).toBe(true))
+      const hands = fake.sent.filter((item) => item.event === 'game:private_hand')
+      expect(hands).toHaveLength(1)
+      expect(hands[0]!.topic).toContain(`:out:${other}:`)
+      expect(fake.channels.has(`room:${room.code}:${room.id}:in:${hostUserId}`)).toBe(false)
+      expect(statuses.at(-1)?.localPlayerId).toBe(hostUserId)
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
+  it('ignores a duplicate Start while the first start is pending', async () => {
+    vi.stubGlobal('window', globalThis)
+    fake.gameId = crypto.randomUUID()
+    fake.members.push(
+      { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+    )
+    const host = new HostSession({ id: crypto.randomUUID(), code: 'ABC234' }, {
+      onUpdate: () => {},
+      onError: () => {},
+    })
+    try {
+      await host.connect()
+      host.start('yuno', { turnSeconds: 'off' })
+      host.start('yuno', { turnSeconds: 'off' })
+      await vi.waitFor(() => expect(fake.gameStarts).toBe(1))
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
+  it('uses a separate display channel and never opens a display action or hand topic', async () => {
+    vi.stubGlobal('window', globalThis)
+    const displayId = crypto.randomUUID()
+    const room = { id: crypto.randomUUID(), code: 'ABC234', contractVersion: 2 as const }
+    fake.gameId = crypto.randomUUID()
+    fake.members.push(
+      { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+      { id: displayId, name: 'Shared display', color: '#00A492', role: 'spectator', requestedRole: 'spectator', connected: true, displayOnly: true },
+    )
+    const host = new HostSession(room, { onUpdate: () => {}, onError: () => {} })
+    try {
+      await host.connect()
+      const display = fake.channels.get(`room:${room.code}:${room.id}:display:${displayId}`)
+      expect(display).toBeDefined()
+      expect(display?.handlers.has('broadcast:game:action')).toBe(false)
+      expect(fake.channels.has(`room:${room.code}:${room.id}:in:${displayId}`)).toBe(false)
+      host.start('yuno', { turnSeconds: 'off' })
+      await vi.waitFor(() => expect(fake.sent.filter((item) => item.event === 'game:private_hand')).toHaveLength(2))
+      expect(fake.sent.some((item) => item.topic.includes(`:out:${displayId}:`))).toBe(false)
     } finally {
       await host.disconnect(false)
     }

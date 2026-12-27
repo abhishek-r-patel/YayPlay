@@ -1,15 +1,34 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
-import { GameAuthority } from '../../games/color-clash/authority'
-import { playableCardIds, publicGame, startGame } from '../../games/color-clash/logic'
-import type { PublicGame } from '../../games/color-clash/types'
-import { encodeHand } from '../../games/color-clash/wire'
-import type { Member, RoomInfo } from '../types/room'
-import { closeRoom, fetchMembers, heartbeat, returnToLobby, setPresence, startRoomGame } from './hostRoom'
+import { GameAuthority } from '../../games/yuno/authority'
+import {
+  challengeRevealFor, finalPlacements, playableCardIds, publicGame, startGame, startNextRound,
+} from '../../games/yuno/logic'
+import type { GameAction, PublicGame } from '../../games/yuno/types'
+import { findGame } from '../../games/registry'
+import type { GameSettings } from '../../games/registry'
+import { encodeHand } from '../../games/yuno/wire'
+import type { Member, PrivateHand, RoomInfo, RoomStanding } from '../types/room'
+import {
+  closeRoom, disqualifyPlayer, fetchMembers, fetchRoomStandings, heartbeat,
+  returnToLobby, setPresence, settleMatch, startRoomGame,
+} from './hostRoom'
 import { isSyncRequest, parseActionEnvelope } from './protocol'
-import { broadcast, channel, ingressTopic, privateTopic, roomTopic, subscribe } from './realtime'
+import { broadcast, channel, displayTopic, ingressTopic, privateTopic, roomTopic, subscribe } from './realtime'
 import { getSupabase } from './supabase'
+import { validateGameSettings } from './gameSettings'
 
-export type HostStatus = { members: Member[]; game: PublicGame | null; connected: boolean }
+export type HostStatus = {
+  members: Member[]
+  game: PublicGame | null
+  connected: boolean
+  localPlayerId: string | null
+  localHand: PrivateHand | null
+  localPending: boolean
+  standings: RoomStanding[]
+  starting: boolean
+  resultStatus: 'idle' | 'saving' | 'saved' | 'failed'
+  resultError: string | null
+}
 type Listeners = { onUpdate: (status: HostStatus) => void; onError: (message: string) => void }
 
 function message(error: unknown): string {
@@ -33,6 +52,14 @@ export class HostSession {
   private timers: number[] = []
   private closed = false
   private started = false
+  private localPending = false
+  private starting = false
+  private resultStatus: HostStatus['resultStatus'] = 'idle'
+  private resultError: string | null = null
+  private standings: RoomStanding[] = []
+  private participantByUserId = new Map<string, string>()
+  private readonly settledMatches = new Set<string>()
+  private readonly settlingMatches = new Set<string>()
 
   constructor(private readonly room: RoomInfo, private readonly listeners: Listeners) {
     this.publicChannel = channel(roomTopic(room))
@@ -40,10 +67,32 @@ export class HostSession {
   }
 
   private update(): void {
+    const state = this.authority?.snapshot() ?? null
+    const localPlayerId = this.room.hostUserId &&
+      this.members.some((member) => member.id === this.room.hostUserId && member.role === 'player')
+      ? this.room.hostUserId
+      : null
+    const localHand: PrivateHand | null = state && localPlayerId
+      ? {
+          gameId: state.gameId,
+          version: state.version,
+          cards: state.hands[localPlayerId] ?? [],
+          playableCardIds: state.hands[localPlayerId] ? playableCardIds(state, localPlayerId) : [],
+          drawnCardId: state.drawnChoice?.playerId === localPlayerId ? state.drawnChoice.card.id : null,
+          challengeReveal: challengeRevealFor(state, localPlayerId),
+        }
+      : null
     this.listeners.onUpdate({
       members: this.members,
-      game: this.authority ? publicGame(this.authority.snapshot()) : null,
+      game: state ? publicGame(state) : null,
       connected: this.started && this.down.size === 0,
+      localPlayerId,
+      localHand,
+      localPending: this.localPending,
+      standings: this.standings,
+      starting: this.starting,
+      resultStatus: this.resultStatus,
+      resultError: this.resultError,
     })
   }
 
@@ -95,6 +144,7 @@ export class HostSession {
     await this.refreshMembers()
     if (this.closed) throw new Error('The room was closed.')
     this.started = true
+    this.standings = await fetchRoomStandings(this.room.id)
     this.update()
     await this.publish()
     if (this.closed) throw new Error('The room was closed.')
@@ -150,7 +200,8 @@ export class HostSession {
   private async refreshMembers(): Promise<boolean> {
     const members = await fetchMembers(this.room.id)
     if (this.closed) throw new Error('The room was closed.')
-    const ids = new Set(members.map((member) => member.id))
+    const activeMembers = members.filter((member) => !member.disqualified)
+    const ids = new Set(activeMembers.map((member) => member.id))
     for (const [id, input] of this.inbound) {
       if (ids.has(id)) continue
       this.inbound.delete(id)
@@ -161,13 +212,32 @@ export class HostSession {
         await this.remove(output, `out:${id}`)
       }
     }
-    const changed = JSON.stringify(this.members) !== JSON.stringify(members)
-    this.members = members
+    const changed = JSON.stringify(this.members) !== JSON.stringify(activeMembers)
+    this.members = activeMembers
     if (changed) this.revision++
+    for (const member of activeMembers) {
+      if (!this.authority) continue
+      const candidates = [...(member.recoveryLineage ?? []), member.recoveredFrom].filter(
+        (id): id is string => typeof id === 'string',
+      )
+      const previous = candidates.find((id) =>
+        this.authority!.snapshot().players.some((player) => player.id === id))
+      if (!previous) continue
+      const participantId = this.participantByUserId.get(previous)
+      if (participantId) {
+        this.participantByUserId.delete(previous)
+        this.participantByUserId.set(member.id, participantId)
+      }
+      this.authority.rebindPlayer(previous, member.id)
+    }
     for (const member of members) {
+      if (member.disqualified) continue
       if (this.closed) throw new Error('The room was closed.')
+      if (member.id === this.room.hostUserId) continue
       if (this.inbound.has(member.id)) continue
-      const input = channel(ingressTopic(this.room, member.id))
+      const input = channel(member.displayOnly
+        ? displayTopic(this.room, member.id)
+        : ingressTopic(this.room, member.id))
       this.inbound.set(member.id, input)
       input.on('presence', { event: 'sync' }, () => {
         const present = Object.keys(input.presenceState()).length > 0
@@ -182,54 +252,60 @@ export class HostSession {
           await this.publish()
         })
       })
-      input.on('broadcast', { event: 'room:sync_request' }, ({ payload }) => {
-        try {
-          if (!isSyncRequest(payload, this.room.id) || !this.allowSync(member.id)) return
-        } catch (error) {
-          if (!(error instanceof Error)) throw error
-          this.listeners.onError('An invalid room request was rejected.')
-          return
-        }
-        this.schedule(async () => {
-          await this.refreshMembers()
-          await this.publish()
+      if (!member.displayOnly) {
+        input.on('broadcast', { event: 'room:sync_request' }, ({ payload }) => {
+          try {
+            if (!isSyncRequest(payload, this.room.id) || !this.allowSync(member.id)) return
+          } catch (error) {
+            if (!(error instanceof Error)) throw error
+            this.listeners.onError('An invalid room request was rejected.')
+            return
+          }
+          this.schedule(async () => {
+            await this.refreshMembers()
+            await this.publish()
+          })
         })
-      })
-      input.on('broadcast', { event: 'game:action' }, ({ payload }) => {
-        let action: ReturnType<typeof parseActionEnvelope>
-        try {
-          action = parseActionEnvelope(payload, this.room.id)
-        } catch (error) {
-          if (!(error instanceof Error)) throw error
-          this.listeners.onError('An invalid game action was rejected.')
-          return
-        }
-        if (!this.allowAction(member.id)) {
-          if (this.allowSync(`rate:${member.id}`)) this.schedule(async () => {
-            const state = this.authority?.snapshot()
-            const output = this.outbound.get(member.id)
-            if (!state || !output || action.gameId !== state.gameId) return
-            if (!this.authority) return
-            const result = this.authority.rejectRateLimited(member.id, action)
-            await broadcast(output, 'room:action_result', {
-              v: 1, roomId: this.room.id, event: 'room:action_result', gameId: state.gameId,
-              ...result,
+        input.on('broadcast', { event: 'game:action' }, ({ payload }) => {
+          let action: ReturnType<typeof parseActionEnvelope>
+          try {
+            action = parseActionEnvelope(payload, this.room.id)
+          } catch (error) {
+            if (!(error instanceof Error)) throw error
+            this.listeners.onError('An invalid game action was rejected.')
+            return
+          }
+          if (!this.allowAction(member.id)) {
+            if (this.allowSync(`rate:${member.id}`)) this.schedule(async () => {
+              const state = this.authority?.snapshot()
+              const output = this.outbound.get(member.id)
+              if (!state || !output || action.gameId !== state.gameId) return
+              if (!this.authority) return
+              const result = this.authority.rejectRateLimited(member.id, action)
+              await broadcast(output, 'room:action_result', {
+                v: 1, roomId: this.room.id, event: 'room:action_result', gameId: state.gameId,
+                ...result,
+              })
             })
+            return
+          }
+          this.schedule(async () => {
+            await this.refreshMembers()
+            const current = this.members.find((entry) => entry.id === member.id)
+            if (!current || !this.authority) return
+            const result = this.authority.dispatch(current.id, current.role, action, Date.now())
+            if (result.status === 'accepted' && action.action.type === 'leave-match') {
+              await disqualifyPlayer(this.room.id, current.id)
+              await this.refreshMembers()
+            }
+            const output = this.outbound.get(current.id)
+            if (output) await broadcast(output, 'room:action_result', {
+              v: 1, roomId: this.room.id, event: 'room:action_result', gameId: action.gameId, ...result,
+            })
+            await this.publish()
           })
-          return
-        }
-        this.schedule(async () => {
-          await this.refreshMembers()
-          const current = this.members.find((entry) => entry.id === member.id)
-          if (!current || !this.authority) return
-          const result = this.authority.dispatch(current.id, current.role, action, Date.now())
-          const output = this.outbound.get(current.id)
-          if (output) await broadcast(output, 'room:action_result', {
-            v: 1, roomId: this.room.id, event: 'room:action_result', gameId: action.gameId, ...result,
-          })
-          await this.publish()
         })
-      })
+      }
       await subscribe(input, (connected, error) => this.status(`in:${member.id}`, connected, error))
     }
     this.update()
@@ -240,7 +316,8 @@ export class HostSession {
     if (!this.authority) return
     const game = this.authority.snapshot()
     for (const player of game.players) {
-      if (this.outbound.has(player.id) || !this.members.some((member) => member.id === player.id && member.role === 'player')) continue
+      if (player.id === this.room.hostUserId || this.outbound.has(player.id) ||
+          !this.members.some((member) => member.id === player.id && member.role === 'player')) continue
       const output = channel(privateTopic(this.room, player.id, game.gameId))
       this.outbound.set(player.id, output)
       await subscribe(output, (connected, error) => this.status(`out:${player.id}`, connected, error))
@@ -250,9 +327,17 @@ export class HostSession {
   private async publish(mode: 'all' | 'lobby' | 'public' = 'all'): Promise<void> {
     if (this.closed) return
     const state = this.authority?.snapshot() ?? null
+    if (state) await this.openHands()
+    if (state?.phase === 'finished') await this.settleFinished(state)
     await broadcast(this.publicChannel, 'room:lobby_state', {
       v: 1, roomId: this.room.id, event: 'room:lobby_state', revision: this.revision,
-      gameId: state?.gameId ?? null, members: this.members,
+      gameId: state?.gameId ?? null,
+      members: this.members.map(({
+        recoveredFrom: _recoveredFrom,
+        recoveryLineage: _recoveryLineage,
+        disqualified: _disqualified,
+        ...member
+      }) => member),
     })
     if (state && mode !== 'lobby') {
       await broadcast(this.publicChannel, 'game:public_state', {
@@ -262,32 +347,114 @@ export class HostSession {
         const member = this.members.find((entry) => entry.id === player.id && entry.role === 'player')
         const output = this.outbound.get(player.id)
         if (!member || !output) return
+        const reveal = challengeRevealFor(state, player.id)
         await broadcast(output, 'game:private_hand', {
           v: 1, roomId: this.room.id, event: 'game:private_hand', gameId: state.gameId,
           playerId: player.id, version: state.version,
           cards: encodeHand(state.hands[player.id]!, playableCardIds(state, player.id)),
+          drawnCardId: state.drawnChoice?.playerId === player.id ? state.drawnChoice.card.id : null,
+          challengeReveal: reveal ? { ...reveal, cards: encodeHand(reveal.cards, []) } : null,
         })
       }))
     }
+    await broadcast(this.publicChannel, 'room:standings', {
+      v: 1, roomId: this.room.id, event: 'room:standings',
+      revision: this.revision, standings: this.standings,
+    })
     this.update()
   }
 
-  start(turnSeconds: 30 | 60 | 90 | null): void {
+  private async settleFinished(state: ReturnType<GameAuthority['snapshot']>): Promise<void> {
+    if (this.settledMatches.has(state.gameId) || this.settlingMatches.has(state.gameId)) return
+    if (state.winnerId === null) {
+      this.resultStatus = 'saved'
+      this.resultError = null
+      this.settledMatches.add(state.gameId)
+      this.update()
+      return
+    }
+    const winner = state.players.find((player) => player.id === state.winnerId)
+    const winnerParticipantId = winner ? this.participantByUserId.get(winner.id) : undefined
+    if (!winner || !winnerParticipantId) throw new Error('The finished roster does not match the room roster.')
+    const placements = finalPlacements(state).map((placement) => {
+      const participantId = this.participantByUserId.get(placement.playerId)
+      if (!participantId) throw new Error('The finished roster does not match the room roster.')
+      return {
+        participantId,
+        placement: placement.placement,
+        disqualified: placement.disqualified,
+        points: placement.points,
+      }
+    })
+    const fingerprintBytes = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(JSON.stringify({
+        gameId: state.gameId, winnerId: winner.id, placements, walkover: state.walkover,
+      })),
+    )
+    const fingerprint = [...new Uint8Array(fingerprintBytes)]
+      .map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    this.settlingMatches.add(state.gameId)
+    this.resultStatus = 'saving'
+    this.resultError = null
+    this.update()
+    try {
+      await settleMatch(
+        this.room.id, state.gameId, winnerParticipantId, placements, fingerprint, state.walkover,
+      )
+      this.standings = await fetchRoomStandings(this.room.id)
+      this.settledMatches.add(state.gameId)
+      this.revision++
+      this.resultStatus = 'saved'
+      this.update()
+    } catch (error) {
+      this.resultStatus = 'failed'
+      this.resultError = message(error)
+      this.update()
+      throw error
+    } finally {
+      this.settlingMatches.delete(state.gameId)
+    }
+  }
+
+  start(gameId: string, input: GameSettings): void {
+    if (this.starting || this.authority) return
+    this.starting = true
+    this.resultStatus = 'idle'
+    this.resultError = null
+    this.update()
     this.schedule(async () => {
-      if (this.authority) throw new Error('A game is already in progress.')
-      const gameId = await startRoomGame(this.room.id)
       try {
+        if (this.authority) throw new Error('A game is already in progress.')
+        const game = findGame(gameId)
+        if (!game || game.status !== 'playable') throw new Error('Choose a playable game.')
+        const settings = validateGameSettings(game.settings, input)
+        const match = await startRoomGame(this.room.id, game.id)
         await this.refreshMembers()
         const players = this.members.filter((member) => member.role === 'player').map(({ id, name, color, connected }) =>
           ({ id, name, color, connected }))
-        const state = startGame(players, { turnSeconds })
-        state.gameId = gameId
+        const timer = settings.turnSeconds === undefined || settings.turnSeconds === 'off'
+          ? null
+          : Number(settings.turnSeconds)
+        if (timer !== null && timer !== 30 && timer !== 60 && timer !== 90) {
+          throw new Error('The selected turn timer is invalid.')
+        }
+
+        const expectedPlayers = new Set(players.map((player) => player.id))
+        if (match.roster.length !== expectedPlayers.size ||
+            match.roster.some((entry) => !expectedPlayers.delete(entry.userId))) {
+          throw new Error('The frozen match roster does not match the lobby.')
+        }
+        this.participantByUserId = new Map(match.roster.map((entry) => [entry.userId, entry.participantId]))
+        const state = startGame(players, { turnSeconds: timer })
+        state.gameId = match.gameId
         this.authority = new GameAuthority(state)
         await this.openHands()
         this.revision++
         await this.publish()
       } catch (error) {
         this.authority = null
+        this.participantByUserId = new Map()
         let cleanupError: unknown = null
         try {
           await returnToLobby(this.room.id)
@@ -304,7 +471,56 @@ export class HostSession {
         }
         if (cleanupError) throw new Error(`Could not start the game: ${message(error)}. Cleanup also failed: ${message(cleanupError)}`)
         throw error
+      } finally {
+        this.starting = false
+        this.update()
       }
+    })
+  }
+
+  dispatchLocal(action: GameAction): void {
+    this.schedule(async () => {
+      if (!this.authority || !this.room.hostUserId || this.localPending) {
+        throw new Error('The host player is not ready for an action.')
+      }
+      const state = this.authority.snapshot()
+      const member = this.members.find((entry) => entry.id === this.room.hostUserId)
+      if (!member || member.role !== 'player') throw new Error('The host player seat is not available.')
+      this.localPending = true
+      this.update()
+      try {
+        const result = this.authority.dispatch(member.id, member.role, {
+          actionId: crypto.randomUUID(),
+          gameId: state.gameId,
+          expectedVersion: state.version,
+          action,
+        }, Date.now())
+        if (result.status === 'rejected') throw new Error(result.reason ?? 'The action was rejected.')
+        if (action.type === 'leave-match') {
+          await disqualifyPlayer(this.room.id, member.id)
+          await this.refreshMembers()
+        }
+        await this.publish()
+      } finally {
+        this.localPending = false
+        this.update()
+      }
+    })
+  }
+
+  requestSync(): void {
+    this.schedule(async () => {
+      await this.refreshMembers()
+      await this.publish()
+    })
+  }
+
+  nextRound(): void {
+    this.schedule(async () => {
+      if (!this.authority) throw new Error('There is no game to continue.')
+      this.authority.replace(startNextRound(this.authority.snapshot(), Date.now()))
+      this.revision++
+      await this.publish()
     })
   }
 
@@ -312,6 +528,9 @@ export class HostSession {
     this.schedule(async () => {
       await returnToLobby(this.room.id)
       this.authority = null
+      this.participantByUserId = new Map()
+      this.resultStatus = 'idle'
+      this.resultError = null
       for (const [id, output] of this.outbound) {
         this.outbound.delete(id)
         await this.remove(output, `out:${id}`)

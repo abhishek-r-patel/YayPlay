@@ -2,16 +2,22 @@
 
 ## Product and documents
 
-YayPlay is a free-tier hobby party-game platform: a TV hosts the game and
-phones join as players or spectators. Read the relevant documents before work:
+YayPlay is a free-tier hobby party-game platform. Any supported phone, tablet,
+laptop or TV can host. The local P02-P08 build includes a display-only dashboard
+and Host & Play private controls. The v2 platform and v3 recovery migrations
+are applied to the approved disposable test database, but the current frontend
+is not deployed with them and hosted authorization is not verified. P01A Yuno
+rules, private challenge controls and player recovery are implemented locally
+and await that beta deployment and verification. Read the relevant documents:
 
-- [Implementation plan](docs/implementation_plan.md): decisions, status and
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md): decisions, status and
   pending verification; update it when planning the next build.
 - [Product requirements](docs/PRD.md): journeys and functional requirements.
 - [Architecture](docs/ARCHITECTURE.md): services and platform boundaries.
 - [Realtime and database](docs/REALTIME_AND_DB.md): authorization, privacy,
   retention and operations.
-- [Color Clash rules](docs/GAME_DESIGN_COLOR_CLASH.md): game behavior.
+- [Game catalogue and designs](docs/GAME_DESIGNS.md): canonical index and
+  shared rules; use its category links for detailed gameplay and screens.
 - [UI design](docs/UI_UX_DESIGN.md): presentation and accessibility.
 - [Testing and deployment](docs/TESTING_AND_DEPLOYMENT.md): test commands,
   current verification and release gates.
@@ -20,11 +26,15 @@ phones join as players or spectators. Read the relevant documents before work:
 
 - `src/platform/` contains shared platform code; each implemented game owns
   its folder under `src/games/`.
-- The host browser owns game state. Phones do not render the host's 3D scene;
-  public state and each player's private hand use separate authorized channels.
+- The host browser owns game state regardless of device type. Other clients
+  receive public state and only their own authorized private hand; they do not
+  render the host's 3D scene. The local v2 platform can bind a host player seat
+  to the host identity; hosted verification waits for the un-applied migration.
 - Applied Supabase migrations are immutable; use a new reviewed migration.
 - Use only free services or no-charge free tiers. The dedicated
-  `yayplay-testdb` project is for approved tests only; its always-passing test
+  `yayplay-testdb` project is the default backend for local development and
+  the beta app; use it for preview, demo and test sessions only, not production
+  data. It has real CAPTCHA configured; the previous always-passing test
   CAPTCHA is not suitable for public release.
 
 ## Verified commands
@@ -37,3 +47,20 @@ phones join as players or spectators. Read the relevant documents before work:
 Passing local tests is not proof of a public deployment, cross-network device
 support, or complete hosted authorization. Record actual results and update the
 owning documents when behavior or verification changes.
+
+## Commit and release workflow
+
+- Work on a feature branch and promote through a pull request to `beta`, then a
+  separate pull request from `beta` to `main`. Do not commit or push directly
+  to `beta` or `main`.
+- Propose dependency-safe commits and their messages for owner confirmation
+  before committing. Each commit must build and pass the relevant tests.
+- Use `type (scope): summary` for commit subjects, with a lowercase type,
+  scope and imperative summary of at most 72 characters. Add a blank line and
+  2-6 concise imperative bullets describing the change.
+- Obtain explicit approval before each commit, push, pull request, merge,
+  hosted database change or deployment; approval for beta is not approval for
+  production.
+- Follow the checks, deployment verification and recovery guidance in
+  [testing and deployment](docs/TESTING_AND_DEPLOYMENT.md#commit-and-release-workflow).
+  Stop and report failures or missing required checks; do not weaken safeguards.

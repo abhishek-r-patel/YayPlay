@@ -1,30 +1,39 @@
 # YayPlay
 
-YayPlay is a free-tier hobby party-game platform: a TV or laptop hosts Color
-Clash while phones join with a room code. The build is in progress; see the
-[implementation plan](docs/implementation_plan.md) for verified work and
-remaining release checks.
+YayPlay is a free-tier hobby party-game platform. A supported phone, tablet,
+laptop or TV can host a room. The local build supports an optional `/display`
+dashboard and Host & Play private controls. The v2 platform and v3 recovery
+migrations are applied to the approved disposable test database, but the
+current frontend is not deployed with them and hosted authorization remains
+unverified. Yuno's UNO-based rounds, challenge reveal and seat recovery are
+implemented locally and await beta deployment and hosted verification. See the
+[implementation plan](docs/IMPLEMENTATION_PLAN.md) for verified work and
+remaining release checks, the [product requirements](docs/PRD.md) for the
+platform behavior, and [game designs](docs/GAME_DESIGNS.md) for the category
+catalogue and rules.
 
 ## Run locally
 
 Install the project's Node.js dependencies with `npm ci` (not rerun during the
 latest verification). Put the approved test project's public Supabase URL,
 public key and Turnstile site key in `.env.testdb.local`, using the variable
-names shown in `.env.example`. The test file is ignored by Git. Without
-configuration the app shows a setup message instead of creating rooms.
+names shown in `.env.example`. The test file is ignored by Git. The default
+development command uses testdb mode and rejects a missing or non-test project
+URL before serving the app.
 
 ```powershell
-npm run dev:testdb
+npm run dev
 ```
 
 Open the address printed by Vite. A phone cannot reach the computer's
 `localhost` through its own `localhost`; testing over the internet requires
-an approved HTTPS deployment or tunnel.
-Keep live settings separate, for example in `.env.production.local`; they
-must use a production-safe CAPTCHA. Vite also loads common `.env` and
-`.env.local` files, and existing process variables take precedence, so avoid
-putting live values in those common locations. Test mode refuses a Supabase
-URL other than the approved test project.
+an approved HTTPS deployment or tunnel. `npm run dev:testdb` remains an
+explicit alias for the same testdb mode. The beta app URL also uses testdb;
+the separate main/live deployment remains unconfigured. Do not use testdb for
+production data. Keep any future live settings separate, for example in
+`.env.production.local`, and use a production-safe CAPTCHA. Vite also loads
+common `.env` and `.env.local` files, and existing process variables take
+precedence, so avoid putting live values in those common locations.
 
 ## Verify
 
@@ -42,6 +51,6 @@ deployment.
 ## Safety and cost
 
 Only free services or no-charge free tiers are approved. Do not enable paid
-upgrades or billable overages. The dedicated test project's CAPTCHA always
-passes and must never be used for a public release. Keep secrets out of source
-and obtain approval before changing hosted settings or deploying.
+upgrades or billable overages. The approved beta hostname uses a real CAPTCHA
+widget; never use test-only CAPTCHA settings in a public release. Keep secrets
+out of source and obtain approval before changing hosted settings or deploying.

@@ -1,18 +1,81 @@
-import { Check, Gamepad2 } from 'lucide-react'
+import {
+  Check, CircleDot, Clock3, Dices, Gamepad2, Hash, LayoutGrid, Layers,
+  Lightbulb, ListChecks, Palette, PenTool, Repeat, Scale, Spade, Target,
+  Type, Users,
+} from 'lucide-react'
+import { useState } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import { categories, games } from '../../../games/registry'
+import type { GameIcon } from '../../../games/registry'
 
-export function GamePicker({ onSelect, selected = false }: { onSelect?: () => void; selected?: boolean }) {
-  return <section className="game-picker">
-    <div className="section-heading"><div><span className="eyebrow">THE GAME SHELF</span><h2>Pick your next obsession.</h2></div><span className="soft-label">More fun on the way</span></div>
-    {categories.map((category) => <div className="category" key={category}>
-      <h3>{category}</h3>
+const icons: Record<GameIcon, LucideIcon> = {
+  lightbulb: Lightbulb,
+  type: Type,
+  'layout-grid': LayoutGrid,
+  'pen-tool': PenTool,
+  palette: Palette,
+  repeat: Repeat,
+  'list-checks': ListChecks,
+  scale: Scale,
+  hash: Hash,
+  dices: Dices,
+  'circle-dot': CircleDot,
+  layers: Layers,
+  spade: Spade,
+  target: Target,
+}
+
+type Props = {
+  onSelect?: (gameId: string) => void
+  selectedId?: string
+}
+
+export function GamePicker({ onSelect, selectedId }: Props) {
+  const [category, setCategory] = useState('All')
+  const ordered = [...games].sort((left, right) =>
+    Number(right.id === 'yuno') - Number(left.id === 'yuno'))
+  const visible = category === 'All' ? ordered : ordered.filter((game) => game.category === category)
+  const categoryOrder = category === 'All'
+    ? [...categories].sort((left, right) => Number(right === 'Card') - Number(left === 'Card'))
+    : [category]
+  return <section className="game-picker" id="games" aria-labelledby="games-heading">
+    <div className="section-heading">
+      <div><span className="eyebrow">PICK YOUR NEXT FAVORITE</span><h2 id="games-heading">The game shelf.</h2></div>
+      <p>One game is ready to play. The rest are on their way.</p>
+    </div>
+    <div className="game-filters" aria-label="Filter games">
+      {['All', ...categories].map((name) => <button type="button" key={name}
+        className={`filter-pill ${category === name ? 'filter-active' : ''}`}
+        aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
+    </div>
+    <p className="filter-result" role="status">{visible.length} {visible.length === 1 ? 'game' : 'games'} shown.</p>
+    {categoryOrder.map((categoryName) => <div className="category" key={categoryName}>
+      <h3>{categoryName}<span>{visible.filter((game) => game.category === categoryName).length}</span></h3>
       <div className="game-grid">
-        {games.filter((game) => game.category === category).map((game) => <article className={`game-tile ${game.status === 'playable' ? 'game-tile-featured' : ''}`} key={game.name}>
-          <div className="tile-top"><span className={`badge ${game.status === 'playable' ? 'badge-ready' : ''}`}>{game.status === 'playable' ? 'PLAYABLE' : 'COMING SOON'}</span></div>
-          <h4>{game.name}</h4><p>{game.description}</p>
-          <span className="tile-footer">{game.players ?? 'Locked for now'}</span>
-          {game.status === 'playable' && onSelect && <button type="button" className="button button-secondary game-select" aria-pressed={selected} onClick={onSelect}>{selected ? <Check aria-hidden="true" /> : <Gamepad2 aria-hidden="true" />}{selected ? 'Selected' : 'Select game'}</button>}
-        </article>)}
+        {visible.filter((game) => game.category === categoryName).map((game) => {
+          const Icon = icons[game.icon]
+          return <article className={`game-tile ${game.status === 'playable' ? 'game-tile-featured' : ''}`}
+            data-accent={game.accent} key={game.id}>
+            <div className="tile-top">
+              <span className="game-icon"><Icon aria-hidden="true" /></span>
+              <span className={`badge ${game.status === 'playable' ? 'badge-ready' : ''}`}>
+                {game.status === 'playable' ? 'PLAYABLE NOW' : 'COMING SOON'}
+              </span>
+            </div>
+            <span className="game-category">{game.category}</span>
+            <h4>{game.name}</h4>
+            <p>{game.description}</p>
+            <div className="tile-footer">
+              <span><Users aria-hidden="true" />{game.players} players</span>
+              {game.duration && <span><Clock3 aria-hidden="true" />{game.duration}</span>}
+            </div>
+            {game.status === 'playable' && onSelect && <button type="button" className="button button-secondary game-select"
+              aria-pressed={selectedId === game.id} onClick={() => onSelect(game.id)}>
+              {selectedId === game.id ? <Check aria-hidden="true" /> : <Gamepad2 aria-hidden="true" />}
+              {selectedId === game.id ? 'Selected' : 'Select game'}
+            </button>}
+          </article>
+        })}
       </div>
     </div>)}
   </section>

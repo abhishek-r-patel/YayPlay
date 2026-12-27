@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode testdb",
     "dev:testdb": "vite --mode testdb",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run src/tests",

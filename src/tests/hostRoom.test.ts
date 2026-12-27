@@ -22,6 +22,16 @@ describe('host room reservation', () => {
         id: member.id, name: member.name, color: member.color,
         role: 'player', requestedRole: 'player', connected: true,
       }])
+      const recovered = {
+        ...member,
+        recoveredFrom: crypto.randomUUID(),
+        recoveryLineage: [crypto.randomUUID()],
+        disqualified: false,
+      }
+      expect(parseMembers([recovered])[0]).toMatchObject({
+        recoveredFrom: recovered.recoveredFrom,
+        recoveryLineage: recovered.recoveryLineage,
+      })
       expect(() => parseMembers([member, member])).toThrow('invalid member list')
       expect(() => parseMembers([{ ...member, connected: 'true' }])).toThrow('invalid member list')
       expect(() => parseMembers([{ ...member, name: '   ' }])).toThrow('invalid member list')
@@ -41,5 +51,20 @@ describe('host room reservation', () => {
   it('rejects a malformed or mismatched server response', async () => {
     const reserve = vi.fn().mockResolvedValue({ data: { id: crypto.randomUUID(), code: 'DEF567' }, error: null })
     await expect(reserveRoomCode(reserve, () => 'ABC234')).rejects.toThrow('invalid room')
+  })
+
+  it('requires a confirmed v2 host identity and optional host seat', async () => {
+    const id = crypto.randomUUID()
+    const hostUserId = crypto.randomUUID()
+    const reserve = vi.fn().mockResolvedValue({
+      data: { id, code: 'ABC234', hostUserId, hostPlayerId: hostUserId },
+      error: null,
+    })
+    await expect(reserveRoomCode(reserve, () => 'ABC234', 2, 'Alex')).resolves.toEqual({
+      id, code: 'ABC234', contractVersion: 2, hostUserId, hostPlayerId: hostUserId,
+    })
+    await expect(reserveRoomCode(vi.fn().mockResolvedValue({
+      data: { id, code: 'ABC234', hostUserId, hostPlayerId: undefined }, error: null,
+    }), () => 'ABC234', 2, 'Alex')).rejects.toThrow('host seat')
   })
 })

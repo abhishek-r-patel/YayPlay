@@ -17,6 +17,11 @@ export function ingressTopic(room: RoomInfo, playerId: string): string {
   return `${roomTopic(room)}:in:${playerId}`
 }
 
+export function displayTopic(room: RoomInfo, displayId: string): string {
+  if (!UUID.test(displayId)) throw new Error('Invalid display.')
+  return `${roomTopic(room)}:display:${displayId}`
+}
+
 export function privateTopic(room: RoomInfo, playerId: string, gameId: string): string {
   if (!UUID.test(playerId) || !UUID.test(gameId)) throw new Error('Invalid private game topic.')
   return `${roomTopic(room)}:out:${playerId}:${gameId}`

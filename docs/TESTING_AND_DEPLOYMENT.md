@@ -1,14 +1,17 @@
 # Testing and deployment
 
-**Status:** The build is in progress. The latest local unit run passed 62 tests,
-including ten-player setup and turn advance;
-the production build and 17 isolated Chromium tests passed. Mocked room
-flows cover two phones, a spectator, a draw with a lost confirmation, and a
-last-card call, winner and lobby return using shortened test hands;
+**Status:** Beta is deployed but end-to-end verification is incomplete. The
+latest local unit run passed 85 tests, including P01A Yuno rules and P02-P08 paths; the
+production build passed with the existing Three.js chunk-size warning, and all 32
+isolated Chromium tests passed. The new visual phase was inspected in a local
+browser at desktop and phone widths. This does not verify an active hosted
+room, physical TV readability or deployment. Mocked room
+flows cover two phones, a spectator, draw-and-play, a lost confirmation,
+last-card call/catch, final scoring and lobby return using shortened test hands;
 synthetic PostgreSQL checks include concurrent last-seat admission and code
 reservation, but are not actual
-Supabase Realtime tests. In the approved disposable project the migration and
-test-only Auth and Realtime settings are applied; a guarded integration run
+Supabase Realtime tests. In the approved disposable project the v1-v3 migrations and
+Auth and private Realtime settings were applied; a guarded integration run
 passed after an initial private-channel failure, including isolation of a new
 game from an old still-connected channel. A hosted browser run with a
 host, two phones and a spectator passed a draw, phone refresh, last-card call,
@@ -16,22 +19,43 @@ winner and return to the lobby after two test-harness corrections. A later
 hosted run after shared UI changes also completed and recovered from one
 stale-action rejection. A dismiss control was subsequently added for phone
 errors and passed its focused browser test; the full hosted game has not been
-rerun with that control. The last capacity check found 29 recent tracked test
+rerun with that control. A post-v3 migration hosted command could not start
+because the real beta CAPTCHA has no stored test response token. The last capacity check found 29 recent tracked test
 identities; that is only a proxy, not the provider's exact usage. Wait and
 recheck the 30-per-hour sign-in limit before another four-identity hosted run.
 Cleanup
-schedules are installed in the test project and the first hourly run succeeded;
-the daily job's first run,
-broader real-service testing and deployment remain unfinished. Use
+schedules are installed in the test project and the latest checked hourly run succeeded;
+the daily job's first run and broader real-service testing remain unfinished. Use
 synthetic names and the dedicated disposable project.
+
+The test project's CAPTCHA has since been changed to a real beta widget.
+Auth reports Turnstile enabled with a secret. The owner reports creating a room,
+joining two players, playing turns and reconnecting a refreshed player in real
+browsers; device and browser details and the flow were not independently
+observed. On the deployed host page, the integrated
+browser could not resolve a Cloudflare challenge request and room creation
+remained disabled; the machine's DNS resolved the challenge host separately.
+This does not establish whether the same failure occurs on real devices.
+The existing hosted automated integration and
+browser tests use test tokens and cannot sign in against this configuration.
+Local sign-in using the old test site key also fails; the real widget currently
+allows only the beta hostname. Local mocked tests are unaffected.
 
 ## Local verification
 
 - `npm test` runs local unit and mocked room tests. `npm run build` runs
   TypeScript checking and builds the app.
 - Run `$env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e` in PowerShell
-  to use the locally installed Chromium. These isolated tests deliberately use
-  placeholder service configuration; they do not prove internet multiplayer.
+  to use the locally installed Chromium. Playwright starts Vite in development
+  mode with placeholder service settings, independently of the default testdb
+  app command. These isolated tests do not prove internet multiplayer.
+- The approved visual-baseline checks assert the 16-game catalogue, the
+  data-free Hall of Fame state, and no horizontal overflow at 320px and 390px
+  on the home, host, join and leaderboard routes. The current Phase 1 run
+  passed these checks. A local contrast calculation returned 6.38:1 for teal
+  on the background, 5.28:1 for pink on the background, 12.33:1 for muted text
+  on a panel, 6.03:1 for primary-button text and 3.76:1 for control borders.
+  Physical-TV viewing and real assistive-technology walkthroughs remain open.
 - `npm run test:integration` targets only the approved disposable project and
   fails explicitly without its test settings. Set the following environment
   variable names outside source and chat: `YAYPLAY_TEST_SUPABASE_URL`,
@@ -61,8 +85,9 @@ synthetic names and the dedicated disposable project.
   and collision cases are visible. Race room creations for atomic uniqueness.
 - For the in-app scanner, check camera permission and denial, invalid or
   different-origin QR codes, cancellation and camera release. Use the same
-  HTTPS app address on the TV and phone. Confirm that deployment headers allow
-  camera access; a real-device scan has not yet been verified.
+  HTTPS app origin on the host/shared display and joining device. Confirm that
+  deployment headers allow camera access; a real-device scan has not yet been
+  verified.
 - Test phones on the same Wi-Fi and separately over mobile data against a
   reachable HTTPS deployment or approved tunnel. `localhost` on a phone is the
   phone, not the host computer. Do not expose a local server without approval.
@@ -117,8 +142,10 @@ test-only key.
 Keep real credentials outside source control and chat.
 
 For the owner's local test file, use `.env.testdb.local` for the three public
-`VITE_` settings above. Also set `YAYPLAY_DISPOSABLE_CONFIRMED` to the approved
-test project's hostname for hosted tests, and set
+`VITE_` settings above. `npm run dev` is the default testdb-mode app command;
+`npm run dev:testdb` remains an explicit alias. Also set
+`YAYPLAY_DISPOSABLE_CONFIRMED` to the approved test project's hostname for
+hosted tests, and set
 `YAYPLAY_TEST_TURNSTILE_TOKEN` to the provider's documented test response
 token for the integration test. The browser test requires the provider's
 always-passing test site key and does not need that response token. Do not put
@@ -126,23 +153,26 @@ the Supabase access token, service-role key, CAPTCHA secret or other secrets in
 any `VITE_` variable. The Supabase CLI access token and certificate setting can
 remain in the user's environment; they are not needed to run the app.
 
-Run `npm run dev:testdb` for the local test app. Vite loads `.env.testdb.local`
-for that mode, but it also reads common `.env` and `.env.local` files and
-gives existing process variables priority. Keep live settings in a separate
-file such as `.env.production.local`, not in a common file. Test mode
-explicitly rejects a URL other than the approved disposable project. Node's
+Run `npm run dev` for the local app. It starts Vite in testdb mode, loads
+`.env.testdb.local`, and rejects a URL other than the approved disposable
+project. Vite also reads common `.env` and `.env.local` files and gives
+existing process variables priority. Keep live settings in a separate file
+such as `.env.production.local`, not in a common file. The current beta app
+uses the same test project for preview/demo sessions; the separate main/live
+deployment remains undeployed. Node's
 `--env-file` likewise leaves existing process variables in control; the
 `YAYPLAY_TEST_` names take precedence over their `VITE_` equivalents in tests.
 The existing URL, confirmation and CAPTCHA checks still prevent hosted tests
 from targeting another project. Do not deploy the test CAPTCHA configuration.
 
 The owner created a dedicated disposable free-tier project, `yayplay-testdb`,
-and approved reviewed setup and tests in that project only. Access, anonymous
-Auth, private Realtime and free Turnstile test settings have been configured
-for this project; comprehensive verification remains incomplete. The test
-CAPTCHA always passes and must never be used for a public release. Further
-hosted schema or setting changes require owner approval limited to that
-project. Further verify
+and approved its use for local development, beta preview/demo sessions and
+tests. Keep data in that project disposable; it is not the production backend.
+Access, anonymous Auth and private Realtime have been configured for this
+project; comprehensive verification remains incomplete. Its original
+always-passing test CAPTCHA was replaced with the real beta widget; never use
+the test CAPTCHA key for a public release. Further hosted schema or setting
+changes require owner approval limited to that project. Further verify
 reservation uniqueness, membership, expiry, scoped cleanup and policies in
 that project, not by inspecting the UI.
 
@@ -173,13 +203,217 @@ the identified disposable project; never use them in a public release. The
 project's free-tier limits apply to test identities and Realtime traffic too.
 Do not weaken security settings or upgrade a plan to make tests pass.
 
+## Arcade launcher checks
+
+**Local implementation:** isolated Chromium now verifies the
+[launcher](UI_UX_DESIGN.md#proposed-arcade-launcher) at 390x844,
+1280x720, 1920x1080 and 3840x2160. The three choices are visible without
+scrolling in the landscape cases and no horizontal overflow was observed.
+Physical TVs, remotes and current-frontend hosted authorization
+remain unverified.
+
+After the dashboard-first homepage update, `npm test` passed 84 tests,
+`npm run build` passed with a large Three.js chunk warning, and the isolated
+`npm run test:e2e` suite passed 29 tests. These are local results only.
+After the Yuno palette and homepage shelf update, the same commands passed
+84 unit tests and 31 isolated browser tests, with the same build warning.
+After the homepage image and typography update, the same commands passed
+84 unit tests and 32 isolated browser tests, with the same build warning.
+The image and typography checks exercise image loading, 320px and
+390px phone widths, 1920px and 3840px TV-sized browser widths, text-size
+bounds and enlarged phone text. These do not replace physical-device checks.
+
+- [x] **Browser sizing:** isolated tests check that all three choices fit at
+      1280x720, 1920x1080 and 3840x2160 and that core pages do not overflow
+      horizontally at 320px and 390px.
+- [ ] Measure 5% safe margins and 32px essential copy at 1080p, scaled for 4K;
+      check double pixel density, short landscape, enlarged text and clipping.
+- [x] **Local navigation:** browser tests cover Dashboard first and initially
+      focused, horizontal and vertical arrow navigation, Enter, hash
+      navigation, direct `/display` and catalogue availability. `/display`
+      opens an explicit connect form and does not connect before user action.
+- [ ] Check physical remote navigation, Back, Tab and Shift+Tab, reduced
+      motion and the remaining screen paths and focus behavior.
+- [ ] **Browser full screen:** verify explicit entry, exit by control and
+      Escape, unsupported browsers and denied requests. Links remain usable
+      and control text reflects the real state even after navigation.
+- [ ] **Living room:** record actual TV size, browser window dimensions,
+      viewing distance and remote model. Check a laptop connected to a TV
+      and a native TV browser separately where available. From the couch,
+      identify the game shelf and what each choice does without prompting,
+      then find the private hand during a game. Confirm nobody mistakes the
+      illustrative image for a room they can join. Check edge clipping and use
+      the remote to select each action. Do not infer support
+      for every 50-72 inch or larger TV from a desktop screenshot.
+- [ ] **Live dashboard, after migration approval:** test the
+      [display boundary](REALTIME_AND_DB.md#dashboard-boundary)
+      and the lobby, live board, results, rematch and disconnect checks in
+      [milestone C](IMPLEMENTATION_PLAN.md#c-dedicated-read-only-tv-or-laptop-dashboard).
+      Confirm that closing or losing the display does not interrupt gameplay.
+
+## P01A and P02-P08 local verification (2026-12-27)
+
+- `npm test`: 85 tests passed across 21 files.
+- `npm run build`: TypeScript and Vite production build passed. Vite still
+  reports a large shared Three.js chunk warning.
+- `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 32 isolated Chromium
+  tests passed, including the launcher at 720p/1080p/4K, `/display` direct
+  access, filters, phone flows, player-card scrolling and keyboard use, WebGL
+  failure and context loss, spectator privacy and reduced motion.
+- Added unit coverage for game settings, guest preference storage, v2 host
+  confirmation, local host hands, display topic isolation, standings parsing,
+  and one-time finish settlement in the mocked room flow.
+- Added P01A coverage for opening effects, draw-and-play, Wild Four challenges,
+  private reveal parsing, 500-point scoring, DQ/walkover, chained recovery
+  identity rebinding, recovery-code validation and private transport shapes.
+- Applied to the approved `yayplay-testdb` project: v2 and v3 migrations.
+  The corrected v3 migration compiled from a fresh local PostgreSQL baseline.
+  `supabase migration list` records all four local migrations as applied remotely.
+- Not run: hosted RLS/Realtime authorization, real CAPTCHA, Host & Play device test,
+  physical TV/remote checks, cross-network display or persistent standings.
+  Real-phone 3D performance, screen-reader use and contrast also remain open.
+- A regression test now covers final Wild Draw Four settlement on acceptance,
+  an unsuccessful challenge and timeout. The applied recovery migration now
+  uses one attempt row and one five-attempt budget per room in each ten-minute
+  window; host/existing-member errors do not consume it, and success does not
+  reset it. The intended hosted authorization command could not start because
+  `YAYPLAY_TEST_TURNSTILE_TOKEN` is unavailable under the real beta CAPTCHA.
+
+## First Yuno playtest
+
+**Pending deployment/device run: P01A is built locally but not deployed to beta.** This is the first
+owner test in the [Yuno plan](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles),
+not a deployment instruction. It tests the
+[implemented local rules](GAME_DESIGNS_CARD.md#yuno-how-to-play). Allow extra time for a complete 500-point game. Use disposable names;
+scores are in memory, not durable, and host recovery is not included.
+
+### Before anyone joins
+
+- [ ] Confirm the approved build is on [beta](https://beta-yayplay.vercel.app)
+      with testdb, a working real CAPTCHA and free-tier headroom for all
+      sessions. Check the **Yuno** tile says **PLAYABLE NOW**. If the name
+      is missing, this is the wrong build. Do not use localhost, live, dummy
+      CAPTCHA or the old hosted automation for this run.
+- [ ] Use a laptop browser as host, optionally showing it on a TV, or use
+      a supported TV browser directly. Keep it awake, online and in the
+      foreground. Only this public host screen may be mirrored. Use two
+      phones on Wi-Fi to start, each in its own browser. For the spectator,
+      use a third phone or a separate browser profile/window on the laptop
+      with its own session. Do not duplicate the host tab. If using just a
+      TV and two phones, use another browser on one phone for the spectator,
+      keeping the player tab open; note if the phone suspends it.
+- [ ] Check the direct `/host` and `/join` routes before creating a room.
+      If verification fails or a button stays disabled, record the browser,
+      connection and visible error. Try a supported laptop browser if the TV
+      cannot load verification. Stop if real sign-in remains blocked.
+
+### Match one: finish a full game
+
+1. [ ] **Host:** open [Host](https://beta-yayplay.vercel.app/host), complete
+       verification if prompted and choose **Create room**. Expect a six-character
+       code, scannable QR, connected status and empty roster. The host has no
+       cards. Select Yuno. Start must stay disabled until two players connect.
+2. [ ] **Phone A:** use **Join via QR Code** at
+       [Join](https://beta-yayplay.vercel.app/join). Confirm the code is
+       filled, not auto-submitted. Choose a name, color and **Player**, verify
+       and tap **Join room**. If the camera fails, continue manually but do
+       not mark QR as passed. In the separate session join as **Spectator**.
+       With one player and one spectator, Start must still be disabled.
+3. [ ] **Phone B:** manually enter the code, choose a different name and
+       color, select **Player**, verify and join. Confirm two connected
+       players and a spectator. Leave the turn timer **Off** and press
+       **Start Yuno**. Each player gets seven private cards. Check dealer,
+       opening card and action, turn, active color and counts agree. No hands
+       on the host or spectator, no play controls for the spectator.
+4. [ ] **Play and calls:** test drawing and optionally playing the drawn card,
+       matching, Wild color choice and action cards as they occur. Confirm a
+       missed last-card call costs two only if caught before the next turn
+       begins. Rapid taps must not apply a move twice.
+5. [ ] **Challenge privacy:** when possible, challenge a Wild Draw Four.
+       Only the affected player receives the challenge reveal; other players,
+       the host's public board and spectator do not receive that reveal. Verify
+       the outcome and penalty. Test a 60-second timeout separately if the
+       card does not arise; do not record unseen cases as passed.
+6. [ ] **Reconnect and recover:** refresh a player tab, then use a saved
+       private seat-recovery code from a separate session after losing the
+       original. Expect the same seat and hand, never duplicate players or
+       an old session receiving later cards. Change one phone to mobile data
+       and complete a confirmed action. Do not record the recovery code.
+7. [ ] **Rounds:** finish a round, check the winner's points against the
+       cards left and play further rounds until someone reaches 500. Check
+       every screen agrees on the winner. Test an explicit between-round
+       departure, DQ and walkover in a separate disposable game.
+
+### Match two and shutdown
+
+8. [ ] **Replay:** choose **Back to lobby**. Keep the same code and connected
+       players; clear old hands and winner. Start Yuno again with **30 seconds**.
+       Verify a fresh deal and let a turn expire: skip without drawing.
+9. [ ] **Queue:** during this game, have the spectator request a seat,
+       withdraw and request again. They remain a spectator throughout play.
+       Choose **End game** on the host. No winner; back in the lobby the
+       connected requester should receive the available seat. If there is
+       time, start with three players to check direction changes.
+10. [ ] **Close:** end any remaining game, then **End room** and confirm.
+       Check phones report the room ended after detection and that a fresh
+       attempt with the old code cannot join that room. Do not treat an
+       immediate network interruption as confirmed expiry.
+
+### Record the outcome
+
+Record build, date, device/browser, network, step, expected versus observed,
+and **pass / fail / not run**. Do not record names, codes, private hands,
+credentials or tokens. Stop on a privacy failure, repeated move, inconsistent
+state or blocked flow. Report where it happened before trying a fresh room.
+Do not mark an unseen random card effect as verified. Check rare cases
+(reshuffle, partial draw, final action cards, missed calls, ties, 60/90-second
+timers) separately with controlled local tests or follow-up play. Deliberate
+host refresh/expiry belongs in a throwaway room, not the first match.
+
+| Check | Result for the Yuno build |
+| --- | --- |
+| Correct beta revision, real verification, room and both join methods | Not run |
+| Private hands, authorized challenge reveal, legal play and last-card catch | Not run |
+| Same-tab refresh, lost-session recovery, network change and mobile-data turn | Not run |
+| Round points, 500-point winner, DQ/walkover, lobby, timed turn and early end | Not run |
+| Queue change, seat promotion, room closure and old code | Not run |
+
+Pass the first test only when all five rows pass. This does not verify all
+devices, service permissions or release readiness. Later host participation
+and the dedicated dashboard have their own acceptance checks in the plan.
+
+## Platform plan acceptance
+
+**Future checks, not run.** Apply the [implementation gates](IMPLEMENTATION_PLAN.md#platform-work-and-estimates)
+per slice. The first Yuno walkthrough above requires P01A.
+Use synthetic data, mocked clocks and isolated browser sessions first;
+require separate approval for provider setup, disposable database tests,
+beta deployment and real-device checks. Record failures and untested cases.
+
+| Slice | What must be demonstrated |
+| --- | --- |
+| P01A | Verify every new rule and score, challenge recipient isolation, 60-second timeout, lost-session recovery and old-session fencing. Test DQ, walkover exclusion, retries, expiry, notice of the private reveal and real-device flow. |
+| L/U | Run the arcade checks above. Home and lobby independently default to All; six filters work by touch, keyboard and remote. Selecting a locked-only category preserves selected Yuno, timer and Start reason. Check QR, manual join, roster counts, large text and 4K safe margins. |
+| S | Unit-test supported choices, invalid keys, missing safe content and frozen settings. With test-only title definitions verify round controls, kids rules and normal publication. With Yuno show only Off/30/60/90, including after a rematch. |
+| B/C | Run the [device-role cases](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles) separately and together. Verify two phones without a TV, then add a TV. Test seat races, shared-screen privacy, denied display actions, disconnect and rematch. |
+| R | Finish twice, tie on wins, switch seats and reconnect. Duplicate names stay distinct; early end, spectator and repeated submissions add no win. Verify browser preference clearing, denied storage, closure, expiry, cleanup and reused codes. |
+| H | Refresh after deal, pending Wild effect, last-card call, disconnect and winning save. Compare every card and saved duration, not just the turn. Force a lost reply, stale tab, corrupt save, expiry and save failure. Never duplicate a move or expose a hand. Measure save latency, request count and storage for long games. |
+| P | Exercise both providers, blocked window, cancelled Google, wrong/expired code, lost network, retry and shared-device sign-out. Link while playing, at podium and later. Import own results once; reject another seat, second profile or closed room. Verify cross-device history, deletion and no restoration by retry. |
+| F | Test private room, guest-only, mixed guest winner, tied totals, duplicate aliases, consent changes during play, owner removal, personal deletion and fresh opt-in. Verify actual public responses exclude guests and private fields, no invented points, empty and partial podiums and failed loads. |
+| V | Repeat host-as-player with separate display, interrupted phone network, sign-in during play, host refresh, resume, finish, rematch and close. Check accessible status, no stale controls, private history after expiry and no private data on shared screens. |
+
+For R/H/P/F test concurrent writes, denied reads and cleanup in reviewed
+database tests, not just UI. Stop on failed privacy, consistency or no-charge
+checks. Existing hosted automation cannot replace a real CAPTCHA walkthrough.
+
 ## Owner walkthrough and accessibility
 
 Record device, browser, date and result separately from automated test results
 and owner acceptance. None of the following has been performed:
 
-- [ ] Host on a TV or landscape laptop; read the code, scan the QR and view the
-      table and 2D fallback from normal viewing distance.
+- [ ] Host from a phone, tablet, laptop and TV; read the code, scan the QR and
+      check that host controls fit each display. Use a TV/laptop as an optional
+      shared dashboard and view the table and 2D fallback from normal distance.
 - [ ] Join from an Android phone with TalkBack and an iPhone with VoiceOver;
       check labels, focus, turn announcements, Wild modal and color names.
 - [ ] Play and draw, call last card, try the optional timer, view the winner
@@ -189,6 +423,10 @@ and owner acceptance. None of the following has been performed:
 - [ ] Disconnect and reconnect a phone; refresh the host and confirm that the
       lost game is explained. Repeat from different networks when an approved
       reachable HTTPS deployment is available.
+- [ ] Verify whether a separate tab on the host device can join as a distinct
+      participant identity; this possible workaround is not verified. Once an
+      integrated host/player experience is built, test it on one phone/tablet
+      and verify private-hand separation from the shared view.
 
 ## Operations and troubleshooting
 
@@ -203,22 +441,79 @@ and owner acceptance. None of the following has been performed:
   cannot safely identify owned anonymous users, stop rather than deleting
   uncertain accounts. Obtain separate approval for hosted changes or recovery.
 
-## Deploy after implementation
+## Commit and release workflow
 
-This is a future release checklist, not permission to deploy. The current phase
-ends after local and approved disposable-project testing.
+The approved workflow is `feature/*` -> pull request -> `beta` -> pull request
+-> `main`. Work on a feature branch; do not commit or push directly to `beta`
+or `main`, or open a pull request to `main` from a feature branch. Existing
+uncommitted work on `beta` needs a separately approved transition plan; do not
+discard it or assume it is safe to push.
 
-1. Run the project's documented checks, type-check, tests and production build
-   once defined. Resolve failures; do not weaken checks to ship.
+1. Group changes into small, dependency-safe commits that build independently.
+   Propose their contents and messages and wait for owner confirmation. Run
+   `npm test` and `npm run build` for each commit, plus focused browser or
+   database checks when relevant. Commit subjects use
+   `type (scope): summary`: lowercase type and scope, an imperative lowercase
+   summary of at most 72 characters, and no trailing period. After a blank
+   line, add 2-6 concise imperative bullets. For mixed commits, use precedence
+   `feat > fix > perf > refactor > build > ci > test > docs > style > chore`;
+   tests and documentation shipped with a feature or fix keep that type.
+2. With the necessary approvals, run the local checks on the feature-branch
+   head, push it and open a pull request to `beta`. Run the isolated browser
+   suite, and relevant database or hosted checks when safe and approved. Once
+   configured, pull-request checks and security scanning must pass on the
+   latest commit. Branch protections, CI and security scanning have not been
+   verified for YayPlay; do not report them as active. If a required check is
+   missing or cannot run, stop and report the gap rather than treating it as
+   passed or weakening it.
+3. After approval and passing checks, merge to `beta` and verify the actual
+   deployed revision, direct routes, real CAPTCHA and affected journeys.
+   Record real-device, cross-network and authorization results separately from
+   local tests. Before further feature work, bring the feature branch up to
+   date with `beta` and confirm it contains the beta revision.
+4. Only after beta verification and separate owner approval, open a pull request
+   from `beta` to `main`. Wait for required checks, obtain approval to merge
+   and deploy, then verify the deployed revision and affected journeys.
+   A beta deployment is not production approval or owner acceptance.
+
+Each commit, push, pull request, merge, hosted database change and deployment
+requires explicit owner approval. Stop on failure and report it before
+continuing. A push to a tracked branch can trigger a Vercel deployment.
+
+For database changes, review the migration and app compatibility, ordering,
+recovery and monitoring before requesting separate approval for each hosted
+environment. Apply only forward migrations; never edit an applied migration.
+A frontend rollback does not undo database changes: identify a compatible
+frontend and schema, and use a reviewed corrective migration where needed.
+Never delete data as a rollback shortcut. Testdb is for synthetic preview,
+demo and test data, never production data.
+
+## Deployment and remaining checks
+
+The owner approved deployment to beta/testdb only. Vercel reports beta ready
+at [beta-yayplay.vercel.app](https://beta-yayplay.vercel.app) from `beta`
+commit `30b1a5258c0efdedba82a71ee2809c45714a05c2`; the live project remains
+undeployed. The deployed bundle references the approved test project.
+HTTP checks returned 200 for `/`, `/host`, `/join`, `/join/ABC234`, and the
+app JavaScript, and 404 for a missing JavaScript asset. The join page populated
+the code from its URL. These checks do not independently prove private
+authorization, complete gameplay or cross-network connectivity.
+
+The Supabase dashboard reported Free-plan usage within quota and no billing
+for overages at the time checked. Vercel showed Hobby-plan usage within its
+displayed transfer allowances. Usage can change and reporting can be delayed.
+The following remains a release checklist, not permission for live deployment:
+
+1. Run the checks in the commit and release workflow above. Resolve failures;
+   do not weaken checks to ship.
 2. Provision and verify the Supabase project and server-side functions/policies.
    Do not deploy migrations or change hosted settings without owner approval.
 3. Configure the implemented public Vite variables in the hosting dashboard,
    choose the Vite build command and `dist` output directory, and deploy over
    HTTPS only after separate owner approval.
-4. **Vercel:** the local `vercel.json` defines SPA rewrites while excluding
-   missing asset paths. Local tests check the rewrite patterns; Vercel has not
-   yet verified or served them. After approved deployment, test real assets,
-   missing assets and direct routes on Vercel. **Cloudflare Pages:** use its
+4. **Vercel:** `vercel.json` defines SPA rewrites while excluding missing asset
+   paths. The beta responses above cover representative direct routes and
+   assets; repeat after changes. **Cloudflare Pages:** use its
    SPA fallback; verify that project routing and any custom `_redirects` do
    not override it.
 5. On the deployed URL, directly open and refresh `/host`, `/join`, and

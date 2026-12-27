@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { createDeck, shuffle } from '../games/color-clash/deck'
-import { COLORS } from '../games/color-clash/types'
+import { createDeck, shuffle } from '../games/yuno/deck'
+import { COLORS } from '../games/yuno/types'
 
-describe('Color Clash deck', () => {
+describe('Yuno deck', () => {
   it('contains the complete 108-card deck with unique IDs', () => {
     const deck = createDeck()
     expect(deck).toHaveLength(108)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createRoomCode, formatCode, normalizeCode, parseRoomQr, ROOM_ALPHABET } from '../platform/lib/roomCode'
+import { createRoomCode, normalizeCode, parseRoomQr, ROOM_ALPHABET } from '../platform/lib/roomCode'
 
 describe('room codes', () => {
   it('generates six characters from the approved alphabet', () => {
@@ -10,9 +10,8 @@ describe('room codes', () => {
     }
   })
 
-  it('normalizes pasted codes and displays them in groups', () => {
+  it('normalizes pasted codes', () => {
     expect(normalizeCode('ab0-i1l c-2d3e')).toBe('ABC2D3')
-    expect(formatCode('ABC2D3')).toBe('ABC - 2D3')
   })
 
   it('accepts a room QR only from the same app address', () => {

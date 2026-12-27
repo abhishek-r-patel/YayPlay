@@ -1,209 +1,337 @@
 import { describe, expect, it, vi } from 'vitest'
-import * as deck from '../games/color-clash/deck'
-import { applyAction, expireCall, isPlayable, playableCardIds, publicGame, setPlayerConnection, standings, startGame, tick } from '../games/color-clash/logic'
-import type { Card, GameState, Player } from '../games/color-clash/types'
+import * as deck from '../games/yuno/deck'
+import {
+  applyAction, cardPoints, challengeRevealFor, disqualifyPlayer, expireChallenge, finalPlacements,
+  isPlayable, playableCardIds, publicGame, setPlayerConnection, standings, startGame,
+  startNextRound, tick,
+} from '../games/yuno/logic'
+import type { Card, GameState, Player } from '../games/yuno/types'
 
 const players: Player[] = [
   { id: 'alice', name: 'Alice', color: '#b71c1c', connected: true },
   { id: 'bob', name: 'Bob', color: '#0d47a1', connected: true },
+  { id: 'casey', name: 'Casey', color: '#1b5e20', connected: true },
 ]
 const card = (id: string, color: Card['color'], kind: Card['kind'], value?: number): Card =>
   ({ id, color, kind, ...(value === undefined ? {} : { value }) })
 
 function game(): GameState {
   return {
-    gameId: 'game', version: 1, players, current: 0, direction: 1, phase: 'turn',
+    gameId: 'game', version: 1, round: 1, dealer: 0,
+    players: structuredClone(players), eligiblePlayerIds: players.map((player) => player.id),
+    scores: { alice: 0, bob: 0, casey: 0 }, dqPlayerIds: [],
+    current: 1, direction: 1, phase: 'turn',
     hands: {
-      alice: [card('a', 'red', 'number', 4), card('b', 'blue', 'number', 3), card('c', null, 'wild')],
-      bob: [card('d', 'green', 'number', 9)],
+      alice: [card('a', 'red', 'number', 4), card('b', 'blue', 'number', 3)],
+      bob: [card('d', 'green', 'number', 9), card('e', 'red', 'number', 2)],
+      casey: [card('f', 'yellow', 'number', 6)],
     },
-    drawPile: [card('draw1', 'yellow', 'number', 2), card('draw2', 'blue', 'number', 2)],
+    drawPile: [
+      card('draw1', 'yellow', 'number', 2),
+      card('draw2', 'blue', 'number', 2),
+      card('draw3', 'red', 'number', 8),
+    ],
     discard: [card('top', 'red', 'number', 3)], activeColor: 'red',
-    callPlayerId: null, callDeadline: null, pendingEffect: null, winnerId: null,
+    pendingEffect: null, drawnChoice: null, challenge: null, challengeReveal: null, lastCard: null,
+    roundWinnerId: null, roundPoints: 0, winnerId: null, walkover: false,
     turnDurationMs: null, turnRemainingMs: null, turnDeadline: null,
     disconnectDeadline: null, disconnectRemainingMs: null,
   }
 }
 
-describe('Color Clash rules', () => {
-  it('deals seven cards each and opens with a number card', () => {
-    const state = startGame(players)
-    expect(state.hands.alice).toHaveLength(7)
-    expect(state.hands.bob).toHaveLength(7)
-    expect(state.discard[0]?.kind).toBe('number')
-    expect(state.drawPile).toHaveLength(93)
-  })
+describe('Yuno 108-card rules', () => {
+  it('deals seven cards for 2-10 players and always redraws Wild Draw Four as the opener', () => {
+    const state = startGame(players, { dealer: 0 })
+    expect(state.hands.alice?.length ?? 0).toBeGreaterThanOrEqual(7)
+    expect(state.hands.bob?.length ?? 0).toBeGreaterThanOrEqual(7)
+    expect(state.discard[0]?.kind).not.toBe('wild4')
+    const held = Object.values(state.hands).flat().length
+    expect(state.drawPile.length + held + state.discard.length).toBe(108)
 
-  it('deals a complete game to ten players and rejects an eleventh', () => {
-    const tenPlayers: Player[] = Array.from({ length: 10 }, (_, index) => ({
+    const ten = Array.from({ length: 10 }, (_, index) => ({
       id: `player-${index}`, name: `Player ${index}`, color: '#b71c1c', connected: true,
     }))
-    const state = startGame(tenPlayers)
-    for (const player of tenPlayers) expect(state.hands[player.id]).toHaveLength(7)
-    expect(state.drawPile).toHaveLength(37)
-    expect(state.discard[0]?.kind).toBe('number')
-    const actor = state.players[state.current]!
-    const afterDraw = applyAction(state, actor.id, { type: 'draw' }, 0)
-    expect(afterDraw.current).toBe((state.current + 1) % 10)
-    expect(() => startGame([...tenPlayers, { ...tenPlayers[0]!, id: 'extra' }])).toThrow('2–10 distinct players')
+    const tenState = startGame(ten)
+    expect(Object.values(tenState.hands).flat().length).toBeGreaterThanOrEqual(70)
+    expect(Object.values(tenState.hands).flat().length).toBeLessThanOrEqual(72)
+    expect(() => startGame([...ten, { id: 'extra', name: 'Extra', color: '#b71c1c', connected: true }]))
+      .toThrow('2–10')
   })
 
-  it('reshuffles unsuitable opening cards back into the draw pile', () => {
-    const cards = [
-      ...Array.from({ length: 14 }, (_, index) => card(`deal${index}`, 'blue', 'number', 1)),
-      card('skip', 'red', 'skip'),
-      card('opening', 'red', 'number', 4),
-      card('last', 'green', 'number', 2),
-    ]
-    const shuffle = vi.spyOn(deck, 'shuffle').mockImplementation((items) => [...items])
-    vi.spyOn(deck, 'createDeck').mockReturnValue(cards)
+  it('matches color, value or action, while Wild Draw Four remains challengeable', () => {
+    const top = card('top', 'red', 'number', 3)
+    expect(isPlayable(card('a', 'red', 'number', 8), top, 'red')).toBe(true)
+    expect(isPlayable(card('a', 'blue', 'number', 3), top, 'red')).toBe(true)
+    expect(isPlayable(card('a', 'blue', 'skip'), card('t', 'red', 'skip'), 'red')).toBe(true)
+    expect(isPlayable(card('wild4', null, 'wild4'), card('other', 'green', 'number', 7), 'green')).toBe(true)
+  })
+
+  it('applies opening action cards before the first turn', () => {
+    const dealCards = Array.from({ length: players.length * 7 }, (_, index) =>
+      card(`deal-${index}`, 'blue', 'number', index % 10))
+    const draw2 = card('open', 'red', 'draw2')
+    vi.spyOn(deck, 'createDeck').mockReturnValue([
+      ...dealCards, draw2, card('penalty-1', 'green', 'number', 1), card('penalty-2', 'green', 'number', 2),
+    ])
+    vi.spyOn(deck, 'shuffle').mockImplementation((items) => [...items])
     try {
-      const state = startGame(players)
-      expect(state.discard[0]?.id).toBe('opening')
-      expect(state.drawPile.map((item) => item.id)).toEqual(['last', 'skip'])
-      expect(shuffle).toHaveBeenCalledTimes(2)
+      const drawTwo = startGame(players, { dealer: 0, now: 0 })
+      expect(drawTwo.hands.bob).toHaveLength(9)
+      expect(drawTwo.current).toBe(2)
     } finally {
       vi.restoreAllMocks()
     }
   })
 
-  it('matches color, number or symbol, but not a colored card against a wild', () => {
-    const top = card('top', 'red', 'number', 3)
-    expect(isPlayable(card('a', 'red', 'number', 8), top, 'red')).toBe(true)
-    expect(isPlayable(card('a', 'blue', 'number', 3), top, 'red')).toBe(true)
-    expect(isPlayable(card('a', 'blue', 'skip'), card('t', 'red', 'skip'), 'red')).toBe(true)
-    expect(isPlayable(card('a', 'blue', 'number', 4), top, 'red')).toBe(false)
-    expect(isPlayable(card('a', 'blue', 'number', 4), card('t', null, 'wild'), 'red')).toBe(false)
+  it('waits for the player after the dealer to choose an opening Wild color', () => {
+    const dealCards = Array.from({ length: players.length * 7 }, (_, index) =>
+      card(`deal-${index}`, 'blue', 'number', index % 10))
+    vi.spyOn(deck, 'createDeck').mockReturnValue([...dealCards, card('open', null, 'wild')])
+    vi.spyOn(deck, 'shuffle').mockImplementation((items) => [...items])
+    try {
+      const state = startGame(players, { dealer: 0, now: 0 })
+      expect(state.phase).toBe('opening')
+      expect(state.current).toBe(1)
+      expect(() => applyAction(state, 'alice', { type: 'choose-color', color: 'blue' }, 1)).toThrow('not your turn')
+      const next = applyAction(state, 'bob', { type: 'choose-color', color: 'blue' }, 1)
+      expect(next.activeColor).toBe('blue')
+      expect(next.phase).toBe('turn')
+    } finally {
+      vi.restoreAllMocks()
+    }
   })
 
-  it('rejects another player, an unowned card and a wild without a color', () => {
+  it('lets a player play the newly drawn card or keep it, without playing a different card', () => {
     const state = game()
-    expect(() => applyAction(state, 'bob', { type: 'draw' }, 0)).toThrow('not your turn')
-    expect(() => applyAction(state, 'alice', { type: 'play', cardId: 'd' }, 0)).toThrow('not in your hand')
-    expect(() => applyAction(state, 'alice', { type: 'play', cardId: 'c' }, 0)).toThrow('Choose a color')
-    expect(state.hands.alice).toHaveLength(3)
+    state.drawPile = [card('drawn', 'red', 'number', 9)]
+    const choice = applyAction(state, 'bob', { type: 'draw' }, 100)
+    expect(choice.phase).toBe('draw-choice')
+    expect(choice.drawnChoice?.card.id).toBe('drawn')
+    expect(playableCardIds(choice, 'bob')).toEqual(['drawn'])
+    expect(() => applyAction(choice, 'bob', { type: 'play', cardId: 'e' }, 101)).toThrow('drawn card or keep it')
+    const played = applyAction(choice, 'bob', { type: 'play-drawn' }, 101)
+    expect(played.current).toBe(2)
+    expect(played.hands.bob).toHaveLength(2)
   })
 
-  it('ends a turn immediately on draw and does not change the original state', () => {
+  it('does not penalize a last-card player automatically and allows another player to catch', () => {
     const state = game()
-    const next = applyAction(state, 'alice', { type: 'draw' }, 100)
-    expect(next.hands.alice).toHaveLength(4)
-    expect(next.current).toBe(1)
-    expect(state.hands.alice).toHaveLength(3)
+    state.hands.bob = [card('play', 'red', 'number', 8), card('left', 'blue', 'number', 2)]
+    const afterPlay = applyAction(state, 'bob', { type: 'play', cardId: 'play' }, 100)
+    expect(afterPlay.hands.bob).toHaveLength(1)
+    expect(afterPlay.phase).toBe('turn')
+    expect(afterPlay.lastCard?.playerId).toBe('bob')
+    const caught = applyAction(afterPlay, 'alice', { type: 'catch' }, 101)
+    expect(caught.hands.bob).toHaveLength(3)
+    expect(caught.lastCard).toBeNull()
   })
 
-  it('delays an effect until a last-card call and rejects late calls', () => {
+  it('closes the catch window on the next player’s first valid move and accepts a timely self call', () => {
     const state = game()
-    state.hands.alice = [card('skip', 'red', 'skip'), card('a', 'blue', 'number', 3)]
-    const pending = applyAction(state, 'alice', { type: 'play', cardId: 'skip' }, 100)
-    expect(pending.phase).toBe('call')
-    expect(pending.callDeadline).toBe(5100)
-    expect(() => applyAction(pending, 'alice', { type: 'call' }, 5100)).toThrow()
-    const called = applyAction(pending, 'alice', { type: 'call' }, 5099)
-    expect(called.phase).toBe('turn')
-    expect(called.current).toBe(0)
-    expect(called.hands.alice).toHaveLength(1)
+    state.hands.bob = [card('play', 'red', 'number', 8), card('left', 'blue', 'number', 2)]
+    const afterPlay = applyAction(state, 'bob', { type: 'play', cardId: 'play' }, 100)
+    const called = applyAction(afterPlay, 'bob', { type: 'call' }, 101)
+    expect(called.lastCard).toBeNull()
+    const nextMove = applyAction(afterPlay, 'casey', { type: 'draw' }, 101)
+    expect(nextMove.lastCard).toBeNull()
+    expect(() => applyAction(nextMove, 'alice', { type: 'catch' }, 102)).toThrow('no last-card')
   })
 
-  it('applies the two-card penalty when the call expires', () => {
+  it('handles a correct Wild Draw Four challenge privately and gives the challenger the turn', () => {
     const state = game()
-    state.hands.alice = [card('a', 'red', 'number', 4), card('b', 'blue', 'number', 3)]
-    const pending = applyAction(state, 'alice', { type: 'play', cardId: 'a' }, 100)
-    expect(expireCall(pending, 5099)).toBe(pending)
-    const expired = expireCall(pending, 5100)
-    expect(expired.hands.alice).toHaveLength(3)
-    expect(expired.current).toBe(1)
+    state.hands.bob = [card('wild4', null, 'wild4'), card('red', 'red', 'number', 7)]
+    state.drawPile = Array.from({ length: 8 }, (_, index) => card(`d${index}`, 'blue', 'number', index))
+    state.current = 1
+    const challenged = applyAction(state, 'bob', { type: 'play', cardId: 'wild4', color: 'green' }, 100)
+    expect(challenged.phase).toBe('challenge')
+    expect(challenged.challenge?.legal).toBe(false)
+    const resolved = applyAction(challenged, 'casey', { type: 'challenge-draw-four' }, 101)
+    expect(resolved.hands.bob).toHaveLength(5)
+    expect(resolved.hands.casey).toHaveLength(1)
+    expect(resolved.current).toBe(2)
+    expect(challengeRevealFor(resolved, 'casey')?.outcome).toBe('guilty')
+    expect(challengeRevealFor(resolved, 'alice')).toBeNull()
+    expect(publicGame(resolved)).not.toHaveProperty('challengeReveal')
   })
 
-  it('applies a final draw-four before declaring the winner', () => {
+  it('gives six cards and skips the challenger after an incorrect challenge', () => {
     const state = game()
-    state.hands.alice = [card('wild4', null, 'wild4')]
-    const next = applyAction(state, 'alice', { type: 'play', cardId: 'wild4', color: 'green' }, 0)
-    expect(next.phase).toBe('finished')
-    expect(next.winnerId).toBe('alice')
-    expect(next.activeColor).toBe('green')
-    expect(next.hands.bob).toHaveLength(4)
-    expect(next.discard).toHaveLength(1)
+    state.hands.bob = [card('wild4', null, 'wild4'), card('blue', 'blue', 'number', 7)]
+    state.drawPile = Array.from({ length: 8 }, (_, index) => card(`d${index}`, 'blue', 'number', index))
+    const challenged = applyAction(state, 'bob', { type: 'play', cardId: 'wild4', color: 'green' }, 100)
+    expect(challenged.challenge?.legal).toBe(true)
+    const resolved = applyAction(challenged, 'casey', { type: 'challenge-draw-four' }, 101)
+    expect(resolved.hands.casey).toHaveLength(7)
+    expect(resolved.current).toBe(0)
+    expect(challengeRevealFor(resolved, 'casey')?.outcome).toBe('not-guilty')
   })
 
-  it('treats reverse as skip with two players', () => {
+  it('automatically accepts after 60 seconds', () => {
     const state = game()
-    state.hands.alice = [card('reverse', 'red', 'reverse'), card('a', 'blue', 'number', 3), card('b', null, 'wild')]
-    const next = applyAction(state, 'alice', { type: 'play', cardId: 'reverse' }, 0)
-    expect(next.direction).toBe(-1)
-    expect(next.current).toBe(0)
+    state.hands.bob = [card('wild4', null, 'wild4'), card('blue', 'blue', 'number', 7)]
+    const challenged = applyAction(state, 'bob', { type: 'play', cardId: 'wild4', color: 'green' }, 1000)
+    const accepted = expireChallenge(challenged, 61_000)
+    expect(accepted.hands.casey).toHaveLength(5)
+    expect(accepted.current).toBe(0)
+    expect(challengeRevealFor(accepted, 'casey')).toBeNull()
   })
 
-  it('keeps hidden cards out of the public state and lists only the active hand as playable', () => {
+  it('settles a final Wild Draw Four after acceptance, failed challenge or timeout', () => {
+    const resolve = (decision: 'accept' | 'challenge' | 'timeout') => {
+      const state = game()
+      state.hands.bob = [card('wild4', null, 'wild4')]
+      state.hands.casey = [card('left', 'blue', 'number', 9)]
+      state.drawPile = Array.from({ length: 8 }, (_, index) => card(`d${index}`, 'blue', 'number', index))
+      const challenged = applyAction(state, 'bob', { type: 'play', cardId: 'wild4', color: 'green' }, 100)
+      if (decision === 'timeout') return expireChallenge(challenged, challenged.challenge!.deadline)
+      return applyAction(
+        challenged,
+        'casey',
+        { type: decision === 'accept' ? 'accept-draw-four' : 'challenge-draw-four' },
+        101,
+      )
+    }
+
+    for (const decision of ['accept', 'challenge', 'timeout'] as const) {
+      const result = resolve(decision)
+      expect(result.phase).toBe('round-ended')
+      expect(result.roundWinnerId).toBe('bob')
+      expect(result.challenge).toBeNull()
+      expect(result.pendingEffect).toBeNull()
+    }
+  })
+
+  it('resolves action penalties before scoring the round and keeps a 500-point match winner', () => {
     const state = game()
-    const visible = publicGame(state)
+    state.players = state.players.slice(0, 2)
+    state.eligiblePlayerIds = ['alice', 'bob']
+    state.hands = {
+      alice: [card('draw2', 'red', 'draw2'), card('wild', null, 'wild')],
+      bob: [card('number', 'blue', 'number', 9), card('wild-bob', null, 'wild')],
+    }
+    state.scores = { alice: 490, bob: 0 }
+    state.current = 0
+    state.drawPile = [card('x', 'green', 'number', 1), card('y', 'green', 'number', 2)]
+    state.hands.alice = [card('draw2', 'red', 'draw2')]
+    const won = applyAction(state, 'alice', { type: 'play', cardId: 'draw2' }, 100)
+    expect(won.phase).toBe('finished')
+    expect(won.winnerId).toBe('alice')
+    expect(won.hands.bob).toHaveLength(4)
+    expect(won.roundPoints).toBe(62)
+    expect(won.scores.alice).toBe(552)
+  })
+
+  it('scores card values, rotates the dealer and preserves scores between rounds', () => {
+    const state = game()
+    state.phase = 'round-ended'
+    state.roundWinnerId = 'alice'
+    state.roundPoints = 70
+    state.scores = { alice: 120, bob: 30, casey: 10 }
+    const next = startNextRound(state, 200)
+    expect(next.round).toBe(2)
+    expect(next.dealer).toBe(1)
+    expect(next.scores).toEqual(state.scores)
+    expect(next.phase).not.toBe('round-ended')
+  })
+
+  it('marks DQ only between rounds and awards a room-only walkover to one remaining player', () => {
+    const state = game()
+    state.phase = 'round-ended'
+    state.eligiblePlayerIds = ['alice', 'bob']
+    state.dqPlayerIds = ['casey']
+    const won = disqualifyPlayer(state, 'bob', 1)
+    expect(won.phase).toBe('finished')
+    expect(won.winnerId).toBe('alice')
+    expect(won.walkover).toBe(true)
+    expect(won.dqPlayerIds).toEqual(['casey', 'bob'])
+  })
+
+  it('does not deal to DQ players or include their cards in the next round', () => {
+    const state = game()
+    state.phase = 'round-ended'
+    state.roundWinnerId = 'alice'
+    state.roundPoints = 20
+    state.dqPlayerIds = ['casey']
+    state.eligiblePlayerIds = ['alice', 'bob']
+    state.players.find((player) => player.id === 'casey')!.dq = true
+    const next = startNextRound(state, 200)
+    expect(next.hands.casey).toEqual([])
+    expect(next.hands.alice!.length).toBeGreaterThanOrEqual(7)
+    expect(next.hands.bob!.length).toBeGreaterThanOrEqual(7)
+    expect(next.eligiblePlayerIds).toEqual(['alice', 'bob'])
+  })
+
+  it('closes the catch window when the same player moves again after a two-player action', () => {
+    const two = { ...game(), players: players.slice(0, 2), eligiblePlayerIds: ['alice', 'bob'] }
+    two.hands = {
+      alice: [card('reverse', 'red', 'reverse'), card('left', 'blue', 'number', 2)],
+      bob: [card('other', 'blue', 'number', 3)],
+    }
+    two.current = 0
+    const after = applyAction(two, 'alice', { type: 'play', cardId: 'reverse' }, 100)
+    expect(after.lastCard?.playerId).toBe('alice')
+    expect(after.current).toBe(0)
+    const moved = applyAction(after, 'alice', { type: 'draw' }, 101)
+    expect(moved.lastCard).toBeNull()
+  })
+
+  it('uses official card point values and hides all private state publicly', () => {
+    expect(cardPoints(card('n', 'red', 'number', 9))).toBe(9)
+    expect(cardPoints(card('s', 'blue', 'skip'))).toBe(20)
+    expect(cardPoints(card('w', null, 'wild'))).toBe(50)
+    const visible = publicGame(game())
     expect(visible).not.toHaveProperty('hands')
+    expect(visible).not.toHaveProperty('challenge')
     expect(visible).not.toHaveProperty('drawPile')
-    expect(visible).not.toHaveProperty('discard')
-    expect(playableCardIds(state, 'alice')).toEqual(['a', 'b', 'c'])
-    expect(playableCardIds(state, 'bob')).toEqual([])
   })
 
-  it('skips a timed-out turn without drawing and rejects actions at the deadline', () => {
+  it('orders totals by points and supports tied totals', () => {
     const state = game()
-    state.turnDurationMs = 30000
-    state.turnRemainingMs = 30000
-    state.turnDeadline = 30000
-    expect(() => applyAction(state, 'alice', { type: 'draw' }, 30000)).toThrow('time')
-    const next = tick(state, 30000)
-    expect(next.current).toBe(1)
-    expect(next.hands.alice).toHaveLength(3)
-    expect(next.turnDeadline).toBe(60000)
+    state.scores = { alice: 200, bob: 200, casey: 0 }
+    expect(standings(state).map((entry) => [entry.playerId, entry.position])).toEqual([
+      ['alice', 1], ['bob', 1], ['casey', 3],
+    ])
   })
 
-  it('pauses the turn timer during a disconnect and resumes the remaining time', () => {
+  it('keeps tied final totals tied and DQ players unplaced for settlement', () => {
     const state = game()
-    state.turnDurationMs = 30000
-    state.turnRemainingMs = 30000
-    state.turnDeadline = 30000
-    const disconnected = setPlayerConnection(state, 'alice', false, 10000)
-    expect(disconnected.turnDeadline).toBeNull()
-    expect(disconnected.disconnectDeadline).toBe(70000)
-    expect(() => applyAction(disconnected, 'alice', { type: 'draw' }, 11000)).toThrow('disconnected')
-    const reconnected = setPlayerConnection(disconnected, 'alice', true, 20000)
-    expect(reconnected.turnDeadline).toBe(40000)
-    expect(reconnected.disconnectDeadline).toBeNull()
-  })
-
-  it('pauses disconnect timeouts when everybody disconnects', () => {
-    const first = setPlayerConnection(game(), 'alice', false, 0)
-    const allOffline = setPlayerConnection(first, 'bob', false, 10000)
-    expect(allOffline.disconnectDeadline).toBeNull()
-    expect(tick(allOffline, 100000).current).toBe(0)
-    const resumed = setPlayerConnection(allOffline, 'bob', true, 100000)
-    expect(resumed.disconnectDeadline).toBe(150000)
-    expect(tick(resumed, 150000).current).toBe(1)
-  })
-
-  it('keeps the call deadline running when everybody disconnects', () => {
-    const state = game()
-    state.hands.alice = [card('a', 'red', 'number', 4), card('b', 'blue', 'number', 3)]
-    const pending = applyAction(state, 'alice', { type: 'play', cardId: 'a' }, 0)
-    const aliceOffline = setPlayerConnection(pending, 'alice', false, 1000)
-    const allOffline = setPlayerConnection(aliceOffline, 'bob', false, 2000)
-    const expired = tick(allOffline, 5000)
-    expect(expired.phase).toBe('turn')
-    expect(expired.hands.alice).toHaveLength(3)
-    expect(expired.disconnectDeadline).toBeNull()
-  })
-
-  it('ranks the winner first and gives equal counts the same position', () => {
-    const state = game()
-    state.players = [...state.players, { id: 'casey', name: 'Casey', color: '#1b5e20', connected: true }]
-    state.hands.alice = []
-    state.hands.bob = [card('b', 'blue', 'number', 1)]
-    state.hands.casey = [card('c', 'green', 'number', 1)]
     state.phase = 'finished'
     state.winnerId = 'alice'
-    expect(standings(state)).toEqual([
-      { playerId: 'alice', cardCount: 0, position: 1 },
-      { playerId: 'bob', cardCount: 1, position: 2 },
-      { playerId: 'casey', cardCount: 1, position: 2 },
+    state.players.push({ id: 'dave', name: 'Dave', color: '#7b1fa2', connected: true, dq: true })
+    state.scores = { alice: 520, bob: 200, casey: 200, dave: 100 }
+    state.dqPlayerIds = ['dave']
+    expect(finalPlacements(state)).toEqual([
+      { playerId: 'alice', placement: 1, disqualified: false, points: 520 },
+      { playerId: 'bob', placement: 2, disqualified: false, points: 200 },
+      { playerId: 'casey', placement: 2, disqualified: false, points: 200 },
+      { playerId: 'dave', placement: null, disqualified: true, points: 100 },
     ])
+  })
+
+  it('marks all other finishers DQ for a walkover result', () => {
+    const state = game()
+    state.phase = 'finished'
+    state.winnerId = 'alice'
+    state.walkover = true
+    state.dqPlayerIds = ['bob', 'casey']
+    expect(finalPlacements(state)).toEqual([
+      { playerId: 'alice', placement: 1, disqualified: false, points: 0 },
+      { playerId: 'bob', placement: null, disqualified: true, points: 0 },
+      { playerId: 'casey', placement: null, disqualified: true, points: 0 },
+    ])
+  })
+
+  it('pauses timers on disconnect and closes a catch after an automatic skip', () => {
+    const state = game()
+    state.turnDurationMs = 30_000
+    state.turnRemainingMs = 30_000
+    state.turnDeadline = 30_000
+    const disconnected = setPlayerConnection(state, 'bob', false, 10_000)
+    expect(disconnected.turnDeadline).toBeNull()
+    expect(disconnected.disconnectDeadline).toBe(70_000)
+    const reconnected = setPlayerConnection(disconnected, 'bob', true, 20_000)
+    expect(reconnected.turnDeadline).toBe(40_000)
+    state.lastCard = { playerId: 'alice', sinceVersion: 1 }
+    expect(tick(reconnected, 40_000).lastCard).toBeNull()
   })
 })

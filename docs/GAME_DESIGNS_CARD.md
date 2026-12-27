@@ -1,0 +1,167 @@
+# YayPlay card-game designs
+
+This document owns the detailed specifications for card games. The catalogue
+status and shared contracts remain in [GAME_DESIGNS.md](GAME_DESIGNS.md).
+Only Yuno is playable; the other card titles are Coming Soon.
+
+## Original card-game lineage
+
+The original app design named its UNO-style first playable game **Color Clash
+Cards** and specified 2–10 players. That concept is now represented by
+[Yuno](#yuno), not as a second playable card game. The app's reference
+catalogue separately defines **Colour Clash** as a 2–8-player word-and-colour
+reaction game in [GAME_DESIGNS_PARTY.md](GAME_DESIGNS_PARTY.md#colour-clash).
+Keep these names and mechanics separate to avoid merging two different
+products.
+
+## Snap!
+
+- **Objective:** Claim the pile first when the two face-up cards have the same
+  rank.
+- **Setup and play:** Deal through a shuffled standard deck. A match opens a
+  2.2-second claim window. The first valid claim takes the pile; later claims
+  for that pile are rejected.
+- **Screens:** The shared display shows the current and previous cards, pile
+  size and latest claim; players get one prominent Snap control.
+- **Scoring:** A successful claimant receives points equal to the pile size;
+  the pile then resets to zero. A tap without a match has no penalty.
+- **End and edge cases:** End when the deck runs out or the configured round
+  limit is reached. Resolve simultaneous claims atomically so only one player
+  wins a pile.
+
+## Make 21
+
+- **Objective:** Beat the dealer without going over 21.
+- **Setup and play:** Each player and the dealer start with two cards. Players
+  choose Hit or Stick; after all players stick or bust, the dealer draws until
+  reaching 17 or busting. Number cards count at face value, J/Q/K count as 10,
+  and an ace counts as 11 or 1 where needed.
+- **Screens:** The shared display shows the dealer's hand and every player's
+  total/status; each player sees their own cards, total and Hit/Stick controls.
+- **Scoring:** A bust scores `0`. If the dealer busts, or a player's total is
+  greater than the dealer's without busting, score the player's total.
+  Otherwise (including a tie), score `0`.
+- **End and edge cases:** Settle the hand once after the dealer's turn.
+
+## Yuno
+
+**Status:** The P01A UNO-based Yuno rules, private challenge controls and
+player seat recovery are implemented locally. The v3 recovery migration is
+applied to the disposable test database; current-frontend hosted and
+physical-device verification are still pending. The canonical current rules are in
+[Yuno how to play](#yuno-how-to-play) below. Yuno is the only playable game.
+
+The live host owns rounds, scores, hands, DQ and all private challenge state in
+memory. Public clients receive the board and aggregate information; each
+player receives only their own hand. The sole reveal exception is a challenged
+Wild Draw Four hand delivered only to the eligible challenger after a valid
+challenge.
+
+### TV scene
+
+- A circular tabletop frames a spinning discard pile; keep the top card
+  readable. Yuno's arcade artwork appears on the 3D discard; a glow ring and
+  a label/symbol show the active color.
+- Card faces use the familiar red, yellow, blue and green colors, with black
+  Wild cards. Player hands and the public card use the same palette in both
+  3D and 2D; labels and symbols remain available independently of color.
+- Show a clockwise/counterclockwise direction indicator. Avatars show names,
+  connection state, turn and card counts; never show hidden card faces.
+- Use short particle bursts and restrained camera shake for Draw Two, Wild
+  Draw Four, Reverse and a win. Reduced-motion mode removes camera shake and
+  limits animation.
+- If WebGL fails, show a warning and a usable 2D board. Turn, catch/challenge
+  windows, disconnection and round standings remain readable without motion
+  or 3D.
+
+### Phone CardHandPad
+
+- Use a portrait, scrollable fanned hand with large, individually labeled card
+  controls. A separate local Three.js scene renders the hand, with usable 2D
+  cards if loading or WebGL fails. Mark playable cards and dim unplayable
+  cards without hiding their labels.
+- Show whose turn it is, pending actions and errors. Draw presents a separate
+  play-or-keep choice when the drawn card is playable.
+- A Wild opens a color-picker modal with named and symbol-marked options.
+  Opening Wilds and draw-choice Wilds use the same accessible color choices.
+  Show explicit accept/challenge, call/catch, DQ and recovery states.
+- On disconnect or stale state, disable actions and explain reconnect status.
+  Reveal the latest hand only to its owner. Accessibility and target sizes
+  follow [UI_UX_DESIGN.md](UI_UX_DESIGN.md).
+
+### Yuno how to play
+
+**Current local implementation.** This version is based on Mattel's
+[108-card UNO Deluxe M2062 rules](https://service.mattel.com/instruction_sheets/M2062-Eng.pdf)
+(reviewed 2026-12-27), using YayPlay's own wording and presentation. The
+digital additions below are separately identified; do not imply endorsement
+or affiliation. Hosted verification and migration application remain open.
+
+1. **Start:** Two to ten players receive seven cards each. Select a dealer
+   by drawing cards; number cards count at face value and symbols count as
+   zero. Redraw tied highest cards until one dealer is selected. The player
+   after the dealer starts unless the opening action changes that. The
+   108-card deck has four colors, number cards, Skip, Reverse, Draw Two, Wild
+   and Wild Draw Four.
+2. **Take a turn:** Play a card matching the active color, number or action,
+   or play a Wild. Alternatively draw one card, even if you could play. You
+   may immediately play that drawn card if it matches; you cannot play a
+   different card from your hand after drawing.
+3. **Use action cards:** Skip makes the next player miss a turn; Reverse
+   changes direction, acting as a skip with two players; Draw Two makes the
+   next player draw two and miss a turn. A Wild chooses the next color.
+   Draw penalties do not stack. Opening cards work as follows:
+
+   | Opening card | What happens |
+   | --- | --- |
+   | Number | The player after the dealer plays first. |
+   | Draw Two | That player draws two and misses the first turn. |
+   | Skip | That player misses the first turn. |
+   | Reverse | The dealer plays first and direction reverses. |
+   | Wild | The player after the dealer chooses the color and plays first. |
+   | Wild Draw Four | Return it to the deck and reveal a replacement. |
+
+4. **Wild Draw Four:** It is legal only when the player has no card matching
+   the active color. The next player may accept four cards and miss the turn,
+   or challenge. On a correct challenge the player who played it draws four
+   instead; on an incorrect challenge the challenger draws six and misses the
+   turn. The chosen color stays in effect. The challenged player's hand is
+   shown privately to the challenger, not to the public board or other
+   players. The outcome takes effect immediately; the challenger can dismiss
+   the private hand. After a correct challenge, the challenger takes the next
+   turn. After an incorrect challenge or an accepted draw, play continues
+   after the challenger as the skipped player.
+5. **One card left:** Call last card when your play leaves one card. Another
+   player can catch a missed call before the next player begins their turn;
+   the player caught draws two. In YayPlay the opportunity closes when that
+   player makes their first valid move. A missed call is not automatically
+   penalized.
+6. **Rounds and winning:** The first player to empty their hand wins the
+   round. The winner scores the remaining players' cards: number cards at
+   face value, colored action cards at 20 each, and Wilds at 50 each. Resolve
+   a final Draw Two or Wild Draw Four before scoring. Keep playing rounds
+   until someone reaches 500 points; the first to do so wins the game. The
+   dealer passes clockwise to the next eligible player each round. Final
+   standings order eligible players by total points, with equal totals tied
+   and DQ separate. If the draw pile runs out, keep the top discard and
+   reshuffle the others; if no cards remain available, draw as many as
+   possible.
+7. **YayPlay additions:** A Wild Draw Four decision times out after 60
+   seconds and is treated as accepting the draw. Players who explicitly
+   leave between rounds are disqualified (DQ); leaving during a round is
+   treated as a disconnect and preserves the seat. A temporary disconnect
+   alone is not DQ. If only one eligible player remains, that player wins by
+   walkover; this win is room-only and excluded from future global rankings.
+   Adding a new player requires the host to restart the game.
+8. **Rejoining:** Keep the private eight-character seat-recovery code safe.
+   While the room is open, it can reclaim the same seat after losing a tab
+   session, including on another device. A name alone cannot recover a seat,
+   and a code cannot undo a voluntary DQ. The recovery code is valid for one
+   successful claim, then replaced. Five failed claims within ten minutes
+   temporarily block further attempts for that new session.
+
+The existing optional turn timer is a YayPlay addition, not an official UNO
+rule. The in-app guide distinguishes it from the standard rules. The host
+still owns the live game; a private challenge reveal is an explicit, limited
+exception to ordinary hand privacy and cannot prevent the challenger from
+retaining information they have seen.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createDeck } from '../games/color-clash/deck'
-import { decodeHand, encodeHand } from '../games/color-clash/wire'
+import { createDeck } from '../games/yuno/deck'
+import { decodeHand, encodeHand } from '../games/yuno/wire'
 
 describe('private hand encoding', () => {
   it('round-trips every card and keeps a worst-case message under 8 KiB', () => {
@@ -11,6 +11,7 @@ describe('private hand encoding', () => {
     const payload = {
       v: 1, event: 'game:private_hand', roomId: crypto.randomUUID(), gameId: crypto.randomUUID(),
       playerId: crypto.randomUUID(), version: 1000000000, cards: encoded,
+      drawnCardId: null, challengeReveal: null,
     }
     expect(new TextEncoder().encode(JSON.stringify(payload)).length).toBeLessThanOrEqual(8192)
   })

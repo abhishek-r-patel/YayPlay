@@ -1,8 +1,42 @@
 # Architecture
 
-**Status:** Agreed target; implementation remains partial. The reviewed
-database migration is applied only to the approved disposable test project;
-real-service verification and cleanup scheduling are incomplete.
+**Status:** Beta is deployed, and the owner reports a two-player test and
+phone refresh. Complete end-to-end beta verification remains incomplete. The
+reviewed database migration is applied only to the approved disposable test
+project.
+
+## Approved target direction
+
+The product and visual requirements live in
+[PRD.md](PRD.md), [UI_UX_DESIGN.md](UI_UX_DESIGN.md) and
+[GAME_DESIGNS.md](GAME_DESIGNS.md). They do not replace the app's technical
+trust boundaries. Keep private Supabase Realtime for live play, anonymous
+identities and server-enforced room membership. The target is hybrid: persist
+completed results/history and recovery checkpoints in Postgres while using
+Realtime for immediate live updates. This persistence and host-refresh
+host-save recovery are planned, not implemented. The applied v3 migration
+implements player-seat recovery. The v2/v3 migrations are applied to the
+approved disposable test database. Review the proposed
+[data contract](REALTIME_AND_DB.md#phase-2-data-contract) before any schema
+or hosted changes. Build the shared/core platform first; game-specific implementations
+are deferred.
+
+## Device and role boundaries
+
+Device type is not an authorization role. The approved product direction allows
+hosting from a phone, tablet, laptop or TV, an optional TV/laptop shared
+dashboard, and the host participating as a player from the same device. The
+local app combines host authority and dashboard in `/host` and can bind a
+host-only player seat to the same authenticated identity. The applied v2
+schema adds `/display` as a distinct display-only role. The current frontend
+has not yet been hosted-verified against this applied schema.
+
+The [launcher](IMPLEMENTATION_PLAN.md#arcade-launcher-and-dashboard-preview)
+links `/display` to an authenticated read-only display session. It consumes validated
+public room and game snapshots, not the host's rendered scene, private hand
+channels or a player controller. Public means shared with admitted room
+members, not published on the internet. Host authority and gameplay stay on
+`/host`; a display disconnect cannot end or take over the room.
 
 ## Runtime and trust boundaries
 
@@ -10,7 +44,26 @@ The stack is Vite, React, TypeScript, Tailwind CSS, vanilla Three.js and
 Supabase Realtime Broadcast, with Supabase Auth and Postgres functions and
 policies for identity and room-setup boundaries. The owner approved these
 managed services in place of the original no-database constraint; there is
-no custom server or user-facing login.
+no custom server or user-facing login today.
+
+### Optional profile boundary (planned)
+
+Preserve the per-tab anonymous client for all room activity. Create a separate
+Supabase Auth client with its own storage key and isolated callback for
+profiles. A profile is durable across sign-ins, not a second seat or a
+replacement host. Only nickname and avatar preferences persist locally
+across guest visits; neither proves ownership. Keep profile sessions separate
+from the shared dashboard and expose no account details in room messages.
+
+Use the installed client for [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+and [email codes](https://supabase.com/docs/guides/auth/auth-email-passwordless).
+The proposed `/profile` route handles sign-in, callback, history, withdrawal
+and deletion. During play, complete Google sign-in in a separate window,
+returning only a completion signal to the game. Require server confirmation
+of both identities before associating results. If the browser blocks it,
+keep the game tab intact and offer email or a later retry. Public match
+details stay within `/leaderboard`. No new app server or package proposed.
+Provider setup and no-charge mail delivery are unapproved dependencies.
 
 YayPlay is a hobby project, not being built for sale. All services, including
 development and test infrastructure, must be free or stay within no-charge
@@ -26,14 +79,17 @@ free-tier terms and billing behavior before further use.
 | Service | Purpose | Status and data boundary |
 | --- | --- | --- |
 | [Supabase Auth](https://supabase.com/docs/guides/auth/auth-anonymous) | Give each browser tab an anonymous identity without a user-facing login. The identity binds a participant to their room membership and private channels. | Enabled and partly tested in the dedicated Free test project. The session is stored in the browser tab; losing it means losing that seat. |
-| [Supabase Postgres](https://supabase.com/docs/guides/database) | Reserve unique room codes and manage room leases, membership, player queues and room phase. Database functions and policies enforce permissions and limits. | Schema applied and partly tested in the dedicated test project. Room and identity metadata are stored; decks, hands and gameplay snapshots are not stored in the database. |
+| [Supabase Postgres](https://supabase.com/docs/guides/database) | Reserve unique room codes and manage room leases, membership, player queues and room phase. Target: persist results/history and recovery checkpoints under reviewed access and retention rules. | The v1-v3 schema is applied to the disposable test database. V2/v3 add room results, display/host seats and hashed player recovery verifiers. They still store no decks, hands or gameplay snapshots; current-frontend hosted authorization remains unverified. |
 | [Supabase Realtime Broadcast](https://supabase.com/docs/guides/realtime/broadcast) | Carry live public room/game updates and separate private hand updates between the host and participants. | Private channels configured and partly tested in the dedicated test project. Supabase transports messages; channel authorization must prevent other players from receiving a hand. |
-| [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) | Help prevent automated anonymous account creation through Supabase Auth. | The test project uses a test key that always passes and must not be used publicly. Cloudflare may receive connection and browser information to assess challenges; its secret stays in Supabase Auth. |
+| [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) | Help prevent automated anonymous account creation through Supabase Auth. | A real beta widget is configured for the beta hostname. The owner reports successfully creating a beta room; the integrated browser could not complete its challenge. Hosted test-token automation no longer works against this project. Cloudflare may receive connection and browser information; its secret stays in Supabase Auth. |
 | Scheduled cleanup | Remove expired room records and eligible inactive anonymous identities according to the agreed retention rules. | `pg_cron` schedules are installed in the approved test project and the first hourly run succeeded. The daily job and ongoing monitoring remain to be verified; Free-project pauses can delay cleanup. |
-| Static web hosting | Serve the built app over HTTPS and route direct visits such as `/join/<CODE>` to the app. | Vercel Hobby is planned for separate beta and live projects; neither is deployed. The local rewrite configuration still needs provider verification. Deployment requires separate approval. |
+| Static web hosting | Serve the built app over HTTPS and route direct visits such as `/join/<CODE>` to the app. | The Git-connected Vercel Hobby projects `beta-yayplay` and `yayplay` track `beta` and `main`, respectively. Beta is deployed at [beta-yayplay.vercel.app](https://beta-yayplay.vercel.app) from commit `30b1a52`; live has not been deployed. Direct routes and asset responses passed basic checks on beta. Actual branch filtering remains unverified. Pushes to the tracked branches can trigger deployments. |
 
-The TV browser runs the authoritative game and the Three.js scene. Phones
-and spectators use the web app without rendering 3D. Vite, React, TypeScript,
+The current `/host` browser runs the authoritative game and shared Three.js
+scene. A player may also render a separate local Three.js hand from their own
+authorized private state; other clients never render the host's scene or receive
+that hand. The host browser is not inherently a TV: the product
+target supports hosting from any supported device. Vite, React, TypeScript,
 Tailwind CSS and Three.js are local application tools or libraries, not extra
 hosted services. QR codes are generated in the app rather than by a hosted
 QR service.
@@ -45,8 +101,8 @@ hidden.
 
 ```mermaid
 flowchart LR
-  H["TV /host<br/>trusted host and authoritative state"]
-  P["Phone /join/:code<br/>player controller"]
+  H["Any supported device /host<br/>trusted host and authoritative state"]
+  P["Any supported device /join/:code<br/>player controller"]
   S["Remote spectator<br/>public-state viewer"]
   F["Supabase Postgres functions<br/>room and membership operations"]
   D[("Postgres<br/>room reservations and memberships")]
@@ -69,6 +125,12 @@ presentation only and never decides the result.
 
 ### Public and private data
 
+- **Implemented locally, Yuno exception:** a validated Wild Draw Four challenge reveals
+  the challenged hand only to the eligible challenger on that player's
+  authorized private output. The   The supporting transport is local and not hosted-verified. See
+  [the implementation plan](IMPLEMENTATION_PLAN.md#p01a) for isolation,
+  reconnect and review gates; the public board and other members never
+  receive the reveal.
 - `room:<CODE>:<ROOM_ID>` is **private to verified room members**, not publicly
   accessible: it carries only public lobby/game state, counts and revealed
   cards. Spectators receive this channel, not hands.
@@ -113,11 +175,11 @@ code is part of the build.
 | `src/platform/types/` | Shared room and platform contracts. |
 | `src/platform/components/lobby/` | Shared lobby and game-picker components. |
 | `src/platform/components/controllers/` | Reusable phone controls, including the card-hand widget. |
-| `src/platform/components/three/` | Reusable TV scene pieces, loaded only by the host when needed. |
+| `src/platform/components/three/` | The host table and a separately loaded private player-hand scene. |
 | `src/games/registry.ts` | Game IDs, categories, display metadata and playable/coming-soon status. |
-| `src/games/color-clash/` | Everything specific to Color Clash: cards, rules, game types and its two views. |
-| `src/games/color-clash/HostView.tsx` | Color Clash's TV game view and 3D presentation. |
-| `src/games/color-clash/PhoneView.tsx` | Color Clash's phone controller and its game-specific state. |
+| `src/games/yuno/` | Yuno's source folder. Its catalogue ID is `yuno`, distinct from the unique ID assigned to each live match. |
+| `src/games/yuno/HostView.tsx` | Yuno's TV game view and 3D presentation. |
+| `src/games/yuno/PhoneView.tsx` | Yuno's phone controller and its game-specific state. |
 | `src/tests/`, `tests/` | Focused unit tests and separate integration/browser tests. |
 | `supabase/` | Supabase configuration and reviewed database migrations. |
 
@@ -130,9 +192,10 @@ game grows enough to need them.
 The platform owns shared room and screen infrastructure; games own their
 rules, game-specific state and presentation. Reusable controls stay in the
 platform rather than being copied between games. `React.lazy` and a visible
-loading/error boundary load a game's host view only on the host. Phone and
-spectator routes must not load Three.js. Rules remain independently testable
-from rendering and transport.
+loading/error boundary load a game's host view only on the host. The private
+player hand loads its own Three.js scene only when needed and has a usable 2D
+fallback. The join form, spectators and display-only board do not need that
+scene. Rules remain independently testable from rendering and transport.
 
 ## Controller contract
 
