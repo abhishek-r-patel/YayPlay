@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "mode": "standalone",
+  "ir": null,
+  "map": null,
+  "inputs": {
+    "graphSha256": "b9041a147fcf1f1c11e4d47c92cb873a90671040a23367f6d8aad2e4923e0ca3",
+    "findingsSha256": "c3d44917efd1614a7fb6543ee573b6f0c258c142bb860f5db2f9f4348c873f96"
+  },
+  "run": {
+    "locale": "en",
+    "openAnalysis": true,
+    "resume": {
+      "command": "node C:\\Users\\Abhishek.Patel\\.agents\\skills\\archify\\bin\\archify.mjs start C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay --out C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\analysis-yayplay-20261228-024653 --locale en --language ts --baseline C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\analysis-yayplay-20261228-024653\\baseline.json --quality standard",
+      "shell": "cmd.exe"
+    },
+    "suppressed": [],
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/build/**",
+      "**/target/**/*.java",
+      "**/target/**/*.kt",
+      "**/coverage/**",
+      "**/*.d.ts",
+      "**/venv/**",
+      "**/venv-*/**",
+      "**/.venv/**",
+      "**/site-packages/**",
+      "**/__pycache__/**",
+      "**/.pytest_cache/**",
+      "**/.git/**",
+      "**/_archive/**"
+    ],
+    "otherLanguages": [],
+    "boundaries": null
+  }
+}

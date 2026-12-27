@@ -1,9 +1,10 @@
 # Architecture
 
-**Status:** Beta is deployed, and the owner reports a two-player test and
-phone refresh. Complete end-to-end beta verification remains incomplete. The
-reviewed database migration is applied only to the approved disposable test
-project.
+**Status:** Beta is deployed from the reviewed P01A/P02-P08 build. The
+password-only closed beta uses the approved disposable test project. A hosted
+host/two-phone/spectator round completed successfully, including phone
+recovery and stale-action recovery. Physical TV, full 500-point and broader
+device coverage remain open. V2/v3 are applied only to the disposable project.
 
 ## Approved target direction
 
@@ -28,8 +29,9 @@ hosting from a phone, tablet, laptop or TV, an optional TV/laptop shared
 dashboard, and the host participating as a player from the same device. The
 local app combines host authority and dashboard in `/host` and can bind a
 host-only player seat to the same authenticated identity. The applied v2
-schema adds `/display` as a distinct display-only role. The current frontend
-has not yet been hosted-verified against this applied schema.
+schema adds `/display` as a distinct display-only role. The host/player flows
+were exercised on beta; the separate display role still needs a real-device
+hosted check.
 
 The [launcher](IMPLEMENTATION_PLAN.md#arcade-launcher-and-dashboard-preview)
 links `/display` to an authenticated read-only display session. It consumes validated
@@ -37,6 +39,38 @@ public room and game snapshots, not the host's rendered scene, private hand
 channels or a player controller. Public means shared with admitted room
 members, not published on the internet. Host authority and gameplay stay on
 `/host`; a display disconnect cannot end or take over the room.
+
+### Page navigation
+
+The implemented route flow is shown in the
+[page-navigation diagram](page-navigation.html). It distinguishes host, phone
+and display journeys and shows where QR links return users to the join route.
+It covers implemented routes only; planned profile, account and publication
+routes are intentionally absent. A richer, interactive alternate is available
+as the [Archify page-navigation and game-journey exploration](../.archify/architecture-page-journey-20261228-030657/architecture-DNFyFc/build-UkrClA/architecture.html).
+That version is a generated local workspace artifact; `page-navigation.html`
+remains the canonical tracked architecture reference.
+
+| Route | Purpose | Current implementation |
+| --- | --- | --- |
+| `/` | Launcher, game catalogue and how-to overview | Entry point with links to host, join, display and leaderboard; Games and How to play are in-page sections at `/#games` and `/#how-it-works`. |
+| `/host` | Host setup and authoritative room | Creates the room, shows code/QR and lobby, selects the game, starts it, renders the shared game/results and returns to the lobby or next round. An optional host-player seat remains on this route. |
+| `/join` | Manual phone entry and seat recovery | Accepts the room code, name, color and player/spectator role, or an eight-character private recovery code. |
+| `/join/:code` | Prefilled phone entry | Normalizes the URL code into the same join flow; QR scans generate this route but do not submit the join automatically. |
+| `/display` | Separate public dashboard | Connects a TV/laptop display to an admitted room using its code, then shows only public lobby, board and standings states. |
+| `/leaderboard` | Hall of Fame | Currently presents the future public-results destination. Public matches and profiles are not yet implemented. |
+| Other paths | Not found | Returns the local not-found screen with a link to `/`. |
+
+The room lifecycle intentionally remains inside `/host`, `/join` and
+`/display` rather than moving through generic `/play`, `/rooms` or
+`/code/:player/:key` URLs. Navigation is therefore not a substitute for
+membership: the anonymous browser identity, verified room membership and
+private channel authorization decide which state and controls a participant
+receives. Player identifiers or seat-recovery credentials must not be placed
+in public route segments because URLs can be copied, logged or retained in
+browser history. Standalone `/games` and `/how-to-play` pages remain optional
+sharing/navigation changes, while `/account` belongs to the planned isolated
+profile boundary.
 
 ## Runtime and trust boundaries
 
@@ -79,12 +113,12 @@ free-tier terms and billing behavior before further use.
 | Service | Purpose | Status and data boundary |
 | --- | --- | --- |
 | [Supabase Auth](https://supabase.com/docs/guides/auth/auth-anonymous) | Give each browser tab an anonymous identity without a user-facing login. The identity binds a participant to their room membership and private channels. | Enabled and partly tested in the dedicated Free test project. The session is stored in the browser tab; losing it means losing that seat. |
-| [Supabase Postgres](https://supabase.com/docs/guides/database) | Reserve unique room codes and manage room leases, membership, player queues and room phase. Target: persist results/history and recovery checkpoints under reviewed access and retention rules. | The v1-v3 schema is applied to the disposable test database. V2/v3 add room results, display/host seats and hashed player recovery verifiers. They still store no decks, hands or gameplay snapshots; current-frontend hosted authorization remains unverified. |
+| [Supabase Postgres](https://supabase.com/docs/guides/database) | Reserve unique room codes and manage room leases, membership, player queues and room phase. Target: persist results/history and recovery checkpoints under reviewed access and retention rules. | The v1-v3 schema is applied to the disposable test database. V2/v3 add room results, display/host seats and hashed player recovery verifiers. They still store no decks, hands or gameplay snapshots. Host/player flows passed a hosted round; display and broader authorization coverage remain open. |
 | [Supabase Realtime Broadcast](https://supabase.com/docs/guides/realtime/broadcast) | Carry live public room/game updates and separate private hand updates between the host and participants. | Private channels configured and partly tested in the dedicated test project. Supabase transports messages; channel authorization must prevent other players from receiving a hand. |
 | [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) | Help prevent automated anonymous account creation through Supabase Auth. | Future main/live keeps Turnstile. The disposable beta/testdb project currently disables it because its Vercel website is password-gated; this accepts direct-API abuse risk for test data only. |
 | Vercel Routing Middleware | Gate closed beta pages before the static app loads. | Deployed with a server-only beta password and signed seven-day HttpOnly cookie. It runs with `YAYPLAY_BETA_ACCESS_REQUIRED=true`; the password is never shipped in public code. |
 | Scheduled cleanup | Remove expired room records and eligible inactive anonymous identities according to the agreed retention rules. | `pg_cron` schedules are installed in the approved test project and the first hourly run succeeded. The daily job and ongoing monitoring remain to be verified; Free-project pauses can delay cleanup. |
-| Static web hosting | Serve the built app over HTTPS and route direct visits such as `/join/<CODE>` to the app. | The Git-connected Vercel Hobby projects `beta-yayplay` and `yayplay` track `beta` and `main`, respectively. Beta is deployed at [beta-yayplay.vercel.app](https://beta-yayplay.vercel.app) from commit `30b1a52`; live has not been deployed. Direct routes and asset responses passed basic checks on beta. Actual branch filtering remains unverified. Pushes to the tracked branches can trigger deployments. |
+| Static web hosting | Serve the built app over HTTPS and route direct visits such as `/join/<CODE>` to the app. | The Git-connected Vercel Hobby projects `beta-yayplay` and `yayplay` track `beta` and `main`, respectively. Beta is deployed at [beta-yayplay.vercel.app](https://beta-yayplay.vercel.app) from merge commit `b2387ba`; live has not been deployed. Direct routes, password protection and a hosted Yuno round passed. Pushes to tracked branches can trigger deployments. |
 
 The current `/host` browser runs the authoritative game and shared Three.js
 scene. A player may also render a separate local Three.js hand from their own

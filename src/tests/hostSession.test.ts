@@ -67,6 +67,7 @@ vi.mock('../platform/lib/supabase', () => ({
 }))
 
 import { HostSession } from '../platform/lib/hostSession'
+import type { GameState } from '../games/yuno/types'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -173,6 +174,44 @@ describe('authoritative host session', () => {
       expect(hands[0]!.topic).toContain(`:out:${other}:`)
       expect(fake.channels.has(`room:${room.code}:${room.id}:in:${hostUserId}`)).toBe(false)
       expect(statuses.at(-1)?.localPlayerId).toBe(hostUserId)
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
+  it('advances only once when Next round is clicked twice', async () => {
+    vi.stubGlobal('window', globalThis)
+    const room = { id: crypto.randomUUID(), code: 'ABC234' }
+    fake.gameId = crypto.randomUUID()
+    fake.members.push(
+      { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+    )
+    const errors: string[] = []
+    const transitions: boolean[] = []
+    const host = new HostSession(room, {
+      onUpdate: (status) => transitions.push(status.transitioning),
+      onError: (error) => errors.push(error),
+    })
+    try {
+      await host.connect()
+      host.start('yuno', { turnSeconds: 'off' })
+      await vi.waitFor(() => expect(fake.sent.some((entry) => entry.event === 'game:public_state')).toBe(true))
+      const authority = Reflect.get(host, 'authority') as {
+        snapshot: () => GameState
+        replace: (state: GameState) => void
+      }
+      const roundEnded = structuredClone(authority.snapshot())
+      roundEnded.phase = 'round-ended'
+      roundEnded.roundWinnerId = roundEnded.players[0]!.id
+      roundEnded.roundPoints = 25
+      authority.replace(roundEnded)
+      host.nextRound()
+      host.nextRound()
+      await vi.waitFor(() => expect(authority.snapshot().round).toBe(2))
+      expect(authority.snapshot().phase).not.toBe('round-ended')
+      expect(transitions).toContain(true)
+      expect(errors).toEqual([])
     } finally {
       await host.disconnect(false)
     }

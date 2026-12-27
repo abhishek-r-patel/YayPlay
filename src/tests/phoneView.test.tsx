@@ -48,13 +48,67 @@ describe('Yuno phone view', () => {
       roundWinnerId: 'one',
       roundPoints: 42,
     })
-    expect(markup).toContain('Round complete. The host starts the next deal.')
+    expect(markup).toContain('ROUND COMPLETE')
+    expect(markup).toContain('The host starts the next deal.')
     expect(markup).not.toContain('Watching ·')
+  })
+
+  it('distinguishes the round winner and other players on phones', () => {
+    const winner = render('one', hand, {
+      phase: 'round-ended',
+      roundWinnerId: 'one',
+      roundPoints: 42,
+    })
+    const other = render('two', hand, {
+      phase: 'round-ended',
+      roundWinnerId: 'one',
+      roundPoints: 42,
+    })
+    expect(winner).toContain('phone-round-winner')
+    expect(winner).toContain('You won the round!')
+    expect(other).toContain('phone-round-other')
+    expect(other).toContain('Alex won this round.')
+    expect(other).toContain('42 points')
   })
 
   it('shows call and catch controls without a fixed countdown', () => {
     expect(render('one', hand, { lastCardPlayerId: 'one' })).toContain('Call last card!')
     expect(render('one', hand, { lastCardPlayerId: 'two' })).toContain('Catch missed call')
+  })
+
+  it('shows phone countdowns and lets a third player catch during a challenge', () => {
+    const gameOverride = {
+      phase: 'challenge' as const,
+      current: 0,
+      challengePlayerId: 'two',
+      challengeDeadline: Date.now() + 30_000,
+      lastCardPlayerId: 'one',
+    }
+    const markup = render('two', { ...hand, cards: [] }, gameOverride)
+    expect(markup).toContain('DECISION')
+    expect(markup).toContain('role="timer"')
+    expect(markup).toContain('Catch missed call')
+    const catcher = render('three', hand, {
+      ...gameOverride,
+      players: [
+        ...game.players,
+        { id: 'three', name: 'Lee', color: '#1b5e20', connected: true },
+      ],
+      eligiblePlayerIds: ['one', 'two', 'three'],
+      scores: { one: 0, two: 0, three: 0 },
+      counts: { one: 1, two: 7, three: 4 },
+    })
+    expect(catcher).toContain('Catch missed call')
+  })
+
+  it('shows a normal turn countdown before the action controls', () => {
+    const markup = render('one', hand, {
+      turnDeadline: Date.now() + 25_000,
+      turnDurationMs: 30_000,
+    })
+    expect(markup).toContain('TURN')
+    expect(markup).toContain('role="timer"')
+    expect(markup.indexOf('role="timer"')).toBeLessThan(markup.indexOf('Draw card'))
   })
 
   it('shows accept/challenge only to the affected Wild Draw Four player', () => {
@@ -66,5 +120,17 @@ describe('Yuno phone view', () => {
     expect(render('two', { ...hand, cards: [] }, {
       phase: 'challenge', challengePlayerId: 'one', challengeDeadline: Date.now() + 60_000,
     })).not.toContain('Accept four')
+  })
+
+  it('enables challenge controls when the affected player is not the normal current player', () => {
+    const markup = render('two', { ...hand, cards: [] }, {
+      phase: 'challenge',
+      current: 0,
+      challengePlayerId: 'two',
+      challengeDeadline: Date.now() + 60_000,
+    })
+    expect(markup).toContain('Accept four')
+    expect(markup).toContain('Challenge')
+    expect(markup).not.toContain('disabled=""')
   })
 })

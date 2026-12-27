@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "17a5f2baf94e44956ef94dd936a3ef5b87f7b6b8",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/abhishek-r-patel/YayPlay.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 32,
+    "snapshotId": "be6d0797c65feab09052c5e615f8d208157f59c251f428755bb8f07dd539b6ef"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 30
+  },
+  "modules": [
+    {
+      "id": "proxy",
+      "label": "proxy.ts",
+      "path": "",
+      "files": 1,
+      "loc": 193,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "proxy.ts"
+      ]
+    },
+    {
+      "id": "scripts",
+      "label": "scripts",
+      "path": "scripts",
+      "files": 2,
+      "loc": 104,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "scripts/check-release-path.mjs",
+        "scripts/validate-migration-target.mjs"
+      ]
+    },
+    {
+      "id": "src",
+      "label": "src",
+      "path": "src",
+      "files": 1,
+      "loc": 9,
+      "fanIn": 0,
+      "fanOut": 1,
+      "instability": 1,
+      "entry": [
+        "src/main.tsx"
+      ]
+    },
+    {
+      "id": "src-games",
+      "label": "src/games",
+      "path": "src/games",
+      "files": 11,
+      "loc": 1731,
+      "fanIn": 1,
+      "fanOut": 1,
+      "instability": 0.5,
+      "entry": [
+        "src/games/yuno/types.ts",
+        "src/games/registry.ts",
+        "src/games/yuno/cardArt.ts"
+      ]
+    },
+    {
+      "id": "src-platform",
+      "label": "src/platform",
+      "path": "src/platform",
+      "files": 34,
+      "loc": 3936,
+      "fanIn": 2,
+      "fanOut": 1,
+      "instability": 0.333,
+      "entry": [
+        "src/platform/App.tsx",
+        "src/platform/components/controllers/CardHandPad.tsx",
+        "src/platform/components/three/TableScene.tsx"
+      ]
+    },
+    {
+      "id": "vite-config",
+      "label": "vite.config.ts",
+      "path": "",
+      "files": 1,
+      "loc": 14,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "vite.config.ts"
+      ]
+    }
+  ],
+  "fileModules": {
+    "proxy.ts": "proxy",
+    "scripts/check-release-path.mjs": "scripts",
+    "scripts/validate-migration-target.mjs": "scripts",
+    "src/games/registry.ts": "src-games",
+    "src/games/yuno/CardFace.tsx": "src-games",
+    "src/games/yuno/HostView.tsx": "src-games",
+    "src/games/yuno/PhoneView.tsx": "src-games",
+    "src/games/yuno/YunoGuide.tsx": "src-games",
+    "src/games/yuno/authority.ts": "src-games",
+    "src/games/yuno/cardArt.ts": "src-games",
+    "src/games/yuno/deck.ts": "src-games",
+    "src/games/yuno/logic.ts": "src-games",
+    "src/games/yuno/types.ts": "src-games",
+    "src/games/yuno/wire.ts": "src-games",
+    "src/main.tsx": "src",
+    "src/platform/App.tsx": "src-platform",
+    "src/platform/components/FullscreenButton.tsx": "src-platform",
+    "src/platform/components/PublicBoard.tsx": "src-platform",
+    "src/platform/components/controllers/CardHandPad.tsx": "src-platform",
+    "src/platform/components/lobby/GamePicker.tsx": "src-platform",
+    "src/platform/components/lobby/GameSettings.tsx": "src-platform",
+    "src/platform/components/lobby/HumanCheck.tsx": "src-platform",
+    "src/platform/components/lobby/PlayerDetails.tsx": "src-platform",
+    "src/platform/components/lobby/PlayerList.tsx": "src-platform",
+    "src/platform/components/lobby/QrScanner.tsx": "src-platform",
+    "src/platform/components/lobby/RoomStandings.tsx": "src-platform",
+    "src/platform/components/lobby/useIdentity.ts": "src-platform",
+    "src/platform/components/three/PlayerHandScene.ts": "src-platform",
+    "src/platform/components/three/TableScene.tsx": "src-platform",
+    "src/platform/lib/captcha.ts": "src-platform",
+    "src/platform/lib/clientDisplay.ts": "src-platform",
+    "src/platform/lib/clientRoom.ts": "src-platform",
+    "src/platform/lib/clientState.ts": "src-platform",
+    "src/platform/lib/displaySession.ts": "src-platform",
+    "src/platform/lib/gameSettings.ts": "src-platform",
+    "src/platform/lib/guestPreferences.ts": "src-platform",
+    "src/platform/lib/hostRoom.ts": "src-platform",
+    "src/platform/lib/hostSession.ts": "src-platform",
+    "src/platform/lib/playerSession.ts": "src-platform",
+    "src/platform/lib/protocol.ts": "src-platform",
+    "src/platform/lib/realtime.ts": "src-platform",
+    "src/platform/lib/roomCode.ts": "src-platform",
+    "src/platform/lib/snapshots.ts": "src-platform",
+    "src/platform/lib/supabase.ts": "src-platform",
+    "src/platform/pages/DisplayPage.tsx": "src-platform",
+    "src/platform/pages/HostPage.tsx": "src-platform",
+    "src/platform/pages/JoinPage.tsx": "src-platform",
+    "src/platform/pages/LeaderboardPage.tsx": "src-platform",
+    "src/platform/types/room.ts": "src-platform",
+    "vite.config.ts": "vite-config"
+  },
+  "edges": [
+    {
+      "from": "src",
+      "to": "src-platform",
+      "weight": 1,
+      "kinds": {
+        "eager": 1,
+        "static": 1
+      },
+      "evidence": [
+        {
+          "file": "src/main.tsx",
+          "line": 3,
+          "to": "src/platform/App.tsx"
+        }
+      ]
+    },
+    {
+      "from": "src-games",
+      "to": "src-platform",
+      "weight": 3,
+      "kinds": {
+        "eager": 2,
+        "static": 3,
+        "typeOnly": 1
+      },
+      "evidence": [
+        {
+          "file": "src/games/yuno/HostView.tsx",
+          "line": 3,
+          "to": "src/platform/components/three/TableScene.tsx"
+        },
+        {
+          "file": "src/games/yuno/PhoneView.tsx",
+          "line": 3,
+          "to": "src/platform/components/controllers/CardHandPad.tsx"
+        },
+        {
+          "file": "src/games/yuno/PhoneView.tsx",
+          "line": 4,
+          "to": "src/platform/types/room.ts",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "from": "src-platform",
+      "to": "src-games",
+      "weight": 36,
+      "kinds": {
+        "dynamic": 1,
+        "eager": 20,
+        "lazy": 1,
+        "static": 35,
+        "typeOnly": 15
+      },
+      "evidence": [
+        {
+          "file": "src/platform/components/PublicBoard.tsx",
+          "line": 4,
+          "to": "src/games/yuno/CardFace.tsx"
+        },
+        {
+          "file": "src/platform/components/PublicBoard.tsx",
+          "line": 5,
+          "to": "src/games/yuno/cardArt.ts"
+        },
+        {
+          "file": "src/platform/components/controllers/CardHandPad.tsx",
+          "line": 3,
+          "to": "src/games/yuno/types.ts"
+        },
+        {
+          "file": "src/platform/components/controllers/CardHandPad.tsx",
+          "line": 4,
+          "to": "src/games/yuno/types.ts",
+          "typeOnly": true
+        },
+        {
+          "file": "src/platform/components/controllers/CardHandPad.tsx",
+          "line": 5,
+          "to": "src/games/yuno/CardFace.tsx"
+        }
+      ]
+    }
+  ],
+  "unresolved": {
+    "external": 89,
+    "outside": 0,
+    "unknown": 2,
+    "opaque": 19
+  }
+}

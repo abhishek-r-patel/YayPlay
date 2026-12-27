@@ -29,7 +29,8 @@ are deployed to the disposable beta. Read the relevant documents:
 - The host browser owns game state regardless of device type. Other clients
   receive public state and only their own authorized private hand; they do not
   render the host's 3D scene. The local v2 platform can bind a host player seat
-  to the host identity; hosted verification waits for the un-applied migration.
+  to the host identity; the applied v2/v3 schema and a hosted Yuno round have
+  been verified on the disposable beta. Physical-device coverage remains open.
 - Applied Supabase migrations are immutable; use a new reviewed migration.
 - Use only free services or no-charge free tiers. The dedicated
   `yayplay-testdb` project is the default backend for local development and

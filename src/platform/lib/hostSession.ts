@@ -26,6 +26,7 @@ export type HostStatus = {
   localPending: boolean
   standings: RoomStanding[]
   starting: boolean
+  transitioning: boolean
   resultStatus: 'idle' | 'saving' | 'saved' | 'failed'
   resultError: string | null
 }
@@ -53,6 +54,7 @@ export class HostSession {
   private started = false
   private localPending = false
   private starting = false
+  private transitioning = false
   private resultStatus: HostStatus['resultStatus'] = 'idle'
   private resultError: string | null = null
   private standings: RoomStanding[] = []
@@ -90,6 +92,7 @@ export class HostSession {
       localPending: this.localPending,
       standings: this.standings,
       starting: this.starting,
+      transitioning: this.transitioning,
       resultStatus: this.resultStatus,
       resultError: this.resultError,
     })
@@ -503,28 +506,44 @@ export class HostSession {
   }
 
   nextRound(): void {
+    if (this.transitioning || this.authority?.snapshot().phase !== 'round-ended') return
+    this.transitioning = true
+    this.update()
     this.schedule(async () => {
-      if (!this.authority) throw new Error('There is no game to continue.')
-      this.authority.replace(startNextRound(this.authority.snapshot(), Date.now()))
-      this.revision++
-      await this.publish()
+      try {
+        if (!this.authority) throw new Error('There is no game to continue.')
+        this.authority.replace(startNextRound(this.authority.snapshot(), Date.now()))
+        this.revision++
+        await this.publish()
+      } finally {
+        this.transitioning = false
+        this.update()
+      }
     })
   }
 
   lobby(): void {
+    if (this.transitioning) return
+    this.transitioning = true
+    this.update()
     this.schedule(async () => {
-      await returnToLobby(this.room.id)
-      this.authority = null
-      this.participantByUserId = new Map()
-      this.resultStatus = 'idle'
-      this.resultError = null
-      for (const [id, output] of this.outbound) {
-        this.outbound.delete(id)
-        await this.remove(output, `out:${id}`)
+      try {
+        await returnToLobby(this.room.id)
+        this.authority = null
+        this.participantByUserId = new Map()
+        this.resultStatus = 'idle'
+        this.resultError = null
+        for (const [id, output] of this.outbound) {
+          this.outbound.delete(id)
+          await this.remove(output, `out:${id}`)
+        }
+        this.revision++
+        await this.refreshMembers()
+        await this.publish()
+      } finally {
+        this.transitioning = false
+        this.update()
       }
-      this.revision++
-      await this.refreshMembers()
-      await this.publish()
     })
   }
 

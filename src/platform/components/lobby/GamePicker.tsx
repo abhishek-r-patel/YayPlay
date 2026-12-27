@@ -38,9 +38,10 @@ function GameArtwork({ game }: { game: GameEntry }) {
 type Props = {
   onSelect?: (gameId: string) => void
   selectedId?: string
+  disabled?: boolean
 }
 
-export function GamePicker({ onSelect, selectedId }: Props) {
+export function GamePicker({ onSelect, selectedId, disabled = false }: Props) {
   const [category, setCategory] = useState('All')
   const ordered = [...games].sort((left, right) =>
     Number(right.id === 'yuno') - Number(left.id === 'yuno'))
@@ -56,7 +57,7 @@ export function GamePicker({ onSelect, selectedId }: Props) {
     <div className="game-filters" aria-label="Filter games">
       {['All', ...categories].map((name) => <button type="button" key={name}
         className={`filter-pill ${category === name ? 'filter-active' : ''}`}
-        aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
+        disabled={disabled} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
     </div>
     <p className="filter-result" role="status">{visible.length} {visible.length === 1 ? 'game' : 'games'} shown.</p>
     {categoryOrder.map((categoryName) => <div className="category" key={categoryName}>
@@ -81,7 +82,7 @@ export function GamePicker({ onSelect, selectedId }: Props) {
               {game.duration && <span><Clock3 aria-hidden="true" />{game.duration}</span>}
             </div>
             {game.status === 'playable' && onSelect && <button type="button" className="button button-secondary game-select"
-              aria-pressed={selectedId === game.id} onClick={() => onSelect(game.id)}>
+              disabled={disabled} aria-pressed={selectedId === game.id} onClick={() => onSelect(game.id)}>
               {selectedId === game.id ? <Check aria-hidden="true" /> : <Gamepad2 aria-hidden="true" />}
               {selectedId === game.id ? 'Selected' : 'Select game'}
             </button>}

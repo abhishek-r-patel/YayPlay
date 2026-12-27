@@ -46,9 +46,9 @@ products.
 ## Yuno
 
 **Status:** The P01A UNO-based Yuno rules, private challenge controls and
-player seat recovery are implemented locally. The v3 recovery migration is
-applied to the disposable test database; current-frontend hosted and
-physical-device verification are still pending. The canonical current rules are in
+player seat recovery are deployed to beta. The v3 recovery migration is
+applied to the disposable test database. One hosted round passed; full-match,
+recovery and physical-device verification remain open. The canonical current rules are in
 [Yuno how to play](#yuno-how-to-play) below. Yuno is the only playable game.
 
 The live host owns rounds, scores, hands, DQ and all private challenge state in
@@ -67,6 +67,11 @@ challenge.
   3D and 2D; labels and symbols remain available independently of color.
 - Show a clockwise/counterclockwise direction indicator. Avatars show names,
   connection state, turn and card counts; never show hidden card faces.
+- Put a prominent red turn/decision countdown at the top of the active host
+  view. Use the same timer for normal turns and Wild Draw Four decisions.
+- Round and match completion use a compact winner heading and ranked standings
+  card instead of an oversized message. Keep player/round context and the next
+  action prominent.
 - Use short particle bursts and restrained camera shake for Draw Two, Wild
   Draw Four, Reverse and a win. Reduced-motion mode removes camera shake and
   limits animation.
@@ -81,13 +86,15 @@ challenge.
   cards if loading or WebGL fails. Mark playable cards and dim unplayable
   cards without hiding their labels.
 - Show whose turn it is, pending actions and errors. Draw presents a separate
-  play-or-keep choice when the drawn card is playable.
+  play-or-keep choice when the drawn card is playable. Show turn and Wild Draw
+  Four decision time remaining on the phone before the controls.
 - A Wild opens a color-picker modal with named and symbol-marked options.
   Opening Wilds and draw-choice Wilds use the same accessible color choices.
   Show explicit accept/challenge, call/catch, DQ and recovery states.
 - On disconnect or stale state, disable actions and explain reconnect status.
   Reveal the latest hand only to its owner. Accessibility and target sizes
-  follow [UI_UX_DESIGN.md](UI_UX_DESIGN.md).
+  follow [UI_UX_DESIGN.md](UI_UX_DESIGN.md). Keep Catch available to eligible
+  players during a Wild Draw Four challenge; it is separate from accept/challenge.
 
 ### Yuno how to play
 

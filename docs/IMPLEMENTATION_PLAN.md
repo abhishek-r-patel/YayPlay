@@ -6,7 +6,7 @@ retain the detailed scope, file paths, alternatives and release conditions.
 
 ## Status and instructions
 
-- **Build status: beta deployed; local P02-P08 platform build in progress.** The owner approved
+- **Build status: beta deployed; P01A and P02-P08 implemented.** The owner approved
   beta/testdb deployment. Further hosted changes and live deployment require
   separate project-specific approval.
 - This file is the ongoing source of the implementation plan. Update it when
@@ -15,15 +15,26 @@ retain the detailed scope, file paths, alternatives and release conditions.
   verified work distinct.
 - The decisions in this document were agreed in the planning conversation.
   They are not evidence that the app, policies or integrations work yet.
+- **Status marks** keep the phase and task tables scannable. Use the symbol and
+  label for the lifecycle, with a short note after `—` when the remaining
+  evidence matters.
+  - ⬜ **Planned:** accepted, not started.
+  - 🔵 **In progress:** currently being built on a feature branch.
+  - 🟡 **Built locally:** implemented but the full agreed local checks are not recorded.
+  - 🟡 **Verified locally:** the agreed scope passed local checks.
+  - 🟠 **On Beta/TestDB:** deployed to the disposable beta/test database; owner UAT is separate.
+  - ✅ **Released:** deployed to `main`; owner acceptance remains separate.
+  - 🏁 **Accepted:** released and signed off by the owner after testing.
+  - ⏸ **Deferred:** parked by an owner decision.
+  - ⛔ **Blocked:** cannot continue until a named decision or external step happens.
+  - ❌ **Dropped:** deliberately removed from the plan.
 - **Planning only:** see [platform work and estimates](#platform-work-and-estimates).
   Phase 2 now covers optional profiles, private history, publication and
   rankings as well as room results and same-host recovery. No build,
   provider setup or migration is approved.
-- **Next test: [Yuno end to end](#yuno-playtest-and-device-roles).** The
-  owner now wants the [UNO-based rules and player recovery](#p01a) built
-  before the first separate-host device test. The renamed current game is
-  local, not verified on beta. This is planning only, not permission to
-  build, commit, push, deploy or change hosted data.
+- **Next test: [Yuno device coverage](#yuno-playtest-and-device-roles).**
+  A hosted host/two-phone/spectator round is verified. Continue with the
+  separate physical-device, display, recovery and full-match cases.
 - **Homepage:** the [arcade launcher](#arcade-launcher-and-dashboard-preview)
   is implemented locally with a platform-wide hero and Dashboard first and
   initially focused. Physical TV and hosted dashboard verification remain open.
@@ -31,35 +42,38 @@ retain the detailed scope, file paths, alternatives and release conditions.
   Wilds in both renderers; use five equal homepage catalogue cards per wide
   row, the footer tagline below the brand and no test-build text on the
   dashboard button. The homepage now uses the owner-supplied game-night image
-  and revised responsive type sizes; physical-device verification remains open.
+  and revised responsive type sizes. Playable catalogue cards are colorful;
+  Coming Soon artwork, icon, category, badge, title and metadata are muted.
+  The latest card-state change is local and awaits release; physical-device
+  verification remains open.
 - **Closed beta access:** Vercel Routing Middleware has a server-only password
   gate and signed seven-day cookie. It is deployed to beta; the disposable
   test project's CAPTCHA is disabled and beta builds omit the Turnstile UI.
-  Direct hosted authorization passed, while a fresh full-game run remains
-  pending after the anonymous-sign-in quota resets.
-- **Phase 1 status: implemented and locally verified.** Unit tests (64),
-  production build, and isolated browser tests (19) passed. The home, host
+  Hosted authorization and a full round passed; full-match and physical-device
+  coverage remain open.
+- **Phase 1 status: implemented and deployed to beta.** Unit tests (100),
+  production build, and isolated browser tests (33) passed. The home, host
   setup, join and Hall of Fame placeholder were visually checked in a local
-  browser at desktop and phone widths. This does not verify an active hosted
-  room, physical TV readability or a deployment.
+  browser at desktop and phone widths. A real hosted round passed separately;
+  physical-TV, full-match and later card-state deployment checks remain open.
 - The owner approved Git initialization and creation of an empty private
   GitHub repository, followed by the proposed initial baseline commit and its
   push to `main`. Preserve existing work and obtain separate approval before
   further commits, pushing, deleting or overwriting unrelated work.
 
-  - **P01A + P02-P08 local implementation:** the owner approved building the upgraded Yuno and shared
+  - **P01A + P02-P08 implementation:** the owner approved building the upgraded Yuno and shared
     platform through P08 while explicitly excluding P01A's Yuno rules and
     recovery work. The launcher, filters, settings, host seat controls, display
     client and room standings are implemented locally. P01A adds official-rule
     rounds, private challenges, recovery and the in-app guide. P01A/P06-P08
-    used the now-applied v2/v3 testdb migrations; no commit, push or frontend
-    deployment is approved. Local tests are evidence only, not hosted or physical-device
-    verification.
-  - **P01A blockers resolved locally:** final Wild Draw Four acceptance, an
-    unsuccessful challenge and timeout now settle the round. The un-applied
-    recovery draft limits five failed claims per room in a ten-minute window,
-    with a successful recovery preserving the shared budget. Applying the
-    frontend beta deployment and a hosted playtest remain open approval gates.
+    used the now-applied v2/v3 testdb migrations and were deployed to beta.
+    A hosted round passed; physical-device and full-match checks remain open.
+  - **P01A blockers resolved and deployed:** final Wild Draw Four acceptance, an
+    unsuccessful challenge and timeout now settle the round. The applied
+    recovery migration limits five failed claims per room in a ten-minute window,
+    with a successful recovery preserving the shared budget. V2/v3 are applied
+    to testdb and the recovery flow is deployed to beta; one hosted round
+    passed, while a full match and physical-device cases remain open.
 
 ## Approved direction update (2026-12-27)
 
@@ -85,19 +99,20 @@ retain the detailed scope, file paths, alternatives and release conditions.
 - Hosting is device-independent: a phone, tablet, laptop or TV can host; a
   TV/laptop may show the shared dashboard; and the host should be able to play
   from the same device. Host-as-player and the separate display-only mode are
-  now implemented locally, pending the v2 migration and device checks.
-- The host's own identity can hold a verified local player seat in the draft
-  v2 contract; it does not enter through ordinary `yay_join_room`. Private hand
+  implemented and deployed with the applied v2 migration; physical-device
+  checks remain open.
+- The host's own identity can hold a verified player seat in the applied v2
+  contract; it does not enter through ordinary `yay_join_room`. Private hand
   controls remain separate from the public screen.
-- Temporary room results are implemented locally in the v2 draft. Same-host
-  recovery and profiles/history remain future work. No hosted schema/data
-  change is approved; review privacy, retention, authorization and free-tier
-  limits before applying the draft.
+- Temporary room results are implemented with the applied v2 schema. Same-host
+  recovery and profiles/history remain future work. Further hosted schema/data
+  changes still require separate approval; review privacy, retention,
+  authorization and free-tier limits before a new migration.
 - The 15 reference game rules and scores are now captured in
   `GAME_DESIGNS.md`; implementing them remains outside Phase 1.
 - The approved 108-card rules, in-app guide, private challenge-hand reveal and
-  recovery codes are implemented locally. P01A's v3 migration and hosted
-  verification remain separate. Playful motion and Three.js continue to
+  recovery codes are implemented and deployed. P01A's v3 migration is applied
+  to testdb; full-match and physical-device verification remain. Playful motion and Three.js continue to
   require accessibility, reduced motion and a 2D fallback.
 
 ## Current state
@@ -142,8 +157,9 @@ game and recovered from one stale-state rejection. The bounded test retry
 refuses to treat an already-visible stale notice or a rate-limit error as a new
 stale rejection. The phone's error notice had no way to dismiss it after
 recovery; a dismiss control was added afterward and its focused browser test
-passed. The full hosted game has not been rerun with that control. Recovery
-and broader cases remain unverified. At the last capacity check the test
+passed. A later password-only beta run completed one full Yuno round with a
+host, two phones and a spectator, including stale-confirmation recovery.
+Recovery and broader full-match cases remain unverified. At the last capacity check the test
 project had 29 recent tracked test identities. This count is only a
 conservative proxy for the 30-per-hour sign-in limit, not the provider's
 exact usage; a fresh four-identity test must wait and recheck before starting.
@@ -203,8 +219,9 @@ approved beta/testdb deployment. Vercel reports
 commit `30b1a5258c0efdedba82a71ee2809c45714a05c2`; live remains undeployed.
 No commit, push or hosted database change was made for this deployment.
 
-The latest `npm test` passed 64 tests, `npm run build` passed with a host-chunk
-size warning, and the isolated Playwright suite passed 19 tests. Beta HTTP
+This earlier 2026-12-25 deployment recorded `npm test` at 64 tests and 19
+isolated Playwright tests. The current beta was later superseded; see the
+testing guide's latest 100-unit/33-browser evidence. Beta HTTP
 checks returned 200 for the landing page, host and join routes and an app
 JavaScript asset, and 404 for a missing JavaScript asset. The direct join page
 populated its code, and the deployed bundle references the approved test
@@ -212,8 +229,10 @@ project. The integrated browser's Cloudflare challenge request failed DNS and
 room creation remained disabled. The machine's DNS resolved the challenge host
 separately. The owner subsequently reported creating a room, joining two
 players, playing turns and reconnecting a refreshed player in real browsers;
-the assistant did not independently observe this. QR, hand isolation, a full
-game and cross-network play remain unverified on the deployment. The Supabase Free dashboard showed usage within quota and no
+the assistant did not independently observe this. On 2026-12-28 the owner
+verified QR scanning and joining from a real phone over a mobile network on
+the beta. Hand isolation, a full game and a confirmed mobile-network gameplay
+action remain separately unverified on the deployment. The Supabase Free dashboard showed usage within quota and no
 billing for overages, and Vercel Hobby showed transfer usage within its
 displayed limits. Both cleanup jobs were active; the latest hourly run had
 succeeded, while the daily job had no run yet. Recheck quotas and limits
@@ -229,16 +248,14 @@ so review the release gates and seek approval before pushing. Both projects
 show Node.js 26.x; Vercel's beta deployment is ready. No Supabase settings
 were changed during the initial Vercel project setup or beta deployment.
 
-The owner chose real CAPTCHA for the internet-accessible beta. Switching the
-existing test database from the always-passing test CAPTCHA means the current
-hosted automated integration and browser tests cannot sign in using their
-test token. Preserve the tests and their safeguards; use local automation and
-manual beta sign-in testing while a separate safe automated target remains
-an open gap. Do not introduce a public bypass or toggle beta to insecure
-settings to make tests pass. Supabase Free generally permits two active free
+The beta initially used real CAPTCHA, but the closed-test design later changed
+to Vercel password protection plus disabled CAPTCHA only on disposable testdb.
+This enables supported hosted automation without a public CAPTCHA bypass.
+Keep the direct-Supabase abuse risk accepted for beta/test data only; main/live
+must use real CAPTCHA. Supabase Free generally permits two active free
 projects, subject to account and organization limits; verify actual capacity.
 
-The owner reconfirmed real CAPTCHA for beta and live. A managed beta Turnstile
+The owner originally reconfirmed real CAPTCHA for beta and live. A managed beta Turnstile
 widget was created for `beta-yayplay.vercel.app`, but its secret appeared in a
 browser tool result. The owner reported rotating it; Cloudflare documents a
 two-hour overlap when both keys remain valid. Do not copy secrets into chat,
@@ -246,7 +263,8 @@ files or logs. The owner reported saving the rotated secret in the test
 project's Auth CAPTCHA settings. A read-only Auth check confirmed Turnstile
 enabled and a secret present, but not that the keys match. All three required
 public Vite settings are listed in the beta Vercel production environment; the
-owner supplied the anon key. The deployed bundle references testdb, and the
+owner supplied the anon key. That initial decision was later superseded for
+closed beta by the password-gated no-CAPTCHA mode. The deployed bundle references testdb, and the
 owner reports creating a room; the assistant could not independently verify
 the widget flow. Existing hosted tests and local sign-in against testdb need
 the changes described above.
@@ -640,21 +658,21 @@ it is not P01. No new game is included. The letters match the existing
 
 | Phase | Scope | Earlier work item | Subphases | 6h blocks | Status |
 | --- | --- | --- | ---: | ---: | --- |
-| [P01](#p01) | Platform and upgraded Yuno verification | A | 4 | 1.25 | Existing local checks passed; upgraded build and device run pending |
-| [P01A](#p01a) | Yuno rules, guide and player recovery | New | 6 | 15 | Implemented locally; v3 applied to testdb; device checks pending |
-| [P02](#p02) | Arcade homepage and full screen | L | 4 | 2 | Implemented locally; physical TV checks pending |
-| [P03](#p03) | Games library and supporting screens | U | 4 | 2 | Implemented locally |
-| [P04](#p04) | Host setup, join and lobby | U | 4 | 2 | Implemented locally; hosted checks pending |
-| [P05](#p05) | Shared settings | S | 5 | 3 | Implemented locally and unit tested |
-| [P06](#p06) | Host & Play | B | 8 | 7 | Implemented locally; v2 applied to testdb; device checks pending |
-| [P07](#p07) | Live dashboard | C | 6 | 7 | Implemented locally; authorization/device checks pending |
-| [P08](#p08) | Guests and room standings | R | 6 | 5 | Implemented locally; settlement/database checks pending |
-| [P09](#p09) | Same-host recovery | H | 8 | 11 | Planned |
-| [P10](#p10) | Optional profiles and sign-in | P | 7 | 7 | Planned |
-| [P11](#p11) | Private history and guest conversion | P | 6 | 6 | Planned |
-| [P12](#p12) | Public results and Hall of Fame | F | 8 | 9 | Planned |
-| [P13](#p13) | Combined verification and release readiness | V | 5 | 5 | Planned |
-| [P14](#p14) | Post-build legal and public-launch readiness | New | 5 | TBD | Deferred until all approved games and features are built |
+| [P01](#p01) | Platform and upgraded Yuno verification | A | 4 | 1.25 | 🟠 **On Beta/TestDB** — One hosted round passed; physical/full-match cases pending |
+| [P01A](#p01a) | Yuno rules, guide and player recovery | New | 6 | 15 | 🟠 **On Beta/TestDB** — Implemented and deployed; v3 applied to testdb |
+| [P02](#p02) | Arcade homepage and full screen | L | 4 | 2 | 🟠 **On Beta/TestDB** — Deployed to beta; physical TV checks pending |
+| [P03](#p03) | Games library and supporting screens | U | 4 | 2 | 🟠 **On Beta/TestDB** — Latest two-state card styling local; prior version deployed |
+| [P04](#p04) | Host setup, join and lobby | U | 4 | 2 | 🟠 **On Beta/TestDB** — Deployed; hosted host/player round passed |
+| [P05](#p05) | Shared settings | S | 5 | 3 | 🟡 **Verified locally** — Implemented locally and unit tested |
+| [P06](#p06) | Host & Play | B | 8 | 7 | 🟠 **On Beta/TestDB** — Deployed; physical Host & Play device check pending |
+| [P07](#p07) | Live dashboard | C | 6 | 7 | 🟠 **On Beta/TestDB** — Deployed; separate display-device check pending |
+| [P08](#p08) | Guests and room standings | R | 6 | 5 | 🟡 **Built locally** — Implemented; full-match settlement coverage pending |
+| [P09](#p09) | Same-host recovery | H | 8 | 11 | ⬜ **Planned** |
+| [P10](#p10) | Optional profiles and sign-in | P | 7 | 7 | ⬜ **Planned** |
+| [P11](#p11) | Private history and guest conversion | P | 6 | 6 | ⬜ **Planned** |
+| [P12](#p12) | Public results and Hall of Fame | F | 8 | 9 | ⬜ **Planned** |
+| [P13](#p13) | Combined verification and release readiness | V | 5 | 5 | ⬜ **Planned** |
+| [P14](#p14) | Post-build legal and public-launch readiness | New | 5 | TBD | ⏸ **Deferred** — until all approved games and features are built |
 | **Total** | **Including P01 and the P01A estimate** | | **81** | **82.25** | |
 
 **Effort:** one block is six hours of work, not a calendar day. Fractions
@@ -677,10 +695,8 @@ discovered fixes. Completed baseline work is not charged again.
   a range includes both ends. The owner wants P01A before the P01 device test;
   that test is not a technical dependency of independent design work.
   Order within a phase is suggested.
-- **Planned** means not approved or built. On explicit approval mark only
-  that scope **Approved**, then **In progress**, **Implemented** and finally
-  **Verified** against the stated evidence. Record **Blocked** with a reason
-  when necessary. Keep local, beta and owner acceptance distinct; record the
+- Status cells use the lifecycle legend at the top of this document. Keep
+  local, beta and owner acceptance distinct; record the
   revision, checks, results and outstanding cases in the testing guide.
 - Each phase inherits the [common paths and rollout rules](#platform-work-and-estimates)
   and its linked technical section. P03/P04 share U; P10/P11 share P and
@@ -696,27 +712,28 @@ not the current rules first. [Scope, paths and stop conditions](#a-first-yuno-te
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P01.1 | Local baseline | Preserve the existing record: 64 tests, build and 19 isolated browser tests passed. This is not beta evidence. | - | 0 | Verified locally |
-| P01.2 | Beta preparation | Review the candidate diff, rerun checks and, after separate release approvals, confirm the exact beta revision, real CAPTCHA and quota. | P01.1, P01A.6 | 0.5 | Awaiting approval |
-| P01.3 | Device session | Use a separate host, two phones and a spectator. Check joins, challenge privacy, score, seat recovery, mobile data, a completed 500-point game, replay, queue and closure. | P01.2 | 0.5 | Not run |
-| P01.4 | Evidence | Record the walkthrough outcomes and any untested edge cases. Stop on privacy, access or game-state failures; scope fixes separately. | P01.3 | 0.25 | Not run |
+| P01.1 | Local baseline | Preserve the verified record: 110 tests, build and 34 isolated browser tests passed. | - | 0 | 🟡 **Verified locally** |
+| P01.2 | Beta preparation | Confirm the beta revision, password gate, disposable testdb settings and quota. | P01.1, P01A.6 | 0.5 | 🟠 **On Beta/TestDB** — Verified for current beta |
+| P01.3 | Device session | Use a separate host, two phones and a spectator. Check joins, challenge privacy, score, seat recovery, mobile data, a completed 500-point game, replay, queue and closure. | P01.2 | 0.5 | 🟠 **On Beta/TestDB** — One automated round and owner-verified real-phone QR/mobile-network join passed; full-match and gameplay cases pending |
+| P01.4 | Evidence | Record the walkthrough outcomes and any untested edge cases. Stop on privacy, access or game-state failures; scope fixes separately. | P01.3 | 0.25 | 🟠 **On Beta/TestDB** — Hosted round evidence recorded; remaining cases open |
 
 ### P01A
 
-**Yuno rules and player-seat recovery.** Implemented locally after the owner
-approved the build. Provider and deployment work remain unapproved. The [current how-to guide](GAME_DESIGNS_CARD.md#yuno-how-to-play)
+**Yuno rules and player-seat recovery.** Implemented and deployed after the owner
+approved the build. Current beta deployment is verified for one hosted round;
+further provider or release work still needs approval. The [current how-to guide](GAME_DESIGNS_CARD.md#yuno-how-to-play)
 records the owner's decisions. Use Mattel's 108-card UNO Deluxe M2062 edition
 as the reference, without copying branded wording or artwork. The 25 other games
 remain out of scope.
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P01A.1 | Rules and scoring | Implement opening actions, draw-and-play, catchable last-card calls, Draw Four challenge, round settlement and 500-point winner. Test 2-10 players, final action cards and repeat actions. | P01.1 | 3 | Implemented locally; 16 focused rule cases |
-| P01A.2 | Private challenge | Deliver the challenged hand only to the eligible challenger; reconnect safely; apply the 60-second accept timeout. | P01A.1 | 2 | Implemented and snapshot tested |
-| P01A.3 | Seat recovery | Use an eight-character code, bcrypt verifier, atomic seat rebinding, old-session fencing and DQ revocation. | P01.1 | 4 | Local draft reviewed; migration un-applied |
-| P01A.4 | Game controls and guide | Add in-app instructions, draw choice, calls/catches, challenge, round score, DQ and private-code controls. | P01A.1-P01A.3 | 2 | Implemented locally |
-| P01A.5 | Integrated checks | Exercise complete and interrupted matches, private outputs, duplicate events, recovery, DQ and scoring. | P01A.4 | 3 | Unit/build/isolated browser checks only |
-| P01A.6 | Final review and rollout preparation | Recheck schema and authorization, compatibility, migration order and rollback. | P01A.5 | 1 | Local db-safety review passed; hosted approval pending |
+| P01A.1 | Rules and scoring | Implement opening actions, draw-and-play, catchable last-card calls, Draw Four challenge, round settlement and 500-point winner. Test 2-10 players, final action cards and repeat actions. | P01.1 | 3 | 🟠 **On Beta/TestDB** — Deployed; 16 focused rule cases and one hosted round passed |
+| P01A.2 | Private challenge | Deliver the challenged hand only to the eligible challenger; reconnect safely; apply the 60-second accept timeout. | P01A.1 | 2 | 🟠 **On Beta/TestDB** — Deployed and snapshot tested; random challenge flow not yet owner-verified |
+| P01A.3 | Seat recovery | Use an eight-character code, bcrypt verifier, atomic seat rebinding, old-session fencing and DQ revocation. | P01.1 | 4 | 🟠 **On Beta/TestDB** — Implemented; migration applied to testdb; hosted recovery check pending |
+| P01A.4 | Game controls and guide | Add in-app instructions, draw choice, calls/catches, challenge, round score, DQ and private-code controls. | P01A.1-P01A.3 | 2 | 🟠 **On Beta/TestDB** — Deployed controls and guide |
+| P01A.5 | Integrated checks | Exercise complete and interrupted matches, private outputs, duplicate events, recovery, DQ and scoring. | P01A.4 | 3 | 🟡 **Verified locally** — Unit/build/isolated browser checks only |
+| P01A.6 | Final review and rollout preparation | Recheck schema and authorization, compatibility, migration order and rollback. | P01A.5 | 1 | 🟡 **Verified locally** — Local db-safety review passed; hosted approval pending |
 
 **Decisions and data flow:** Mattel's 108-card UNO Deluxe M2062 edition
 linked from the guide, not the current Yuno implementation or all UNO
@@ -829,9 +846,9 @@ closes on the next valid move or automatic skip. A reveal remains private
 until dismissed and is re-sent on reconnect; v3 recovery uses an eight-character
 one-time code, five attempts per ten minutes and a replacement code. A
 read-only db-safety pass found no remaining high issues in the local draft.
-The migrations are applied to the disposable test database. Hosted
-authorization, current-frontend beta deployment and a physical device run
-still need verification and the required deployment approval.
+The migrations are applied to the disposable test database. The host/player
+flow passed one hosted round; recovery isolation and physical-device checks
+still need verification.
 
 ### P02
 
@@ -841,10 +858,10 @@ the couch. [Launcher plan and paths](#arcade-launcher-and-dashboard-preview)
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P02.1 | Opening screen | Use a platform-wide hero, owner-supplied game-night image and three action tiles with Dashboard first and initially focused. Keep the game shelf and supporting sections below. | - | 0.5 | Implemented locally |
-| P02.2 | Destinations | Link Host and Join to their routes. Replace the preview with the local `/display` room-connection build when P07 is present, clearly marked as not hosted-verified. | P02.1 | 0.5 | Implemented locally |
-| P02.3 | Full screen and remote | Offer user-initiated full screen on home and dashboard. Handle denial, exit, arrows, Enter, Back and visible focus without trapping navigation. | P02.2 | 0.5 | Implemented locally |
-| P02.4 | Layout checks | Verify direct routes, phone zoom, 720p through 4K, 5% TV margins, readable labels and no scrolling to reach any TV choice. Record physical TV results separately. | P02.1-P02.3 | 0.5 | Browser checks passed; physical TV pending |
+| P02.1 | Opening screen | Use a platform-wide hero, owner-supplied game-night image and three action tiles with Dashboard first and initially focused. Keep the game shelf and supporting sections below. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed to beta |
+| P02.2 | Destinations | Link Host and Join to their routes. Replace the preview with the `/display` room-connection build when P07 is present, clearly marked as not physically verified. | P02.1 | 0.5 | 🟠 **On Beta/TestDB** — Deployed to beta |
+| P02.3 | Full screen and remote | Offer user-initiated full screen on home and dashboard. Handle denial, exit, arrows, Enter, Back and visible focus without trapping navigation. | P02.2 | 0.5 | 🟠 **On Beta/TestDB** — Deployed to beta; physical remote check pending |
+| P02.4 | Layout checks | Verify direct routes, phone zoom, 720p through 4K, 5% TV margins, readable labels and no scrolling to reach any TV choice. Record physical TV results separately. | P02.1-P02.3 | 0.5 | 🟡 **Verified locally** — Browser checks passed; physical TV pending |
 
 ### P03
 
@@ -854,10 +871,10 @@ on both surfaces. [Shared scope and paths](#u-shared-screens-and-library)
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P03.1 | Game cards | Render responsive cards with optional local artwork and a bundled fallback, icons, accents, real metadata and availability. Lead with Yuno; keep all 25 upcoming titles locked, muted and hoverable. | - | 0.5 | Implemented locally; artwork fallback and locked hover verified |
-| P03.2 | Filters | Add All plus the registry categories to home and lobby. Keep filters independent and preserve host selection when hidden. | P03.1 | 0.5 | Implemented locally |
-| P03.3 | How to play | Illustrate creating a room, joining by QR or code and starting Yuno. Remove TV-only instructions without implying a live separate display. | - | 0.5 | Implemented locally |
-| P03.4 | Browse checks | Test locked-only categories, missing duration, focus, result announcements and narrow layouts. Home never selects a game for a room. | P03.1-P03.3 | 0.5 | Browser checks passed |
+| P03.1 | Game cards | Render responsive cards with optional local artwork and a bundled fallback, icons, accents, real metadata and availability. Lead with a colorful playable Yuno card; keep all 25 upcoming titles locked and visibly muted across all card elements. | - | 0.5 | 🟡 **Verified locally** — two-state appearance, artwork fallback and locked hover verified; release pending |
+| P03.2 | Filters | Add All plus the registry categories to home and lobby. Keep filters independent and preserve host selection when hidden. | P03.1 | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P03.3 | How to play | Illustrate creating a room, joining by QR or code and starting Yuno. Remove TV-only instructions without implying a live separate display. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P03.4 | Browse checks | Test locked-only categories, missing duration, focus, result announcements and narrow layouts. Home never selects a game for a room. | P03.1-P03.3 | 0.5 | 🟡 **Verified locally** — Browser checks passed |
 
 ### P04
 
@@ -867,10 +884,10 @@ who can play. [Shared scope and paths](#u-shared-screens-and-library)
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P04.1 | Host setup | Focus on verification and Create room. Make copy device-neutral and retain explicit pending, denied and retry states. | - | 0.5 | Implemented locally |
-| P04.2 | Join form | Preserve six-slot code entry, scanner cancellation, manual fallback, name, color and player/spectator choices. Keep recoverable input on error. | - | 0.5 | Implemented locally |
-| P04.3 | Lobby layout | Enlarge code and QR, separate Players and Watching, group selected title, timer, connected count and Start reason. Separate End room. | - | 0.5 | Implemented locally |
-| P04.4 | Entry checks | Test both join methods, camera denial, empty/full rosters, one versus two connected seats and Start while filtering the shared picker. | P03.2, P04.1-P04.3 | 0.5 | Local browser coverage; hosted capacities pending |
+| P04.1 | Host setup | Focus on verification and Create room. Make copy device-neutral and retain explicit pending, denied and retry states. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P04.2 | Join form | Preserve six-slot code entry, scanner cancellation, manual fallback, name, color and player/spectator choices. Keep recoverable input on error. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P04.3 | Lobby layout | Enlarge code and QR, separate Players and Watching, group selected title, timer, connected count and Start reason. Separate End room. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P04.4 | Entry checks | Test both join methods, camera denial, empty/full rosters, one versus two connected seats and Start while filtering the shared picker. | P03.2, P04.1-P04.3 | 0.5 | 🟠 **On Beta/TestDB** — Hosted code join, Start and owner-verified physical-phone QR scan passed; repeat camera-denial/capacity cases pending |
 
 ### P05
 
@@ -880,11 +897,11 @@ who can play. [Shared scope and paths](#u-shared-screens-and-library)
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P05.1 | Setting definitions | Declare supported controls, choices and defaults per game. Reject unsupported keys and invalid values. | - | 0.5 | Implemented locally |
-| P05.2 | Lobby controls | Render only declared options. Preserve Yuno's Off/30/60/90 timer and hide rounds and kids mode for Yuno. | P05.1 | 0.5 | Implemented locally |
-| P05.3 | Future controls | Support adjustable rounds, seconds and room kids mode using test definitions. Exclude unmarked content and block insufficient safe content. | P05.1 | 0.5 | Unit tested |
-| P05.4 | Start and replay | Restrict edits to the lobby host. Revalidate and freeze settings at Start, retain them on rematch and reset for a new room. | P05.2-P05.3 | 0.5 | Implemented locally |
-| P05.5 | Settings checks | Verify invalid input, double Start, filter changes, fixed rounds, kids rules and unchanged Yuno timing without unlocking new games. | P05.4 | 1 | Local unit/browser checks passed |
+| P05.1 | Setting definitions | Declare supported controls, choices and defaults per game. Reject unsupported keys and invalid values. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P05.2 | Lobby controls | Render only declared options. Preserve Yuno's Off/30/60/90 timer and hide rounds and kids mode for Yuno. | P05.1 | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P05.3 | Future controls | Support adjustable rounds, seconds and room kids mode using test definitions. Exclude unmarked content and block insufficient safe content. | P05.1 | 0.5 | 🟡 **Verified locally** — Unit tested |
+| P05.4 | Start and replay | Restrict edits to the lobby host. Revalidate and freeze settings at Start, retain them on rematch and reset for a new room. | P05.2-P05.3 | 0.5 | 🟠 **On Beta/TestDB** — Deployed; rematch device case pending |
+| P05.5 | Settings checks | Verify invalid input, double Start, filter changes, fixed rounds, kids rules and unchanged Yuno timing without unlocking new games. | P05.4 | 1 | 🟡 **Verified locally** — Local unit/browser checks passed |
 
 ### P06
 
@@ -893,14 +910,14 @@ who can play. [Shared scope and paths](#u-shared-screens-and-library)
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P06.1 | Role choice | Offer Host only by default or Host & Play with a nickname, avatar preview and shared-screen warning. | P04.1 | 0.5 | Implemented locally |
-| P06.2 | Verified seat | Atomic room creation and host seat changes bind one seat to the host identity. | - | 1.5 | Drafted and reviewed; migration un-applied |
-| P06.3 | Local participant | Use confirmed membership in roster, presence and Start counts. Count the playing host once; reject a host alone. | P06.1-P06.2 | 1 | Implemented locally |
-| P06.4 | Private controller | Reuse the player hand and action checks locally. Keep host actions separate and never publish hidden cards with the board. | P06.3 | 1 | Implemented locally and unit tested |
-| P06.5 | Seat changes | Join or leave between games while retaining hosting. Block changes in live play and on the podium. | P06.3 | 0.5 | Implemented locally; server checks in draft migration |
-| P06.6 | Queue | Use normal request order, withdrawal, promotion and full-capacity errors. No host priority or displaced player. | P06.5 | 0.5 | Drafted; concurrency checks pending |
-| P06.7 | Privacy and interruption | Conceal the hand on each deal, backgrounding or seat release. Block stale actions and explain phone sleep and lease expiry. | P06.4-P06.6 | 1 | Implemented locally |
-| P06.8 | Role checks | Verify host-only regression, two-phone win and replay, seat versus Start races, queue limits, hidden hands and disconnects. | P06.7 | 1 | Unit/browser checks only |
+| P06.1 | Role choice | Offer Host only by default or Host & Play with a nickname, avatar preview and shared-screen warning. | P04.1 | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P06.2 | Verified seat | Atomic room creation and host seat changes bind one seat to the host identity. | - | 1.5 | 🟠 **On Beta/TestDB** — Implemented and migration applied; physical Host & Play check pending |
+| P06.3 | Local participant | Use confirmed membership in roster, presence and Start counts. Count the playing host once; reject a host alone. | P06.1-P06.2 | 1 | 🟠 **On Beta/TestDB** — Deployed; physical Host & Play case pending |
+| P06.4 | Private controller | Reuse the player hand and action checks locally. Keep host actions separate and never publish hidden cards with the board. | P06.3 | 1 | 🟠 **On Beta/TestDB** — Deployed and unit tested |
+| P06.5 | Seat changes | Join or leave between games while retaining hosting. Block changes in live play and on the podium. | P06.3 | 0.5 | 🟠 **On Beta/TestDB** — Deployed with applied server checks |
+| P06.6 | Queue | Use normal request order, withdrawal, promotion and full-capacity errors. No host priority or displaced player. | P06.5 | 0.5 | 🟠 **On Beta/TestDB** — Deployed; concurrency device check pending |
+| P06.7 | Privacy and interruption | Conceal the hand on each deal, backgrounding or seat release. Block stale actions and explain phone sleep and lease expiry. | P06.4-P06.6 | 1 | 🟠 **On Beta/TestDB** — Deployed; phone refresh and stale recovery passed |
+| P06.8 | Role checks | Verify host-only regression, two-phone win and replay, seat versus Start races, queue limits, hidden hands and disconnects. | P06.7 | 1 | 🟡 **Verified locally** — Unit/browser checks only |
 
 ### P07
 
@@ -910,12 +927,12 @@ connection is verified. This does not require P06.
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P07.1 | Display membership | Restricted display admission, spectator capacity and a distinct display topic are drafted. | - | 1.5 | Implemented locally; migration un-applied |
-| P07.2 | Connection | Add code entry, normal verification and explicit Connect to `/display`; handle failures explicitly. | P02.2, P07.1 | 1 | Implemented locally |
-| P07.3 | Public board | Render roster, QR, 2D game state and standings from validated public snapshots only. Keep 3D host-only. | P07.2 | 1.5 | Implemented locally |
-| P07.4 | Reconnect | Mark stale state, reconnect and sync, and disconnect without closing the room. | P07.3 | 1 | Implemented locally |
-| P07.5 | Isolation checks | Test permissions, stale snapshots, capacity, reload and mid-game admission; verify no private subscription or player controls. | P07.4 | 1 | Unit mocks passed; hosted authorization pending |
-| P07.6 | TV acceptance | Check direct access, full screen, remote, reconnect and replay on a separate display. | P02.3, P07.5 | 1 | Browser sizing passed; physical TV pending |
+| P07.1 | Display membership | Restricted display admission, spectator capacity and a distinct display topic are drafted. | - | 1.5 | 🟠 **On Beta/TestDB** — Implemented and migration applied; hosted display-device check pending |
+| P07.2 | Connection | Add code entry, normal verification and explicit Connect to `/display`; handle failures explicitly. | P02.2, P07.1 | 1 | 🟠 **On Beta/TestDB** — Deployed |
+| P07.3 | Public board | Render roster, QR, 2D game state and standings from validated public snapshots only. Keep 3D host-only. | P07.2 | 1.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P07.4 | Reconnect | Mark stale state, reconnect and sync, and disconnect without closing the room. | P07.3 | 1 | 🟠 **On Beta/TestDB** — Deployed; separate display check pending |
+| P07.5 | Isolation checks | Test permissions, stale snapshots, capacity, reload and mid-game admission; verify no private subscription or player controls. | P07.4 | 1 | 🟠 **On Beta/TestDB** — Integration, host/player round and unit mocks passed; separate display-device check pending |
+| P07.6 | TV acceptance | Check direct access, full screen, remote, reconnect and replay on a separate display. | P02.3, P07.5 | 1 | 🟡 **Verified locally** — Browser sizing passed; physical TV pending |
 
 ### P08
 
@@ -925,12 +942,12 @@ connection is verified. This does not require P06.
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P08.1 | Guest preferences | Remember name and color in the browser, offer Forget and allow manual entry if storage fails. Keep seat access tab-only. | - | 0.5 | Implemented and unit tested |
-| P08.2 | Room records | Draft temporary participant mappings, a frozen roster and membership-only result reads. | - | 1 | Drafted; database checks pending |
-| P08.3 | Finish once | Validate placements and winner together. Commit once before confirming results; retry identical requests safely. | P08.2 | 1.5 | Implemented and mocked; migration un-applied |
-| P08.4 | Room standings | Show room wins including guests, with equal totals tied. Watching alone never earns a result. | P08.3 | 0.5 | Implemented locally |
-| P08.5 | Expiry | Deny reads on close or expiry and cascade temporary records with the room. | P08.2 | 0.5 | Drafted; disposal checks pending |
-| P08.6 | Result checks | Test rematches, seat changes, duplicate names, lost confirmations, unauthorized reads, cleanup and clearing preferences. | P08.1, P08.4-P08.5 | 1 | Unit/browser coverage; hosted checks pending |
+| P08.1 | Guest preferences | Remember name and color in the browser, offer Forget and allow manual entry if storage fails. Keep seat access tab-only. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed and unit tested |
+| P08.2 | Room records | Draft temporary participant mappings, a frozen roster and membership-only result reads. | - | 1 | 🟠 **On Beta/TestDB** — Applied and used by the hosted round |
+| P08.3 | Finish once | Validate placements and winner together. Commit once before confirming results; retry identical requests safely. | P08.2 | 1.5 | 🟠 **On Beta/TestDB** — Implemented; migration applied; full-match settlement check pending |
+| P08.4 | Room standings | Show room wins including guests, with equal totals tied. Watching alone never earns a result. | P08.3 | 0.5 | 🟠 **On Beta/TestDB** — Deployed; full-match settlement coverage pending |
+| P08.5 | Expiry | Deny reads on close or expiry and cascade temporary records with the room. | P08.2 | 0.5 | 🟠 **On Beta/TestDB** — Applied; physical disposal checks pending |
+| P08.6 | Result checks | Test rematches, seat changes, duplicate names, lost confirmations, unauthorized reads, cleanup and clearing preferences. | P08.1, P08.4-P08.5 | 1 | 🟡 **Verified locally** — Unit/browser coverage; hosted checks pending |
 
 ### P09
 
@@ -940,14 +957,14 @@ the same active host session. [Recovery paths](#h-same-host-pause-and-recovery)
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P09.1 | Feasibility | Measure representative save size, long-game growth, latency and free-tier cost. Stop and re-estimate if limits cannot hold. | P08.2 | 1 | Planned |
-| P09.2 | Save format | Capture ordered cards, hands, turn, pending effects, remaining timers, versions and action receipts. Validate before restoration. | P09.1 | 1.5 | Planned |
-| P09.3 | Host-only storage | Review lease, host generation and version checks. Reject other readers and stale writers; expire saves with rooms. | P09.2 | 1.5 | Planned |
-| P09.4 | Save before publishing | Persist the initial deal and each changed version before acknowledgement. Reconcile ambiguous writes; retire the save with final settlement. | P08.3, P09.3 | 2 | Planned |
-| P09.5 | Returning host | Detect an eligible room before creating another. Offer Resume or confirmed End room, with clear lost-session and corrupt-save states. | P09.4 | 1 | Planned |
-| P09.6 | Match resumption | Reconcile presence, rebuild deadlines from saved time and replace client snapshots. Disable input until matching public and private versions arrive. | P09.5 | 1.5 | Planned |
-| P09.7 | End states | Restore a finished podium without replaying a win. Remove saves on abort or closure; distinguish expiry from transient failure. | P09.4-P09.5 | 1 | Planned |
-| P09.8 | Recovery checks | Interrupt deal, last-card call, disconnect and final move. Compare exact hands, timers and outcomes; reject stale tabs and repeat actions. | P09.6-P09.7 | 1.5 | Planned |
+| P09.1 | Feasibility | Measure representative save size, long-game growth, latency and free-tier cost. Stop and re-estimate if limits cannot hold. | P08.2 | 1 | ⬜ **Planned** |
+| P09.2 | Save format | Capture ordered cards, hands, turn, pending effects, remaining timers, versions and action receipts. Validate before restoration. | P09.1 | 1.5 | ⬜ **Planned** |
+| P09.3 | Host-only storage | Review lease, host generation and version checks. Reject other readers and stale writers; expire saves with rooms. | P09.2 | 1.5 | ⬜ **Planned** |
+| P09.4 | Save before publishing | Persist the initial deal and each changed version before acknowledgement. Reconcile ambiguous writes; retire the save with final settlement. | P08.3, P09.3 | 2 | ⬜ **Planned** |
+| P09.5 | Returning host | Detect an eligible room before creating another. Offer Resume or confirmed End room, with clear lost-session and corrupt-save states. | P09.4 | 1 | ⬜ **Planned** |
+| P09.6 | Match resumption | Reconcile presence, rebuild deadlines from saved time and replace client snapshots. Disable input until matching public and private versions arrive. | P09.5 | 1.5 | ⬜ **Planned** |
+| P09.7 | End states | Restore a finished podium without replaying a win. Remove saves on abort or closure; distinguish expiry from transient failure. | P09.4-P09.5 | 1 | ⬜ **Planned** |
+| P09.8 | Recovery checks | Interrupt deal, last-card call, disconnect and final move. Compare exact hands, timers and outcomes; reject stale tabs and repeat actions. | P09.6-P09.7 | 1.5 | ⬜ **Planned** |
 
 ### P10
 
@@ -957,13 +974,13 @@ the same active host session. [Recovery paths](#h-same-host-pause-and-recovery)
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P10.1 | Provider readiness | Confirm Google setup, callback origins, email sender/domain, no-charge limits and approval requirements. Record unavailable email delivery as a blocker. | - | 1 | Planned |
-| P10.2 | Session isolation | Prove separate profile and anonymous room sessions in one browser. Neither sign-in nor sign-out may replace a host or seat. | - | 1 | Planned |
-| P10.3 | Profile records | Specify owner-only profile access and temporary participant links. Review with P11's history schema as one migration before application. | P08.2, P10.2 | 1 | Planned |
-| P10.4 | Google | Handle sign-in and callback in a separate window during play. Support cancellation, blocked windows and retry without leaving the room. | P10.1-P10.2 | 1 | Planned |
-| P10.5 | Email code | Request and verify codes with the approved sender. Cover resend limits, invalid or expired codes and delivery failures. | P10.1-P10.2 | 1 | Planned |
-| P10.6 | Profile screen | Add `/profile`, chosen alias and avatar, confirmed account state and sign-out. No account details on shared screens. | P10.3-P10.5 | 1 | Planned |
-| P10.7 | Identity checks | Verify both sign-in methods, private access, shared-device sign-out and cross-device return without changing active gameplay. | P10.6, P11.1 | 1 | Planned |
+| P10.1 | Provider readiness | Confirm Google setup, callback origins, email sender/domain, no-charge limits and approval requirements. Record unavailable email delivery as a blocker. | - | 1 | ⬜ **Planned** |
+| P10.2 | Session isolation | Prove separate profile and anonymous room sessions in one browser. Neither sign-in nor sign-out may replace a host or seat. | - | 1 | ⬜ **Planned** |
+| P10.3 | Profile records | Specify owner-only profile access and temporary participant links. Review with P11's history schema as one migration before application. | P08.2, P10.2 | 1 | ⬜ **Planned** |
+| P10.4 | Google | Handle sign-in and callback in a separate window during play. Support cancellation, blocked windows and retry without leaving the room. | P10.1-P10.2 | 1 | ⬜ **Planned** |
+| P10.5 | Email code | Request and verify codes with the approved sender. Cover resend limits, invalid or expired codes and delivery failures. | P10.1-P10.2 | 1 | ⬜ **Planned** |
+| P10.6 | Profile screen | Add `/profile`, chosen alias and avatar, confirmed account state and sign-out. No account details on shared screens. | P10.3-P10.5 | 1 | ⬜ **Planned** |
+| P10.7 | Identity checks | Verify both sign-in methods, private access, shared-device sign-out and cross-device return without changing active gameplay. | P10.6, P11.1 | 1 | ⬜ **Planned** |
 
 ### P11
 
@@ -974,12 +991,12 @@ Plan P11.1 alongside P10.3, not after all of P10.
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P11.1 | History storage | Complete the shared profile migration with owner-only results, claim uniqueness and deletion rules. Review both parts before use. | P08.3, P10.3 | 1 | Planned |
-| P11.2 | Verified linking | Confirm the intended profile from both sessions. Reject expired links, conflicting accounts, duplicate seats and other players' claims. | P10.6, P11.1 | 1 | Planned |
-| P11.3 | Current game | Let a guest link during play or at the podium. Save the current result once on completion, including a simultaneous finish and link. | P11.2 | 1 | Planned |
-| P11.4 | Earlier games | Preview and import selected own results from this open room. Never publish retroactively, import after closure or award old wins globally. | P11.2 | 1 | Planned |
-| P11.5 | My history | List only personal outcomes across devices. Confirm deletion, prevent reimport of deleted claims and explain any effect on rankings. | P11.1, P10.6 | 1 | Planned |
-| P11.6 | History checks | Verify all three save windows, lost replies, account switching, private reads, repeat claims, expiration and deletion. | P10.7, P11.3-P11.5 | 1 | Planned |
+| P11.1 | History storage | Complete the shared profile migration with owner-only results, claim uniqueness and deletion rules. Review both parts before use. | P08.3, P10.3 | 1 | ⬜ **Planned** |
+| P11.2 | Verified linking | Confirm the intended profile from both sessions. Reject expired links, conflicting accounts, duplicate seats and other players' claims. | P10.6, P11.1 | 1 | ⬜ **Planned** |
+| P11.3 | Current game | Let a guest link during play or at the podium. Save the current result once on completion, including a simultaneous finish and link. | P11.2 | 1 | ⬜ **Planned** |
+| P11.4 | Earlier games | Preview and import selected own results from this open room. Never publish retroactively, import after closure or award old wins globally. | P11.2 | 1 | ⬜ **Planned** |
+| P11.5 | My history | List only personal outcomes across devices. Confirm deletion, prevent reimport of deleted claims and explain any effect on rankings. | P11.1, P10.6 | 1 | ⬜ **Planned** |
+| P11.6 | History checks | Verify all three save windows, lost replies, account switching, private reads, repeat claims, expiration and deletion. | P10.7, P11.3-P11.5 | 1 | ⬜ **Planned** |
 
 ### P12
 
@@ -989,14 +1006,14 @@ from ranking consent. [Publication plan and paths](#f-public-matches-and-hall-of
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P12.1 | Publication policy | Review indefinite owner-only removal and family use. Default to private; lock the choice at room creation. | P08.2 | 1 | Planned |
-| P12.2 | Admission notice | Show the policy before QR/manual join, host participation or profile linking. Recheck it if the room changes. | P12.1, P11.2 | 1 | Planned |
-| P12.3 | Public records | Freeze eligible profiles at Start and publish only their real placements on finish. Omit guest-only matches and leave guest wins blank. | P12.2, P11.3 | 1.5 | Planned |
-| P12.4 | Ranking consent | Offer separate opt-in before Start. Require unchanged consent at finish; never backfill earlier wins. | P10.6, P12.1 | 1 | Planned |
-| P12.5 | Lifetime rankings | Award each eligible win once. Rank overall and per game with ties, not by name or unrelated numeric scores. | P12.3-P12.4 | 1.5 | Planned |
-| P12.6 | Withdrawal | Remove a deleted result's win. Clear totals on opt-out, restart fresh on return and leave owner-managed public entries separate. | P11.5, P12.5 | 1 | Planned |
-| P12.7 | Hall of Fame | Present genuine summary cards, podiums, rankings, per-game leaders and recent games. Handle partial, empty, loading and failed states. | P12.5 | 1 | Planned |
-| P12.8 | Publication checks | Verify actual response fields, guest exclusion, ties, consent races, deletion and owner removal before replacing the placeholder. | P11.6, P12.6-P12.7 | 1 | Planned |
+| P12.1 | Publication policy | Review indefinite owner-only removal and family use. Default to private; lock the choice at room creation. | P08.2 | 1 | ⬜ **Planned** |
+| P12.2 | Admission notice | Show the policy before QR/manual join, host participation or profile linking. Recheck it if the room changes. | P12.1, P11.2 | 1 | ⬜ **Planned** |
+| P12.3 | Public records | Freeze eligible profiles at Start and publish only their real placements on finish. Omit guest-only matches and leave guest wins blank. | P12.2, P11.3 | 1.5 | ⬜ **Planned** |
+| P12.4 | Ranking consent | Offer separate opt-in before Start. Require unchanged consent at finish; never backfill earlier wins. | P10.6, P12.1 | 1 | ⬜ **Planned** |
+| P12.5 | Lifetime rankings | Award each eligible win once. Rank overall and per game with ties, not by name or unrelated numeric scores. | P12.3-P12.4 | 1.5 | ⬜ **Planned** |
+| P12.6 | Withdrawal | Remove a deleted result's win. Clear totals on opt-out, restart fresh on return and leave owner-managed public entries separate. | P11.5, P12.5 | 1 | ⬜ **Planned** |
+| P12.7 | Hall of Fame | Present genuine summary cards, podiums, rankings, per-game leaders and recent games. Handle partial, empty, loading and failed states. | P12.5 | 1 | ⬜ **Planned** |
+| P12.8 | Publication checks | Verify actual response fields, guest exclusion, ties, consent races, deletion and owner removal before replacing the placeholder. | P11.6, P12.6-P12.7 | 1 | ⬜ **Planned** |
 
 ### P13
 
@@ -1007,11 +1024,11 @@ planning and testing documents are updated for this phase.
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P13.1 | Regression | Repeat local checks across the integrated build. Verify upgraded Yuno rules, access, room versions, routes and failure handling. | P01A.6, P02.4, P03.4, P04.4, P05.5, P06.8, P07.6, P08.6, P09.8, P12.8 | 1 | Planned |
-| P13.2 | Real-device match | Repeat the baseline with a playing host, private phone hand, TV, mobile data, sign-in, host recovery, rematch and close on approved beta. | P01.4, P13.1 | 1 | Planned |
-| P13.3 | Accessibility | Check phone and tablet controls, screen readers, keyboard, TV remote, viewing distance, zoom, contrast and reduced motion. | P13.1 | 1 | Planned |
-| P13.4 | Data and operations | Verify reviewed access boundaries, expired-room cleanup, history retention, public withdrawal behavior, usage and no-charge limits. | P13.1 | 1 | Planned |
-| P13.5 | Release decision | Record pass/fail/not run, unresolved blockers, compatible rollback and owner acceptance. Hold if a required gate fails; no automatic deployment. | P13.2-P13.4 | 1 | Planned |
+| P13.1 | Regression | Repeat local checks across the integrated build. Verify upgraded Yuno rules, access, room versions, routes and failure handling. | P01A.6, P02.4, P03.4, P04.4, P05.5, P06.8, P07.6, P08.6, P09.8, P12.8 | 1 | ⬜ **Planned** |
+| P13.2 | Real-device match | Repeat the baseline with a playing host, private phone hand, TV, mobile data, sign-in, host recovery, rematch and close on approved beta. | P01.4, P13.1 | 1 | ⬜ **Planned** |
+| P13.3 | Accessibility | Check phone and tablet controls, screen readers, keyboard, TV remote, viewing distance, zoom, contrast and reduced motion. | P13.1 | 1 | ⬜ **Planned** |
+| P13.4 | Data and operations | Verify reviewed access boundaries, expired-room cleanup, history retention, public withdrawal behavior, usage and no-charge limits. | P13.1 | 1 | ⬜ **Planned** |
+| P13.5 | Release decision | Record pass/fail/not run, unresolved blockers, compatible rollback and owner acceptance. Hold if a required gate fails; no automatic deployment. | P13.2-P13.4 | 1 | ⬜ **Planned** |
 
 ### P14
 
@@ -1026,11 +1043,11 @@ as a legal opinion.
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P14.1 | Scope and legal review | Record launch jurisdictions, operator details, intended age group and monetization plans with the owner and qualified counsel. Resolve whether business/contact disclosures, grievance handling or child-specific requirements apply. | All approved game and feature phases, P13 | TBD | Deferred |
-| P14.2 | Data and service inventory | Inventory each shipped game's data, browser storage, forms, identity/recovery flows, sharing/publication, retention/deletion and third-party services/scripts against the deployed app. | P14.1 | TBD | Deferred |
-| P14.3 | Notices and consent | Draft and review accurate privacy, terms and support/contact information. Decide which notices and consent controls are required; gate non-essential tracking where applicable. Do not invent addresses, contacts, data practices or policy claims. | P14.1-P14.2 | TBD | Deferred |
-| P14.4 | Consumer and content review | Check product/privacy/availability claims, reviews, urgency and pricing for accuracy; verify asset permissions and image alternatives. Add payment, pricing, refund and cancellation disclosures only if monetization or a payment provider is approved. | P14.1-P14.3 | TBD | Deferred |
-| P14.5 | Readiness evidence | Record counsel's review, owner decisions, policy-to-implementation checks, unresolved issues and any required fixes. Hold open public launch on unresolved applicable legal, privacy or accessibility blockers; do not claim that AI review guarantees compliance. | P14.1-P14.4 | TBD | Deferred |
+| P14.1 | Scope and legal review | Record launch jurisdictions, operator details, intended age group and monetization plans with the owner and qualified counsel. Resolve whether business/contact disclosures, grievance handling or child-specific requirements apply. | All approved game and feature phases, P13 | TBD | ⏸ **Deferred** |
+| P14.2 | Data and service inventory | Inventory each shipped game's data, browser storage, forms, identity/recovery flows, sharing/publication, retention/deletion and third-party services/scripts against the deployed app. | P14.1 | TBD | ⏸ **Deferred** |
+| P14.3 | Notices and consent | Draft and review accurate privacy, terms and support/contact information. Decide which notices and consent controls are required; gate non-essential tracking where applicable. Do not invent addresses, contacts, data practices or policy claims. | P14.1-P14.2 | TBD | ⏸ **Deferred** |
+| P14.4 | Consumer and content review | Check product/privacy/availability claims, reviews, urgency and pricing for accuracy; verify asset permissions and image alternatives. Add payment, pricing, refund and cancellation disclosures only if monetization or a payment provider is approved. | P14.1-P14.3 | TBD | ⏸ **Deferred** |
+| P14.5 | Readiness evidence | Record counsel's review, owner decisions, policy-to-implementation checks, unresolved issues and any required fixes. Hold open public launch on unresolved applicable legal, privacy or accessibility blockers; do not claim that AI review guarantees compliance. | P14.1-P14.4 | TBD | ⏸ **Deferred** |
 
 **Alternatives considered:** fold this into P13 now, or defer it as a separate
 gate. Defer it because the review must describe the finished games, features,
@@ -1142,10 +1159,11 @@ first slice. Release each later version with its matching server contract.
 
 ### Arcade launcher and dashboard preview
 
-**Implemented locally; verification incomplete.** The original Yuno
+**Deployed to beta; physical display verification incomplete.** The original Yuno
 spotlight and static dashboard preview were superseded by the owner's
-platform-wide homepage direction and the local read-only display build.
-Hosted authorization and physical TV checks remain open. See
+platform-wide homepage direction and the deployed read-only display build.
+Host/player Realtime passed a hosted round; separate display authorization
+and physical TV checks remain open. See
 [milestone C](#c-dedicated-read-only-tv-or-laptop-dashboard).
 
 1. Replace only the homepage's opening view with the
@@ -1243,10 +1261,11 @@ The host is not a seat. Follow the
    These checks do not exercise live sign-in or a real match.
 2. Only after separate owner approvals for commits, push and beta deployment,
    verify the intended revision on beta/testdb, direct routes, Yuno tile,
-   real CAPTCHA and free-tier capacity. P01A's reviewed migration requires
+   beta password gate and free-tier capacity. P01A's reviewed migration requires
    separate testdb approval before this test. If the new
    beta fails, stop testing and request approval to restore the last working
-   beta deployment; never switch to live or weaken CAPTCHA.
+   beta deployment; never switch to live or apply the beta no-CAPTCHA mode to
+   a public project.
 3. Host creates room -> Supabase checks identity, code and membership ->
    authorized phones join -> host validates each turn, card and retry ->
    shared board plus separate private hands -> winner -> lobby -> fresh game

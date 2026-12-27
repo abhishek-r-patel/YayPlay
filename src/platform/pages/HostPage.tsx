@@ -90,6 +90,16 @@ export function HostPage() {
 
   useEffect(() => setRevealHand(false), [status?.game?.gameId])
 
+  useEffect(() => {
+    if (!room) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [room])
+
   const create = async () => {
     if (busy || creating.current) return
     creating.current = true
@@ -104,7 +114,14 @@ export function HostPage() {
         return
       }
       active = new HostSession(created, {
-        onUpdate: (value) => { if (mounted.current) setStatus(value) },
+        onUpdate: (value) => {
+          if (!mounted.current) return
+          setStatus(value)
+          if (value.connected) setError((current) =>
+            current?.includes('room connection') || current?.includes('Room connection')
+              ? null
+              : current)
+        },
         onError: (reason) => { if (mounted.current) setError(reason) },
       })
       session.current = active
@@ -155,6 +172,9 @@ export function HostPage() {
       <span className="eyebrow">LET'S PLAY TOGETHER</span>
       <h1>Host game night.</h1>
       <p>Host from a phone, tablet, laptop or TV, then share the room code or QR.</p>
+      <p className="notice host-tab-warning" role="note">
+        Keep this host tab open. The host browser owns the live game; refreshing or closing it can end the current match.
+      </p>
       <fieldset className="host-role-fieldset">
         <legend>How will you host?</legend>
         <div className="role-options">
@@ -182,6 +202,9 @@ export function HostPage() {
         <Plus aria-hidden="true" />{busy ? 'Creating room…' : 'Create room'}
       </button>
     </section> : <>
+      <p className="notice host-tab-warning" role="note">
+        Keep this host tab open and connected. Refreshing or closing it can lose the live match.
+      </p>
       <section className="room-banner">
         <div><span className="eyebrow">JOIN AT {window.location.host}</span><h1 className="room-code">{room.code}</h1>
           <p>Scan the QR code or enter this code on your phone.</p>
@@ -201,7 +224,8 @@ export function HostPage() {
         </section> : <>
           <TableBoundary game={status.game} onEnd={() => session.current?.lobby()}>
             <Suspense fallback={<p role="status">Loading the game table…</p>}>
-              <HostView game={status.game} onEnd={() => session.current?.lobby()}
+              <HostView game={status.game} connected={status.connected} transitioning={status.transitioning}
+                onEnd={() => session.current?.lobby()}
                 onBackToLobby={() => session.current?.lobby()} onNextRound={() => session.current?.nextRound()} />
             </Suspense>
           </TableBoundary>
@@ -265,7 +289,7 @@ export function HostPage() {
           <span className="eyebrow">GAME SETUP</span>
           <h2>{selectedGame ? selectedGame.name : 'Choose a game'}</h2>
           <p className="start-summary">{connectedPlayers} connected {connectedPlayers === 1 ? 'player' : 'players'}</p>
-          {selectedGame && <GameSettings game={selectedGame} value={gameSettings} onChange={setGameSettings} />}
+          {selectedGame && <GameSettings game={selectedGame} value={gameSettings} onChange={setGameSettings} disabled={status?.starting} />}
           <button type="button" className="button button-primary" disabled={!selectedGame || !status?.connected ||
             connectedPlayers < 2 || status.starting}
             onClick={() => {
@@ -275,7 +299,7 @@ export function HostPage() {
           </button>
           <p role="status">{startReason}</p>
         </section>
-        <GamePicker selectedId={selectedGameId ?? undefined} onSelect={(id) => {
+        <GamePicker disabled={status?.starting} selectedId={selectedGameId ?? undefined} onSelect={(id) => {
           const game = findGame(id)
           if (!game) return
           setSelectedGameId(id)

@@ -1,12 +1,14 @@
 # Testing and deployment
 
-**Status:** Beta is deployed but end-to-end verification is incomplete. The
-latest local unit run passed 100 tests, including P01A Yuno rules, P02-P08 paths
+**Status:** Beta is deployed and a real host/two-phone/spectator round passed.
+The remaining end-to-end scope is physical-TV, recovery and longer match
+coverage. The
+latest local unit run passed 110 tests, including P01A Yuno rules, P02-P08 paths
 and beta access rules; the
-production build passed with the existing Three.js chunk-size warning, and all 32
+production build passed with the existing Three.js chunk-size warning, and all 33
 isolated Chromium tests passed. The new visual phase was inspected in a local
-browser at desktop and phone widths. This does not verify an active hosted
-room, physical TV readability or deployment. Mocked room
+browser at desktop and phone widths. A hosted round is also verified; physical
+TV readability, full-match and deployment-to-live checks remain open. Mocked room
 flows cover two phones, a spectator, draw-and-play, a lost confirmation,
 last-card call/catch, final scoring and lobby return using shortened test hands;
 synthetic PostgreSQL checks include concurrent last-seat admission and code
@@ -18,10 +20,8 @@ game from an old still-connected channel. A hosted browser run with a
 host, two phones and a spectator passed a draw, phone refresh, last-card call,
 winner and return to the lobby after two test-harness corrections. A later
 hosted run after shared UI changes also completed and recovered from one
-stale-action rejection. A dismiss control was subsequently added for phone
-errors and passed its focused browser test; the full hosted game has not been
-rerun with that control. A post-v3 migration hosted command could not start
-because the real beta CAPTCHA has no stored test response token. The last capacity check found 29 recent tracked test
+stale-action rejection. The password-only beta cutover later completed a
+host/two-phone/spectator round and recovered two stale confirmations. The last capacity check found 29 recent tracked test
 identities; that is only a proxy, not the provider's exact usage. Wait and
 recheck the 30-per-hour sign-in limit before another four-identity hosted run.
 Cleanup
@@ -70,6 +70,9 @@ reached gameplay, exposed a retry/rate-limit interaction and is waiting for the
   approved beta password rollout disables testdb CAPTCHA, set
   `YAYPLAY_TEST_BETA_ACCESS_ENABLED=true` instead; never use a real-project
   CAPTCHA secret.
+- The host setup and active-room screens keep a visible warning that refreshing
+  or closing the host can lose the live match. A focused browser test checks
+  the setup warning; physical host-device behavior remains open.
 - To run the separate hosted browser test, set `YAYPLAY_HOSTED_E2E=1`,
   `YAYPLAY_DISPOSABLE_CONFIRMED`, `YAYPLAY_TEST_SUPABASE_URL`,
   `YAYPLAY_TEST_SUPABASE_ANON_KEY` and
@@ -180,10 +183,10 @@ from targeting another project. Do not deploy the test CAPTCHA configuration.
 The owner created a dedicated disposable free-tier project, `yayplay-testdb`,
 and approved its use for local development, beta preview/demo sessions and
 tests. Keep data in that project disposable; it is not the production backend.
-Access, anonymous Auth and private Realtime have been configured for this
-project; comprehensive verification remains incomplete. Its original
-always-passing test CAPTCHA was replaced with the real beta widget; never use
-the test CAPTCHA key for a public release. Further hosted schema or setting
+Access, anonymous Auth and private Realtime are configured for this project;
+one hosted round is verified, while physical-device and broader cases remain
+open. Its original test CAPTCHA was later replaced by a password-gated
+no-CAPTCHA beta mode for this disposable project only. Further hosted schema or setting
 changes require owner approval limited to that project. Further verify
 reservation uniqueness, membership, expiry, scoped cleanup and policies in
 that project, not by inspecting the UI.
@@ -231,9 +234,10 @@ After the Yuno palette and homepage shelf update, the same commands passed
 84 unit tests and 31 isolated browser tests, with the same build warning.
 After the homepage image and typography update, the same commands passed
 84 unit tests and 32 isolated browser tests, with the same build warning.
-After the beta password update, `npm test` passed 100 tests, including signed
+After the beta password update and state-control audit, `npm test` passed 110 tests, including signed
 cookie, wrong password, cross-origin, beta identity-mode and Vercel routing
-checks. The browser suite remained at 32 passed tests.
+checks. The browser suite later passed 33 tests, including the two-state game
+card appearance checks.
 The image and typography checks exercise image loading, 320px and
 390px phone widths, 1920px and 3840px TV-sized browser widths, text-size
 bounds and enlarged phone text. These do not replace physical-device checks.
@@ -268,25 +272,36 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 
 ## P01A and P02-P08 local verification (2026-12-27)
 
-- `npm test`: 100 tests passed across 23 files.
+- `npm test`: 110 tests passed across 25 files.
 - `npm run build`: TypeScript and Vite production build passed. Vite still
   reports a large shared Three.js chunk warning.
-- `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 32 isolated Chromium
+- `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 34 isolated Chromium
   tests passed, including the launcher at 720p/1080p/4K, `/display` direct
   access, filters, phone flows, player-card scrolling and keyboard use, WebGL
-  failure and context loss, spectator privacy and reduced motion.
+  failure and context loss, spectator privacy, compact round standings and
+  the top red timer, and reduced motion.
 - Added unit coverage for game settings, guest preference storage, v2 host
   confirmation, local host hands, display topic isolation, standings parsing,
   and one-time finish settlement in the mocked room flow.
 - Added P01A coverage for opening effects, draw-and-play, Wild Four challenges,
   private reveal parsing, 500-point scoring, DQ/walkover, chained recovery
   identity rebinding, recovery-code validation and private transport shapes.
+  A focused phone regression test confirms the affected Wild Draw Four player
+  can use Accept or Challenge even though the normal turn index still points
+  to the player who played the card.
+- State-control review fixes keep Catch available during a Wild Four challenge,
+  show phone turn/decision timers, guard host transitions against double taps,
+  lock setup while Start is pending, hide ineffective recovery role controls,
+  disable Sync after room expiry, distinguish duplicate-name standings and
+  name Wild color dialogs accessibly.
 - Applied to the approved `yayplay-testdb` project: v2 and v3 migrations.
   The corrected v3 migration compiled from a fresh local PostgreSQL baseline.
   `supabase migration list` records all four local migrations as applied remotely.
-- Not run: hosted RLS/Realtime authorization, real CAPTCHA, Host & Play device test,
+- Hosted Realtime integration and one host/two-player/spectator round passed.
+  Not run: the separate `/display` device flow, real physical Host & Play test,
   physical TV/remote checks, cross-network display or persistent standings.
-  Real-phone 3D performance, screen-reader use and contrast also remain open.
+  real-phone 3D performance, physical TV/remote checks, full 500-point match,
+  screen-reader use and contrast also remain open.
 - A regression test now covers final Wild Draw Four settlement on acceptance,
   an unsuccessful challenge and timeout. The applied recovery migration now
   uses one attempt row and one five-attempt budget per room in each ten-minute
@@ -334,7 +349,7 @@ scores are in memory, not durable, and host recovery is not included.
        verification if prompted and choose **Create room**. Expect a six-character
        code, scannable QR, connected status and empty roster. The host has no
        cards. Select Yuno. Start must stay disabled until two players connect.
-2. [ ] **Phone A:** use **Join via QR Code** at
+2. [x] **Phone A (owner-verified 2026-12-28):** used **Join via QR Code** at
        [Join](https://beta-yayplay.vercel.app/join). Confirm the code is
        filled, not auto-submitted. Choose a name, color and **Player**, verify
        and tap **Join room**. If the camera fails, continue manually but do
@@ -393,11 +408,11 @@ host refresh/expiry belongs in a throwaway room, not the first match.
 
 | Check | Result for the Yuno build |
 | --- | --- |
-| Correct beta revision, real verification, room and both join methods | Not run |
-| Private hands, authorized challenge reveal, legal play and last-card catch | Not run |
-| Same-tab refresh, lost-session recovery, network change and mobile-data turn | Not run |
-| Round points, 500-point winner, DQ/walkover, lobby, timed turn and early end | Not run |
-| Queue change, seat promotion, room closure and old code | Not run |
+| Correct beta revision, beta password, room and both join methods | Partial: automated host/phone/spectator round passed; owner verified physical-phone QR scanning and joining from a mobile network on 2026-12-28; repeat manual physical-phone coverage remains open |
+| Private hands, authorized challenge reveal, legal play and last-card catch | Partial: private hands, legal play, draw/play and stale recovery passed in one round; challenge reveal still random/unseen |
+| Same-tab refresh, lost-session recovery, network change and mobile-data turn | Partial: phone refresh and owner-verified mobile-network joining passed; lost-session recovery, a mobile-data turn and display network change remain open |
+| Round points, 500-point winner, DQ/walkover, lobby, timed turn and early end | Partial: round scoring passed; full 500-point, DQ/walkover, timed turn and early-end cases remain open |
+| Queue change, seat promotion, room closure and old code | Not run in the password-only hosted acceptance |
 
 Pass the first test only when all five rows pass. This does not verify all
 devices, service permissions or release readiness. Later host participation
@@ -425,7 +440,8 @@ beta deployment and real-device checks. Record failures and untested cases.
 
 For R/H/P/F test concurrent writes, denied reads and cleanup in reviewed
 database tests, not just UI. Stop on failed privacy, consistency or no-charge
-checks. Existing hosted automation cannot replace a real CAPTCHA walkthrough.
+checks. Existing hosted automation cannot replace the beta password, physical
+device and assisted-TV walkthrough.
 
 ## Owner walkthrough and accessibility
 

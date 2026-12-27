@@ -100,8 +100,9 @@ export function CardHandPad(props: Props) {
         <BellRing aria-hidden="true" />Catch missed call
       </button>}
     </div>
-    <dialog ref={dialog} className="color-dialog" onCancel={() => setWild(null)} onClose={() => setWild(null)}>
-      <h2>Choose the next color</h2>
+    <dialog ref={dialog} className="color-dialog" aria-labelledby="card-color-dialog-title"
+      onCancel={() => setWild(null)} onClose={() => setWild(null)}>
+      <h2 id="card-color-dialog-title">Choose the next color</h2>
       <div className="color-options">
         {COLORS.map((color) => <button type="button" key={color} className={`color-choice card-${color}`} onClick={() => {
           if (wild && canAct) props.onPlay(wild.id, color)

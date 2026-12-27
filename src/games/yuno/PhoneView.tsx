@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { BellRing, Check, Hand, ShieldAlert, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { BellRing, Check, Clock3, Hand, ShieldAlert, X } from 'lucide-react'
 import { CardHandPad } from '../../platform/components/controllers/CardHandPad'
 import type { PrivateHand } from '../../platform/types/room'
 import { COLORS } from './types'
@@ -19,14 +19,31 @@ const colorNames: Record<Color, string> = { red: 'Red', blue: 'Blue', green: 'Gr
 
 export default function PhoneView({ game, hand, playerId, connected, pending, onAction }: Props) {
   const colorDialog = useRef<HTMLDialogElement>(null)
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    if (game.phase !== 'challenge' && game.turnDeadline === null) return
+    setNow(Date.now())
+    const timer = window.setInterval(() => setNow(Date.now()), 250)
+    return () => window.clearInterval(timer)
+  }, [game.phase, game.challengeDeadline, game.turnDeadline])
   const player = game.players.find((entry) => entry.id === playerId)
   const current = game.players[game.current]
   const winner = game.players.find((entry) => entry.id === game.winnerId)
+  const roundWinner = game.players.find((entry) => entry.id === game.roundWinnerId)
   const synchronized = hand?.gameId === game.gameId && hand.version === game.version
   const top = game.topCard.kind === 'number' ? String(game.topCard.value) :
     ({ skip: 'Skip', reverse: 'Reverse', draw2: 'Draw two', wild: 'Wild', wild4: 'Wild draw four' }[game.topCard.kind])
   const drawn = hand?.cards.find((card) => card.id === hand.drawnCardId) ?? null
-  const canAct = connected && !pending && !!player?.connected && current?.id === playerId
+  const canAct = connected && !pending && !!player?.connected && (
+    game.phase === 'challenge'
+      ? game.challengePlayerId === playerId
+      : current?.id === playerId
+  )
+  const deadline = game.phase === 'challenge' ? game.challengeDeadline : game.turnDeadline
+  const secondsLeft = typeof deadline === 'number' && Number.isFinite(deadline)
+    ? Math.max(0, Math.ceil((deadline - now) / 1000))
+    : null
+  const canCatch = game.lastCardPlayerId !== null && game.lastCardPlayerId !== playerId && connected && !pending
 
   const chooseOpening = (color: Color) => onAction({ type: 'choose-color', color })
   const playDrawn = (color?: Color) => {
@@ -34,6 +51,13 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
   }
   return <section className="phone-game">
     <YunoGuide />
+    {secondsLeft !== null && <div className={`phone-turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}
+      role="timer" aria-label={`${game.phase === 'challenge' ? 'Decision' : 'Turn'} time remaining`}>
+      <Clock3 aria-hidden="true" />
+      <span>{game.phase === 'challenge' ? 'DECISION' : 'TURN'} ENDS IN</span>
+      <strong>{secondsLeft}</strong>
+      <span>SEC</span>
+    </div>}
     <p>Round {game.round} · Active color: <strong>{game.activeColor}</strong> · Score: <strong>{game.scores[playerId] ?? 0}</strong></p>
     <p>Top card: <strong>{game.topCard.color ?? 'Wild'} {top}</strong></p>
 
@@ -50,7 +74,18 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
     </section>}
 
     {game.phase === 'finished' ? <p role="status">{winner ? `${winner.name} wins!` : 'The game ended without a winner.'}</p> :
-      game.phase === 'round-ended' ? <p role="status">Round complete. The host starts the next deal.</p> :
+      game.phase === 'round-ended' ? <section className={`phone-round-result ${roundWinner?.id === playerId ? 'phone-round-winner' : 'phone-round-other'}`}
+        role="status">
+          <span className="phone-round-rank">{roundWinner?.id === playerId ? 'YOU WON' : 'ROUND COMPLETE'}</span>
+          <h2>{roundWinner?.id === playerId
+            ? 'You won the round!'
+            : `${roundWinner?.name ?? 'Another player'} won this round.`}</h2>
+          <p>{roundWinner?.id === playerId
+            ? `You earned ${game.roundPoints} points.`
+            : `${roundWinner?.name ?? 'The winner'} earned ${game.roundPoints} points.`}</p>
+          <strong>{game.scores[playerId] ?? 0} / 500 points</strong>
+          <p className="phone-round-next">The host starts the next deal.</p>
+        </section> :
         !player ? <p role="status">Watching · {current?.name ?? 'Player'}’s turn</p> :
           !synchronized ? <p role="status">Syncing your cards…</p> :
             game.phase === 'opening' && current?.id === playerId ? <section className="phone-decision">
@@ -69,6 +104,9 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
                 <button type="button" className="button button-primary" disabled={!canAct}
                   onClick={() => onAction({ type: 'challenge-draw-four' })}><ShieldAlert aria-hidden="true" />Challenge</button>
               </div>
+              {canCatch && <button type="button" className="button button-primary" onClick={() => onAction({ type: 'catch' })}>
+                <BellRing aria-hidden="true" />Catch missed call
+              </button>}
             </section> :
               game.phase === 'draw-choice' && current?.id === playerId ? <section className="phone-decision">
                 <h2>You drew {drawn?.color ?? 'a Wild'} {drawn?.kind === 'number' ? drawn.value : drawn?.kind}.</h2>
@@ -81,8 +119,8 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
                   <button type="button" className="button button-secondary" disabled={!canAct || pending}
                     onClick={() => onAction({ type: 'keep-drawn' })}>Keep it</button>
                 </div>
-                <dialog ref={colorDialog} className="color-dialog">
-                  <h2>Choose the next color</h2>
+                <dialog ref={colorDialog} className="color-dialog" aria-labelledby="drawn-color-dialog-title">
+                  <h2 id="drawn-color-dialog-title">Choose the next color</h2>
                   <div className="color-options">{COLORS.map((color) =>
                     <button type="button" key={color} className={`color-choice card-${color}`}
                       onClick={() => { playDrawn(color); colorDialog.current?.close() }}>{colorNames[color]}</button>)}</div>

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "command": "deliver",
+  "status": "pending",
+  "receiptId": "572579bd-0a68-4261-9226-e7d1f17e845f",
+  "input": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\candidate.json",
+  "output": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.html"
+}

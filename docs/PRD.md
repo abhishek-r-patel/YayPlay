@@ -2,10 +2,11 @@
 
 **Status:** This file and the linked app-owned architecture, design and game
 documents are the product source of truth. The shared P02-P08 platform is
-implemented locally. The v2/v3 migrations are applied to the approved
-disposable test database, while frontend deployment, hosted authorization and
-physical-device behavior remain unverified. P01A Yuno rules and recovery are
-implemented locally and await that beta deployment and hosted verification. See
+implemented locally and deployed to the password-gated beta. The v2/v3
+migrations are applied to the disposable test database. A hosted Yuno round
+with two phones and a spectator is verified; physical-device behavior and
+longer match coverage remain open. P01A rules and recovery are in that beta
+build. See
 [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for phase boundaries and
 verification.
 
@@ -16,14 +17,14 @@ verification.
 - Closed beta website access requires a shared beta password before the app
   loads. This is a test-site boundary, not production authentication and not
   a replacement for Supabase authorization.
-- **Implemented locally:** the [arcade launcher](UI_UX_DESIGN.md#proposed-arcade-launcher)
+- **Implemented and deployed to beta:** the [arcade launcher](UI_UX_DESIGN.md#proposed-arcade-launcher)
   introduces the platform rather than one game. It offers **Show dashboard**
   (`/display`), **Host a game** (`/host`) and **Join a game** (`/join`) in
   that order, with the dashboard focused on an ordinary initial home load.
   It preserves hash navigation and existing focus. Browser full screen is
   optional and user-initiated.
-  The local `/display` build connects as a restricted read-only room member;
-  hosted authorization and physical-TV verification remain open.
+  `/display` connects as a restricted read-only room member. Its physical-TV
+  hosted verification remains open.
 - The catalogue and rules for all reference and original planned games are
   documented in
   [GAME_DESIGNS.md](GAME_DESIGNS.md). The playable card game is **Yuno**;
@@ -196,10 +197,10 @@ The plan excludes implementing the 15 additional games.
 offline/LAN-only play, voice/video streaming, persistent live games, custom
 decks, host migration, kick/ban, anti-cheat against the host, and playable
 games beyond Yuno. Host-as-player, display-only shared screens and temporary
-room results are implemented locally. Their v2 migration is applied to the
-disposable test database, but the current frontend is not deployed with it and
-hosted verification remains open. Same-host recovery, profiles, history and
-publication remain unimplemented.
+room results are deployed to beta with the applied v2 migration. Host/player
+use passed a hosted round; the separate display and physical-device journeys
+remain open. Same-host recovery, profiles, history and publication remain
+unimplemented.
 
 - **Phase 1:** Rebuild the shared screens and catalogue using the approved
   Arcade at Night visual direction while preserving current room behavior.

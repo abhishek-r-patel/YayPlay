@@ -157,6 +157,14 @@ describe('mocked room flow', () => {
 
   it('syncs a spectator and retries a draw after a lost confirmation without applying it twice', async () => {
     vi.stubGlobal('window', globalThis)
+    const originalStart = rules.startGame
+    const start = vi.spyOn(rules, 'startGame').mockImplementation((players, options) => {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const state = originalStart(players, options)
+        if (state.discard[0]?.kind === 'number') return state
+      }
+      throw new Error('Could not create a neutral opening card for the room-flow test.')
+    })
     const room = { id: crypto.randomUUID(), code: 'ABC234' }
     fake.gameId = crypto.randomUUID()
     const errors: string[] = []
@@ -215,6 +223,7 @@ describe('mocked room flow', () => {
       expect(fake.actions[1]).toEqual(fake.actions[0])
       expect(errors).toEqual([])
     } finally {
+      start.mockRestore()
       await one.disconnect()
       await two.disconnect()
       await watcher.disconnect()
@@ -242,6 +251,8 @@ describe('mocked room flow', () => {
       }
       state.activeColor = 'red'
       state.current = 0
+      state.direction = 1
+      state.phase = 'turn'
       state.scores[players[0]!.id] = 499
       return state
     })
