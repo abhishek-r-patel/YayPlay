@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-27T21:19:32.489Z",
+  "specification": {
+    "path": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\candidate.json",
+    "sha256": "68bb17d61bf464f70786779971bb64a897bc4015c8faed67c102a624614ec8af",
+    "bytes": 6363
+  },
+  "artifact": {
+    "path": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.html"
+  },
+  "stages": {
+    "validate": {
+      "status": "not-run",
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": 2405,
+      "command": [
+        "C:\\Users\\Abhishek.Patel\\Apps\\Portable\\node-v26.13.1\\node.exe",
+        "C:\\Users\\Abhishek.Patel\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\candidate.json",
+        "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "572579bd-0a68-4261-9226-e7d1f17e845f",
+        "stage": "commit",
+        "type": "architecture",
+        "input": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\candidate.json",
+        "output": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.html",
+        "error": "Could not commit verified delivery \"C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.html\": Delivery pair commit failed; the previous files were restored.",
+        "diagnostics": [
+          {
+            "code": "output/target-indeterminate",
+            "severity": "error",
+            "message": "The HTML artifact target identity could not be determined safely.",
+            "subject": {
+              "output": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.html",
+              "role": "HTML artifact"
+            },
+            "evidence": {
+              "targetState": {
+                "code": "delivery-candidate-changed-during-verification",
+                "filePath": "\\\\?\\C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\.archify-delivery-jzhDl0\\architecture.html"
+              }
+            },
+            "supportedFixes": [
+              "use an ordinary local filesystem path with stable file identity, then retry"
+            ]
+          }
+        ],
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "output/target-indeterminate",
+      "severity": "error",
+      "message": "The HTML artifact target identity could not be determined safely.",
+      "subject": {
+        "output": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.html",
+        "role": "HTML artifact"
+      },
+      "evidence": {
+        "targetState": {
+          "code": "delivery-candidate-changed-during-verification",
+          "filePath": "\\\\?\\C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\.archify-delivery-jzhDl0\\architecture.html"
+        }
+      },
+      "supportedFixes": [
+        "use an ordinary local filesystem path with stable file identity, then retry"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.finalize.json",
+    "summaryReceipt": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "deliver",
+  "finishedAt": "2026-12-27T21:19:35.267Z",
+  "durationMs": 2777,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "check-failed"
+  }
+}

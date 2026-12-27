@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5b0df2dc-7821-414c-89f7-fe4a96fbcc05",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-page-journey-20261228-030657\\architecture-DNFyFc\\build-UkrClA\\candidate.json",
+  "output": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-page-journey-20261228-030657\\architecture-DNFyFc\\build-UkrClA\\architecture.html",
+  "specification": {
+    "sha256": "6dcb182d9d143f2c3ff5c21427de7909b8fb674157f6ddc71901c0c0c83fe32b",
+    "bytes": 14597
+  },
+  "artifact": {
+    "sha256": "7cecd63b1c4f467a96331f191b3ef0ca857c70ed67465f58c9369650b753f53b",
+    "bytes": 1260158
+  }
+}

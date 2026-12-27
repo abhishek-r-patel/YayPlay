@@ -1,0 +1,231 @@
+{
+  "session": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\session-fb269381f28a38d85afb5cb3072f98adfa1f1a41e08ed2a34743420da68ced9d.json",
+  "coverage": [
+    {
+      "id": "Q1",
+      "text": "How do host and player browsers use Supabase identity"
+    },
+    {
+      "id": "Q2",
+      "text": "room membership and realtime to play Yuno"
+    },
+    {
+      "id": "Q3",
+      "text": "and where does game state live"
+    }
+  ],
+  "patch": {
+    "meta": {
+      "title": "YayPlay: host and player game flow",
+      "locale": "en"
+    },
+    "components": [
+      {
+        "id": "host",
+        "type": "frontend",
+        "label": "Host browser",
+        "sublabel": "Yuno authority and game state",
+        "sources": [
+          "E5:46-49",
+          "E37:63-69",
+          "E39:63-73"
+        ]
+      },
+      {
+        "id": "player",
+        "type": "frontend",
+        "label": "Player browser",
+        "sublabel": "Controller and private hand",
+        "sources": [
+          "E38:36-44",
+          "E45:196-205"
+        ]
+      },
+      {
+        "id": "auth",
+        "type": "security",
+        "label": "Supabase Auth",
+        "sublabel": "Anonymous browser identity",
+        "sources": [
+          "E35:32-42"
+        ]
+      },
+      {
+        "id": "database",
+        "type": "database",
+        "label": "Supabase Postgres",
+        "sublabel": "Rooms, membership and results",
+        "sources": [
+          "E16:118-120",
+          "E43:58-76",
+          "E22:22-30"
+        ]
+      },
+      {
+        "id": "realtime",
+        "type": "messagebus",
+        "label": "Supabase Realtime",
+        "sublabel": "Room and private channels",
+        "sources": [
+          "E38:36-41",
+          "E37:63-65",
+          "E32:333-344"
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "id": "host-auth",
+        "from": "host",
+        "to": "auth",
+        "label": "Anonymous session",
+        "variant": "security",
+        "citations": [
+          "E5:46-47",
+          "E2:17-23",
+          "E35:32-42"
+        ]
+      },
+      {
+        "id": "player-auth",
+        "from": "player",
+        "to": "auth",
+        "label": "Anonymous session",
+        "variant": "security",
+        "citations": [
+          "E35:32-42"
+        ]
+      },
+      {
+        "id": "create-room",
+        "from": "host",
+        "to": "database",
+        "label": "Create room; settle result",
+        "variant": "emphasis",
+        "citations": [
+          "E16:118-120",
+          "E22:22-30"
+        ]
+      },
+      {
+        "id": "join-room",
+        "from": "player",
+        "to": "database",
+        "label": "Join room",
+        "variant": "security",
+        "citations": [
+          "E43:58-76"
+        ]
+      },
+      {
+        "id": "send-action",
+        "from": "player",
+        "to": "realtime",
+        "label": "Send action on ingress",
+        "variant": "emphasis",
+        "citations": [
+          "E46:244-249"
+        ]
+      },
+      {
+        "id": "deliver-action",
+        "from": "realtime",
+        "to": "host",
+        "label": "Deliver player action",
+        "variant": "emphasis",
+        "citations": [
+          "E41:254-260"
+        ]
+      },
+      {
+        "id": "publish",
+        "from": "host",
+        "to": "realtime",
+        "label": "Publish public state and hands",
+        "variant": "emphasis",
+        "citations": [
+          "E23:314-330",
+          "E32:333-344"
+        ]
+      },
+      {
+        "id": "receive",
+        "from": "realtime",
+        "to": "player",
+        "label": "Public state; own hand",
+        "variant": "emphasis",
+        "citations": [
+          "E42:134-140",
+          "E45:196-205"
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "dot": "amber",
+        "title": "Host validates actions",
+        "items": [
+          "The host rejects malformed actions and actions from non-players.",
+          "The live game state is held in the host browser; a lost host game cannot be recovered."
+        ]
+      },
+      {
+        "dot": "cyan",
+        "title": "Separate data paths",
+        "items": [
+          "Public snapshots and each player's hand use different channels.",
+          "Room operations and match settlement use Postgres; live game state stays in the host."
+        ]
+      }
+    ],
+    "coverage": {
+      "Q1": [
+        "host-auth",
+        "player-auth",
+        "auth"
+      ],
+      "Q2": [
+        "join-room",
+        "send-action",
+        "deliver-action",
+        "publish",
+        "receive"
+      ],
+      "Q3": [
+        "host",
+        "database"
+      ]
+    }
+  },
+  "briefCoverage": [
+    {
+      "id": "Q1",
+      "status": "answered",
+      "items": [
+        "host-auth",
+        "player-auth",
+        "auth"
+      ]
+    },
+    {
+      "id": "Q2",
+      "status": "answered",
+      "items": [
+        "join-room",
+        "send-action",
+        "deliver-action",
+        "publish",
+        "receive"
+      ]
+    },
+    {
+      "id": "Q3",
+      "status": "answered",
+      "items": [
+        "host",
+        "database"
+      ]
+    }
+  ],
+  "omitted": []
+}

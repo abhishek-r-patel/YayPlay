@@ -1,0 +1,961 @@
+{
+  "verdict": "attention",
+  "counts": {
+    "findings": 39,
+    "error": 1,
+    "warning": 16,
+    "info": 22,
+    "accepted": 0,
+    "acceptedErrors": 0,
+    "offDiagram": null
+  },
+  "review": null,
+  "groups": [
+    {
+      "code": "coupling/cycle",
+      "severity": "error",
+      "count": 1,
+      "ids": [
+        "COUP-a26a0cebd9b9"
+      ]
+    },
+    {
+      "code": "complexity/function",
+      "severity": "warning",
+      "count": 35,
+      "ids": [
+        "COMP-db4e899b291c",
+        "COMP-d7b40e145e5a",
+        "COMP-5936c736da69",
+        "COMP-a3e5a5272642",
+        "COMP-3e7247e33a56",
+        "COMP-c4761b2265bc",
+        "COMP-4ed4b338f52c",
+        "COMP-66a63bf6f8f0",
+        "COMP-b34b8f0d648e",
+        "COMP-4df753554a6c",
+        "COMP-af466e648f9e",
+        "COMP-bdf6cdcdf655",
+        "COMP-8cbd07b7e98c",
+        "COMP-a6e462a14245",
+        "COMP-d4608855475e",
+        "COMP-220ced752a89",
+        "COMP-a6fc7fde2f1e",
+        "COMP-67ca7078005c",
+        "COMP-16c7e224af76",
+        "COMP-b1b31018f4d2",
+        "COMP-f2c5c855858d",
+        "COMP-1ce7a3c0df8d",
+        "COMP-d0faeed4b380",
+        "COMP-2b8fcf1e73ff",
+        "COMP-63c2b2506b98",
+        "COMP-c9ad0b5a026a",
+        "COMP-97f13184381e",
+        "COMP-129d14058ce0",
+        "COMP-2dc68d217a1f",
+        "COMP-f866399febcc",
+        "COMP-93e94eeb2c7e",
+        "COMP-06b9bd48caaa",
+        "COMP-37fadd166eae",
+        "COMP-d3585c9bcfac",
+        "COMP-50b85a00156e"
+      ]
+    },
+    {
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "count": 1,
+      "ids": [
+        "COUP-9d6bff21b812"
+      ]
+    },
+    {
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "count": 2,
+      "ids": [
+        "COUP-fa743bcc27db",
+        "COUP-2f16e79bb99a"
+      ]
+    }
+  ],
+  "priorities": [
+    "COUP-a26a0cebd9b9",
+    "COMP-db4e899b291c",
+    "COMP-d7b40e145e5a"
+  ],
+  "investigation": {
+    "leads": [
+      {
+        "id": "COUP-a26a0cebd9b9",
+        "code": "coupling/cycle",
+        "severity": "error",
+        "message": "2 modules depend on each other at package level: src/games → src/platform → src/games. See coupling/import-cycle for whether any file actually cycles.",
+        "where": "src/games/yuno/HostView.tsx:3",
+        "symbol": null,
+        "impact": {
+          "modules": 2,
+          "size": 0,
+          "fanIn": 3,
+          "files": 45
+        }
+      },
+      {
+        "id": "COMP-db4e899b291c",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "parsePublicGame in src/platform/lib/snapshots.ts has cyclomatic complexity 63 (59 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "src/platform/lib/snapshots.ts:71",
+        "symbol": "parsePublicGame",
+        "impact": {
+          "modules": 1,
+          "size": 63,
+          "fanIn": 2,
+          "files": 34
+        }
+      },
+      {
+        "id": "COMP-d7b40e145e5a",
+        "code": "complexity/function",
+        "severity": "warning",
+        "message": "HostPage in src/platform/pages/HostPage.tsx has cyclomatic complexity 54 (259 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+        "where": "src/platform/pages/HostPage.tsx:46",
+        "symbol": "HostPage",
+        "impact": {
+          "modules": 1,
+          "size": 54,
+          "fanIn": 2,
+          "files": 34
+        }
+      }
+    ],
+    "architecture": {
+      "modules": 6,
+      "edges": 3,
+      "hotspots": [
+        {
+          "id": "src-platform",
+          "path": "src/platform",
+          "files": 34,
+          "loc": 3936,
+          "fanIn": 2,
+          "fanOut": 1,
+          "instability": 0.333,
+          "entry": [
+            "src/platform/App.tsx",
+            "src/platform/components/controllers/CardHandPad.tsx",
+            "src/platform/components/three/TableScene.tsx"
+          ],
+          "readingWeight": 10174.412
+        },
+        {
+          "id": "src-games",
+          "path": "src/games",
+          "files": 11,
+          "loc": 1731,
+          "fanIn": 1,
+          "fanOut": 1,
+          "instability": 0.5,
+          "entry": [
+            "src/games/yuno/types.ts",
+            "src/games/registry.ts",
+            "src/games/yuno/cardArt.ts"
+          ],
+          "readingWeight": 3462
+        },
+        {
+          "id": "src",
+          "path": "src",
+          "files": 1,
+          "loc": 9,
+          "fanIn": 0,
+          "fanOut": 1,
+          "instability": 1,
+          "entry": [
+            "src/main.tsx"
+          ],
+          "readingWeight": 9
+        }
+      ],
+      "hotspotRanking": "Connected modules ordered by loc * (1 + log2(1 + fanIn)), then fanIn, fanOut and id. A bounded reading order, not inferred business importance, defect severity or refactoring advice.",
+      "strongestEdges": [
+        {
+          "from": "src-platform",
+          "to": "src-games",
+          "weight": 36,
+          "sample": "src/platform/components/PublicBoard.tsx:4"
+        },
+        {
+          "from": "src-games",
+          "to": "src-platform",
+          "weight": 3,
+          "sample": "src/games/yuno/HostView.tsx:3"
+        },
+        {
+          "from": "src",
+          "to": "src-platform",
+          "weight": 1,
+          "sample": "src/main.tsx:3"
+        }
+      ],
+      "structuralSignals": [
+        {
+          "id": "COUP-9d6bff21b812",
+          "code": "coupling/concentration",
+          "severity": "warning",
+          "message": "src/platform: it holds 66% of the analyzed source lines (3936 of 5987, in 34 files). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+          "where": "module src-platform",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 2,
+            "files": 34
+          }
+        },
+        {
+          "id": "COUP-fa743bcc27db",
+          "code": "coupling/internal-leak",
+          "severity": "info",
+          "message": "src/platform has no entry file: 2 modules import 4 of its 34 files directly (4 imports).",
+          "where": "src/games/yuno/HostView.tsx:3",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 2,
+            "files": 34
+          }
+        },
+        {
+          "id": "COUP-2f16e79bb99a",
+          "code": "coupling/internal-leak",
+          "severity": "info",
+          "message": "src/games has no entry file: 1 module imports 10 of its 11 files directly (36 imports).",
+          "where": "src/platform/components/PublicBoard.tsx:4",
+          "impact": {
+            "modules": 1,
+            "size": 0,
+            "fanIn": 1,
+            "files": 11
+          }
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "COUP-a26a0cebd9b9",
+      "code": "coupling/cycle",
+      "severity": "error",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games",
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 2,
+        "size": 0,
+        "fanIn": 3,
+        "files": 45
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-db4e899b291c",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 63,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-d7b40e145e5a",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 54,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-5936c736da69",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 50,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-a3e5a5272642",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 49,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-3e7247e33a56",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 48,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-c4761b2265bc",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 44,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-4ed4b338f52c",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 44,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-66a63bf6f8f0",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 38,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-b34b8f0d648e",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 38,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-4df753554a6c",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 36,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-af466e648f9e",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 35,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-bdf6cdcdf655",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 28,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-8cbd07b7e98c",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 25,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-a6e462a14245",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 25,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-d4608855475e",
+      "code": "complexity/function",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 25,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-9d6bff21b812",
+      "code": "coupling/concentration",
+      "severity": "warning",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-220ced752a89",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 24,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-a6fc7fde2f1e",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 23,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-67ca7078005c",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 23,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-16c7e224af76",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-b1b31018f4d2",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-f2c5c855858d",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 21,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-1ce7a3c0df8d",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-d0faeed4b380",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 20,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-2b8fcf1e73ff",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-63c2b2506b98",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-c9ad0b5a026a",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 19,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-97f13184381e",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 18,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-129d14058ce0",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 17,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-2dc68d217a1f",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 17,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-f866399febcc",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-93e94eeb2c7e",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-06b9bd48caaa",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "proxy"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 16,
+        "fanIn": 0,
+        "files": 1
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-37fadd166eae",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-d3585c9bcfac",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COMP-50b85a00156e",
+      "code": "complexity/function",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 15,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-fa743bcc27db",
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-platform"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 2,
+        "files": 34
+      },
+      "relatedIds": [],
+      "status": "open"
+    },
+    {
+      "id": "COUP-2f16e79bb99a",
+      "code": "coupling/internal-leak",
+      "severity": "info",
+      "componentIds": [],
+      "moduleIds": [
+        "src-games"
+      ],
+      "impact": {
+        "modules": 1,
+        "size": 0,
+        "fanIn": 1,
+        "files": 11
+      },
+      "relatedIds": [],
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "files": {
+      "analyzed": 50,
+      "excludedByRole": 30,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "excludePatterns": [
+        "**/node_modules/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/target/**/*.java",
+        "**/target/**/*.kt",
+        "**/coverage/**",
+        "**/*.d.ts",
+        "**/venv/**",
+        "**/venv-*/**",
+        "**/.venv/**",
+        "**/site-packages/**",
+        "**/__pycache__/**",
+        "**/.pytest_cache/**",
+        "**/.git/**",
+        "**/_archive/**"
+      ],
+      "parseErrors": []
+    },
+    "otherLanguages": [],
+    "unresolved": {
+      "external": 89,
+      "outside": 0,
+      "unknown": 2,
+      "opaque": 19
+    },
+    "rules": {
+      "run": [
+        "coupling/import-cycle",
+        "coupling/cycle",
+        "coupling/hub",
+        "coupling/concentration",
+        "coupling/internal-leak",
+        "complexity/function"
+      ],
+      "suppressed": []
+    },
+    "unmappedModules": [],
+    "boundaries": null,
+    "duplicates": null
+  }
+}

@@ -1,0 +1,463 @@
+{
+  "session": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-page-journey-20261228-030657\\architecture-DNFyFc\\session-04cb0eca02d973af8abf4a3255b87ba46640ec1b4911fbc5b2907a12a77e6196.json",
+  "coverage": [
+    {
+      "id": "Q1",
+      "text": "How does the app load and navigate all implemented pages from the landing screen through host"
+    },
+    {
+      "id": "Q2",
+      "text": "player and display journeys"
+    },
+    {
+      "id": "Q3",
+      "text": "including game start"
+    },
+    {
+      "id": "Q4",
+      "text": "finish"
+    },
+    {
+      "id": "Q5",
+      "text": "returns and invalid routes"
+    }
+  ],
+  "patch": {
+    "meta": {
+      "title": "YayPlay page navigation and game journey",
+      "locale": "en"
+    },
+    "components": [
+      {
+        "id": "router",
+        "type": "frontend",
+        "label": "Load app",
+        "sublabel": "React starts; URL selects page",
+        "sources": [
+          "E37:1-9",
+          "E3:100-110"
+        ]
+      },
+      {
+        "id": "home",
+        "type": "frontend",
+        "label": "Home",
+        "sublabel": "/  ·  choose an activity",
+        "sources": [
+          "E5:37-60"
+        ]
+      },
+      {
+        "id": "hostsetup",
+        "type": "frontend",
+        "label": "Host setup",
+        "sublabel": "/host  ·  create room",
+        "sources": [
+          "E12:154-180",
+          "E10:181-183"
+        ]
+      },
+      {
+        "id": "hostlobby",
+        "type": "frontend",
+        "label": "Host lobby",
+        "sublabel": "/host  ·  share code; pick game",
+        "sources": [
+          "E10:184-193",
+          "E19:222-228",
+          "E13:263-270"
+        ]
+      },
+      {
+        "id": "hostgame",
+        "type": "frontend",
+        "label": "Host game",
+        "sublabel": "/host  ·  lazy-loaded Yuno table",
+        "sources": [
+          "E11:20-23",
+          "E10:201-205",
+          "E42:60-64"
+        ]
+      },
+      {
+        "id": "results",
+        "type": "frontend",
+        "label": "Round and match results",
+        "sublabel": "/host  ·  next round or lobby",
+        "sources": [
+          "E34:37-47",
+          "E42:53-56",
+          "E10:194-208"
+        ]
+      },
+      {
+        "id": "join",
+        "type": "frontend",
+        "label": "Join form",
+        "sublabel": "/join or /join/:code",
+        "sources": [
+          "E3:104-108",
+          "E17:169-180",
+          "E38:226-245"
+        ]
+      },
+      {
+        "id": "phone",
+        "type": "frontend",
+        "label": "Player or spectator",
+        "sublabel": "Same join URL  ·  lobby or game",
+        "sources": [
+          "E38:247-270",
+          "E24:271-277"
+        ]
+      },
+      {
+        "id": "display",
+        "type": "frontend",
+        "label": "Display setup",
+        "sublabel": "/display  ·  enter room code",
+        "sources": [
+          "E14:91-108"
+        ]
+      },
+      {
+        "id": "board",
+        "type": "frontend",
+        "label": "Public dashboard",
+        "sublabel": "/display  ·  read-only board",
+        "sources": [
+          "E14:112-118",
+          "E39:121-125"
+        ]
+      },
+      {
+        "id": "hall",
+        "type": "frontend",
+        "label": "Hall of Fame",
+        "sublabel": "/leaderboard  ·  preview",
+        "sources": [
+          "E7:3-16"
+        ]
+      },
+      {
+        "id": "missing",
+        "type": "frontend",
+        "label": "Page not found",
+        "sublabel": "Unknown route",
+        "sources": [
+          "E3:91-109"
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "id": "loadhome",
+        "from": "router",
+        "to": "home",
+        "label": "URL /",
+        "variant": "emphasis",
+        "citations": [
+          "E3:100-102"
+        ]
+      },
+      {
+        "id": "badroute",
+        "from": "router",
+        "to": "missing",
+        "label": "Unknown path",
+        "citations": [
+          "E3:100-109"
+        ]
+      },
+      {
+        "id": "homehost",
+        "from": "home",
+        "to": "hostsetup",
+        "label": "Host a game",
+        "variant": "emphasis",
+        "citations": [
+          "E5:56-57",
+          "E3:103"
+        ]
+      },
+      {
+        "id": "homejoin",
+        "from": "home",
+        "to": "join",
+        "label": "Join a game",
+        "citations": [
+          "E5:59-60",
+          "E3:104"
+        ]
+      },
+      {
+        "id": "homedisplay",
+        "from": "home",
+        "to": "display",
+        "label": "Show dashboard",
+        "citations": [
+          "E5:53-54",
+          "E3:105"
+        ]
+      },
+      {
+        "id": "homehall",
+        "from": "home",
+        "to": "hall",
+        "label": "Hall of Fame",
+        "citations": [
+          "E5:40-43",
+          "E3:106"
+        ]
+      },
+      {
+        "id": "create",
+        "from": "hostsetup",
+        "to": "hostlobby",
+        "label": "Create and connect room",
+        "variant": "emphasis",
+        "citations": [
+          "E21:93-113"
+        ]
+      },
+      {
+        "id": "start",
+        "from": "hostlobby",
+        "to": "hostgame",
+        "label": "Select game; 2+ connected",
+        "variant": "emphasis",
+        "citations": [
+          "E13:264-270",
+          "E18:271-275",
+          "E10:194-205"
+        ]
+      },
+      {
+        "id": "finish",
+        "from": "hostgame",
+        "to": "results",
+        "label": "Round or match ends",
+        "variant": "emphasis",
+        "citations": [
+          "E34:37-47",
+          "E10:194-205"
+        ]
+      },
+      {
+        "id": "nextround",
+        "from": "results",
+        "to": "hostgame",
+        "label": "Round ended: next round",
+        "citations": [
+          "E42:54-55",
+          "E10:202-205"
+        ]
+      },
+      {
+        "id": "backtolobby",
+        "from": "results",
+        "to": "hostlobby",
+        "label": "Match saved: back to lobby",
+        "citations": [
+          "E10:194-205",
+          "E42:54-56"
+        ]
+      },
+      {
+        "id": "endroom",
+        "from": "hostlobby",
+        "to": "hostsetup",
+        "label": "Confirm end room",
+        "citations": [
+          "E18:285",
+          "E8:127-136"
+        ]
+      },
+      {
+        "id": "hostqr",
+        "from": "hostlobby",
+        "to": "join",
+        "label": "QR opens join on phone",
+        "citations": [
+          "E10:185-192",
+          "E3:107-108"
+        ]
+      },
+      {
+        "id": "joinroom",
+        "from": "join",
+        "to": "phone",
+        "label": "Join or recover succeeds",
+        "variant": "emphasis",
+        "citations": [
+          "E43:70-79",
+          "E43:94-103",
+          "E44:124-136"
+        ]
+      },
+      {
+        "id": "leaveroom",
+        "from": "phone",
+        "to": "join",
+        "label": "Leave room",
+        "citations": [
+          "E24:275-277",
+          "E17:151-154"
+        ]
+      },
+      {
+        "id": "connectdisplay",
+        "from": "display",
+        "to": "board",
+        "label": "Connect room code",
+        "citations": [
+          "E14:91-112"
+        ]
+      },
+      {
+        "id": "disconnectdisplay",
+        "from": "board",
+        "to": "display",
+        "label": "Disconnect display",
+        "citations": [
+          "E14:116-118",
+          "E20:67-75"
+        ]
+      },
+      {
+        "id": "displayqr",
+        "from": "board",
+        "to": "join",
+        "label": "QR opens join on phone",
+        "citations": [
+          "E39:121-123",
+          "E3:107-108"
+        ]
+      },
+      {
+        "id": "missinghome",
+        "from": "missing",
+        "to": "home",
+        "label": "Back to home",
+        "citations": [
+          "E3:91-95"
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "dot": "cyan",
+        "title": "Routes versus screens",
+        "items": [
+          "Lobby, game and results are states inside /host; the phone switches views inside its join page.",
+          "Direct URLs work too. A room QR opens /join/:code on the scanning device."
+        ]
+      },
+      {
+        "dot": "amber",
+        "title": "Failure and return",
+        "items": [
+          "A failed room connection stays on its setup form with an error.",
+          "At match finish the host waits for result saving; a failed save offers retry before the final view."
+        ]
+      },
+      {
+        "dot": "slate",
+        "title": "Preview limits",
+        "items": [
+          "The separate dashboard displays public state only.",
+          "Hall of Fame is a visual preview, not connected to saved results."
+        ]
+      }
+    ],
+    "coverage": {
+      "Q1": [
+        "router",
+        "home",
+        "hostsetup",
+        "hall"
+      ],
+      "Q2": [
+        "join",
+        "phone",
+        "display",
+        "board",
+        "hostqr",
+        "displayqr"
+      ],
+      "Q3": [
+        "hostlobby",
+        "start",
+        "hostgame"
+      ],
+      "Q4": [
+        "finish",
+        "results",
+        "nextround",
+        "backtolobby"
+      ],
+      "Q5": [
+        "endroom",
+        "leaveroom",
+        "disconnectdisplay",
+        "missing",
+        "missinghome"
+      ]
+    }
+  },
+  "briefCoverage": [
+    {
+      "id": "Q1",
+      "status": "answered",
+      "items": [
+        "router",
+        "home",
+        "hostsetup",
+        "hall"
+      ]
+    },
+    {
+      "id": "Q2",
+      "status": "answered",
+      "items": [
+        "join",
+        "phone",
+        "display",
+        "board",
+        "hostqr",
+        "displayqr"
+      ]
+    },
+    {
+      "id": "Q3",
+      "status": "answered",
+      "items": [
+        "hostlobby",
+        "start",
+        "hostgame"
+      ]
+    },
+    {
+      "id": "Q4",
+      "status": "answered",
+      "items": [
+        "finish",
+        "results",
+        "nextround",
+        "backtolobby"
+      ]
+    },
+    {
+      "id": "Q5",
+      "status": "answered",
+      "items": [
+        "endroom",
+        "leaveroom",
+        "disconnectdisplay",
+        "missing",
+        "missinghome"
+      ]
+    }
+  ],
+  "omitted": []
+}

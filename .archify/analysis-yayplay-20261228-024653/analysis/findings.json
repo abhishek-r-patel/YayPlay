@@ -1,0 +1,2544 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "17a5f2baf94e44956ef94dd936a3ef5b87f7b6b8",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/abhishek-r-patel/YayPlay.git",
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 32,
+    "snapshotId": "be6d0797c65feab09052c5e615f8d208157f59c251f428755bb8f07dd539b6ef"
+  },
+  "rules": [
+    "coupling/import-cycle",
+    "coupling/cycle",
+    "coupling/hub",
+    "coupling/concentration",
+    "coupling/internal-leak",
+    "complexity/function"
+  ],
+  "summary": {
+    "errors": 1,
+    "warnings": 16,
+    "info": 22,
+    "suppressed": 0
+  },
+  "analysis": {
+    "analyzer": {
+      "name": "@archify/code-analysis",
+      "version": "0.1.0-dev.1"
+    },
+    "language": "ts",
+    "adapter": "typescript@5.9.3",
+    "adapterRevision": 32,
+    "configDigest": "84c732a1362d2dc09714b5416b0a47b9ea8b8f9c6cfe5e33473d4b4868eb4aac",
+    "ruleVersions": {
+      "complexity/function": 1,
+      "coupling/concentration": 1,
+      "coupling/cycle": 2,
+      "coupling/hub": 1,
+      "coupling/import-cycle": 3,
+      "coupling/internal-leak": 1
+    },
+    "tsProjects": [
+      {
+        "config": null,
+        "optionsDigest": "9167281fd736d5b33fbf5d47ebaf96e43bc05c1e45b269faf80a3020c23a13fd",
+        "files": [
+          "playwright.config.ts",
+          "scripts/check-release-path.mjs",
+          "scripts/check-release-path.test.mjs",
+          "scripts/validate-migration-target.mjs",
+          "scripts/validate-migration-target.test.mjs"
+        ],
+        "members": [
+          "playwright.config.ts",
+          "scripts/check-release-path.mjs",
+          "scripts/check-release-path.test.mjs",
+          "scripts/validate-migration-target.mjs",
+          "scripts/validate-migration-target.test.mjs"
+        ],
+        "sdkIndex": 0,
+        "sdkVersion": "5.9.3"
+      },
+      {
+        "config": "tsconfig.json",
+        "optionsDigest": "bc83d6b8bbf5dff891cbab3a141e762d8703c738f11f1de521238a2c776e1dc3",
+        "selectionDigest": "8c899e5e873925e571ebeda5e6fe29f294d5d30cd53d791ff5846a4eec17f175",
+        "files": [
+          "proxy.ts",
+          "src/games/registry.ts",
+          "src/games/yuno/CardFace.tsx",
+          "src/games/yuno/HostView.tsx",
+          "src/games/yuno/PhoneView.tsx",
+          "src/games/yuno/YunoGuide.tsx",
+          "src/games/yuno/authority.ts",
+          "src/games/yuno/cardArt.ts",
+          "src/games/yuno/deck.ts",
+          "src/games/yuno/logic.ts",
+          "src/games/yuno/types.ts",
+          "src/games/yuno/wire.ts",
+          "src/main.tsx",
+          "src/platform/App.tsx",
+          "src/platform/components/FullscreenButton.tsx",
+          "src/platform/components/PublicBoard.tsx",
+          "src/platform/components/controllers/CardHandPad.tsx",
+          "src/platform/components/lobby/GamePicker.tsx",
+          "src/platform/components/lobby/GameSettings.tsx",
+          "src/platform/components/lobby/HumanCheck.tsx",
+          "src/platform/components/lobby/PlayerDetails.tsx",
+          "src/platform/components/lobby/PlayerList.tsx",
+          "src/platform/components/lobby/QrScanner.tsx",
+          "src/platform/components/lobby/RoomStandings.tsx",
+          "src/platform/components/lobby/useIdentity.ts",
+          "src/platform/components/three/PlayerHandScene.ts",
+          "src/platform/components/three/TableScene.tsx",
+          "src/platform/lib/captcha.ts",
+          "src/platform/lib/clientDisplay.ts",
+          "src/platform/lib/clientRoom.ts",
+          "src/platform/lib/clientState.ts",
+          "src/platform/lib/displaySession.ts",
+          "src/platform/lib/gameSettings.ts",
+          "src/platform/lib/guestPreferences.ts",
+          "src/platform/lib/hostRoom.ts",
+          "src/platform/lib/hostSession.ts",
+          "src/platform/lib/playerSession.ts",
+          "src/platform/lib/protocol.ts",
+          "src/platform/lib/realtime.ts",
+          "src/platform/lib/roomCode.ts",
+          "src/platform/lib/snapshots.ts",
+          "src/platform/lib/supabase.ts",
+          "src/platform/pages/DisplayPage.tsx",
+          "src/platform/pages/HostPage.tsx",
+          "src/platform/pages/JoinPage.tsx",
+          "src/platform/pages/LeaderboardPage.tsx",
+          "src/platform/types/room.ts",
+          "src/tests/authority.test.ts",
+          "src/tests/captcha.test.ts",
+          "src/tests/clientRoom.test.ts",
+          "src/tests/clientState.test.ts",
+          "src/tests/deck.test.ts",
+          "src/tests/gameRegistry.test.ts",
+          "src/tests/gameSettings.test.ts",
+          "src/tests/guestPreferences.test.ts",
+          "src/tests/hostRoom.test.ts",
+          "src/tests/hostSession.test.ts",
+          "src/tests/hostView.test.tsx",
+          "src/tests/logic.test.ts",
+          "src/tests/phoneView.test.tsx",
+          "src/tests/protocol.test.ts",
+          "src/tests/proxy.test.ts",
+          "src/tests/realtime.test.ts",
+          "src/tests/roomCode.test.ts",
+          "src/tests/roomFlow.test.ts",
+          "src/tests/snapshots.test.ts",
+          "src/tests/supabaseIdentity.test.ts",
+          "src/tests/testdbConfig.test.ts",
+          "src/tests/vercelRoutes.test.ts",
+          "src/tests/wire.test.ts",
+          "tests/app.e2e.spec.ts",
+          "tests/integrationConfig.ts",
+          "tests/party.hosted.spec.ts",
+          "tests/realtime.integration.test.ts",
+          "vite.config.ts"
+        ],
+        "members": [
+          "proxy.ts",
+          "src/games/registry.ts",
+          "src/games/yuno/CardFace.tsx",
+          "src/games/yuno/HostView.tsx",
+          "src/games/yuno/PhoneView.tsx",
+          "src/games/yuno/YunoGuide.tsx",
+          "src/games/yuno/authority.ts",
+          "src/games/yuno/cardArt.ts",
+          "src/games/yuno/deck.ts",
+          "src/games/yuno/logic.ts",
+          "src/games/yuno/types.ts",
+          "src/games/yuno/wire.ts",
+          "src/main.tsx",
+          "src/platform/App.tsx",
+          "src/platform/components/FullscreenButton.tsx",
+          "src/platform/components/PublicBoard.tsx",
+          "src/platform/components/controllers/CardHandPad.tsx",
+          "src/platform/components/lobby/GamePicker.tsx",
+          "src/platform/components/lobby/GameSettings.tsx",
+          "src/platform/components/lobby/HumanCheck.tsx",
+          "src/platform/components/lobby/PlayerDetails.tsx",
+          "src/platform/components/lobby/PlayerList.tsx",
+          "src/platform/components/lobby/QrScanner.tsx",
+          "src/platform/components/lobby/RoomStandings.tsx",
+          "src/platform/components/lobby/useIdentity.ts",
+          "src/platform/components/three/PlayerHandScene.ts",
+          "src/platform/components/three/TableScene.tsx",
+          "src/platform/lib/captcha.ts",
+          "src/platform/lib/clientDisplay.ts",
+          "src/platform/lib/clientRoom.ts",
+          "src/platform/lib/clientState.ts",
+          "src/platform/lib/displaySession.ts",
+          "src/platform/lib/gameSettings.ts",
+          "src/platform/lib/guestPreferences.ts",
+          "src/platform/lib/hostRoom.ts",
+          "src/platform/lib/hostSession.ts",
+          "src/platform/lib/playerSession.ts",
+          "src/platform/lib/protocol.ts",
+          "src/platform/lib/realtime.ts",
+          "src/platform/lib/roomCode.ts",
+          "src/platform/lib/snapshots.ts",
+          "src/platform/lib/supabase.ts",
+          "src/platform/pages/DisplayPage.tsx",
+          "src/platform/pages/HostPage.tsx",
+          "src/platform/pages/JoinPage.tsx",
+          "src/platform/pages/LeaderboardPage.tsx",
+          "src/platform/types/room.ts",
+          "src/tests/authority.test.ts",
+          "src/tests/captcha.test.ts",
+          "src/tests/clientRoom.test.ts",
+          "src/tests/clientState.test.ts",
+          "src/tests/deck.test.ts",
+          "src/tests/gameRegistry.test.ts",
+          "src/tests/gameSettings.test.ts",
+          "src/tests/guestPreferences.test.ts",
+          "src/tests/hostRoom.test.ts",
+          "src/tests/hostSession.test.ts",
+          "src/tests/hostView.test.tsx",
+          "src/tests/logic.test.ts",
+          "src/tests/phoneView.test.tsx",
+          "src/tests/protocol.test.ts",
+          "src/tests/proxy.test.ts",
+          "src/tests/realtime.test.ts",
+          "src/tests/roomCode.test.ts",
+          "src/tests/roomFlow.test.ts",
+          "src/tests/snapshots.test.ts",
+          "src/tests/supabaseIdentity.test.ts",
+          "src/tests/testdbConfig.test.ts",
+          "src/tests/vercelRoutes.test.ts",
+          "src/tests/wire.test.ts",
+          "tests/app.e2e.spec.ts",
+          "tests/integrationConfig.ts",
+          "tests/party.hosted.spec.ts",
+          "tests/realtime.integration.test.ts",
+          "vite.config.ts"
+        ],
+        "sdkIndex": 0,
+        "sdkVersion": "5.9.3"
+      }
+    ],
+    "tsSdks": [
+      {
+        "version": "5.9.3",
+        "source": "bundled",
+        "status": "fallback",
+        "packagePath": null
+      }
+    ],
+    "coverage": {
+      "files": 50,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "parseErrors": []
+    }
+  },
+  "diagnostics": [
+    {
+      "id": "COMP-06b9bd48caaa",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "proxy in proxy.ts has cyclomatic complexity 16 (41 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "proxy.ts",
+        "function": "proxy",
+        "line": 149,
+        "endLine": 189
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 2,
+        "deepestLine": 159,
+        "length": 41
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "proxy.ts"
+        ],
+        "lines": [
+          149,
+          189
+        ],
+        "sha256": "f9e73f681e03c41f4fc9d1fe33a9a3e6d44298f7f0db100dc2e8ba243dfbce36"
+      }
+    },
+    {
+      "id": "COMP-3e7247e33a56",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "HostView in src/games/yuno/HostView.tsx has cyclomatic complexity 48 (98 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/games/yuno/HostView.tsx",
+        "function": "HostView",
+        "line": 14,
+        "endLine": 111
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 48,
+        "nesting": 2,
+        "deepestLine": 58,
+        "length": 98
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/HostView.tsx"
+        ],
+        "lines": [
+          14,
+          111
+        ],
+        "sha256": "39002908deb78115bd7f0de4a0d1b33b77e5b1102717752da741a33ae1e6148d"
+      }
+    },
+    {
+      "id": "COMP-a3e5a5272642",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "PhoneView in src/games/yuno/PhoneView.tsx has cyclomatic complexity 49 (106 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/games/yuno/PhoneView.tsx",
+        "function": "PhoneView",
+        "line": 20,
+        "endLine": 125
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 49,
+        "nesting": 0,
+        "deepestLine": 20,
+        "length": 106
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/PhoneView.tsx"
+        ],
+        "lines": [
+          20,
+          125
+        ],
+        "sha256": "5c997527649b504ef4e4fd649c0d8314789ea296db1cbfc3ea99fc6b37841122"
+      }
+    },
+    {
+      "id": "COMP-f2c5c855858d",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "GameAuthority.rebindPlayer in src/games/yuno/authority.ts has cyclomatic complexity 21 (35 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/games/yuno/authority.ts",
+        "function": "GameAuthority.rebindPlayer",
+        "line": 88,
+        "endLine": 122
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 3,
+        "deepestLine": 113,
+        "length": 35
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/authority.ts"
+        ],
+        "lines": [
+          88,
+          122
+        ],
+        "sha256": "fc25967980ae387109bfe6091783c4a932a00c46afdc7a6a279ebe35f2f2b159"
+      }
+    },
+    {
+      "id": "COMP-af466e648f9e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parseActionMessage in src/games/yuno/authority.ts has cyclomatic complexity 35 (31 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/games/yuno/authority.ts",
+        "function": "parseActionMessage",
+        "line": 31,
+        "endLine": 61
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 35,
+        "nesting": 1,
+        "deepestLine": 32,
+        "length": 31
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/authority.ts"
+        ],
+        "lines": [
+          31,
+          61
+        ],
+        "sha256": "be44a50c93a67033b765aff1197b7b3f8bec60981a6d01116fd1d9c06c9ae3e5"
+      }
+    },
+    {
+      "id": "COMP-4ed4b338f52c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "applyAction in src/games/yuno/logic.ts has cyclomatic complexity 44 (108 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/games/yuno/logic.ts",
+        "function": "applyAction",
+        "line": 330,
+        "endLine": 437
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 44,
+        "nesting": 3,
+        "deepestLine": 350,
+        "length": 108
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/logic.ts"
+        ],
+        "lines": [
+          330,
+          437
+        ],
+        "sha256": "cf659ed8b73943f2bdeadbf25fb7bb762ffb646deb7ca923431c702e683ca5e0"
+      }
+    },
+    {
+      "id": "COMP-97f13184381e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "buildRound in src/games/yuno/logic.ts has cyclomatic complexity 18 (52 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/games/yuno/logic.ts",
+        "function": "buildRound",
+        "line": 146,
+        "endLine": 197
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 18,
+        "nesting": 2,
+        "deepestLine": 173,
+        "length": 52
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/logic.ts"
+        ],
+        "lines": [
+          146,
+          197
+        ],
+        "sha256": "8454a098be34b166e1b9000573da5cbf8a78e3882749cb8a0589d991714865b0"
+      }
+    },
+    {
+      "id": "COMP-50b85a00156e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "setPlayerConnection in src/games/yuno/logic.ts has cyclomatic complexity 15 (31 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/games/yuno/logic.ts",
+        "function": "setPlayerConnection",
+        "line": 461,
+        "endLine": 491
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 4,
+        "deepestLine": 475,
+        "length": 31
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/logic.ts"
+        ],
+        "lines": [
+          461,
+          491
+        ],
+        "sha256": "c1ee2b93a57f34e0709b2ad4773cb957be82d2a458af286dbb325d144a1f25ee"
+      }
+    },
+    {
+      "id": "COMP-93e94eeb2c7e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "cardCode in src/games/yuno/wire.ts has cyclomatic complexity 16 (20 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/games/yuno/wire.ts",
+        "function": "cardCode",
+        "line": 8,
+        "endLine": 27
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 2,
+        "deepestLine": 11,
+        "length": 20
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/wire.ts"
+        ],
+        "lines": [
+          8,
+          27
+        ],
+        "sha256": "f746acd9e66008d376dd823aa5016c2ce966c66c18ddbfb3477a1c4a3a5b7db5"
+      }
+    },
+    {
+      "id": "COMP-67ca7078005c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "decodeHand in src/games/yuno/wire.ts has cyclomatic complexity 23 (31 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/games/yuno/wire.ts",
+        "function": "decodeHand",
+        "line": 44,
+        "endLine": 74
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 23,
+        "nesting": 3,
+        "deepestLine": 63,
+        "length": 31
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/wire.ts"
+        ],
+        "lines": [
+          44,
+          74
+        ],
+        "sha256": "1fe2bc6fae7b1d82a4d92f4e68f078571ba1e53bf87778d81ca73a31a9579099"
+      }
+    },
+    {
+      "id": "COMP-129d14058ce0",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "PublicBoard in src/platform/components/PublicBoard.tsx has cyclomatic complexity 17 (54 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/components/PublicBoard.tsx",
+        "function": "PublicBoard",
+        "line": 7,
+        "endLine": 60
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 1,
+        "deepestLine": 14,
+        "length": 54
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/components/PublicBoard.tsx"
+        ],
+        "lines": [
+          7,
+          60
+        ],
+        "sha256": "ca065dc1907de80833c2f37e601ffc9a238641ec076410cd78043f86170b12ec"
+      }
+    },
+    {
+      "id": "COMP-bdf6cdcdf655",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "CardHandPad in src/platform/components/controllers/CardHandPad.tsx has cyclomatic complexity 28 (92 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/components/controllers/CardHandPad.tsx",
+        "function": "CardHandPad",
+        "line": 23,
+        "endLine": 114
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 28,
+        "nesting": 1,
+        "deepestLine": 38,
+        "length": 92
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/components/controllers/CardHandPad.tsx"
+        ],
+        "lines": [
+          23,
+          114
+        ],
+        "sha256": "fff21242b19a93cb62bbeb6191ba4433110e465a44ec02bb3c509ca4ccf4d679"
+      }
+    },
+    {
+      "id": "COMP-220ced752a89",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "QrScanner.<locals>.start in src/platform/components/lobby/QrScanner.tsx has cyclomatic complexity 24 (73 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/components/lobby/QrScanner.tsx",
+        "function": "QrScanner.<locals>.start",
+        "line": 64,
+        "endLine": 136
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 24,
+        "nesting": 3,
+        "deepestLine": 101,
+        "length": 73
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/components/lobby/QrScanner.tsx"
+        ],
+        "lines": [
+          64,
+          136
+        ],
+        "sha256": "2ace2bcff0afd9ebf2ec2b3e0cf8eb9664828ad4c27ae0ab63d442da74fdb188"
+      }
+    },
+    {
+      "id": "COMP-d0faeed4b380",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "joinDisplay in src/platform/lib/clientDisplay.ts has cyclomatic complexity 20 (22 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/clientDisplay.ts",
+        "function": "joinDisplay",
+        "line": 7,
+        "endLine": 28
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 1,
+        "deepestLine": 8,
+        "length": 22
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/clientDisplay.ts"
+        ],
+        "lines": [
+          7,
+          28
+        ],
+        "sha256": "dd0ed2bb3c37b6e97bee88066110df5d7d26abd606693bd61ab58e11f5de6b2b"
+      }
+    },
+    {
+      "id": "COMP-8cbd07b7e98c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "joinRoom in src/platform/lib/clientRoom.ts has cyclomatic complexity 25 (37 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/clientRoom.ts",
+        "function": "joinRoom",
+        "line": 58,
+        "endLine": 94
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 25,
+        "nesting": 1,
+        "deepestLine": 67,
+        "length": 37
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/clientRoom.ts"
+        ],
+        "lines": [
+          58,
+          94
+        ],
+        "sha256": "e493eaca650d18aeb77fb5b9a504163ee95abafc356aafe2760fc8599df8516e"
+      }
+    },
+    {
+      "id": "COMP-b1b31018f4d2",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "readParticipant in src/platform/lib/clientRoom.ts has cyclomatic complexity 21 (26 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/clientRoom.ts",
+        "function": "readParticipant",
+        "line": 27,
+        "endLine": 52
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 1,
+        "deepestLine": 29,
+        "length": 26
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/clientRoom.ts"
+        ],
+        "lines": [
+          27,
+          52
+        ],
+        "sha256": "d8bd1041e091e9ce96601e5ab4c132bd16718fc3a194f33393209d4767b48925"
+      }
+    },
+    {
+      "id": "COMP-a6e462a14245",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "recoverRoom in src/platform/lib/clientRoom.ts has cyclomatic complexity 25 (38 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/clientRoom.ts",
+        "function": "recoverRoom",
+        "line": 110,
+        "endLine": 147
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 25,
+        "nesting": 1,
+        "deepestLine": 116,
+        "length": 38
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/clientRoom.ts"
+        ],
+        "lines": [
+          110,
+          147
+        ],
+        "sha256": "906e99cde1475518a3e28138f2ad4156140744eb792f862a4ee27fbc1c84226d"
+      }
+    },
+    {
+      "id": "COMP-16c7e224af76",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "fetchRoomStandings in src/platform/lib/hostRoom.ts has cyclomatic complexity 21 (19 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/hostRoom.ts",
+        "function": "fetchRoomStandings",
+        "line": 41,
+        "endLine": 59
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 1,
+        "deepestLine": 43,
+        "length": 19
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/hostRoom.ts"
+        ],
+        "lines": [
+          41,
+          59
+        ],
+        "sha256": "5a54f1173edfea1932eda2ce6c2133d25b9e838413ad299e18bdc72bbbf7da6b"
+      }
+    },
+    {
+      "id": "COMP-c4761b2265bc",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parseMembers in src/platform/lib/hostRoom.ts has cyclomatic complexity 44 (33 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/hostRoom.ts",
+        "function": "parseMembers",
+        "line": 140,
+        "endLine": 172
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 44,
+        "nesting": 1,
+        "deepestLine": 141,
+        "length": 33
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/hostRoom.ts"
+        ],
+        "lines": [
+          140,
+          172
+        ],
+        "sha256": "85ef1a69a3e8b30dc6600c0b762bd3c74405d45a67691dfbe0106266f807c016"
+      }
+    },
+    {
+      "id": "COMP-66a63bf6f8f0",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "reserveRoomCode in src/platform/lib/hostRoom.ts has cyclomatic complexity 38 (47 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/hostRoom.ts",
+        "function": "reserveRoomCode",
+        "line": 70,
+        "endLine": 116
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 38,
+        "nesting": 2,
+        "deepestLine": 79,
+        "length": 47
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/hostRoom.ts"
+        ],
+        "lines": [
+          70,
+          116
+        ],
+        "sha256": "3277fd7e6efed70425a4ab2f945ce3ce4262aad943ffbc0e4928102b76f00ae5"
+      }
+    },
+    {
+      "id": "COMP-c9ad0b5a026a",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "startRoomGame in src/platform/lib/hostRoom.ts has cyclomatic complexity 19 (24 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/hostRoom.ts",
+        "function": "startRoomGame",
+        "line": 192,
+        "endLine": 215
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 19,
+        "nesting": 1,
+        "deepestLine": 196,
+        "length": 24
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/hostRoom.ts"
+        ],
+        "lines": [
+          192,
+          215
+        ],
+        "sha256": "ac9112c7e25fd50d870390f78d574b0fa71b4c928a7e8718a67df08cd4240d6d"
+      }
+    },
+    {
+      "id": "COMP-4df753554a6c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "HostSession.refreshMembers in src/platform/lib/hostSession.ts has cyclomatic complexity 36 (116 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/hostSession.ts",
+        "function": "HostSession.refreshMembers",
+        "line": 185,
+        "endLine": 300
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 36,
+        "nesting": 5,
+        "deepestLine": 270,
+        "length": 116
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/hostSession.ts"
+        ],
+        "lines": [
+          185,
+          300
+        ],
+        "sha256": "07eb127630843cd465e36edf192792c96834f41f3ecf6f639aaccc0541d923f7"
+      }
+    },
+    {
+      "id": "COMP-1ce7a3c0df8d",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "HostSession.start in src/platform/lib/hostSession.ts has cyclomatic complexity 20 (60 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/hostSession.ts",
+        "function": "HostSession.start",
+        "line": 407,
+        "endLine": 466
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 3,
+        "deepestLine": 453,
+        "length": 60
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/hostSession.ts"
+        ],
+        "lines": [
+          407,
+          466
+        ],
+        "sha256": "04dee7f225375d387d7b7e3ab509ea796ed2bf25474126567f09cc6f46329338"
+      }
+    },
+    {
+      "id": "COMP-37fadd166eae",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "PlayerSession.changeOutput in src/platform/lib/playerSession.ts has cyclomatic complexity 15 (49 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/playerSession.ts",
+        "function": "PlayerSession.changeOutput",
+        "line": 178,
+        "endLine": 226
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 3,
+        "deepestLine": 190,
+        "length": 49
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/playerSession.ts"
+        ],
+        "lines": [
+          178,
+          226
+        ],
+        "sha256": "21ced6f6cd2f7887abc9a6dce00945e1411d9406589cfc82fd63a4e1c4b0ea40"
+      }
+    },
+    {
+      "id": "COMP-2b8fcf1e73ff",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "PlayerSession.connect in src/platform/lib/playerSession.ts has cyclomatic complexity 19 (65 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/playerSession.ts",
+        "function": "PlayerSession.connect",
+        "line": 112,
+        "endLine": 176
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 19,
+        "nesting": 2,
+        "deepestLine": 169,
+        "length": 65
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/playerSession.ts"
+        ],
+        "lines": [
+          112,
+          176
+        ],
+        "sha256": "650cb9d46c4280e51dd152e02ee1557f78856af4f18d20ac1d03dcec1816f736"
+      }
+    },
+    {
+      "id": "COMP-b34b8f0d648e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parseActionEnvelope in src/platform/lib/protocol.ts has cyclomatic complexity 38 (38 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/protocol.ts",
+        "function": "parseActionEnvelope",
+        "line": 27,
+        "endLine": 64
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 38,
+        "nesting": 1,
+        "deepestLine": 29,
+        "length": 38
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/protocol.ts"
+        ],
+        "lines": [
+          27,
+          64
+        ],
+        "sha256": "f009624124dacb0376f8b14f78532a36e181f92c8629538099f37f884a15dadd"
+      }
+    },
+    {
+      "id": "COMP-a6fc7fde2f1e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "parseActionResult in src/platform/lib/protocol.ts has cyclomatic complexity 23 (15 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/protocol.ts",
+        "function": "parseActionResult",
+        "line": 91,
+        "endLine": 105
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 23,
+        "nesting": 1,
+        "deepestLine": 93,
+        "length": 15
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/protocol.ts"
+        ],
+        "lines": [
+          91,
+          105
+        ],
+        "sha256": "cfd53a8163545db8dcf2058e52022c8a0a26550c53af3a0a23fec260af7af42b"
+      }
+    },
+    {
+      "id": "COMP-f866399febcc",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "parseCard in src/platform/lib/snapshots.ts has cyclomatic complexity 16 (16 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/snapshots.ts",
+        "function": "parseCard",
+        "line": 40,
+        "endLine": 55
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 1,
+        "deepestLine": 41,
+        "length": 16
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/snapshots.ts"
+        ],
+        "lines": [
+          40,
+          55
+        ],
+        "sha256": "7b939e6355364173ff2cb57914ef1ef28227aad3f4510b3fa23b6e86d58099ef"
+      }
+    },
+    {
+      "id": "COMP-d3585c9bcfac",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "parsePlayers in src/platform/lib/snapshots.ts has cyclomatic complexity 15 (13 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/snapshots.ts",
+        "function": "parsePlayers",
+        "line": 57,
+        "endLine": 69
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 1,
+        "deepestLine": 58,
+        "length": 13
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/snapshots.ts"
+        ],
+        "lines": [
+          57,
+          69
+        ],
+        "sha256": "c9e2e216212e25d4c416a432fd1e8d963ad71e4c5c542feebf6bf155f8b3d03a"
+      }
+    },
+    {
+      "id": "COMP-d4608855475e",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parsePrivateHand in src/platform/lib/snapshots.ts has cyclomatic complexity 25 (31 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/snapshots.ts",
+        "function": "parsePrivateHand",
+        "line": 180,
+        "endLine": 210
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 25,
+        "nesting": 2,
+        "deepestLine": 194,
+        "length": 31
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/snapshots.ts"
+        ],
+        "lines": [
+          180,
+          210
+        ],
+        "sha256": "001ed4a1e8df02acd7772cac4d5b03b362a79af26efb833deee3bc31d637834b"
+      }
+    },
+    {
+      "id": "COMP-db4e899b291c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parsePublicGame in src/platform/lib/snapshots.ts has cyclomatic complexity 63 (59 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/snapshots.ts",
+        "function": "parsePublicGame",
+        "line": 71,
+        "endLine": 129
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 63,
+        "nesting": 2,
+        "deepestLine": 101,
+        "length": 59
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/snapshots.ts"
+        ],
+        "lines": [
+          71,
+          129
+        ],
+        "sha256": "77840f760f0d9fb17efc530f9571eb031f53087a88d2cc1febca7cd6d165101f"
+      }
+    },
+    {
+      "id": "COMP-63c2b2506b98",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "parseStandingsSnapshot in src/platform/lib/snapshots.ts has cyclomatic complexity 19 (21 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/lib/snapshots.ts",
+        "function": "parseStandingsSnapshot",
+        "line": 149,
+        "endLine": 169
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 19,
+        "nesting": 1,
+        "deepestLine": 151,
+        "length": 21
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/lib/snapshots.ts"
+        ],
+        "lines": [
+          149,
+          169
+        ],
+        "sha256": "f9365160adcb3faea2b2b836f04a67a7358bef0fb3c9c2df5370fdc10e2af8bc"
+      }
+    },
+    {
+      "id": "COMP-2dc68d217a1f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "DisplayPage in src/platform/pages/DisplayPage.tsx has cyclomatic complexity 17 (111 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/pages/DisplayPage.tsx",
+        "function": "DisplayPage",
+        "line": 18,
+        "endLine": 128
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 1,
+        "deepestLine": 34,
+        "length": 111
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/pages/DisplayPage.tsx"
+        ],
+        "lines": [
+          18,
+          128
+        ],
+        "sha256": "ec9ec890637c842abd50334af82e6052e2ac4a7775c98caed69d51c92fd95a8a"
+      }
+    },
+    {
+      "id": "COMP-d7b40e145e5a",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "HostPage in src/platform/pages/HostPage.tsx has cyclomatic complexity 54 (259 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/pages/HostPage.tsx",
+        "function": "HostPage",
+        "line": 46,
+        "endLine": 304
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 54,
+        "nesting": 1,
+        "deepestLine": 77,
+        "length": 259
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/pages/HostPage.tsx"
+        ],
+        "lines": [
+          46,
+          304
+        ],
+        "sha256": "8b080f3a97b02ff55c2d9b77bc7ec241bd377c53df984db582b8d5a3b93d7b15"
+      }
+    },
+    {
+      "id": "COMP-5936c736da69",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "JoinPage in src/platform/pages/JoinPage.tsx has cyclomatic complexity 50 (261 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/platform/pages/JoinPage.tsx",
+        "function": "JoinPage",
+        "line": 21,
+        "endLine": 281
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 50,
+        "nesting": 3,
+        "deepestLine": 52,
+        "length": 261
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/pages/JoinPage.tsx"
+        ],
+        "lines": [
+          21,
+          281
+        ],
+        "sha256": "bc6d143ea039d1b4c0e1c305655893c0f7eb5db9f1f7850955d61f486a839a84"
+      }
+    },
+    {
+      "id": "COUP-9d6bff21b812",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "src/platform: it holds 66% of the analyzed source lines (3936 of 5987, in 34 files). This is a static fact about where the project is concentrated, not proof that the module should be split.",
+      "subject": {
+        "module": "src-platform"
+      },
+      "evidence": {
+        "reasons": [
+          "size"
+        ],
+        "size": {
+          "loc": 3936,
+          "totalLoc": 5987,
+          "files": 34,
+          "share": 0.66
+        },
+        "threshold": {
+          "reachShare": 0.5,
+          "sizeShare": 0.4,
+          "minModules": 6
+        }
+      },
+      "supportedFixes": [
+        "list the reasons this module changes; parts that change for different reasons are candidates to separate",
+        "if this concentration is intended (a shared kernel, one cohesive responsibility), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/platform/App.tsx",
+          "src/platform/components/FullscreenButton.tsx",
+          "src/platform/components/PublicBoard.tsx",
+          "src/platform/components/controllers/CardHandPad.tsx",
+          "src/platform/components/lobby/GamePicker.tsx",
+          "src/platform/components/lobby/GameSettings.tsx",
+          "src/platform/components/lobby/HumanCheck.tsx",
+          "src/platform/components/lobby/PlayerDetails.tsx",
+          "src/platform/components/lobby/PlayerList.tsx",
+          "src/platform/components/lobby/QrScanner.tsx",
+          "src/platform/components/lobby/RoomStandings.tsx",
+          "src/platform/components/lobby/useIdentity.ts",
+          "src/platform/components/three/PlayerHandScene.ts",
+          "src/platform/components/three/TableScene.tsx",
+          "src/platform/lib/captcha.ts",
+          "src/platform/lib/clientDisplay.ts",
+          "src/platform/lib/clientRoom.ts",
+          "src/platform/lib/clientState.ts",
+          "src/platform/lib/displaySession.ts",
+          "src/platform/lib/gameSettings.ts",
+          "src/platform/lib/guestPreferences.ts",
+          "src/platform/lib/hostRoom.ts",
+          "src/platform/lib/hostSession.ts",
+          "src/platform/lib/playerSession.ts",
+          "src/platform/lib/protocol.ts",
+          "src/platform/lib/realtime.ts",
+          "src/platform/lib/roomCode.ts",
+          "src/platform/lib/snapshots.ts",
+          "src/platform/lib/supabase.ts",
+          "src/platform/pages/DisplayPage.tsx",
+          "src/platform/pages/HostPage.tsx",
+          "src/platform/pages/JoinPage.tsx",
+          "src/platform/pages/LeaderboardPage.tsx",
+          "src/platform/types/room.ts"
+        ],
+        "sha256": "6763096c627042aa1a4ba2a9a5ff5a0e9a5a36c0e10b7251b6509b7f1c1fde7a"
+      }
+    },
+    {
+      "id": "COUP-a26a0cebd9b9",
+      "code": "coupling/cycle",
+      "dimension": "coupling",
+      "severity": "error",
+      "confidence": 1,
+      "message": "2 modules depend on each other at package level: src/games → src/platform → src/games. See coupling/import-cycle for whether any file actually cycles.",
+      "subject": {
+        "modules": [
+          "src-games",
+          "src-platform"
+        ]
+      },
+      "evidence": {
+        "kind": "eager",
+        "path": [
+          "src-games",
+          "src-platform"
+        ],
+        "edges": [
+          {
+            "from": "src-games",
+            "to": "src-platform",
+            "weight": 3,
+            "lazy": 0,
+            "deferred": false
+          },
+          {
+            "from": "src-platform",
+            "to": "src-games",
+            "weight": 36,
+            "lazy": 1,
+            "deferred": false
+          }
+        ],
+        "closingLazyImports": [],
+        "imports": [
+          {
+            "file": "src/games/yuno/HostView.tsx",
+            "line": 3,
+            "to": "src/platform/components/three/TableScene.tsx"
+          },
+          {
+            "file": "src/games/yuno/PhoneView.tsx",
+            "line": 3,
+            "to": "src/platform/components/controllers/CardHandPad.tsx"
+          },
+          {
+            "file": "src/platform/components/PublicBoard.tsx",
+            "line": 4,
+            "to": "src/games/yuno/CardFace.tsx"
+          },
+          {
+            "file": "src/platform/components/PublicBoard.tsx",
+            "line": 5,
+            "to": "src/games/yuno/cardArt.ts"
+          }
+        ],
+        "totalImports": 39,
+        "threshold": null
+      },
+      "supportedFixes": [
+        "move the shared piece both sides need into a new leaf module",
+        "invert one edge by passing the dependency in as a parameter",
+        "if one direction is a single import, check whether it is a convenience re-export that can be dropped"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/registry.ts",
+          "src/games/yuno/CardFace.tsx",
+          "src/games/yuno/HostView.tsx",
+          "src/games/yuno/PhoneView.tsx",
+          "src/games/yuno/YunoGuide.tsx",
+          "src/games/yuno/authority.ts",
+          "src/games/yuno/cardArt.ts",
+          "src/games/yuno/deck.ts",
+          "src/games/yuno/logic.ts",
+          "src/games/yuno/types.ts",
+          "src/games/yuno/wire.ts",
+          "src/platform/App.tsx",
+          "src/platform/components/FullscreenButton.tsx",
+          "src/platform/components/PublicBoard.tsx",
+          "src/platform/components/controllers/CardHandPad.tsx",
+          "src/platform/components/lobby/GamePicker.tsx",
+          "src/platform/components/lobby/GameSettings.tsx",
+          "src/platform/components/lobby/HumanCheck.tsx",
+          "src/platform/components/lobby/PlayerDetails.tsx",
+          "src/platform/components/lobby/PlayerList.tsx",
+          "src/platform/components/lobby/QrScanner.tsx",
+          "src/platform/components/lobby/RoomStandings.tsx",
+          "src/platform/components/lobby/useIdentity.ts",
+          "src/platform/components/three/PlayerHandScene.ts",
+          "src/platform/components/three/TableScene.tsx",
+          "src/platform/lib/captcha.ts",
+          "src/platform/lib/clientDisplay.ts",
+          "src/platform/lib/clientRoom.ts",
+          "src/platform/lib/clientState.ts",
+          "src/platform/lib/displaySession.ts",
+          "src/platform/lib/gameSettings.ts",
+          "src/platform/lib/guestPreferences.ts",
+          "src/platform/lib/hostRoom.ts",
+          "src/platform/lib/hostSession.ts",
+          "src/platform/lib/playerSession.ts",
+          "src/platform/lib/protocol.ts",
+          "src/platform/lib/realtime.ts",
+          "src/platform/lib/roomCode.ts",
+          "src/platform/lib/snapshots.ts",
+          "src/platform/lib/supabase.ts",
+          "src/platform/pages/DisplayPage.tsx",
+          "src/platform/pages/HostPage.tsx",
+          "src/platform/pages/JoinPage.tsx",
+          "src/platform/pages/LeaderboardPage.tsx",
+          "src/platform/types/room.ts"
+        ],
+        "sha256": "2abddd95d5c9270d61cdffdad4eebba1110c378f4e02c727751d0e45cd763f79"
+      }
+    },
+    {
+      "id": "COUP-2f16e79bb99a",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/games has no entry file: 1 module imports 10 of its 11 files directly (36 imports).",
+      "subject": {
+        "module": "src-games"
+      },
+      "evidence": {
+        "entries": [],
+        "entrySource": "none",
+        "internalFiles": [
+          "src/games/registry.ts",
+          "src/games/yuno/CardFace.tsx",
+          "src/games/yuno/HostView.tsx",
+          "src/games/yuno/PhoneView.tsx",
+          "src/games/yuno/YunoGuide.tsx",
+          "src/games/yuno/authority.ts",
+          "src/games/yuno/cardArt.ts",
+          "src/games/yuno/logic.ts",
+          "src/games/yuno/types.ts",
+          "src/games/yuno/wire.ts"
+        ],
+        "moduleFiles": 11,
+        "consumers": [
+          "src-platform"
+        ],
+        "viaEntry": 0,
+        "totalImports": 36,
+        "files": [
+          "src/platform/components/PublicBoard.tsx",
+          "src/platform/components/controllers/CardHandPad.tsx",
+          "src/platform/components/lobby/GamePicker.tsx",
+          "src/platform/components/lobby/GameSettings.tsx",
+          "src/platform/components/three/PlayerHandScene.ts",
+          "src/platform/components/three/TableScene.tsx",
+          "src/platform/lib/clientState.ts",
+          "src/platform/lib/gameSettings.ts",
+          "src/platform/lib/hostSession.ts",
+          "src/platform/lib/playerSession.ts",
+          "src/platform/lib/protocol.ts",
+          "src/platform/lib/snapshots.ts",
+          "src/platform/pages/HostPage.tsx",
+          "src/platform/pages/JoinPage.tsx",
+          "src/platform/types/room.ts"
+        ],
+        "imports": [
+          {
+            "file": "src/platform/components/PublicBoard.tsx",
+            "line": 4,
+            "to": "src/games/yuno/CardFace.tsx"
+          },
+          {
+            "file": "src/platform/components/PublicBoard.tsx",
+            "line": 5,
+            "to": "src/games/yuno/cardArt.ts"
+          },
+          {
+            "file": "src/platform/components/controllers/CardHandPad.tsx",
+            "line": 3,
+            "to": "src/games/yuno/types.ts"
+          },
+          {
+            "file": "src/platform/components/controllers/CardHandPad.tsx",
+            "line": 4,
+            "to": "src/games/yuno/types.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/components/controllers/CardHandPad.tsx",
+            "line": 5,
+            "to": "src/games/yuno/CardFace.tsx"
+          },
+          {
+            "file": "src/platform/components/controllers/CardHandPad.tsx",
+            "line": 6,
+            "to": "src/games/yuno/cardArt.ts"
+          },
+          {
+            "file": "src/platform/components/lobby/GamePicker.tsx",
+            "line": 8,
+            "to": "src/games/registry.ts"
+          },
+          {
+            "file": "src/platform/components/lobby/GamePicker.tsx",
+            "line": 9,
+            "to": "src/games/registry.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/components/lobby/GameSettings.tsx",
+            "line": 1,
+            "to": "src/games/registry.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/components/three/PlayerHandScene.ts",
+            "line": 2,
+            "to": "src/games/yuno/cardArt.ts"
+          },
+          {
+            "file": "src/platform/components/three/PlayerHandScene.ts",
+            "line": 3,
+            "to": "src/games/yuno/types.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/components/three/TableScene.tsx",
+            "line": 3,
+            "to": "src/games/yuno/types.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/components/three/TableScene.tsx",
+            "line": 4,
+            "to": "src/games/yuno/cardArt.ts"
+          },
+          {
+            "file": "src/platform/lib/clientState.ts",
+            "line": 1,
+            "to": "src/games/yuno/types.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/lib/gameSettings.ts",
+            "line": 1,
+            "to": "src/games/registry.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/lib/hostSession.ts",
+            "line": 2,
+            "to": "src/games/yuno/authority.ts"
+          },
+          {
+            "file": "src/platform/lib/hostSession.ts",
+            "line": 3,
+            "to": "src/games/yuno/logic.ts"
+          },
+          {
+            "file": "src/platform/lib/hostSession.ts",
+            "line": 6,
+            "to": "src/games/yuno/types.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/lib/hostSession.ts",
+            "line": 7,
+            "to": "src/games/registry.ts"
+          },
+          {
+            "file": "src/platform/lib/hostSession.ts",
+            "line": 8,
+            "to": "src/games/registry.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/lib/hostSession.ts",
+            "line": 9,
+            "to": "src/games/yuno/wire.ts"
+          },
+          {
+            "file": "src/platform/lib/playerSession.ts",
+            "line": 2,
+            "to": "src/games/yuno/types.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/lib/protocol.ts",
+            "line": 1,
+            "to": "src/games/yuno/types.ts"
+          },
+          {
+            "file": "src/platform/lib/protocol.ts",
+            "line": 2,
+            "to": "src/games/yuno/types.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/lib/protocol.ts",
+            "line": 3,
+            "to": "src/games/yuno/authority.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/lib/snapshots.ts",
+            "line": 1,
+            "to": "src/games/yuno/types.ts"
+          },
+          {
+            "file": "src/platform/lib/snapshots.ts",
+            "line": 2,
+            "to": "src/games/yuno/types.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/lib/snapshots.ts",
+            "line": 3,
+            "to": "src/games/yuno/wire.ts"
+          },
+          {
+            "file": "src/platform/pages/HostPage.tsx",
+            "line": 5,
+            "to": "src/games/yuno/types.ts"
+          },
+          {
+            "file": "src/platform/pages/HostPage.tsx",
+            "line": 6,
+            "to": "src/games/registry.ts"
+          },
+          {
+            "file": "src/platform/pages/HostPage.tsx",
+            "line": 7,
+            "to": "src/games/registry.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/platform/pages/HostPage.tsx",
+            "line": 20,
+            "to": "src/games/yuno/PhoneView.tsx"
+          },
+          {
+            "file": "src/platform/pages/HostPage.tsx",
+            "line": 21,
+            "to": "src/games/yuno/YunoGuide.tsx"
+          },
+          {
+            "file": "src/platform/pages/HostPage.tsx",
+            "line": 23,
+            "to": "src/games/yuno/HostView.tsx",
+            "lazy": true
+          },
+          {
+            "file": "src/platform/pages/JoinPage.tsx",
+            "line": 3,
+            "to": "src/games/yuno/PhoneView.tsx"
+          },
+          {
+            "file": "src/platform/types/room.ts",
+            "line": 1,
+            "to": "src/games/yuno/types.ts",
+            "typeOnly": true
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "add an entry file to src/games that re-exports what other modules use, and import from it",
+        "if deep imports are the project convention, set rules.coupling.internalLeak.entries or ignore the rule in the analysis config"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/registry.ts",
+          "src/games/yuno/CardFace.tsx",
+          "src/games/yuno/HostView.tsx",
+          "src/games/yuno/PhoneView.tsx",
+          "src/games/yuno/YunoGuide.tsx",
+          "src/games/yuno/authority.ts",
+          "src/games/yuno/cardArt.ts",
+          "src/games/yuno/logic.ts",
+          "src/games/yuno/types.ts",
+          "src/games/yuno/wire.ts",
+          "src/platform/components/PublicBoard.tsx",
+          "src/platform/components/controllers/CardHandPad.tsx",
+          "src/platform/components/lobby/GamePicker.tsx",
+          "src/platform/components/lobby/GameSettings.tsx",
+          "src/platform/components/three/PlayerHandScene.ts",
+          "src/platform/components/three/TableScene.tsx",
+          "src/platform/lib/clientState.ts",
+          "src/platform/lib/gameSettings.ts",
+          "src/platform/lib/hostSession.ts",
+          "src/platform/lib/playerSession.ts",
+          "src/platform/lib/protocol.ts",
+          "src/platform/lib/snapshots.ts",
+          "src/platform/pages/HostPage.tsx",
+          "src/platform/pages/JoinPage.tsx",
+          "src/platform/types/room.ts"
+        ],
+        "sha256": "25e48efcf23e2a0d2a28183235de76ab9afcaedc62e0db8ef37b4d7307e61016"
+      }
+    },
+    {
+      "id": "COUP-fa743bcc27db",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/platform has no entry file: 2 modules import 4 of its 34 files directly (4 imports).",
+      "subject": {
+        "module": "src-platform"
+      },
+      "evidence": {
+        "entries": [],
+        "entrySource": "none",
+        "internalFiles": [
+          "src/platform/App.tsx",
+          "src/platform/components/controllers/CardHandPad.tsx",
+          "src/platform/components/three/TableScene.tsx",
+          "src/platform/types/room.ts"
+        ],
+        "moduleFiles": 34,
+        "consumers": [
+          "src",
+          "src-games"
+        ],
+        "viaEntry": 0,
+        "totalImports": 4,
+        "files": [
+          "src/games/yuno/HostView.tsx",
+          "src/games/yuno/PhoneView.tsx",
+          "src/main.tsx"
+        ],
+        "imports": [
+          {
+            "file": "src/games/yuno/HostView.tsx",
+            "line": 3,
+            "to": "src/platform/components/three/TableScene.tsx"
+          },
+          {
+            "file": "src/games/yuno/PhoneView.tsx",
+            "line": 3,
+            "to": "src/platform/components/controllers/CardHandPad.tsx"
+          },
+          {
+            "file": "src/games/yuno/PhoneView.tsx",
+            "line": 4,
+            "to": "src/platform/types/room.ts",
+            "typeOnly": true
+          },
+          {
+            "file": "src/main.tsx",
+            "line": 3,
+            "to": "src/platform/App.tsx"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "add an entry file to src/platform that re-exports what other modules use, and import from it",
+        "if deep imports are the project convention, set rules.coupling.internalLeak.entries or ignore the rule in the analysis config"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/games/yuno/HostView.tsx",
+          "src/games/yuno/PhoneView.tsx",
+          "src/main.tsx",
+          "src/platform/App.tsx",
+          "src/platform/components/controllers/CardHandPad.tsx",
+          "src/platform/components/three/TableScene.tsx",
+          "src/platform/types/room.ts"
+        ],
+        "sha256": "995668da617261a1b2cf6bfb606441c89a68edafe4206ec06c5ed7f246fe3f3f"
+      }
+    }
+  ]
+}

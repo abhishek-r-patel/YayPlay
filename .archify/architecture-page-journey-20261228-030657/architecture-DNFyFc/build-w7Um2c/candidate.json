@@ -1,0 +1,596 @@
+{
+  "meta": {
+    "repository": {
+      "url": "https://github.com/abhishek-r-patel/YayPlay",
+      "revision": "17a5f2baf94e44956ef94dd936a3ef5b87f7b6b8"
+    },
+    "locale": "en",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "title": "YayPlay page navigation and game journey"
+  },
+  "components": [
+    {
+      "id": "router",
+      "type": "frontend",
+      "label": "Load app",
+      "sublabel": "React starts; URL selects page",
+      "sources": [
+        {
+          "path": "src/main.tsx",
+          "line": 1,
+          "end_line": 9
+        },
+        {
+          "path": "src/platform/App.tsx",
+          "line": 100,
+          "end_line": 110
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "type": "frontend",
+      "label": "Home",
+      "sublabel": "/  ·  choose an activity",
+      "sources": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 37,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "hostsetup",
+      "type": "frontend",
+      "label": "Host setup",
+      "sublabel": "/host  ·  create room",
+      "sources": [
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 154,
+          "end_line": 180
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 181,
+          "end_line": 183
+        }
+      ]
+    },
+    {
+      "id": "hostlobby",
+      "type": "frontend",
+      "label": "Host lobby",
+      "sublabel": "/host  ·  share code; pick game",
+      "sources": [
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 184,
+          "end_line": 193
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 222,
+          "end_line": 228
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 263,
+          "end_line": 270
+        }
+      ]
+    },
+    {
+      "id": "hostgame",
+      "type": "frontend",
+      "label": "Host game",
+      "sublabel": "/host  ·  lazy-loaded Yuno table",
+      "sources": [
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 20,
+          "end_line": 23
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 201,
+          "end_line": 205
+        },
+        {
+          "path": "src/games/yuno/HostView.tsx",
+          "line": 60,
+          "end_line": 64
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "type": "frontend",
+      "label": "Round and match results",
+      "sublabel": "/host  ·  next round or lobby",
+      "sources": [
+        {
+          "path": "src/games/yuno/HostView.tsx",
+          "line": 37,
+          "end_line": 47
+        },
+        {
+          "path": "src/games/yuno/HostView.tsx",
+          "line": 53,
+          "end_line": 56
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 194,
+          "end_line": 208
+        }
+      ]
+    },
+    {
+      "id": "join",
+      "type": "frontend",
+      "label": "Join form",
+      "sublabel": "/join or /join/:code",
+      "sources": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 104,
+          "end_line": 108
+        },
+        {
+          "path": "src/platform/pages/JoinPage.tsx",
+          "line": 169,
+          "end_line": 180
+        },
+        {
+          "path": "src/platform/pages/JoinPage.tsx",
+          "line": 226,
+          "end_line": 245
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "type": "frontend",
+      "label": "Player or spectator",
+      "sublabel": "Same join URL  ·  lobby or game",
+      "sources": [
+        {
+          "path": "src/platform/pages/JoinPage.tsx",
+          "line": 247,
+          "end_line": 270
+        },
+        {
+          "path": "src/platform/pages/JoinPage.tsx",
+          "line": 271,
+          "end_line": 277
+        }
+      ]
+    },
+    {
+      "id": "display",
+      "type": "frontend",
+      "label": "Display setup",
+      "sublabel": "/display  ·  enter room code",
+      "sources": [
+        {
+          "path": "src/platform/pages/DisplayPage.tsx",
+          "line": 91,
+          "end_line": 108
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "type": "frontend",
+      "label": "Public dashboard",
+      "sublabel": "/display  ·  read-only board",
+      "sources": [
+        {
+          "path": "src/platform/pages/DisplayPage.tsx",
+          "line": 112,
+          "end_line": 118
+        },
+        {
+          "path": "src/platform/pages/DisplayPage.tsx",
+          "line": 121,
+          "end_line": 125
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "type": "frontend",
+      "label": "Hall of Fame",
+      "sublabel": "/leaderboard  ·  preview",
+      "sources": [
+        {
+          "path": "src/platform/pages/LeaderboardPage.tsx",
+          "line": 3,
+          "end_line": 16
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "type": "frontend",
+      "label": "Page not found",
+      "sublabel": "Unknown route",
+      "sources": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 91,
+          "end_line": 109
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "loadhome",
+      "from": "router",
+      "to": "home",
+      "label": "URL /",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 100,
+          "end_line": 102
+        }
+      ]
+    },
+    {
+      "id": "badroute",
+      "from": "router",
+      "to": "missing",
+      "label": "Unknown path",
+      "citations": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 100,
+          "end_line": 109
+        }
+      ]
+    },
+    {
+      "id": "homehost",
+      "from": "home",
+      "to": "hostsetup",
+      "label": "Host a game",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 56,
+          "end_line": 57
+        },
+        {
+          "path": "src/platform/App.tsx",
+          "line": 103,
+          "end_line": 103
+        }
+      ]
+    },
+    {
+      "id": "homejoin",
+      "from": "home",
+      "to": "join",
+      "label": "Join a game",
+      "citations": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 59,
+          "end_line": 60
+        },
+        {
+          "path": "src/platform/App.tsx",
+          "line": 104,
+          "end_line": 104
+        }
+      ]
+    },
+    {
+      "id": "homedisplay",
+      "from": "home",
+      "to": "display",
+      "label": "Show dashboard",
+      "citations": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 53,
+          "end_line": 54
+        },
+        {
+          "path": "src/platform/App.tsx",
+          "line": 105,
+          "end_line": 105
+        }
+      ]
+    },
+    {
+      "id": "homehall",
+      "from": "home",
+      "to": "hall",
+      "label": "Hall of Fame",
+      "citations": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 40,
+          "end_line": 43
+        },
+        {
+          "path": "src/platform/App.tsx",
+          "line": 106,
+          "end_line": 106
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "from": "hostsetup",
+      "to": "hostlobby",
+      "label": "Create and connect room",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 93,
+          "end_line": 113
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "from": "hostlobby",
+      "to": "hostgame",
+      "label": "Select game; 2+ connected",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 264,
+          "end_line": 270
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 271,
+          "end_line": 275
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 194,
+          "end_line": 205
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "from": "hostgame",
+      "to": "results",
+      "label": "Round or match ends",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "src/games/yuno/HostView.tsx",
+          "line": 37,
+          "end_line": 47
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 194,
+          "end_line": 205
+        }
+      ]
+    },
+    {
+      "id": "nextround",
+      "from": "results",
+      "to": "hostgame",
+      "label": "Round ended: next round",
+      "citations": [
+        {
+          "path": "src/games/yuno/HostView.tsx",
+          "line": 54,
+          "end_line": 55
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 202,
+          "end_line": 205
+        }
+      ]
+    },
+    {
+      "id": "backtolobby",
+      "from": "results",
+      "to": "hostlobby",
+      "label": "Match saved: back to lobby",
+      "citations": [
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 194,
+          "end_line": 205
+        },
+        {
+          "path": "src/games/yuno/HostView.tsx",
+          "line": 54,
+          "end_line": 56
+        }
+      ]
+    },
+    {
+      "id": "endroom",
+      "from": "hostlobby",
+      "to": "hostsetup",
+      "label": "Confirm end room",
+      "citations": [
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 285,
+          "end_line": 285
+        },
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 127,
+          "end_line": 136
+        }
+      ]
+    },
+    {
+      "id": "hostqr",
+      "from": "hostlobby",
+      "to": "join",
+      "label": "QR opens join on phone",
+      "citations": [
+        {
+          "path": "src/platform/pages/HostPage.tsx",
+          "line": 185,
+          "end_line": 192
+        },
+        {
+          "path": "src/platform/App.tsx",
+          "line": 107,
+          "end_line": 108
+        }
+      ]
+    },
+    {
+      "id": "joinroom",
+      "from": "join",
+      "to": "phone",
+      "label": "Join or recover succeeds",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "src/platform/pages/JoinPage.tsx",
+          "line": 70,
+          "end_line": 79
+        },
+        {
+          "path": "src/platform/pages/JoinPage.tsx",
+          "line": 94,
+          "end_line": 103
+        },
+        {
+          "path": "src/platform/pages/JoinPage.tsx",
+          "line": 124,
+          "end_line": 136
+        }
+      ]
+    },
+    {
+      "id": "leaveroom",
+      "from": "phone",
+      "to": "join",
+      "label": "Leave room",
+      "citations": [
+        {
+          "path": "src/platform/pages/JoinPage.tsx",
+          "line": 275,
+          "end_line": 277
+        },
+        {
+          "path": "src/platform/pages/JoinPage.tsx",
+          "line": 151,
+          "end_line": 154
+        }
+      ]
+    },
+    {
+      "id": "connectdisplay",
+      "from": "display",
+      "to": "board",
+      "label": "Connect room code",
+      "citations": [
+        {
+          "path": "src/platform/pages/DisplayPage.tsx",
+          "line": 91,
+          "end_line": 112
+        }
+      ]
+    },
+    {
+      "id": "disconnectdisplay",
+      "from": "board",
+      "to": "display",
+      "label": "Disconnect display",
+      "citations": [
+        {
+          "path": "src/platform/pages/DisplayPage.tsx",
+          "line": 116,
+          "end_line": 118
+        },
+        {
+          "path": "src/platform/pages/DisplayPage.tsx",
+          "line": 67,
+          "end_line": 75
+        }
+      ]
+    },
+    {
+      "id": "displayqr",
+      "from": "board",
+      "to": "join",
+      "label": "QR opens join on phone",
+      "citations": [
+        {
+          "path": "src/platform/pages/DisplayPage.tsx",
+          "line": 121,
+          "end_line": 123
+        },
+        {
+          "path": "src/platform/App.tsx",
+          "line": 107,
+          "end_line": 108
+        }
+      ]
+    },
+    {
+      "id": "missinghome",
+      "from": "missing",
+      "to": "home",
+      "label": "Back to home",
+      "citations": [
+        {
+          "path": "src/platform/App.tsx",
+          "line": 91,
+          "end_line": 95
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Routes versus screens",
+      "items": [
+        "Lobby, game and results are states inside /host; the phone switches views inside its join page.",
+        "Direct URLs work too. A room QR opens /join/:code on the scanning device."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Failure and return",
+      "items": [
+        "A failed room connection stays on its setup form with an error.",
+        "At match finish the host waits for result saving; a failed save offers retry before the final view."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Preview limits",
+      "items": [
+        "The separate dashboard displays public state only.",
+        "Hall of Fame is a visual preview, not connected to saved results."
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  }
+}

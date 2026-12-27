@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "91a9b5d0-f77f-40c8-835f-7c3200571ace",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\candidate.json",
+  "output": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\yayplay.html",
+  "specification": {
+    "sha256": "68bb17d61bf464f70786779971bb64a897bc4015c8faed67c102a624614ec8af",
+    "bytes": 6363
+  },
+  "artifact": {
+    "sha256": "79ff41d8201dbe2772c6be8f0a6366ef32db4261560c13613174b9d64508087a",
+    "bytes": 1227125
+  }
+}

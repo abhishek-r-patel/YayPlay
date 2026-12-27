@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-page-journey-20261228-030657\\architecture-DNFyFc\\build-w7Um2c\\candidate.json",
+    "sha256": "4bf326a65a01feb656da89239767999b9ccaead186308ff867a48d2cc315ca4d",
+    "bytes": 13285
+  },
+  "artifact": {
+    "path": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-page-journey-20261228-030657\\architecture-DNFyFc\\build-w7Um2c\\architecture.html",
+    "sha256": "384c930c8d068c7974fc910eb8653edb8ec85512afd8e468eab38576ca139bcf",
+    "bytes": 1254608
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-page-journey-20261228-030657\\architecture-DNFyFc\\build-w7Um2c\\architecture.finalize.json",
+    "summaryReceipt": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-page-journey-20261228-030657\\architecture-DNFyFc\\build-w7Um2c\\architecture.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-page-journey-20261228-030657\\architecture-DNFyFc\\build-w7Um2c\\architecture.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "17a5f2baf94e44956ef94dd936a3ef5b87f7b6b8",
+    "count": 59
+  },
+  "codeAnalysisOffer": {
+    "action": "offer-code-analysis",
+    "reason": "Archify’s built-in Architecture Diagnosis adds component findings, a radial star map, and a rotatable 3D view of repository dependencies.",
+    "instruction": "Use the referenced pitch once per repository and wait for consent before starting.",
+    "dependencies": "installed",
+    "diagramButton": true,
+    "quality": "showcase",
+    "start": {
+      "argv": [
+        "C:\\Users\\Abhishek.Patel\\Apps\\Portable\\node-v26.13.1\\node.exe",
+        "C:\\Users\\Abhishek.Patel\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "start",
+        "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay",
+        "--ir",
+        "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-page-journey-20261228-030657\\architecture-DNFyFc\\build-w7Um2c\\candidate.json",
+        "--quality",
+        "showcase"
+      ]
+    },
+    "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 9915,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

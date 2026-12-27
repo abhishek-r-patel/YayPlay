@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\candidate.json",
+    "sha256": "68bb17d61bf464f70786779971bb64a897bc4015c8faed67c102a624614ec8af",
+    "bytes": 6363
+  },
+  "artifact": {
+    "path": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.html"
+  },
+  "gates": {
+    "validate": "not-run",
+    "deliver": "fail",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "deliver",
+  "diagnostics": [
+    {
+      "code": "output/target-indeterminate",
+      "severity": "error",
+      "message": "The HTML artifact target identity could not be determined safely.",
+      "subject": {
+        "output": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.html",
+        "role": "HTML artifact"
+      },
+      "evidence": {
+        "targetState": {
+          "code": "delivery-candidate-changed-during-verification",
+          "filePath": "\\\\?\\C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\.archify-delivery-jzhDl0\\architecture.html"
+        }
+      },
+      "supportedFixes": [
+        "use an ordinary local filesystem path with stable file identity, then retry"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.finalize.json",
+    "summaryReceipt": "C:\\Users\\Abhishek.Patel\\Apps\\Local-Dev\\YayPlay\\.archify\\architecture-yayplay-20261228-024653\\architecture-sblfVS\\build-o4KitF\\architecture.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2777,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}
