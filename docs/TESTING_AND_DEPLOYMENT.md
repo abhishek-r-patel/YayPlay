@@ -1,7 +1,7 @@
 # Testing and deployment
 
 **Status:** Beta is deployed but end-to-end verification is incomplete. The
-latest local unit run passed 99 tests, including P01A Yuno rules, P02-P08 paths
+latest local unit run passed 100 tests, including P01A Yuno rules, P02-P08 paths
 and beta access rules; the
 production build passed with the existing Three.js chunk-size warning, and all 32
 isolated Chromium tests passed. The new visual phase was inspected in a local
@@ -231,7 +231,7 @@ After the Yuno palette and homepage shelf update, the same commands passed
 84 unit tests and 31 isolated browser tests, with the same build warning.
 After the homepage image and typography update, the same commands passed
 84 unit tests and 32 isolated browser tests, with the same build warning.
-After the beta password update, `npm test` passed 99 tests, including signed
+After the beta password update, `npm test` passed 100 tests, including signed
 cookie, wrong password, cross-origin, beta identity-mode and Vercel routing
 checks. The browser suite remained at 32 passed tests.
 The image and typography checks exercise image loading, 320px and
@@ -268,7 +268,7 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 
 ## P01A and P02-P08 local verification (2026-12-27)
 
-- `npm test`: 99 tests passed across 23 files.
+- `npm test`: 100 tests passed across 23 files.
 - `npm run build`: TypeScript and Vite production build passed. Vite still
   reports a large shared Three.js chunk warning.
 - `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 32 isolated Chromium
@@ -291,14 +291,19 @@ bounds and enlarged phone text. These do not replace physical-device checks.
   an unsuccessful challenge and timeout. The applied recovery migration now
   uses one attempt row and one five-attempt budget per room in each ten-minute
   window; host/existing-member errors do not consume it, and success does not
-  reset it. The intended hosted authorization command could not start because
-  `YAYPLAY_TEST_TURNSTILE_TOKEN` is unavailable under the real beta CAPTCHA.
+  reset it. The beta cutover removes CAPTCHA only from the disposable
+  password-protected test project; main/live retains it.
+- The password-only beta cutover passed the hosted Supabase integration test.
+  The hosted browser playtest completed one full Yuno round with a host, two
+  phone sessions and a spectator in 1.3 minutes. It also recovered from two
+  stale action confirmations. Spectator round-completion presentation is
+  covered by a focused unit test.
 
 ## First Yuno playtest
 
-**Pending deployment/device run: P01A is built locally but not deployed to beta.** This is the first
-owner test in the [Yuno plan](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles),
-not a deployment instruction. It tests the
+**P01A is deployed to beta, with one full hosted round verified.** Continue the
+owner device checks in the [Yuno plan](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles).
+It tests the
 [implemented local rules](GAME_DESIGNS_CARD.md#yuno-how-to-play). Allow extra time for a complete 500-point game. Use disposable names;
 scores are in memory, not durable, and host recovery is not included.
 

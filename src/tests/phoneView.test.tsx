@@ -42,6 +42,16 @@ describe('Yuno phone view', () => {
     expect(markup).not.toContain('Draw card')
   })
 
+  it('shows round completion to spectators without private-hand sync', () => {
+    const markup = render('spectator', null, {
+      phase: 'round-ended',
+      roundWinnerId: 'one',
+      roundPoints: 42,
+    })
+    expect(markup).toContain('Round complete. The host starts the next deal.')
+    expect(markup).not.toContain('Watching ·')
+  })
+
   it('shows call and catch controls without a fixed countdown', () => {
     expect(render('one', hand, { lastCardPlayerId: 'one' })).toContain('Call last card!')
     expect(render('one', hand, { lastCardPlayerId: 'two' })).toContain('Catch missed call')
