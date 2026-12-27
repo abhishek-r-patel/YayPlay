@@ -1,31 +1,56 @@
 # UI and UX design
 
-**Status:** Agreed screen behavior and proposed design tokens; the partial
-implementation has not been visually tested. The build is in progress.
+**Status:** “Arcade at Night” is the approved visual baseline. The shared
+screens and catalogue use it while retaining the app's
+bundled Fredoka and Nunito fonts. The local browser preview was checked at
+desktop and phone widths; automated browser checks cover narrow layouts. A
+real TV and assistive-technology walkthrough remain open. The P02 launcher,
+filters, P06 host controls, P07 display client and P08 room standings are
+implemented locally; hosted authorization is not complete. The Hall of Fame
+remains a data-free preview; see
+[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the phase boundary and
+verification. The compact launcher and the initial live dashboard now
+follow the sections below. The v2 migration is applied to the disposable test
+database, but the current frontend still awaits hosted verification.
 
 ## Theme and accessibility
 
-Dark party theme; never communicate card color or status with color alone.
+Use the dark “Arcade at Night” theme. Keep the current app's
+bundled Fredoka for headings and Nunito for body text and controls; do not
+switch to Plus Jakarta Sans. The approved brand palette is:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `background` | `#101321` | Page background |
-| `surface` | `#1C2235` | Panels and cards |
-| `text` | `#FFFFFF` | Main text |
+| `background` | `#08090B` | Near-black page background |
+| `primary` | `#00A492` | Teal primary actions and host identity |
+| `secondary` | `#E64294` | Hot-pink secondary and celebration accents |
+| `text` | `#FDFFFF` | Main text |
+| `success` | `#00AA44` | Success feedback |
+| `alert` | `#C97600` | Alert feedback |
+| `error` | `#F04545` | Error feedback |
+| `surface` | `#141922` | Main panels |
+| `surface-raised` | `#1C2235` | Secondary panels and game-state banners |
 | `muted` | `#D1D8E8` | Secondary text |
-| `accent` | `#FFE082` | Focus and primary emphasis on dark surfaces |
-| `border-subtle` | `#343C55` | Decorative panel borders, not essential indicators |
-| `border-control` | `#8791AB` | Control boundaries and other essential borders |
-| `red` | `#B71C1C` | Red card, circle symbol |
-| `yellow` | `#FFE082` | Yellow card, triangle symbol |
-| `green` | `#1B5E20` | Green card, square symbol |
-| `blue` | `#0D47A1` | Blue card, diamond symbol |
+| `border-control` | `#657084` | Input and control boundaries |
+| `red` | `#B71C1C` | Red selector/active indicator, circle symbol |
+| `yellow` | `#FFE082` | Yellow selector/active indicator, triangle symbol |
+| `green` | `#1B5E20` | Green selector/active indicator, square symbol |
+| `blue` | `#0D47A1` | Blue selector/active indicator, diamond symbol |
 
-Use white text on red, green and blue cards; dark `#101321` text on yellow.
-Verify final rendered contrast: at least 4.5:1 for normal text, 3:1 for large
-text and essential controls/indicators against adjacent colors. Give each card
-a color name and shape in addition to its number or action symbol. Validate
-contrast with actual overlays and disabled styling, not just token values.
+The card colors remain game-specific and do not replace the platform's teal
+and pink brand colors. Never communicate card color or status with color
+alone. Verify final rendered contrast: at least 4.5:1 for normal text, 3:1
+for large text and essential controls/indicators against adjacent colors.
+Give each card a color name and shape in addition to its number or action
+symbol. Validate contrast with actual overlays and disabled styling, not just
+token values.
+
+The approved card-game direction is premium arcade: original bold card faces,
+an overlapping, player-facing hand and a matching public top card. Yuno
+card faces use red, blue, green, yellow and black for Wild, while selectors
+retain the colors above. Use the same direction for future card games without
+implying those games are built. A private 3D player hand must keep individual
+touch and keyboard controls, readable non-color labels, and a 2D fallback.
 
 Use locally bundled Nunito for body text and controls, and Fredoka for the
 brand, headings, game titles and countdowns, with system sans-serif fallbacks.
@@ -38,11 +63,11 @@ TV scale at 1920x1080: body at least 32 px, headings 48-64 px, room code
 96 px or larger. Scale with viewport while retaining the hierarchy; verify
 legibility from across a room on a real TV.
 
-Approved spacing scale: 4, 8, 12, 16, 24, 32, 48, 64 and 96 px. Use
-responsive spacing where needed, while retaining the TV safe margin.
+Use the eight-step type scale from 0.5rem to 4rem and spacing
+range from 2 to 80px. Use responsive spacing while retaining TV safe margins.
 
-Use 12 px corners for controls and notices, 16 px for cards, and fully rounded
-status badges. Keep surfaces flat without decorative shadows.
+Use the corner scale: 4, 8, 12 and fully rounded. Check any glow
+or decorative emphasis against text clarity and contrast.
 
 Use Lucide icons for suitable actions alongside visible text labels. Hide
 decorative icons from screen readers; preserve the distinct card-color shapes.
@@ -53,21 +78,206 @@ full keyboard operation. Do not rely on hover, gestures, animation or sound.
 Respect reduced motion. Modals trap focus, return it on close and explain
 required choices. Announce status changes without repeatedly interrupting.
 
+**Future visual direction:** make the platform playful and quirky with
+appropriate motion and the installed Three.js where useful. Keep essential
+information readable without animation, honor reduced motion, retain the
+2D fallback, and check phone performance and TV readability. Effects and any
+new dependencies require their normal scope and approval; this is not a
+claim that new effects are already built.
+
+## Device roles
+
+Host and player roles are not tied to a particular device. A phone, tablet,
+laptop or TV can host; a TV/laptop can optionally show shared public
+information. A host is intended to play from the same device, with private
+controls kept distinct from common information. The local host page now has
+private controls for a confirmed player seat; the supporting migration is
+un-applied. The proposed
+[device roles](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles) separate
+private host controls from a read-only shared display.
+
 ## `/` - home
 
-- Present Yayplay, a clear **Host on TV** action to `/host`, and **Join a
-  room** to `/join`.
-- Explain that all devices need internet and that no login is required.
-- Show Color Clash and the named locked games in the
-  [product requirements](PRD.md#v1-functional-requirements); locked items are
-  labeled Coming Soon and cannot start a game.
+### Current screen
 
-## `/host` - shared TV/laptop
+The local homepage uses a compact, platform-wide hero and places the game
+shelf before the three-step introduction. Its decorative game-night image
+was supplied by the owner; the screen in the image is illustrative, not a
+playable game. Desktop and phone screenshots are not a physical TV or
+assistive-technology test.
 
-- Optimize for landscape 16:9 with at least 5% safe margin on each side for
-  TV overscan. Keep essential information out of that margin; test 1080p and
-  smaller laptop windows.
-- Lobby: show `XXX - XXX` in large type, a high-contrast QR and a short manual
+### Proposed arcade launcher
+
+The first screen should answer **What do I press?** while introducing the
+whole platform, not centering one game. Keep the Arcade at Night palette,
+Fredoka and Nunito. The owner's dashboard-first, platform-wide direction
+supersedes the former Host-first Yuno spotlight.
+
+**Proposed composition:** use a slim dark header with the gamepad and YayPlay
+wordmark on the left, secondary links in the middle and Full screen on the
+right where available. Separate it from the near-black play area with a thin
+rule. Do not add sign-in, another Join action or a second product name.
+
+On wide screens pair the heading and short copy on the left with the
+owner-supplied game-night image on the right. It is decorative, not a live
+room. Keep key facts as text: **Join by code or QR**, **No account needed**
+and **Internet required**. On phones put the choices before the image.
+
+The homepage keeps Fredoka and Nunito. In the tested browser sizes, its hero
+heading is 40px on narrow phones and capped at 64px on large screens; body
+text is at least 16px on phones and reaches 32px at 1920px. Small choice and
+catalogue labels are at least 14px at the default text size. These CSS
+measurements do not establish legibility from a couch.
+
+| Primary choice | Explain before selection | Destination |
+| --- | --- | --- |
+| **Show dashboard** | Show a room's public board on this screen. | `/display` (hosted verification remains open) |
+| **Host a game** | Create a room and share its code. | `/host` |
+| **Join a game** | Scan a QR or enter a code to play or watch. | `/join` |
+
+- On a wide screen use a compact wordmark and utilities at the top, with
+  three fully clickable choices in one row. Give Dashboard a solid teal
+  treatment and the others clear outlines. Keep Games, How to play and Hall
+  of Fame as secondary links.
+- At 1280x720 through 4K landscape, no scrolling to discover or activate
+  the three choices. At narrow widths stack them, shorten decorative space
+  first and allow vertical scrolling for zoom, short screens and large text.
+  Never crop controls or prevent access to the shelf. Keep 44px targets.
+- Use real links. Initially focus Dashboard with a high-contrast outline,
+  unless a hash destination or another focused element is present. Left/right
+  move across horizontal choices; up/down move through stacked choices.
+  Perpendicular arrows retain their normal behavior. Enter/OK activates once.
+  Preserve Tab, Shift+Tab, browser Back and ordinary scrolling. No hover-only
+  cues or focus trap.
+
+### Supporting screens and sections
+
+Planned separately from the launcher. Preserve the current join scanner,
+manual entry and inline error recovery throughout.
+
+- **How to play:** show three numbered steps: choose a host, scan or enter
+  the code, then choose an available game and start. Stack the steps on small
+  screens.
+- **Games:** keep the grouped shelf below the launcher. Show Yuno first and
+  mark all 25 upcoming games **Coming Soon**. Use the same card layout in
+  the lobby, but keep game selection a host action.
+- **Footer:** place the tagline below the YayPlay brand.
+- **Host setup:** use one focused panel with a short explanation, verification
+  and an obvious Create room action. For the future Host & play option,
+  preview the entered nickname and avatar color as they will appear in the
+  roster. Host only should not require a player profile.
+- **Room lobby:** lead with a single instruction, an oversized six-character
+  code on the left and a QR on a plain white field on the right. Keep all
+  six characters inside the panel. Put the short manual join address below
+  and stack the code and QR on phones. Separate **Players** and **Watching**
+  with counts and clear empty states. Only connected players count towards
+  Start. Keep the selected game, turn timer, ready count and Start together
+  on the host; keep End room apart. The read-only dashboard shares the join
+  panel and roster, never the host controls.
+
+### Games library layout (proposed)
+
+- On the homepage use equal-sized cards and five columns on wide screens.
+  Reduce columns on narrower screens so cards remain readable and can grow
+  with their content. Keep the host lobby's existing responsive layout.
+- Give each card a thin accent strip, matching icon tile, availability label,
+  bold title and short description of what players do. Align the bottom rows
+  across each grid row. Below a divider show player range, duration when
+  known and category, each with an icon and text. Omit the clock for Yuno;
+  its optional turn timer is not an estimate of match length.
+- On home and in the host lobby, use **All** plus Party, Word, Puzzle,
+  Creative, Board and Card filters drawn from the registry. Each shelf
+  starts on All, with Yuno first. Do not add a library route.
+  Use a filled pill and an announced selected state, distinct from keyboard
+  focus. Let filters wrap on phones. A category with only upcoming titles
+  still shows its cards and their availability, not a blank screen. Announce
+  the result count without moving focus. Filtering does not change the host's
+  selection; keep its name, supported settings and Start above the list.
+
+### Full screen and dashboard
+
+The layout must work **without** the browser Fullscreen API. On home and
+`/display`, offer **Full screen** when the browser supports and permits it.
+Only request it on user action. Change to **Exit full screen** on confirmed
+entry and update on browser exit (e.g. Escape). If denied, explain briefly
+without blocking navigation. Leave the control out when unsupported. Normal
+page navigation can exit full screen; never force re-entry or promise that
+the browser's own controls can always be hidden.
+
+**Current local build:** `/display` asks for a room code, human verification
+and explicit connection. It shows the connected lobby and
+QR, then a read-only 2D board with top card, active color and direction, turn,
+counts, connectivity, timers, winner and standings. Show reconnecting or
+ended states clearly. No player hand, queue, turn or host controls. Leaving
+the display never ends the host's room. See the
+[implementation plan](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles).
+
+## `/leaderboard` - Hall of Fame preview
+
+- Use the same dark palette, a trophy accent and a calm, centered empty state.
+  Reserve summary panels, rankings and recent games for real, authorized
+  results. Do not display blank tables or imply that Yuno awards points.
+- Do not invent or seed scores. Explain that saved results are not connected
+  in this preview, and link back to hosting or the home page.
+- Replace the placeholder with authorized, persisted results only in a
+  separately reviewed phase.
+
+### Future Hall of Fame layout (proposed)
+
+Only completed games the host opted to publish may contribute to this
+page, including its totals. Keep private room results separate.
+
+1. **Summary:** use compact, tinted panels with icons, labels and prominent
+   values. Start with published games played. Omit unsupported statistics
+   rather than showing zeros. Yuno records rank and cards remaining, not points.
+2. **Podium and standings:** for an eligible ranking, emphasize first place
+   in the center with second and third alongside. Keep reading order first
+   to last, label ranks in text, respect ties and show only actual finishers.
+   A two-player Yuno match needs no third slot. Continue with a readable
+   ranked list; stack entries on phones.
+3. **Per-game highlights:** use the library's icon and accent for each game
+   with published results. Keep scores specific to their game; do not compare
+   unrelated point scales.
+4. **Recent games:** show game, completion time and only published profile
+   placements. Keep actual ranks; leave the winner field blank if a guest
+   won. Omit guest-only matches, guest counts, room codes, join links, hands
+   and account IDs. Never promote a runner-up to fill the podium.
+
+### Profiles and results plan
+
+- - **Implemented locally in P08 — Room:** show the last podium and a separate room wins list including
+  guests. Use visible tie labels and distinguish duplicate names without
+  exposing identifiers. A room with no finishes has no champion.
+- **Implemented locally — Private screen preferences:** remember the saved guest name and color and offer
+  Forget. Keep guest play primary. Optional profiles later offer Google or email code on `/profile`
+  and from the player's own screen. Do not put profile sign-in in the
+  launcher tiles or shared dashboard. Keep the active game open and warn
+  that timers keep running. Show verifying, cancellation, blocked window,
+  expired code, retry and confirmed link states. Do not show account details
+  in the roster. During play keep status, turn and call visible above the
+  playing host's concealed hand; put host controls away from card taps.
+- **History:** preview eligible own matches before import. Distinguish
+  pending current match, saved, already saved, no results and room expired.
+  Confirm deletion and explain its effect on wins. Offer sign-out. Show the
+  host's publication choice and indefinite owner-only removal notice before
+  joining or linking. A guest can keep playing without linking.
+- **Lifetime:** separate Overall and per-game views, ordered by wins with
+  shared ranks. Explain opt-in separately from match publication. Confirm
+  that leaving the rankings resets totals permanently, not public match
+  pages. Distinguish loading, empty, denied, failed and retry states.
+- **Recovery:** only the returning host sees Resume and End room. Everyone
+  else sees Waiting for host with input disabled, not a running countdown.
+  Explain restored time, invalid save and expired room without showing hands.
+
+## `/host` - host and shared dashboard
+
+- Use a focused layout with the YayPlay wordmark,
+  prominent room code and QR, an easy-to-scan player roster and a clear game
+  shelf. Do not show the site's full navigation.
+- Support host use on phones, tablets, laptops and TVs. Use a landscape 16:9
+  layout with at least 5% safe margin for TV overscan when used as a shared
+  display; keep essential information visible in smaller windows too.
+- Lobby: show `XXXXXX` in large type, a high-contrast QR and a short manual
   join instruction; show player names, connection status, selection and a
   clearly enabled/disabled Start control with a reason. QR uses the deployed
   origin and the unformatted code in `/join/<CODE>`. Offer an optional turn
@@ -80,10 +290,16 @@ required choices. Announce status changes without repeatedly interrupting.
   board rather than stopping the game.
 - Connection and unrecoverable host-state errors remain visible; avoid an
   indefinite spinner or a false claim of recovery.
+-   The local host can use player controls on the same device after selecting
+  Host & Play. The hand is hidden by default, hidden again when the page loses
+  focus, and never added to the shared public state. The v2 migration and
+  physical-device verification remain open.
 
-## `/join` and `/join/:code` - phone and spectator
+## `/join` and `/join/:code` - player and spectator
 
-- Portrait-first layout; allow ordinary vertical scrolling, safe-area insets,
+- Use a focused, touch-first controller screen with the YayPlay wordmark
+  and no site navigation.
+- On phones, use a portrait-first layout; allow ordinary vertical scrolling, safe-area insets,
   zoom and a visible keyboard. Put frequent actions within thumb reach without
   obscuring the hand or system navigation.
 - `/join` asks for the six-character code, required display name and avatar
@@ -102,14 +318,17 @@ required choices. Announce status changes without repeatedly interrupting.
 - Lobby shows the room, player list and connection state. The spectator view
   shows public game information, no hand and no gameplay controls. Spectators
   can request or withdraw a next-game player seat and see their queue state.
-- The player view uses the [CardHandPad](GAME_DESIGN_COLOR_CLASH.md#phone-cardhandpad):
-  state banner, touchable cards, legal draw, call button, color picker
-  and explicit pending/rejected/reconnecting states.
+- The player view uses the [CardHandPad](GAME_DESIGNS_CARD.md#phone-cardhandpad):
+  state banner, touchable cards, draw-then-play choice, call/catch, Wild Four
+  accept/challenge, a dismissible private reveal and explicit pending/rejected
+  states. The in-app Yuno guide and private recovery code remain keyboard and
+  touch accessible.
 
 ## Lobby and registry states
 
-Color Clash has available, selected, loading and start-disabled states. Show
-the player-count requirement when starting is unavailable. Each named future
-game is locked, labeled **Coming Soon**, and is not a link or clickable
-action; do not make color the only lock cue. Errors and disconnected players
-must remain understandable to screen readers and from the TV viewing distance.
+Yuno has available, selected, loading and start-disabled states.
+Show the player-count requirement when starting is unavailable. Each of the
+25 future games is locked, labeled **Coming Soon**, and is not a link or
+clickable action; do not make color the only lock cue. Errors and disconnected
+players must remain understandable to screen readers and from the TV viewing
+distance.
