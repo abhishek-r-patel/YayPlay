@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { GameAuthority } from '../games/color-clash/authority'
-import { startGame } from '../games/color-clash/logic'
-import type { Player } from '../games/color-clash/types'
+import { GameAuthority } from '../games/yuno/authority'
+import { startGame } from '../games/yuno/logic'
+import type { Player } from '../games/yuno/types'
 
 const players: Player[] = [
   { id: 'alice', name: 'Alice', color: '#b71c1c', connected: true },
@@ -11,6 +11,9 @@ const players: Player[] = [
 function setup() {
   const state = startGame(players, { now: 0 })
   state.current = 0
+  state.phase = 'turn'
+  state.challenge = null
+  state.drawnChoice = null
   return new GameAuthority(state)
 }
 
@@ -24,7 +27,7 @@ describe('host game authority', () => {
     expect(result.status).toBe('accepted')
     expect(host.dispatch('alice', 'player', action, 1001)).toEqual(result)
     expect(host.snapshot()).toEqual(after)
-    expect(after.hands.alice).toHaveLength(8)
+    expect(after.hands.alice).toHaveLength((before.hands.alice?.length ?? 0) + 1)
   })
 
   it('rejects spectators, stale actions and reuse of an ID with different data', () => {
@@ -57,7 +60,7 @@ describe('host game authority', () => {
       host.dispatch('alice', 'player', { ...action, actionId: crypto.randomUUID() }, 0)
     }
     expect(host.dispatch('alice', 'player', action, 0)).toEqual(accepted)
-    expect(host.snapshot().hands.alice).toHaveLength(8)
+    expect(host.snapshot().hands.alice).toHaveLength((state.hands.alice?.length ?? 0) + 1)
     const throttled = { ...action, actionId: crypto.randomUUID() }
     const rejection = host.dispatch('alice', 'player', throttled, 0)
     expect(rejection.reason).toMatch(/many/i)
@@ -71,5 +74,34 @@ describe('host game authority', () => {
     expect(() => host.dispatch('alice', 'player', { ...base, action: { type: 'draw', extra: true } }, 0)).toThrow('Invalid action')
     expect(() => host.dispatch('alice', 'player', { ...base, action: { type: 'play', cardId: 'x'.repeat(9000) } }, 0)).toThrow('Invalid action')
     expect(host.snapshot()).toEqual(state)
+  })
+
+  it('fences the old identity after a seat is atomically recovered', () => {
+    const host = setup()
+    const state = host.snapshot()
+    const recovered = crypto.randomUUID()
+    host.rebindPlayer('alice', recovered)
+    const rebound = host.snapshot()
+    expect(rebound.players.some((player) => player.id === 'alice')).toBe(false)
+    expect(rebound.players.some((player) => player.id === recovered)).toBe(true)
+    expect(rebound.hands[recovered]).toEqual(state.hands.alice)
+    expect(rebound.hands.alice).toBeUndefined()
+    expect(rebound.version).toBe(state.version + 1)
+    expect(host.dispatch('alice', 'player', {
+      actionId: crypto.randomUUID(), gameId: state.gameId, expectedVersion: rebound.version,
+      action: { type: 'draw' },
+    }, 1).status).toBe('rejected')
+  })
+
+  it('supports chained recovery lineage without stranding the authoritative hand', () => {
+    const host = setup()
+    const originalHand = host.snapshot().hands.alice
+    const first = crypto.randomUUID()
+    const second = crypto.randomUUID()
+    host.rebindPlayer('alice', first)
+    host.rebindPlayer(first, second)
+    expect(host.snapshot().hands[second]).toEqual(originalHand)
+    expect(host.snapshot().hands.alice).toBeUndefined()
+    expect(host.snapshot().hands[first]).toBeUndefined()
   })
 })
