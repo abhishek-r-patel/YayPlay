@@ -6,9 +6,9 @@ YayPlay is a free-tier hobby party-game platform. Any supported phone, tablet,
 laptop or TV can host. The local P02-P08 build includes a display-only dashboard
 and Host & Play private controls. The v2 platform and v3 recovery migrations
 are applied to the approved disposable test database, but the current frontend
-is not deployed with them and hosted authorization is not verified. P01A Yuno
-rules, private challenge controls and player recovery are implemented locally
-and await that beta deployment and verification. Read the relevant documents:
+is deployed with them on beta and current-frontend hosted authorization is not
+fully verified. P01A Yuno rules, private challenge controls and player recovery
+are deployed to the disposable beta. Read the relevant documents:
 
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md): decisions, status and
   pending verification; update it when planning the next build.
@@ -34,8 +34,8 @@ and await that beta deployment and verification. Read the relevant documents:
 - Use only free services or no-charge free tiers. The dedicated
   `yayplay-testdb` project is the default backend for local development and
   the beta app; use it for preview, demo and test sessions only, not production
-  data. It has real CAPTCHA configured; the previous always-passing test
-  CAPTCHA is not suitable for public release.
+  data. The beta website is password-gated and its testdb CAPTCHA is disabled
+  for the approved closed-test flow. Keep CAPTCHA on future main/live projects.
 
 ## Verified commands
 

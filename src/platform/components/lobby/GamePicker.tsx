@@ -6,7 +6,7 @@ import {
 import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { categories, games } from '../../../games/registry'
-import type { GameIcon } from '../../../games/registry'
+import type { GameEntry, GameIcon } from '../../../games/registry'
 
 const icons: Record<GameIcon, LucideIcon> = {
   lightbulb: Lightbulb,
@@ -23,6 +23,16 @@ const icons: Record<GameIcon, LucideIcon> = {
   layers: Layers,
   spade: Spade,
   target: Target,
+}
+
+function GameArtwork({ game }: { game: GameEntry }) {
+  const [unavailable, setUnavailable] = useState(false)
+  const artworkBase = `${import.meta.env.BASE_URL}game-art/`
+  return <div className="game-artwork" aria-hidden="true">
+    <img className="game-artwork-default" src={`${artworkBase}default.svg`} alt="" />
+    {!unavailable && <img className="game-artwork-image" src={`${artworkBase}${game.id}.webp`} alt="" loading="lazy"
+      onError={() => setUnavailable(true)} />}
+  </div>
 }
 
 type Props = {
@@ -54,8 +64,9 @@ export function GamePicker({ onSelect, selectedId }: Props) {
       <div className="game-grid">
         {visible.filter((game) => game.category === categoryName).map((game) => {
           const Icon = icons[game.icon]
-          return <article className={`game-tile ${game.status === 'playable' ? 'game-tile-featured' : ''}`}
+          return <article className={`game-tile ${game.status === 'playable' ? 'game-tile-featured' : 'game-tile-coming-soon'}`}
             data-accent={game.accent} key={game.id}>
+            <GameArtwork game={game} />
             <div className="tile-top">
               <span className="game-icon"><Icon aria-hidden="true" /></span>
               <span className={`badge ${game.status === 'playable' ? 'badge-ready' : ''}`}>

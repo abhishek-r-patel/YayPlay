@@ -50,9 +50,10 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
     </section>}
 
     {game.phase === 'finished' ? <p role="status">{winner ? `${winner.name} wins!` : 'The game ended without a winner.'}</p> :
-      !player ? <p role="status">Watching · {current?.name ?? 'Player'}’s turn</p> :
-        !synchronized ? <p role="status">Syncing your cards…</p> :
-          game.phase === 'opening' && current?.id === playerId ? <section className="phone-decision">
+      game.phase === 'round-ended' ? <p role="status">Round complete. The host starts the next deal.</p> :
+        !player ? <p role="status">Watching · {current?.name ?? 'Player'}’s turn</p> :
+          !synchronized ? <p role="status">Syncing your cards…</p> :
+            game.phase === 'opening' && current?.id === playerId ? <section className="phone-decision">
             <h2>Choose the opening color</h2>
             <div className="hand-actions">{COLORS.map((color) =>
               <button type="button" className={`button card-${color}`} key={color} disabled={!canAct}
@@ -87,8 +88,7 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
                       onClick={() => { playDrawn(color); colorDialog.current?.close() }}>{colorNames[color]}</button>)}</div>
                 </dialog>
               </section> :
-                game.phase === 'round-ended' ? <p role="status">Round complete. The host starts the next deal.</p> :
-                  <CardHandPad
+                <CardHandPad
                     cards={hand.cards}
                     playableCardIds={hand.playableCardIds}
                     isTurn={game.phase === 'turn' && current?.id === playerId}

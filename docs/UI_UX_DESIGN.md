@@ -190,6 +190,13 @@ manual entry and inline error recovery throughout.
   across each grid row. Below a divider show player range, duration when
   known and category, each with an icon and text. Omit the clock for Yuno;
   its optional turn timer is not an estimate of match length.
+- Put a wide artwork banner at the top of each card. Load optional local art
+  from `public/game-art/<game-id>.webp` (recommended 1200x600 px). The image
+  scales to fill the banner without distortion, cropping edges as needed, so
+  keep its subject near the center. If art is absent or fails to load, show
+  the bundled `public/game-art/default.svg` artwork. Keep upcoming games
+  visibly muted, including their art, while preserving readable text and a
+  non-selectable card with hover feedback.
 - On home and in the host lobby, use **All** plus Party, Word, Puzzle,
   Creative, Board and Card filters drawn from the registry. Each shelf
   starts on All, with Yuno first. Do not add a library route.
@@ -334,6 +341,7 @@ page, including its totals. Keep private room results separate.
 Yuno has available, selected, loading and start-disabled states.
 Show the player-count requirement when starting is unavailable. Each of the
 25 future games is locked, labeled **Coming Soon**, and is not a link or
-clickable action; do not make color the only lock cue. Errors and disconnected
+clickable action; do not make color the only lock cue. Its card may respond to
+hover without implying that it can be selected. Errors and disconnected
 players must remain understandable to screen readers and from the TV viewing
 distance.

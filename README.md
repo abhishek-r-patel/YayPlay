@@ -4,9 +4,9 @@ YayPlay is a free-tier hobby party-game platform. A supported phone, tablet,
 laptop or TV can host a room. The local build supports an optional `/display`
 dashboard and Host & Play private controls. The v2 platform and v3 recovery
 migrations are applied to the approved disposable test database, but the
-current frontend is not deployed with them and hosted authorization remains
-unverified. Yuno's UNO-based rounds, challenge reveal and seat recovery are
-implemented locally and await beta deployment and hosted verification. See the
+current frontend is deployed with them on beta and hosted authorization remains
+in verification. Yuno's UNO-based rounds, challenge reveal and seat recovery are
+deployed to the password-protected beta. See the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for verified work and
 remaining release checks, the [product requirements](docs/PRD.md) for the
 platform behavior, and [game designs](docs/GAME_DESIGNS.md) for the category
