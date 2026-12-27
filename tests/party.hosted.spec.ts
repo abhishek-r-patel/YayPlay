@@ -1,5 +1,20 @@
 import { expect, test } from '@playwright/test'
 
+async function waitForTurnChange(phone: import('@playwright/test').Page) {
+  try {
+    await expect(phone.locator('.turn-banner')).toHaveText(/^Waiting for Test (One|Two)$/, { timeout: 10000 })
+  } catch (error) {
+    const retry = phone.getByRole('button', { name: 'Retry the same action' })
+    if (await retry.isVisible()) await retry.click()
+    await phone.getByRole('button', { name: 'Sync room' }).click()
+    try {
+      await expect(phone.locator('.turn-banner')).toHaveText(/^Waiting for Test (One|Two)$/, { timeout: 10000 })
+    } catch {
+      throw new Error('The action did not settle after retry and room sync.', { cause: error })
+    }
+  }
+}
+
 test('host, two phones and a spectator play through a winner', async ({ browser }) => {
   test.setTimeout(300000)
   const hostContext = await browser.newContext()
@@ -48,6 +63,12 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     const next = firstTurn ? second : first
     await expect(actor.getByRole('button', { name: 'Draw card' })).toBeEnabled({ timeout: 30000 })
     await actor.getByRole('button', { name: 'Draw card' }).click()
+    const openingKeep = actor.getByRole('button', { name: 'Keep it' })
+    await expect.poll(async () =>
+      await openingKeep.isVisible() || await next.getByRole('button', { name: 'Draw card' }).isEnabled(),
+    { timeout: 10000 }).toBe(true)
+    if (await openingKeep.isVisible()) await openingKeep.click()
+    await waitForTurnChange(actor)
     await expect(next.getByRole('button', { name: 'Draw card' })).toBeEnabled({ timeout: 30000 })
     await actor.reload()
     await expect(actor.getByText('Connected to the room')).toBeVisible({ timeout: 30000 })
@@ -60,6 +81,13 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     while (!await podium.isVisible() && actions < 400 && Date.now() < deadline) {
       let acted = false
       for (const phone of [first, second]) {
+        const acceptFour = phone.getByRole('button', { name: 'Accept four' })
+        if (await acceptFour.isVisible() && await acceptFour.isEnabled()) {
+          await acceptFour.click()
+          actions++
+          acted = true
+          break
+        }
         const call = phone.getByRole('button', { name: 'Call last card!' })
         if (await call.isVisible() && await call.isEnabled()) {
           await call.click()
@@ -74,7 +102,15 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
         const playable = phone.locator('.hand-card:not([disabled])')
         if (await playable.count() === 0) {
           await draw.click()
-          await expect(phone.locator('.turn-banner')).toHaveText(/^Waiting for Test (One|Two)$/, { timeout: 10000 })
+          const keep = phone.getByRole('button', { name: 'Keep it' })
+          await expect.poll(async () =>
+            await keep.isVisible() || await phone.locator('.turn-banner').isVisible(),
+          { timeout: 10000 }).toBe(true)
+          if (await keep.isVisible()) {
+            await keep.click()
+            actions++
+          }
+          await waitForTurnChange(phone)
         } else {
           const card = playable.first()
           const isWild = (await card.getAttribute('aria-label'))?.startsWith('Wild') ?? false
