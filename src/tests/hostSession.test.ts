@@ -137,8 +137,10 @@ describe('authoritative host session', () => {
       await vi.waitFor(() => expect(fake.sent.filter((item) => item.event === 'room:action_result')).toHaveLength(2))
       const results = fake.sent.filter((item) => item.event === 'room:action_result')
       expect(results[0]!.payload).toEqual(results[1]!.payload)
-      const last = fake.sent.filter((item) => item.event === 'game:public_state').at(-1)?.payload
-      expect(last).toMatchObject({ state: { version: publicMessage.state.version + 1 } })
+      await vi.waitFor(() => {
+        const last = fake.sent.filter((item) => item.event === 'game:public_state').at(-1)?.payload
+        expect(last).toMatchObject({ state: { version: publicMessage.state.version + 1 } })
+      })
       expect(errors).toEqual([])
     } finally {
       await host.disconnect(false)
