@@ -90,10 +90,14 @@ maintenance can write; card actions and snapshots do not.
    its in-memory state and the lease remain alive.
 
 Anonymous users exist in Supabase Auth and need abuse protection and cleanup.
-Use free Cloudflare Turnstile through Supabase Auth and allow at most three
-successful room creations per identity per ten minutes; collisions do not
-count. Provider limits remain necessary because new identities can be created.
-Never print session tokens or expose service credentials to browsers.
+Future main/live and normal local flows use free Cloudflare Turnstile through
+Supabase Auth. The approved disposable beta/testdb flow may instead use the
+server-side Vercel password gate and disable Turnstile for that project only.
+This is not a backend identity token: direct Supabase callers bypass the
+website gate. Keep at most three successful room creations per identity per
+ten minutes; collisions do not count. Provider limits remain necessary because
+new identities can be created. Never print session tokens or expose service
+credentials to browsers.
 
 ## Channels and authorization
 

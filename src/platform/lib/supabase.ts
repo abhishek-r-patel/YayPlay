@@ -3,6 +3,10 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 let client: SupabaseClient | null = null
 
+export function betaAccessEnabled(): boolean {
+  return import.meta.env.VITE_BETA_ACCESS_ENABLED === 'true'
+}
+
 export function getSupabase(): SupabaseClient {
   if (client) return client
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -28,9 +32,11 @@ export async function existingIdentity(): Promise<string | null> {
 export async function identity(captchaToken?: string): Promise<string> {
   const current = await existingIdentity()
   if (current) return current
-  if (!captchaToken) throw new Error('Complete the human verification before joining.')
+  if (!betaAccessEnabled() && !captchaToken) throw new Error('Complete the human verification before joining.')
   const supabase = getSupabase()
-  const { data, error } = await supabase.auth.signInAnonymously({ options: { captchaToken } })
+  const { data, error } = await supabase.auth.signInAnonymously(
+    captchaToken ? { options: { captchaToken } } : undefined,
+  )
   if (error) throw error
   if (!data.user || data.user.is_anonymous !== true) throw new Error('Could not create an anonymous session.')
   return data.user.id

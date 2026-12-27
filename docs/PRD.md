@@ -13,6 +13,9 @@ verification.
 
 - The home page introduces the device-independent host/player experience and
   links to the game shelf, How to play, and the Hall of Fame.
+- Closed beta website access requires a shared beta password before the app
+  loads. This is a test-site boundary, not production authentication and not
+  a replacement for Supabase authorization.
 - **Implemented locally:** the [arcade launcher](UI_UX_DESIGN.md#proposed-arcade-launcher)
   introduces the platform rather than one game. It offers **Show dashboard**
   (`/display`), **Host a game** (`/host`) and **Join a game** (`/join`) in

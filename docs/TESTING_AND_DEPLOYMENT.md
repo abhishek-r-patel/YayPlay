@@ -1,7 +1,8 @@
 # Testing and deployment
 
 **Status:** Beta is deployed but end-to-end verification is incomplete. The
-latest local unit run passed 85 tests, including P01A Yuno rules and P02-P08 paths; the
+latest local unit run passed 96 tests, including P01A Yuno rules, P02-P08 paths
+and beta access rules; the
 production build passed with the existing Three.js chunk-size warning, and all 32
 isolated Chromium tests passed. The new visual phase was inspected in a local
 browser at desktop and phone widths. This does not verify an active hosted
@@ -69,14 +70,17 @@ allows only the beta hostname. Local mocked tests are unaffected.
   `npm run test:integration:testdb` reads `.env.testdb.local` with Node's
   `--env-file`; the shared `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
   can replace the corresponding `YAYPLAY_TEST_` variables. The test CAPTCHA
-  response token and explicit confirmation are still required. Never use a
-  real-project CAPTCHA secret.
+  response token and explicit confirmation are still required. After the
+  approved beta password rollout disables testdb CAPTCHA, set
+  `YAYPLAY_TEST_BETA_ACCESS_ENABLED=true` instead; never use a real-project
+  CAPTCHA secret.
 - To run the separate hosted browser test, set `YAYPLAY_HOSTED_E2E=1`,
   `YAYPLAY_DISPOSABLE_CONFIRMED`, `YAYPLAY_TEST_SUPABASE_URL`,
   `YAYPLAY_TEST_SUPABASE_ANON_KEY` and
   `YAYPLAY_TEST_TURNSTILE_SITE_KEY` for the approved test project, then run
   `npm run test:e2e`. Only the documented always-passing test site key is
-  accepted in this mode. Alternatively, use
+  accepted in this mode. In the approved no-CAPTCHA beta mode, set
+  `YAYPLAY_TEST_BETA_ACCESS_ENABLED=true` instead of a test site key. Alternatively, use
   `npm run test:e2e:testdb` to read `.env.testdb.local` and select hosted mode;
   it accepts the three `VITE_` settings described below plus the explicit
   confirmation. Keep values out of chat and source control.
@@ -136,6 +140,9 @@ placeholders only:
 VITE_SUPABASE_URL=your-supabase-project-url
 VITE_SUPABASE_ANON_KEY=your-supabase-publishable-or-anon-key
 VITE_TURNSTILE_SITE_KEY=your-turnstile-site-key
+VITE_BETA_ACCESS_ENABLED=false
+YAYPLAY_BETA_ACCESS_REQUIRED=false
+YAYPLAY_BETA_PASSWORD=your-server-side-beta-password
 ```
 
 `VITE_` values are shipped to browsers. The anon/publishable key is not a
@@ -143,6 +150,11 @@ service-role secret. The Turnstile site key is also public; its secret stays in
 Supabase Auth, never in a `VITE_` variable. The CAPTCHA component is wired into
 host and join identity setup and has been exercised with the provider's
 test-only key.
+The beta access password is server-only and must never use a `VITE_` prefix.
+Set `YAYPLAY_BETA_ACCESS_REQUIRED=true` for beta production and preview
+deployments. Set `VITE_BETA_ACCESS_ENABLED=true` only after the disposable
+test project's CAPTCHA has been disabled. Future main/live omits all beta
+settings and keeps CAPTCHA.
 Keep real credentials outside source control and chat.
 
 For the owner's local test file, use `.env.testdb.local` for the three public
@@ -223,6 +235,9 @@ After the Yuno palette and homepage shelf update, the same commands passed
 84 unit tests and 31 isolated browser tests, with the same build warning.
 After the homepage image and typography update, the same commands passed
 84 unit tests and 32 isolated browser tests, with the same build warning.
+After the beta password update, `npm test` passed 96 tests, including signed
+cookie, wrong password, cross-origin, beta identity-mode and Vercel routing
+checks. The browser suite remained at 32 passed tests.
 The image and typography checks exercise image loading, 320px and
 390px phone widths, 1920px and 3840px TV-sized browser widths, text-size
 bounds and enlarged phone text. These do not replace physical-device checks.
@@ -257,7 +272,7 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 
 ## P01A and P02-P08 local verification (2026-12-27)
 
-- `npm test`: 85 tests passed across 21 files.
+- `npm test`: 96 tests passed across 23 files.
 - `npm run build`: TypeScript and Vite production build passed. Vite still
   reports a large shared Three.js chunk warning.
 - `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 32 isolated Chromium
@@ -294,10 +309,11 @@ scores are in memory, not durable, and host recovery is not included.
 ### Before anyone joins
 
 - [ ] Confirm the approved build is on [beta](https://beta-yayplay.vercel.app)
-      with testdb, a working real CAPTCHA and free-tier headroom for all
-      sessions. Check the **Yuno** tile says **PLAYABLE NOW**. If the name
+      with testdb, the beta password gate and the approved no-CAPTCHA beta
+      build, plus free-tier headroom for all sessions. Check the **Yuno** tile
+      says **PLAYABLE NOW**. If the name
       is missing, this is the wrong build. Do not use localhost, live, dummy
-      CAPTCHA or the old hosted automation for this run.
+      Supabase configuration or the old hosted automation for this run.
 - [ ] Use a laptop browser as host, optionally showing it on a TV, or use
       a supported TV browser directly. Keep it awake, online and in the
       foreground. Only this public host screen may be mirrored. Use two

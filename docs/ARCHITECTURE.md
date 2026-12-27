@@ -82,6 +82,7 @@ free-tier terms and billing behavior before further use.
 | [Supabase Postgres](https://supabase.com/docs/guides/database) | Reserve unique room codes and manage room leases, membership, player queues and room phase. Target: persist results/history and recovery checkpoints under reviewed access and retention rules. | The v1-v3 schema is applied to the disposable test database. V2/v3 add room results, display/host seats and hashed player recovery verifiers. They still store no decks, hands or gameplay snapshots; current-frontend hosted authorization remains unverified. |
 | [Supabase Realtime Broadcast](https://supabase.com/docs/guides/realtime/broadcast) | Carry live public room/game updates and separate private hand updates between the host and participants. | Private channels configured and partly tested in the dedicated test project. Supabase transports messages; channel authorization must prevent other players from receiving a hand. |
 | [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) | Help prevent automated anonymous account creation through Supabase Auth. | A real beta widget is configured for the beta hostname. The owner reports successfully creating a beta room; the integrated browser could not complete its challenge. Hosted test-token automation no longer works against this project. Cloudflare may receive connection and browser information; its secret stays in Supabase Auth. |
+| Vercel Routing Middleware | Gate closed beta pages before the static app loads. | Prepared with a server-only beta password and signed seven-day HttpOnly cookie. It runs only when `YAYPLAY_BETA_ACCESS_REQUIRED=true`; the password is never shipped in public code. |
 | Scheduled cleanup | Remove expired room records and eligible inactive anonymous identities according to the agreed retention rules. | `pg_cron` schedules are installed in the approved test project and the first hourly run succeeded. The daily job and ongoing monitoring remain to be verified; Free-project pauses can delay cleanup. |
 | Static web hosting | Serve the built app over HTTPS and route direct visits such as `/join/<CODE>` to the app. | The Git-connected Vercel Hobby projects `beta-yayplay` and `yayplay` track `beta` and `main`, respectively. Beta is deployed at [beta-yayplay.vercel.app](https://beta-yayplay.vercel.app) from commit `30b1a52`; live has not been deployed. Direct routes and asset responses passed basic checks on beta. Actual branch filtering remains unverified. Pushes to the tracked branches can trigger deployments. |
 
@@ -98,6 +99,13 @@ visitor requests camera access. Camera frames are not uploaded or stored.
 Only same-origin room links are accepted; scanning fills the form and does
 not submit it. The scanner releases the camera when it closes or the page is
 hidden.
+
+The beta password protects website requests on the beta project. It does not
+protect direct calls to Supabase with its public URL and anon key. Disabling
+Turnstile is therefore approved only for the disposable `yayplay-testdb`
+project after the gate is verified. Main/live remains separate and keeps
+CAPTCHA. The beta project accepts the remaining direct-API abuse risk; RLS,
+private Realtime and room/identity limits remain required.
 
 ```mermaid
 flowchart LR
