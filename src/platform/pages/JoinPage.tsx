@@ -223,7 +223,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
           setName('')
           setError(forgetError)
         }}>Forget saved guest details</button>}
-        <fieldset className="role-fieldset"><legend>Join as</legend>
+        {!recovering && <fieldset className="role-fieldset"><legend>Join as</legend>
           <div className="role-options">
             <label className="role-choice">
               <input type="radio" name="role" value="player" checked={role === 'player'} onChange={() => setRole('player')} />
@@ -234,7 +234,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
               <span><Check className="role-check" aria-hidden="true" />Spectator</span>
             </label>
           </div>
-        </fieldset>
+        </fieldset>}
         {identity.state.phase === 'loading' && <p role="status">Preparing your connection…</p>}
         {identity.state.phase === 'error' && <p role="alert">{identity.state.message}</p>}
         {identity.state.phase === 'verify' && <HumanCheck siteKey={identity.state.siteKey} resetKey={identity.resetKey} onChange={identity.setToken} />}
@@ -273,7 +273,8 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
       <RoomStandings standings={status?.state.standings ?? []} />
       {status?.canRetry && <button type="button" className="button button-secondary" onClick={() => session.current?.retry()}><RotateCcw aria-hidden="true" />Retry the same action</button>}
       <div className="phone-actions">
-        <button type="button" className="button button-secondary" onClick={() => session.current?.requestSync()}><RefreshCw aria-hidden="true" />Sync room</button>
+        <button type="button" className="button button-secondary" disabled={status?.expired || !status?.connected}
+          onClick={() => session.current?.requestSync()}><RefreshCw aria-hidden="true" />Sync room</button>
         <button type="button" className="button button-secondary" disabled={busy} onClick={() => void leave()}><LogOut aria-hidden="true" />Leave room</button>
       </div>
     </>}

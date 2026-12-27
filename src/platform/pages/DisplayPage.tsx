@@ -114,7 +114,8 @@ export function DisplayPage() {
         <span className="eyebrow">ROOM {room.room.code}</span>
         <p role="status">{status?.expired ? 'Room ended' : status?.stale ? 'Board stale · reconnecting' : status?.connected ? 'Connected' : 'Reconnecting…'}</p>
         <div className="display-actions">
-          <button type="button" className="button button-secondary" onClick={() => session.current?.requestSync()}><RefreshCw aria-hidden="true" />Sync</button>
+          <button type="button" className="button button-secondary" disabled={status?.expired || !status?.connected}
+            onClick={() => session.current?.requestSync()}><RefreshCw aria-hidden="true" />Sync</button>
           <button type="button" className="button button-secondary" onClick={() => void disconnect()}><LogOut aria-hidden="true" />Disconnect</button>
         </div>
       </div>

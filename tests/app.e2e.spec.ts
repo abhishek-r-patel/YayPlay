@@ -85,9 +85,11 @@ test('local fonts load and app pages have no em dashes', async ({ page }) => {
   const fonts = await page.evaluate(async () => ({
     heading: (await document.fonts.load('700 16px Fredoka')).length,
     body: (await document.fonts.load('400 16px Nunito')).length,
+    code: (await document.fonts.load('700 16px "Chakra Petch"')).length,
   }))
   expect(fonts.heading).toBeGreaterThan(0)
   expect(fonts.body).toBeGreaterThan(0)
+  expect(fonts.code).toBeGreaterThan(0)
   await expect(page.locator('.site-header .brand')).toHaveCSS('font-family', /Fredoka/)
   await expect(page.getByRole('link', { name: 'Host a game', exact: false })).toHaveCSS('font-family', /Nunito/)
   await expect(page.locator('.game-tile h4').first()).toHaveCSS('font-family', /Fredoka/)
@@ -138,6 +140,11 @@ test('game artwork falls back when missing and upcoming cards remain locked but 
   await expect(comingSoon.getByRole('button')).toHaveCount(0)
   await expect(comingSoon.getByRole('link')).toHaveCount(0)
   await expect(comingSoon.locator('.game-artwork-default')).toHaveCSS('filter', 'grayscale(1)')
+  await expect(comingSoon.locator('.game-icon')).toHaveCSS('filter', 'grayscale(1)')
+  await expect(comingSoon.locator('.game-category')).toHaveCSS('color', 'rgb(137, 146, 162)')
+  await expect(comingSoon.locator('h4')).toHaveCSS('color', 'rgb(190, 197, 210)')
+  await expect(yuno.locator('.game-artwork-image')).toHaveCSS('filter', 'none')
+  await expect(yuno.locator('.game-icon')).toHaveCSS('filter', 'none')
   await comingSoon.hover()
   await expect.poll(() => comingSoon.evaluate((card) => getComputedStyle(card).transform))
     .not.toBe('none')
@@ -185,6 +192,7 @@ test('join form shows six code slots and supports keyboard role selection', asyn
   await page.goto('/join')
   const code = page.getByLabel('Room code')
   await expect(page.locator('.room-code-slots span')).toHaveCount(6)
+  await expect(code).toHaveCSS('font-family', /Chakra Petch/)
   await code.fill('ABC234')
   await expect(code).toHaveValue('ABC234')
   await expect(page.locator('.room-code-end-caret')).toBeVisible()
@@ -210,6 +218,7 @@ test('Yuno guide and lost-session recovery are accessible from entry screens', a
   await page.goto('/join')
   await page.getByRole('button', { name: 'Recover seat' }).click()
   await expect(page.getByLabel('Private recovery code')).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Join as' })).toHaveCount(0)
   await expect(page.getByText('Anyone who gets this code may take the seat.', { exact: false })).toBeVisible()
   await page.goto('/host')
   await page.getByRole('button', { name: 'How to play Yuno' }).click()
@@ -562,6 +571,7 @@ test('all code slots remain visible with enlarged text on a narrow screen', asyn
 test('host explains missing configuration without creating a room', async ({ page }) => {
   await page.goto('/host')
   await expect(page.getByRole('heading', { name: 'Host game night.' })).toBeVisible()
+  await expect(page.getByRole('note')).toContainText('Keep this host tab open')
   await expect(page.getByRole('alert')).toContainText('Supabase is not configured')
   await expect(page.getByRole('button', { name: 'Create room' })).toBeDisabled()
 })
@@ -631,6 +641,8 @@ test('winner entrance shakes unless reduced motion is requested', async ({ page 
     createRoot(container).render(React.createElement(HostView, { game, onEnd: () => {}, onBackToLobby: () => {} }))
   })
   await expect(page.getByRole('heading', { name: 'Alex (Player 1) reaches 500!' })).toBeVisible()
+  await expect(page.locator('.podium-title')).toHaveCSS('font-size', '40px')
+  await expect(page.locator('.round-standings')).toBeVisible()
   const moved = await page.locator('.podium').evaluate((element) => {
     const animation = element.getAnimations()[0]
     if (!animation) return false
@@ -680,8 +692,49 @@ test('phone hand chooses a Wild color before sending an action', async ({ page }
   await expect(page.getByRole('button', { name: 'Blue 2' })).toBeDisabled()
   await page.getByRole('button', { name: 'Wild', exact: true }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Choose the next color' })).toBeVisible()
   await page.getByRole('button', { name: '◆ Blue' }).click()
   await expect(page.locator('output')).toHaveText('{"type":"play","cardId":"wild","color":"blue"}')
+})
+
+test('affected Wild Draw Four player can accept or challenge', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    const reactPath = '/node_modules/.vite/deps/react.js'
+    const domPath = '/node_modules/.vite/deps/react-dom_client.js'
+    const viewPath = '/src/games/yuno/PhoneView.tsx'
+    const { default: React } = await import(reactPath)
+    const { default: { createRoot } } = await import(domPath)
+    const { default: PhoneView } = await import(viewPath)
+    const container = document.createElement('main')
+    const result = document.createElement('output')
+    document.body.replaceChildren(container, result)
+    const players = [
+      { id: 'one', name: 'Alex', color: '#b71c1c', connected: true },
+      { id: 'two', name: 'Sam', color: '#0d47a1', connected: true },
+    ]
+    const game = {
+      gameId: crypto.randomUUID(), version: 3, round: 1, dealer: 0,
+      phase: 'challenge', current: 0, direction: 1, activeColor: 'blue',
+      players, eligiblePlayerIds: ['one', 'two'], scores: { one: 0, two: 0 }, dqPlayerIds: [],
+      counts: { one: 1, two: 7 }, topCard: { id: crypto.randomUUID(), color: null, kind: 'wild4' },
+      drawCount: 90, challengePlayerId: 'two', challengeDeadline: Date.now() + 60000,
+      drawnCardPlayable: false, lastCardPlayerId: null, roundWinnerId: null,
+      roundPoints: 0, winnerId: null, walkover: false, turnDurationMs: null,
+      turnDeadline: null, disconnectDeadline: null,
+    }
+    const hand = { gameId: game.gameId, version: 3, cards: [], playableCardIds: [], drawnCardId: null, challengeReveal: null }
+    createRoot(container).render(React.createElement(PhoneView, {
+      game, hand, playerId: 'two', connected: true, pending: false,
+      onAction: (action: unknown) => { result.textContent = JSON.stringify(action) },
+    }))
+  })
+  const accept = page.getByRole('button', { name: 'Accept four' })
+  const challenge = page.getByRole('button', { name: 'Challenge' })
+  await expect(accept).toBeEnabled()
+  await expect(challenge).toBeEnabled()
+  await accept.click()
+  await expect(page.locator('output')).toHaveText('{"type":"accept-draw-four"}')
 })
 
 test('3D player hand stays tappable and scrolls to later cards on a narrow phone', async ({ page }) => {
