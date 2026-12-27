@@ -38,6 +38,48 @@ async function installFakeCamera(page: Page, value: string, delayed = false) {
   }, { image: svg, delay: delayed })
 }
 
+async function mountYunoHand(page: Page, spectator = false) {
+  await page.goto('/')
+  await page.evaluate(async (watching) => {
+    const reactPath = '/node_modules/.vite/deps/react.js'
+    const domPath = '/node_modules/.vite/deps/react-dom_client.js'
+    const viewPath = '/src/games/yuno/PhoneView.tsx'
+    const { default: React } = await import(reactPath)
+    const { default: { createRoot } } = await import(domPath)
+    const { default: PhoneView } = await import(viewPath)
+    const container = document.createElement('main')
+    const result = document.createElement('output')
+    result.hidden = true
+    document.body.replaceChildren(container, result)
+    const cards = [
+      { id: 'one', color: 'red', kind: 'number', value: 1 },
+      { id: 'two', color: 'blue', kind: 'number', value: 2 },
+      { id: 'three', color: 'green', kind: 'number', value: 3 },
+      { id: 'four', color: 'yellow', kind: 'number', value: 4 },
+      { id: 'wild', color: null, kind: 'wild' },
+      { id: 'last', color: 'red', kind: 'draw2' },
+    ]
+    const game = {
+      gameId: 'game', version: 1, round: 1, dealer: 0, phase: 'turn', current: 0, direction: 1, activeColor: 'red',
+      players: [{ id: 'player', name: 'Alex', color: '#b71c1c', connected: true }],
+      scores: { player: 0 }, topCard: { id: 'top', color: 'red', kind: 'number', value: 4 },
+      lastCardPlayerId: null,
+    }
+    const root = createRoot(container)
+    const renderHand = (currentCards: typeof cards) => {
+      const hand = { gameId: 'game', version: 1, cards: currentCards, playableCardIds: currentCards.map((card) => card.id) }
+      root.render(React.createElement(PhoneView, {
+        game, hand, playerId: watching ? 'spectator' : 'player', connected: true, pending: false,
+        onAction: (action: unknown) => { result.textContent = JSON.stringify(action) },
+      }))
+    }
+    renderHand(cards)
+    Reflect.set(window, 'replaceTestHand', () => renderHand([
+      { id: 'replacement', color: 'green', kind: 'number', value: 7 }, ...cards.slice(1),
+    ]))
+  }, spectator)
+}
+
 test('local fonts load and app pages have no em dashes', async ({ page }) => {
   await page.goto('/')
   const fonts = await page.evaluate(async () => ({
@@ -46,13 +88,41 @@ test('local fonts load and app pages have no em dashes', async ({ page }) => {
   }))
   expect(fonts.heading).toBeGreaterThan(0)
   expect(fonts.body).toBeGreaterThan(0)
-  await expect(page.locator('.brand')).toHaveCSS('font-family', /Fredoka/)
-  await expect(page.getByRole('link', { name: 'Host on TV' })).toHaveCSS('font-family', /Nunito/)
+  await expect(page.locator('.site-header .brand')).toHaveCSS('font-family', /Fredoka/)
+  await expect(page.getByRole('link', { name: 'Host a game', exact: false })).toHaveCSS('font-family', /Nunito/)
   await expect(page.locator('.game-tile h4').first()).toHaveCSS('font-family', /Fredoka/)
   for (const path of ['/', '/host', '/join']) {
     await page.goto(path)
     expect(await page.title()).not.toContain('—')
     expect(await page.locator('body').innerText()).not.toContain('—')
+  }
+})
+
+test('home shows the merged catalogue and an honest Hall of Fame preview', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.game-tile')).toHaveCount(26)
+  await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(25)
+  const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'Yuno', exact: true }) })
+  await expect(yuno).toHaveCount(1)
+  await expect(yuno).toContainText('PLAYABLE NOW')
+  await expect(page.locator('.game-tile').filter({ hasText: 'Colour Clash' })).toHaveCount(1)
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Games' }).click()
+  await expect(page).toHaveURL(/#games$/)
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Hall of Fame' }).click()
+  await expect(page).toHaveURL(/\/leaderboard$/)
+  await expect(page.getByRole('heading', { name: 'Hall of Fame' })).toBeVisible()
+  await expect(page.getByText('Saved results are not connected in this visual preview yet.', { exact: false })).toBeVisible()
+  await expect(page.locator('.leaderboard-row')).toHaveCount(0)
+})
+
+test('core pages fit narrow phone widths without horizontal scrolling', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const path of ['/', '/host', '/join', '/leaderboard']) {
+      await page.goto(path)
+      const pageFits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+      expect(pageFits, `${path} should fit within ${width}px`).toBe(true)
+    }
   }
 })
 
@@ -108,10 +178,23 @@ test('join form shows six code slots and supports keyboard role selection', asyn
   await expect(player).toBeChecked()
 })
 
+test('Yuno guide and lost-session recovery are accessible from entry screens', async ({ page }) => {
+  await page.goto('/join')
+  await page.getByRole('button', { name: 'Recover seat' }).click()
+  await expect(page.getByLabel('Private recovery code')).toBeVisible()
+  await expect(page.getByText('Anyone who gets this code may take the seat.', { exact: false })).toBeVisible()
+  await page.goto('/host')
+  await page.getByRole('button', { name: 'How to play Yuno' }).click()
+  await expect(page.getByRole('dialog', { name: 'How to play Yuno' })).toBeVisible()
+  await expect(page.getByText('After a correct challenge, the challenger takes the turn.', { exact: false })).not.toBeVisible()
+  await expect(page.getByRole('dialog')).toContainText('A correct challenge makes the player who played it draw four')
+  await page.getByRole('button', { name: 'Close guide' }).click()
+})
+
 test('action icons preserve accessible labels and role selection cues', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('link', { name: 'Host on TV', exact: true }).locator('svg[aria-hidden="true"]')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Join with Code', exact: true }).locator('svg[aria-hidden="true"]')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Host a game', exact: false }).locator('svg[aria-hidden="true"]')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Join a game', exact: false }).locator('svg[aria-hidden="true"]')).toBeVisible()
   await page.goto('/join')
   const player = page.getByRole('radio', { name: 'Player', exact: true })
   const spectator = page.getByRole('radio', { name: 'Spectator', exact: true })
@@ -119,6 +202,221 @@ test('action icons preserve accessible labels and role selection cues', async ({
   await expect(spectator.locator('..').locator('svg.role-check')).toBeHidden()
   await spectator.check()
   await expect(spectator.locator('..').locator('svg.role-check[aria-hidden="true"]')).toBeVisible()
+})
+
+test('TV launcher keeps all three destinations visible and supports direct display access', async ({ page }) => {
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }, { width: 3840, height: 2160 }]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    const choices = page.locator('.launcher-choice')
+    await expect(choices).toHaveCount(3)
+    const fits = await choices.evaluateAll((elements) => elements.every((element) =>
+      element.getBoundingClientRect().left >= 0 &&
+      element.getBoundingClientRect().right <= innerWidth &&
+      element.getBoundingClientRect().bottom <= innerHeight * .95))
+    expect(fits, `launcher choices should fit at ${viewport.width}x${viewport.height}`).toBe(true)
+  }
+  await page.getByRole('link', { name: 'Show dashboard', exact: false }).click()
+  await expect(page).toHaveURL(/\/display$/)
+  await expect(page.getByLabel('Room code')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The room, on the big screen.' })).toBeVisible()
+  await expect(page.getByText('Hosted authorization and real-TV verification are not complete yet.')).toBeVisible()
+})
+
+test('homepage starts on dashboard and supports remote-style navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  const choices = page.locator('.launcher-choice')
+  const dashboard = page.getByRole('link', { name: 'Show dashboard', exact: false })
+  const host = page.getByRole('link', { name: 'Host a game', exact: false })
+  const join = page.getByRole('link', { name: 'Join a game', exact: false })
+  await expect(choices.first()).toHaveAttribute('href', '/display')
+  await expect(dashboard).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(host).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(join).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(host).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await expect(dashboard).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/display$/)
+
+  await page.goto('/#games')
+  await expect(dashboard).not.toBeFocused()
+  await expect(page).toHaveURL(/#games$/)
+})
+
+test('homepage uses a platform-wide hero and keeps availability clear', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Yuno')
+  await expect(page.locator('.launcher-art')).not.toContainText('Yuno')
+  const image = page.locator('img.launcher-art')
+  await expect(image).toBeVisible()
+  await expect(image).toHaveAttribute('alt', '')
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
+  await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).not.toContainText('Test build')
+  await expect(page.locator('.game-tile').filter({ hasText: 'COMING SOON' })).toHaveCount(25)
+})
+
+test('homepage text stays readable on phones and bounded on TV-sized screens', async ({ page }) => {
+  for (const viewport of [
+    { width: 320, height: 720 },
+    { width: 390, height: 844 },
+    { width: 1920, height: 1080 },
+    { width: 3840, height: 2160 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    const sizes = await page.evaluate(() => {
+      const size = (selector: string) => parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize)
+      return {
+        heading: size('.launcher-copy h1'),
+        body: size('.launcher-copy > p'),
+        detail: size('.launcher-choice small'),
+        cardBody: size('.game-tile > p'),
+        badge: size('.game-tile .badge'),
+      }
+    })
+    expect(sizes.heading).toBeGreaterThanOrEqual(viewport.width < 600 ? 40 : 48)
+    expect(sizes.heading).toBeLessThanOrEqual(viewport.width < 600 ? 48 : 64)
+    expect(sizes.body).toBeGreaterThanOrEqual(viewport.width >= 1920 ? 32 : 16)
+    expect(sizes.detail).toBeGreaterThanOrEqual(14)
+    expect(sizes.cardBody).toBeGreaterThanOrEqual(16)
+    expect(sizes.badge).toBeGreaterThanOrEqual(14)
+  }
+})
+
+test('homepage shelf has five equal cards per row and the footer tagline below the brand', async ({ page }) => {
+  for (const width of [1200, 1280, 1440, 1920, 3840]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const sizes = await page.locator('.game-picker .game-tile').evaluateAll((cards) =>
+      cards.map((card) => {
+        const rect = card.getBoundingClientRect()
+        return { width: rect.width, height: rect.height, top: rect.top }
+      }))
+    expect(sizes.filter((card) => card.top === sizes[0]!.top)).toHaveLength(5)
+    for (const size of sizes) {
+      expect(Math.abs(size.width - sizes[0]!.width)).toBeLessThan(1)
+      expect(Math.abs(size.height - sizes[0]!.height)).toBeLessThan(1)
+    }
+    const footer = page.locator('.site-footer')
+    const brand = footer.locator('.brand')
+    const tagline = footer.getByText('Good games. Great company. Your kind of night.')
+    const positions = await Promise.all([brand.boundingBox(), tagline.boundingBox()])
+    expect(positions.every(Boolean)).toBe(true)
+    expect(positions[1]!.y).toBeGreaterThan(positions[0]!.y)
+  }
+  await page.setViewportSize({ width: 320, height: 900 })
+  await page.goto('/')
+  await page.addStyleTag({ content: 'html { font-size: 24px; }' })
+  const clipped = await page.locator('.game-picker .game-tile').evaluateAll((cards) =>
+    cards.filter((card) => card.scrollWidth > card.clientWidth || card.scrollHeight > card.clientHeight)
+      .map((card) => card.querySelector('h4')?.textContent))
+  expect(clipped).toEqual([])
+  const launcherFits = await page.locator('.launcher-choice').evaluateAll((choices) =>
+    choices.every((choice) => choice.scrollWidth <= choice.clientWidth && choice.scrollHeight <= choice.clientHeight))
+  expect(launcherFits).toBe(true)
+})
+
+test('Yuno cards use red, blue, green, yellow and black in 2D and canvas art', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
+      apply(target, thisArg, args) {
+        if (args[0] === 'webgl' || args[0] === 'webgl2') return null
+        return Reflect.apply(target, thisArg, args)
+      },
+    })
+  })
+  await mountYunoHand(page)
+  const palettes = await page.evaluate(async () => {
+    const artPath = '/src/games/yuno/cardArt.ts'
+    const { drawCardFace } = await import(artPath)
+    const colors = ['red', 'blue', 'green', 'yellow', 'wild']
+    return colors.map((color) => {
+      const face = document.querySelector<HTMLElement>(`.yuno-face-${color}`)!
+      const fallback = getComputedStyle(face).backgroundColor.match(/\d+/g)!.slice(0, 3).map(Number)
+      const card = color === 'wild' ? { color: null, kind: 'wild' } : { color, kind: 'number', value: 1 }
+      const canvas = drawCardFace(card)
+      const texture = [...canvas.getContext('2d')!.getImageData(220, 65, 1, 1).data].slice(0, 3)
+      return { color, fallback, texture }
+    })
+  })
+  for (const { color, fallback, texture } of palettes) {
+    for (const [red, green, blue] of [fallback, texture]) {
+      if (color === 'red') expect(red).toBeGreaterThan(green! * 1.5)
+      if (color === 'blue') expect(blue).toBeGreaterThan(red! * 1.5)
+      if (color === 'green') expect(green).toBeGreaterThan(red! * 1.5)
+      if (color === 'yellow') expect(Math.min(red!, green!)).toBeGreaterThan(blue! * 1.5)
+      if (color === 'wild') expect(Math.max(red!, green!, blue!)).toBeLessThan(75)
+    }
+  }
+})
+
+test('phone launcher supports vertical navigation and shows the full screen icon', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const dashboard = page.getByRole('link', { name: 'Show dashboard', exact: false })
+  const host = page.getByRole('link', { name: 'Host a game', exact: false })
+  await expect(dashboard).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(host).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(host).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(dashboard).toBeFocused()
+  const fullScreen = page.getByRole('button', { name: 'Full screen', exact: true })
+  await expect(fullScreen).toBeVisible()
+  const inside = await fullScreen.evaluate((button) => {
+    const bounds = button.getBoundingClientRect()
+    const icon = button.querySelector('svg')!.getBoundingClientRect()
+    return icon.width > 0 && icon.left >= bounds.left && icon.right <= bounds.right
+  })
+  expect(inside).toBe(true)
+})
+
+test('catalogue filters preserve a host selection when Yuno is hidden', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Card', exact: true }).click()
+  await expect(page.locator('.game-tile')).toHaveCount(5)
+  await page.getByRole('button', { name: 'Party', exact: true }).click()
+  await expect(page.locator('.game-tile')).toHaveCount(10)
+  await expect(page.getByText('10 games shown.')).toBeVisible()
+})
+
+test('public dashboard shows turn and last-card countdowns', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    const reactPath = '/node_modules/.vite/deps/react.js'
+    const domPath = '/node_modules/.vite/deps/react-dom_client.js'
+    const viewPath = '/src/platform/components/PublicBoard.tsx'
+    const { default: React } = await import(reactPath)
+    const { default: { createRoot } } = await import(domPath)
+    const { PublicBoard } = await import(viewPath)
+    const player = { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', connected: true }
+    const other = { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', connected: true }
+    const state = {
+      revision: 1, standingsRevision: 0, gameId: 'game', members: [], hand: null, standings: [],
+      game: {
+        gameId: 'game', version: 1, round: 1, dealer: 0, phase: 'turn', current: 0,
+        direction: 1, activeColor: 'blue', eligiblePlayerIds: [player.id, other.id],
+        scores: { [player.id]: 0, [other.id]: 0 }, dqPlayerIds: [],
+        players: [player, other], counts: { [player.id]: 2, [other.id]: 7 },
+        topCard: { id: 'card', color: null, kind: 'wild4' }, drawCount: 90,
+        challengePlayerId: null, challengeDeadline: null, drawnCardPlayable: false,
+        lastCardPlayerId: null, roundWinnerId: null, roundPoints: 0, winnerId: null, walkover: false,
+        turnDurationMs: 30000, turnDeadline: Date.now() + 25000, disconnectDeadline: null,
+      },
+    }
+    const container = document.createElement('main')
+    document.body.replaceChildren(container)
+    createRoot(container).render(React.createElement(PublicBoard, { state }))
+  })
+  await expect(page.getByRole('timer')).toContainText('Turn time:')
+  await expect(page.getByRole('img', { name: 'Top card: Wild draw four' }).locator('.yuno-face-wild')).toBeVisible()
+  await expect(page.getByText('Active color: blue')).toBeVisible()
 })
 
 test('room code and QR options are visible and keyboard accessible', async ({ page }) => {
@@ -356,4 +654,61 @@ test('phone hand chooses a Wild color before sending an action', async ({ page }
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('button', { name: '◆ Blue' }).click()
   await expect(page.locator('output')).toHaveText('{"type":"play","cardId":"wild","color":"blue"}')
+})
+
+test('3D player hand stays tappable and scrolls to later cards on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 })
+  await mountYunoHand(page)
+  await expect(page.locator('.hand-stage')).toHaveClass(/hand-3d-ready/)
+  await expect(page.locator('.hand-scene canvas')).toBeVisible()
+  await page.getByRole('button', { name: 'Red 1' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('output')).toHaveText('{"type":"play","cardId":"one"}')
+  await page.evaluate(() => Reflect.get(window, 'replaceTestHand')())
+  await expect(page.locator('.hand-stage')).toHaveClass(/hand-3d-ready/)
+  await page.getByRole('button', { name: 'Green 7' }).click()
+  await expect(page.locator('output')).toHaveText('{"type":"play","cardId":"replacement"}')
+  const last = page.getByRole('button', { name: 'Red Draw two' })
+  await last.scrollIntoViewIfNeeded()
+  await last.click()
+  await expect(page.locator('output')).toHaveText('{"type":"play","cardId":"last"}')
+  expect(await page.locator('.hand-scroll').evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  const contextLost = await page.locator('.hand-scene canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const extension = canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')
+    extension?.loseContext()
+    return !!extension
+  })
+  expect(contextLost).toBe(true)
+  await expect(page.getByRole('status').filter({ hasText: '3D cards are unavailable' })).toBeVisible()
+  await last.click()
+  await expect(page.locator('output')).toHaveText('{"type":"play","cardId":"last"}')
+})
+
+test('player can still play cards when WebGL is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      value: function (this: HTMLCanvasElement, kind: string, ...args: unknown[]) {
+        return kind === 'webgl' || kind === 'webgl2' ? null : Reflect.apply(original, this, [kind, ...args])
+      },
+    })
+  })
+  await mountYunoHand(page)
+  await expect(page.getByRole('status').filter({ hasText: '3D cards are unavailable' })).toBeVisible()
+  await expect(page.locator('.hand-stage')).not.toHaveClass(/hand-3d-ready/)
+  await page.getByRole('button', { name: 'Blue 2' }).click()
+  await expect(page.locator('output')).toHaveText('{"type":"play","cardId":"two"}')
+})
+
+test('spectators do not load or see the private player hand', async ({ page }) => {
+  const handAssets: string[] = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.includes('PlayerHandScene')) handAssets.push(request.url())
+  })
+  await mountYunoHand(page, true)
+  await expect(page.getByText('Watching · Alex’s turn')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Your cards' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Red 1' })).toHaveCount(0)
+  expect(handAssets).toEqual([])
 })

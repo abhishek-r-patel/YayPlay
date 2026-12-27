@@ -1,34 +1,93 @@
-import { ArrowLeft, LogIn, Tv } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { ArrowLeft, Gamepad2, LogIn, Monitor, Sparkles, Tv } from 'lucide-react'
+import gameNight from './game-night.png'
+import { FullscreenButton } from './components/FullscreenButton'
 import { GamePicker } from './components/lobby/GamePicker'
+import { DisplayPage } from './pages/DisplayPage'
 import { HostPage } from './pages/HostPage'
 import { JoinPage } from './pages/JoinPage'
+import { LeaderboardPage } from './pages/LeaderboardPage'
+
+function Brand() {
+  return <a className="brand" href="/">
+    <span className="brand-mark"><Gamepad2 aria-hidden="true" /></span>
+    <span>YayPlay</span>
+  </a>
+}
 
 function Landing() {
-  return <main className="page">
-    <header className="masthead">
-      <a className="brand" href="/">YayPlay</a>
-      <span className="soft-label">GAME NIGHT, ANYWHERE</span>
+  const choices = useRef<HTMLDivElement>(null)
+  const dashboard = useRef<HTMLAnchorElement>(null)
+  useEffect(() => {
+    if (!window.location.hash && document.activeElement === document.body) {
+      dashboard.current?.focus({ preventScroll: true })
+    }
+  }, [])
+  const moveFocus = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
+    const links = [...(choices.current?.querySelectorAll<HTMLAnchorElement>('a') ?? [])]
+    const index = links.indexOf(document.activeElement as HTMLAnchorElement)
+    if (index < 0 || links.length < 2) return
+    const vertical = Math.abs(links[0]!.getBoundingClientRect().top - links[1]!.getBoundingClientRect().top) > 1
+    if (vertical !== (event.key === 'ArrowUp' || event.key === 'ArrowDown')) return
+    const direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
+    links[(index + direction + links.length) % links.length]?.focus()
+    event.preventDefault()
+  }
+  return <main className="page landing-page">
+    <header className="site-header">
+      <Brand />
+      <nav aria-label="Primary">
+        <a className="nav-games" href="#games">Games</a>
+        <a className="nav-how" href="#how-it-works">How to play</a>
+        <a className="nav-hall" href="/leaderboard">Hall of Fame</a>
+      </nav>
+      <FullscreenButton />
     </header>
-    <div className="notice" role="status">
-      YayPlay is in development. Room connections require the configured test service.
-    </div>
-    <section className="hero">
-      <span className="eyebrow">YOUR PEOPLE. YOUR PARTY.</span>
-      <h1>Big screen.<br /><em>Bigger fun.</em></h1>
-      <p>Bring everyone together for game night, whether they are on the sofa or across the city.</p>
-      <div className="actions">
-        <a className="button button-primary" href="/host"><Tv aria-hidden="true" />Host on TV</a>
-        <a className="button button-secondary" href="/join"><LogIn aria-hidden="true" />Join with Code</a>
+    <section className="arcade-launcher" aria-labelledby="launcher-title">
+      <div className="launcher-copy">
+        <span className="eyebrow launcher-eyebrow"><Sparkles aria-hidden="true" /> GAME NIGHT, YOUR WAY</span>
+        <h1 id="launcher-title">Bring everyone<br />to the game.</h1>
+        <p>One room, plenty of ways to play. Host from your device, join with a phone, or bring the room to the big screen.</p>
+        <div className="launcher-choices" ref={choices} onKeyDown={moveFocus} aria-label="Choose how to play">
+          <a ref={dashboard} className="launcher-choice launcher-choice-primary" href="/display">
+            <Monitor aria-hidden="true" /><span><strong>Show dashboard</strong><small>Public board</small></span>
+          </a>
+          <a className="launcher-choice" href="/host">
+            <Gamepad2 aria-hidden="true" /><span><strong>Host a game</strong><small>Create a room</small></span>
+          </a>
+          <a className="launcher-choice" href="/join">
+            <LogIn aria-hidden="true" /><span><strong>Join a game</strong><small>Play or watch</small></span>
+          </a>
+        </div>
+        <div className="launcher-facts">
+          <span>Join by code or QR</span><span>No account needed</span><span>Internet required</span>
+        </div>
       </div>
-      <p className="hero-note">Everyone needs internet. No login required to play.</p>
+      <img className="launcher-art" src={gameNight} alt="" width="1152" height="768" />
     </section>
     <GamePicker />
+    <section className="how-section" id="how-it-works" aria-labelledby="how-heading">
+      <div className="section-heading">
+        <div><span className="eyebrow">THREE STEPS. ZERO FUSS.</span><h2 id="how-heading">Everyone’s in, just like that.</h2></div>
+        <p>Works for the couch crew and friends joining from somewhere else.</p>
+      </div>
+      <div className="steps-grid">
+        <article className="step-card"><span className="step-number">01</span><Tv aria-hidden="true" /><h3>Choose your host</h3><p>One person hosts from a phone, tablet, laptop or TV.</p></article>
+        <article className="step-card"><span className="step-number">02</span><LogIn aria-hidden="true" /><h3>Phones join the room</h3><p>Scan the QR code or enter the room code.</p></article>
+        <article className="step-card"><span className="step-number">03</span><Gamepad2 aria-hidden="true" /><h3>Let the games begin</h3><p>Choose an available game and start together, with no account to create.</p></article>
+      </div>
+    </section>
+    <footer className="site-footer">
+      <div className="footer-brand"><Brand /><p>Good games. Great company. Your kind of night.</p></div>
+      <a href="/leaderboard">Hall of Fame</a>
+    </footer>
   </main>
 }
 
 function NotFound() {
   return <main className="page">
-    <header className="masthead"><a className="brand" href="/">YayPlay</a></header>
+    <header className="masthead"><Brand /></header>
     <section className="unavailable">
       <span className="eyebrow">COMING TOGETHER</span>
       <h1>Page not found</h1>
@@ -43,6 +102,8 @@ export function App() {
   if (path === '/') return <Landing />
   if (path === '/host') return <HostPage />
   if (path === '/join') return <JoinPage initialCode="" />
+  if (path === '/display') return <DisplayPage />
+  if (path === '/leaderboard') return <LeaderboardPage />
   const match = /^\/join\/([^/]+)$/.exec(path)
   if (match) return <JoinPage initialCode={match[1]!} />
   return <NotFound />
