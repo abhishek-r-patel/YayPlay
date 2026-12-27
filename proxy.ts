@@ -74,6 +74,22 @@ function escapeHtmlAttribute(value: string): string {
     .replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
+function originMatchesRequest(origin: string, request: Request, url: URL): boolean {
+  let candidate: URL
+  try {
+    candidate = new URL(origin)
+  } catch {
+    return false
+  }
+  const hosts = [
+    url.host,
+    request.headers.get('host'),
+    request.headers.get('x-forwarded-host')?.split(',')[0]?.trim(),
+  ].filter((value): value is string => Boolean(value))
+  const protocol = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || url.protocol.slice(0, -1)
+  return candidate.protocol.slice(0, -1) === protocol && hosts.includes(candidate.host)
+}
+
 function loginPage(request: Request, message = ''): Response {
   const reason = message
     ? `<p class="error" role="alert">${message}</p>`
@@ -85,7 +101,7 @@ function loginPage(request: Request, message = ''): Response {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'">
   <title>YayPlay beta access</title>
   <style>
     *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:1rem;background:#08090b;color:#fdffff;font:16px/1.5 system-ui,sans-serif}
@@ -114,6 +130,7 @@ function loginPage(request: Request, message = ''): Response {
     status: 401,
     headers: {
       'cache-control': 'private, no-store',
+      'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
       'content-type': 'text/html; charset=utf-8',
       'referrer-policy': 'no-referrer',
       'x-content-type-options': 'nosniff',
@@ -138,7 +155,7 @@ export default async function proxy(request: Request): Promise<Response | undefi
   if (request.method === 'POST') {
     const url = new URL(request.url)
     const origin = request.headers.get('origin')
-    if (origin && origin !== url.origin) {
+    if (origin && !originMatchesRequest(origin, request, url)) {
       return new Response('Invalid request origin.', { status: 403 })
     }
     if (!request.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded')) {
