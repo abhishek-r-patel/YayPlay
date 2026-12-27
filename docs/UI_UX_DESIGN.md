@@ -98,6 +98,11 @@ private host controls from a read-only shared display.
 
 ## `/` - home
 
+Closed beta deployments may show a server-rendered password screen before any
+app page. Use the dark palette, one labelled password field, a prominent Enter
+beta action and an inline wrong-password message. The screen uses no external
+assets or tracking and is absent in local and future main/live builds.
+
 ### Current screen
 
 The local homepage uses a compact, platform-wide hero and places the game

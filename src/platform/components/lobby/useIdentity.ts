@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { turnstileSiteKey } from '../../lib/captcha'
-import { existingIdentity, identity } from '../../lib/supabase'
+import { betaAccessEnabled, existingIdentity, identity } from '../../lib/supabase'
 
 type IdentityState =
   | { phase: 'loading' }
   | { phase: 'ready'; userId: string }
+  | { phase: 'beta-access' }
   | { phase: 'verify'; siteKey: string }
   | { phase: 'error'; message: string }
 
@@ -17,7 +18,9 @@ export function useIdentity() {
     let active = true
     existingIdentity().then((userId) => {
       if (!active) return
-      setState(userId ? { phase: 'ready', userId } : { phase: 'verify', siteKey: turnstileSiteKey() })
+      if (userId) setState({ phase: 'ready', userId })
+      else if (betaAccessEnabled()) setState({ phase: 'beta-access' })
+      else setState({ phase: 'verify', siteKey: turnstileSiteKey() })
     }).catch((error: unknown) => {
       if (active) setState({ phase: 'error', message: error instanceof Error ? error.message : 'Could not prepare the room.' })
     })

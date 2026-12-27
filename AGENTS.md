@@ -40,6 +40,8 @@ and await that beta deployment and verification. Read the relevant documents:
 ## Verified commands
 
 - `npm test` - unit and mocked room tests.
+- `npm run test:migration-target` - hosted migration target safeguards.
+- `npm run test:release-path` - release pull-request path rules.
 - `npm run build` - TypeScript check and production build.
 - `$env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e` - isolated browser
   tests in PowerShell; see the testing guide for prerequisites.

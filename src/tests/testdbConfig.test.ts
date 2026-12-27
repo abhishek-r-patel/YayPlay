@@ -40,7 +40,16 @@ describe('disposable test project settings', () => {
     expect(result.stdout).toContain('party.hosted.spec.ts')
   })
 
-  it('uses the public file settings for integration only with test confirmation and token', () => {
+  it('discovers hosted tests in beta-access mode without a test CAPTCHA key', () => {
+    const result = listHostedTests({
+      YAYPLAY_TEST_BETA_ACCESS_ENABLED: 'true',
+      VITE_TURNSTILE_SITE_KEY: '',
+    })
+    expect(result.status).toBe(0)
+    expect(result.stdout).toContain('party.hosted.spec.ts')
+  })
+
+  it('uses the public file settings for integration only with test confirmation', () => {
     const env = {
       VITE_SUPABASE_URL: testUrl,
       VITE_SUPABASE_ANON_KEY: 'synthetic-public-key',
@@ -54,6 +63,18 @@ describe('disposable test project settings', () => {
     expect(() => integrationConfiguration({ ...env, YAYPLAY_TEST_TURNSTILE_TOKEN: '' })).toThrow()
     expect(() => integrationConfiguration({ ...env, VITE_SUPABASE_URL: 'https://live.example' })).toThrow()
     expect(() => integrationConfiguration({ ...env, YAYPLAY_TEST_SUPABASE_URL: 'https://live.example' })).toThrow()
+  })
+
+  it('allows integration beta-access mode without a CAPTCHA token', () => {
+    const env = {
+      VITE_SUPABASE_URL: testUrl,
+      VITE_SUPABASE_ANON_KEY: 'synthetic-public-key',
+      YAYPLAY_TEST_BETA_ACCESS_ENABLED: 'true',
+      YAYPLAY_DISPOSABLE_CONFIRMED: host,
+    }
+    expect(integrationConfiguration(env)).toEqual({
+      url: testUrl, key: 'synthetic-public-key', captchaToken: undefined,
+    })
   })
 
   it('refuses live-project settings, missing confirmation and non-test CAPTCHA', () => {

@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "proxy": {
+    "entrypoint": "proxy.ts"
+  },
   "rewrites": [
     { "source": "/join/:code", "destination": "/index.html" },
     { "source": "/:path((?!assets/|.*\\.).*)", "destination": "/index.html" }

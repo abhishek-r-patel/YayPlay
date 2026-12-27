@@ -21,6 +21,14 @@ names shown in `.env.example`. The test file is ignored by Git. The default
 development command uses testdb mode and rejects a missing or non-test project
 URL before serving the app.
 
+Closed beta deployments use Vercel Routing Middleware before the static app
+loads. Set `YAYPLAY_BETA_ACCESS_REQUIRED=true` and
+`YAYPLAY_BETA_PASSWORD` in the Vercel server-only environment. Set the public
+build variable `VITE_BETA_ACCESS_ENABLED=true` only when the matching
+disposable Supabase project's CAPTCHA is disabled. Never put the password in a
+`VITE_` variable. Future main/live deployments omit beta access settings and
+keep CAPTCHA.
+
 ```powershell
 npm run dev
 ```

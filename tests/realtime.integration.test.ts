@@ -4,9 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { createRoomCode } from '../src/platform/lib/roomCode'
 import { integrationConfiguration } from './integrationConfig'
 
-async function anonymous(url: string, key: string, captchaToken: string): Promise<SupabaseClient> {
+async function anonymous(url: string, key: string, captchaToken?: string): Promise<SupabaseClient> {
   const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
-  const { data, error } = await client.auth.signInAnonymously({ options: { captchaToken } })
+  const { data, error } = await client.auth.signInAnonymously(
+    captchaToken ? { options: { captchaToken } } : undefined,
+  )
   if (error || !data.user?.is_anonymous) throw new Error(`Anonymous sign-in failed: ${error?.message ?? 'invalid identity'}`)
   return client
 }

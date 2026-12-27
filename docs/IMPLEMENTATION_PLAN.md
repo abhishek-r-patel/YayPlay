@@ -32,6 +32,10 @@ retain the detailed scope, file paths, alternatives and release conditions.
   row, the footer tagline below the brand and no test-build text on the
   dashboard button. The homepage now uses the owner-supplied game-night image
   and revised responsive type sizes; physical-device verification remains open.
+- **Closed beta access:** Vercel Routing Middleware has a server-only password
+  gate and signed seven-day cookie; beta builds can omit the Turnstile UI when
+  the disposable test project's CAPTCHA is disabled. Vercel secrets, the
+  Supabase setting change, deployment and real-device verification are pending.
 - **Phase 1 status: implemented and locally verified.** Unit tests (64),
   production build, and isolated browser tests (19) passed. The home, host
   setup, join and Hall of Fame placeholder were visually checked in a local
