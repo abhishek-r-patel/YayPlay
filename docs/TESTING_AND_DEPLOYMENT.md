@@ -1,7 +1,7 @@
 # Testing and deployment
 
 **Status:** Beta is deployed but end-to-end verification is incomplete. The
-latest local unit run passed 98 tests, including P01A Yuno rules, P02-P08 paths
+latest local unit run passed 99 tests, including P01A Yuno rules, P02-P08 paths
 and beta access rules; the
 production build passed with the existing Three.js chunk-size warning, and all 32
 isolated Chromium tests passed. The new visual phase was inspected in a local
@@ -235,7 +235,7 @@ After the Yuno palette and homepage shelf update, the same commands passed
 84 unit tests and 31 isolated browser tests, with the same build warning.
 After the homepage image and typography update, the same commands passed
 84 unit tests and 32 isolated browser tests, with the same build warning.
-After the beta password update, `npm test` passed 98 tests, including signed
+After the beta password update, `npm test` passed 99 tests, including signed
 cookie, wrong password, cross-origin, beta identity-mode and Vercel routing
 checks. The browser suite remained at 32 passed tests.
 The image and typography checks exercise image loading, 320px and
@@ -272,7 +272,7 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 
 ## P01A and P02-P08 local verification (2026-12-27)
 
-- `npm test`: 98 tests passed across 23 files.
+- `npm test`: 99 tests passed across 23 files.
 - `npm run build`: TypeScript and Vite production build passed. Vite still
   reports a large shared Three.js chunk warning.
 - `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 32 isolated Chromium

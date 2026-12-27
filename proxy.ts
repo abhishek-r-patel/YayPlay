@@ -155,7 +155,8 @@ export default async function proxy(request: Request): Promise<Response | undefi
   if (request.method === 'POST') {
     const url = new URL(request.url)
     const origin = request.headers.get('origin')
-    if (origin && !originMatchesRequest(origin, request, url)) {
+    const browserSameOrigin = request.headers.get('sec-fetch-site') === 'same-origin'
+    if (origin && !browserSameOrigin && !originMatchesRequest(origin, request, url)) {
       return new Response('Invalid request origin.', { status: 403 })
     }
     if (!request.headers.get('content-type')?.startsWith('application/x-www-form-urlencoded')) {

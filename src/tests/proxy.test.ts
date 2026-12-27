@@ -90,6 +90,21 @@ describe('beta access middleware', () => {
     expect(response?.status).toBe(303)
   })
 
+  it('accepts a browser-confirmed same-origin password submission', async () => {
+    vi.stubEnv('YAYPLAY_BETA_ACCESS_REQUIRED', 'true')
+    vi.stubEnv('YAYPLAY_BETA_PASSWORD', password)
+    const response = await proxy(new Request('https://beta-yayplay-internal.vercel.app/host', {
+      method: 'POST',
+      headers: {
+        origin: 'https://beta-yayplay.vercel.app',
+        'sec-fetch-site': 'same-origin',
+        'content-type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({ password }).toString(),
+    }))
+    expect(response?.status).toBe(303)
+  })
+
   it('rejects a forged cookie and protects non-asset routes', async () => {
     vi.stubEnv('YAYPLAY_BETA_ACCESS_REQUIRED', 'true')
     vi.stubEnv('YAYPLAY_BETA_PASSWORD', password)
