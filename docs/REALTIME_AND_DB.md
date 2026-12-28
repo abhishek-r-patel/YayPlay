@@ -20,9 +20,9 @@ does not persist game state, hands or results, and a host refresh still loses
 the live game.
 
 The applied v2/v3 migrations implement temporary room results and player-seat recovery.
-The local v4 avatar migration is not applied to the disposable project yet; it
-adds only validated owner-avatar IDs to room membership, participants and frozen
-match rows. Host-save checkpoints, profiles and history remain unbuilt. Review the
+The v4 avatar migration is applied to the disposable project; it adds only
+validated owner-avatar IDs to room membership, participants and frozen match
+rows. Host-save checkpoints, profiles and history remain unbuilt. Review the
 [Phase 2 data contract](#phase-2-data-contract), privacy, access, retention,
 free-tier usage and each new migration first. This direction does not approve
 hosted schema changes or data operations.
