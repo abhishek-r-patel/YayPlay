@@ -120,6 +120,13 @@ free-tier terms and billing behavior before further use.
 | Scheduled cleanup | Remove expired room records and eligible inactive anonymous identities according to the agreed retention rules. | `pg_cron` schedules are installed in the approved test project and the first hourly run succeeded. The daily job and ongoing monitoring remain to be verified; Free-project pauses can delay cleanup. |
 | Static web hosting | Serve the built app over HTTPS and route direct visits such as `/join/<CODE>` to the app. | The Git-connected Vercel Hobby projects `beta-yayplay` and `yayplay` track `beta` and `main`, respectively. Beta is deployed at [beta-yayplay.vercel.app](https://beta-yayplay.vercel.app) from merge commit `b2387ba`; live has not been deployed. Direct routes, password protection and a hosted Yuno round passed. Pushes to tracked branches can trigger deployments. |
 
+Production promotion keeps the beta/testdb and live environments independent.
+Advance the live database to the reviewed compatible schema before serving the
+beta frontend on the main Vercel project. Production uses a separate Supabase
+project, real CAPTCHA and no beta password/no-CAPTCHA flags. Verify RLS,
+private Realtime, privacy copy, cleanup and forward-only recovery before broad
+traffic; a Vercel rollback cannot undo a database migration.
+
 The current `/host` browser runs the authoritative game and shared Three.js
 scene. A player may also render a separate local Three.js hand from their own
 authorized private state; other clients never render the host's scene or receive
