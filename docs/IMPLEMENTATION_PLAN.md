@@ -712,7 +712,7 @@ not the current rules first. [Scope, paths and stop conditions](#a-first-yuno-te
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P01.1 | Local baseline | Preserve the verified record: 115 tests, build and 36 isolated browser tests passed. | - | 0 | 🟡 **Verified locally** |
+| P01.1 | Local baseline | Preserve the verified record: 115 tests, build and 37 isolated browser tests passed. | - | 0 | 🟡 **Verified locally** |
 | P01.2 | Beta preparation | Confirm the beta revision, password gate, disposable testdb settings and quota. | P01.1, P01A.6 | 0.5 | 🟠 **On Beta/TestDB** — Verified for current beta |
 | P01.3 | Device session | Use a separate host, two phones and a spectator. Check joins, challenge privacy, score, seat recovery, mobile data, a completed 500-point game, replay, queue and closure. | P01.2 | 0.5 | 🟠 **On Beta/TestDB** — One automated round and owner-verified real-phone QR/mobile-network join passed; full-match and gameplay cases pending |
 | P01.4 | Evidence | Record the walkthrough outcomes and any untested edge cases. Stop on privacy, access or game-state failures; scope fixes separately. | P01.3 | 0.25 | 🟠 **On Beta/TestDB** — Hosted round evidence recorded; remaining cases open |

@@ -5,7 +5,7 @@ The remaining end-to-end scope is physical-TV, recovery and longer match
 coverage. The
 latest local unit run passed 115 tests, including P01A Yuno rules, P02-P08 paths
 and beta access rules; the
-production build passed with the existing Three.js chunk-size warning, and all 36
+production build passed with the existing Three.js chunk-size warning, and all 37
 isolated Chromium tests passed. The new visual phase was inspected in a local
 browser at desktop and phone widths. A hosted round is also verified; physical
 TV readability, full-match and deployment-to-live checks remain open. Mocked room
@@ -275,7 +275,7 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 - `npm test`: 115 tests passed across 25 files.
 - `npm run build`: TypeScript and Vite production build passed. Vite still
   reports a large shared Three.js chunk warning.
-- `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 36 isolated Chromium
+- `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 37 isolated Chromium
   tests passed, including the launcher at 720p/1080p/4K, `/display` direct
   access, filters, phone flows, player-card scrolling and keyboard use, WebGL
   failure and context loss, spectator privacy, compact round standings, the
