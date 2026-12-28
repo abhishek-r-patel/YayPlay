@@ -39,7 +39,7 @@ function game(): GameState {
   }
 }
 
-describe('Yuno 108-card rules', () => {
+describe('yUno 108-card rules', () => {
   it('deals seven cards for 2-10 players and always redraws Wild Draw Four as the opener', () => {
     const state = startGame(players, { dealer: 0 })
     expect(state.hands.alice?.length ?? 0).toBeGreaterThanOrEqual(7)

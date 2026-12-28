@@ -9,7 +9,7 @@ export function PublicBoard({ state }: { state: ClientState }) {
   const game = state.game
   if (!game) return <section className="public-board lobby-board">
     <span className="eyebrow">WAITING IN THE LOBBY</span>
-    <h1>Yuno room</h1>
+    <h1>yUno room</h1>
     <p>Players: {state.members.filter((member) => member.role === 'player').length} · Watching: {state.members.filter((member) => member.role === 'spectator').length}</p>
     <div className="public-roster">
       {state.members.filter((member) => !member.displayOnly).map((member) => <span key={member.id}>
@@ -23,7 +23,7 @@ export function PublicBoard({ state }: { state: ClientState }) {
   const winner = game.players.find((player) => player.id === game.winnerId)
   const roundWinner = game.players.find((player) => player.id === game.roundWinnerId)
   return <section className="public-board public-board-game">
-    <span className="eyebrow">PUBLIC BOARD · YUNO</span>
+    <span className="eyebrow">PUBLIC BOARD · yUno</span>
     {game.phase === 'round-ended' ? <>
       <h1>{roundWinner?.name ?? 'Player'} wins round {game.round}</h1>
       <p>{roundWinner?.name ?? 'Player'} earns {game.roundPoints} points.</p>

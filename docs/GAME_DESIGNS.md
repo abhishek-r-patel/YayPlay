@@ -3,7 +3,7 @@
 ## Status and boundaries
 
 This is the canonical catalogue and index for game designs.
-[Yuno](GAME_DESIGNS_CARD.md#yuno) is the only playable game. The catalogue has
+[yUno](GAME_DESIGNS_CARD.md#yuno) is the only playable game. The catalogue has
 25 Coming Soon entries. Detailed gameplay lives in category documents:
 
 - [Card games](GAME_DESIGNS_CARD.md)
@@ -36,7 +36,7 @@ state and each player's private state stay separate.
 - Spectators can see public game information but cannot submit player actions
   or appear in player standings. A player's private controls and data must not
   appear on a shared public display.
-- Use the approved premium-arcade card direction for Yuno and future card
+- Use the approved premium-arcade card direction for yUno and future card
   games: bold original artwork, a fanned player hand and a matching public
   card. Future games remain unbuilt and may adapt the artwork to their rules.
   Keep individual accessible controls, color-independent labels and a 2D
@@ -69,7 +69,7 @@ detailed specification.
 | `cabo` | Cabo | Card | Not specified in original design | — | Coming Soon |
 | `make-21` | [Make 21](GAME_DESIGNS_CARD.md#make-21) | Card | 2–6 | 10 min | Coming Soon |
 | `snap` | [Snap!](GAME_DESIGNS_CARD.md#snap) | Card | 2–8 | 5 min | Coming Soon |
-| `yuno` | [Yuno](GAME_DESIGNS_CARD.md#yuno) | Card | 2–10 | — | Playable |
+| `yuno` | [yUno](GAME_DESIGNS_CARD.md#yuno) | Card | 2–10 | — | Playable |
 | `3d-pictionary` | 3D Pictionary | Creative | Not specified in original design | — | Coming Soon |
 | `doodle-dash` | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | Creative | 3–8 | 15 min | Coming Soon |
 | `bomb-defuse` | Bomb Defuse | Party | Not specified in original design | — | Coming Soon |
@@ -118,7 +118,7 @@ remain in the lobby. Never silently substitute a value.
 
 | Control | Planned behavior |
 | --- | --- |
-| Turn timer | Yuno only for now: Off by default, 30, 60 or 90 seconds. |
+| Turn timer | yUno only for now: Off by default, 30, 60 or 90 seconds. |
 | Rounds | Only for titles declaring adjustable rounds. A fixed round count is not editable. |
 | Seconds per round | Independent of turn time. Use each title's allowed positive whole-second choices and default below. |
 | Kids mode | Room toggle, initially off, shown and applied only to supporting titles. Include only explicitly safe marked content; block Start if insufficient. Apply any game-specific scoring rule. No change to publication or ranking consent. |
@@ -129,7 +129,7 @@ unsupported games. Freeze effective rules for a match, reuse them for a
 rematch unless edited in the lobby, and reset on a new room. Test round and
 kids-mode controls with synthetic definitions only; no future game becomes
 playable. A future title must specify its allowed values and resolve any
-conflicting defaults before enabling them. Yuno has neither control.
+conflicting defaults before enabling them. yUno has neither control.
 
 ## Defaults and content inventory
 

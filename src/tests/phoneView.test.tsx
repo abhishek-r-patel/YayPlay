@@ -28,7 +28,7 @@ function render(playerId: string, playerHand: PrivateHand | null, override: Part
     playerId={playerId} connected pending={false} onAction={() => {}} />)
 }
 
-describe('Yuno phone view', () => {
+describe('yUno phone view', () => {
   it('only enables a matching version of the player hand', () => {
     expect(render('one', hand)).toContain('Your turn')
     expect(render('one', { ...hand, version: 1 })).toContain('Syncing your cards')

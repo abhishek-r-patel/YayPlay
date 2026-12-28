@@ -117,7 +117,7 @@ export default function HostView({
   }
   return <section className="host-game host-game-active">
     <header className="game-stage-header">
-      <div className="game-stage-brand"><span className="brand-mark">YP</span><strong>Yuno</strong></div>
+      <div className="game-stage-brand"><span className="brand-mark">YP</span><strong>yUno</strong></div>
       <div className="game-round-label">Round {game.round}<strong>First to {TARGET_SCORE}</strong></div>
       <div className="game-stage-tools">
       {secondsLeft !== null ? <div className={`turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}

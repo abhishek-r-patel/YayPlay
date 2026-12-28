@@ -3,7 +3,7 @@
 **Status:** This file and the linked app-owned architecture, design and game
 documents are the product source of truth. The shared P02-P08 platform is
 implemented locally and deployed to the password-gated beta. The v2/v3
-migrations are applied to the disposable test database. A hosted Yuno round
+migrations are applied to the disposable test database. A hosted yUno round
 with two phones and a spectator is verified; physical-device behavior and
 longer match coverage remain open. P01A rules and recovery are in that beta
 build. See
@@ -30,9 +30,9 @@ verification.
   hosted verification remains open.
 - The catalogue and rules for all reference and original planned games are
   documented in
-  [GAME_DESIGNS.md](GAME_DESIGNS.md). The playable card game is **Yuno**;
+  [GAME_DESIGNS.md](GAME_DESIGNS.md). The playable card game is **yUno**;
   the future colour-word reaction game is a separate entry named **Colour Clash**.
-- Only Yuno is playable. The 25 future games are labelled
+- Only yUno is playable. The 25 future games are labelled
   Coming Soon and do not have implemented game logic or screens.
 - The host, join, player and spectator flows use the revised
   room, identity, QR, CAPTCHA and private Realtime behavior. The host currently
@@ -60,7 +60,7 @@ available without signing in when optional profiles arrive.
 See the [implementation sequence and estimates](IMPLEMENTATION_PLAN.md#platform-work-and-estimates).
 The plan excludes implementing the 15 additional games.
 
-- **Implemented locally:** Yuno uses the agreed 108-card UNO-based rules and an in-app
+- **Implemented locally:** yUno uses the agreed 108-card UNO-based rules and an in-app
   how-to guide, as described in the
   [current local guide](GAME_DESIGNS_CARD.md#yuno-how-to-play). Challenge
   reveals are private to the eligible challenger. Add a private seat-recovery
@@ -68,7 +68,7 @@ The plan excludes implementing the 15 additional games.
   disposable test database; hosted authorization and a real-device flow remain
   unverified.
 - **Implemented locally:** filter games by category on both home and host screens. Only hosts select
-  playable games. Show only settings supported by the chosen title. Yuno
+  playable games. Show only settings supported by the chosen title. yUno
   keeps its existing turn timer, not rounds or kids mode.
 - **Implemented locally:** a guest may reuse a browser-local nickname, avatar
   color and one of 49 owner-supplied avatar icons, or clear them.
@@ -113,7 +113,7 @@ The plan excludes implementing the 15 additional games.
 
 1. **Host on any supported device:** Open `/host`, choose Host only or Host &
    Play, create a room, show its code
-   and QR, wait in the lobby, select Yuno and start with 2-10
+   and QR, wait in the lobby, select yUno and start with 2-10
    seated players. A TV or laptop may show the shared dashboard. A playing
    host counts as one player and uses private local controls.
 2. **Join from another device:** Scan the QR or open `/join` and
@@ -156,11 +156,11 @@ The plan excludes implementing the 15 additional games.
   the host starts or ends a game; ending early returns to the lobby without a
   winner. The host can close the room and create a new code. There is no kick
   or ban feature.
-- Yuno: colored number and action cards, Skip, Reverse, Draw Two,
+- yUno: colored number and action cards, Skip, Reverse, Draw Two,
   Wild and Wild Draw Four; call last card or take a penalty; display a winner
   podium. The canonical rules are in
   [GAME_DESIGNS_CARD.md](GAME_DESIGNS_CARD.md#yuno).
-- List **Yuno** as playable and the 25 upcoming games as disabled Coming Soon
+- List **yUno** as playable and the 25 upcoming games as disabled Coming Soon
   cards. This includes the 15 reference games—Quiz Show, Four in a Row,
   Word Rush, Memory Match, Doodle Dash, Colour Clash, Simon Says,
   Category Crunch, Fib Finder, Dots and Boxes, Noughts and Crosses,
@@ -209,7 +209,7 @@ The plan excludes implementing the 15 additional games.
 **Phase 1 exclusions:** user-facing accounts, matchmaking, native apps,
 offline/LAN-only play, voice/video streaming, persistent live games, custom
 decks, host migration, kick/ban, anti-cheat against the host, and playable
-games beyond Yuno. Host-as-player, display-only shared screens and temporary
+games beyond yUno. Host-as-player, display-only shared screens and temporary
 room results are deployed to beta with the applied v2 migration. Host/player
 use passed a hosted round; the separate display and physical-device journeys
 remain open. Same-host recovery, profiles, history and publication remain

@@ -3,7 +3,7 @@
 **Status:** Beta is deployed and a real host/two-phone/spectator round passed.
 The remaining end-to-end scope is physical-TV, recovery and longer match
 coverage. The
-latest local unit run passed 123 tests, including P01A Yuno rules, P02-P08 paths
+latest local unit run passed 123 tests, including P01A yUno rules, P02-P08 paths
 and beta access rules; the
 production build passed with the existing Three.js chunk-size warning, and all 39
 isolated Chromium tests passed. The new visual phase was inspected in a local
@@ -230,7 +230,7 @@ remain unverified.
 After the dashboard-first homepage update, `npm test` passed 84 tests,
 `npm run build` passed with a large Three.js chunk warning, and the isolated
 `npm run test:e2e` suite passed 29 tests. These are local results only.
-After the Yuno palette and homepage shelf update, the same commands passed
+After the yUno palette and homepage shelf update, the same commands passed
 84 unit tests and 31 isolated browser tests, with the same build warning.
 After the homepage image and typography update, the same commands passed
 84 unit tests and 32 isolated browser tests, with the same build warning.
@@ -324,15 +324,15 @@ bounds and enlarged phone text. These do not replace physical-device checks.
   reset it. The beta cutover removes CAPTCHA only from the disposable
   password-protected test project; main/live retains it.
 - The password-only beta cutover passed the hosted Supabase integration test.
-  The hosted browser playtest completed one full Yuno round with a host, two
+  The hosted browser playtest completed one full yUno round with a host, two
   phone sessions and a spectator in 1.3 minutes. It also recovered from two
   stale action confirmations. Spectator round-completion presentation is
   covered by a focused unit test.
 
-## First Yuno playtest
+## First yUno playtest
 
 **P01A is deployed to beta, with one full hosted round verified.** Continue the
-owner device checks in the [Yuno plan](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles).
+owner device checks in the [yUno plan](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles).
 It tests the
 [implemented local rules](GAME_DESIGNS_CARD.md#yuno-how-to-play). Allow extra time for a complete 500-point game. Use disposable names;
 scores are in memory, not durable, and host recovery is not included.
@@ -341,7 +341,7 @@ scores are in memory, not durable, and host recovery is not included.
 
 - [ ] Confirm the approved build is on [beta](https://beta-yayplay.vercel.app)
       with testdb, the beta password gate and the approved no-CAPTCHA beta
-      build, plus free-tier headroom for all sessions. Check the **Yuno** tile
+      build, plus free-tier headroom for all sessions. Check the **yUno** tile
       says **PLAYABLE NOW**. If the name
       is missing, this is the wrong build. Do not use localhost, live, dummy
       Supabase configuration or the old hosted automation for this run.
@@ -363,7 +363,7 @@ scores are in memory, not durable, and host recovery is not included.
 1. [ ] **Host:** open [Host](https://beta-yayplay.vercel.app/host), complete
        verification if prompted and choose **Create room**. Expect a six-character
        code, scannable QR, connected status and empty roster. The host has no
-       cards. Select Yuno. Start must stay disabled until two players connect.
+       cards. Select yUno. Start must stay disabled until two players connect.
 2. [x] **Phone A (owner-verified 2026-12-28):** used **Join via QR Code** at
        [Join](https://beta-yayplay.vercel.app/join). Confirm the code is
        filled, not auto-submitted. Choose a name, color and **Player**, verify
@@ -373,7 +373,7 @@ scores are in memory, not durable, and host recovery is not included.
 3. [ ] **Phone B:** manually enter the code, choose a different name and
        color, select **Player**, verify and join. Confirm two connected
        players and a spectator. Leave the turn timer **Off** and press
-       **Start Yuno**. Each player gets seven private cards. Check dealer,
+       **Start yUno**. Each player gets seven private cards. Check dealer,
        opening card and action, turn, active color and counts agree. No hands
        on the host or spectator, no play controls for the spectator.
 4. [ ] **Play and calls:** test drawing and optionally playing the drawn card,
@@ -398,7 +398,7 @@ scores are in memory, not durable, and host recovery is not included.
 ### Match two and shutdown
 
 8. [ ] **Replay:** choose **Back to lobby**. Keep the same code and connected
-       players; clear old hands and winner. Start Yuno again with **30 seconds**.
+       players; clear old hands and winner. Start yUno again with **30 seconds**.
        Verify a fresh deal and let a turn expire: skip without drawing.
 9. [ ] **Queue:** during this game, have the spectator request a seat,
        withdraw and request again. They remain a spectator throughout play.
@@ -421,7 +421,7 @@ Do not mark an unseen random card effect as verified. Check rare cases
 timers) separately with controlled local tests or follow-up play. Deliberate
 host refresh/expiry belongs in a throwaway room, not the first match.
 
-| Check | Result for the Yuno build |
+| Check | Result for the yUno build |
 | --- | --- |
 | Correct beta revision, beta password, room and both join methods | Partial: automated host/phone/spectator round passed; owner verified physical-phone QR scanning and joining from a mobile network on 2026-12-28; repeat manual physical-phone coverage remains open |
 | Private hands, authorized challenge reveal, legal play and last-card catch | Partial: private hands, legal play, draw/play and stale recovery passed in one round; challenge reveal still random/unseen |
@@ -436,7 +436,7 @@ and the dedicated dashboard have their own acceptance checks in the plan.
 ## Platform plan acceptance
 
 **Future checks, not run.** Apply the [implementation gates](IMPLEMENTATION_PLAN.md#platform-work-and-estimates)
-per slice. The first Yuno walkthrough above requires P01A.
+per slice. The first yUno walkthrough above requires P01A.
 Use synthetic data, mocked clocks and isolated browser sessions first;
 require separate approval for provider setup, disposable database tests,
 beta deployment and real-device checks. Record failures and untested cases.
@@ -444,8 +444,8 @@ beta deployment and real-device checks. Record failures and untested cases.
 | Slice | What must be demonstrated |
 | --- | --- |
 | P01A | Verify every new rule and score, challenge recipient isolation, 60-second timeout, lost-session recovery and old-session fencing. Test DQ, walkover exclusion, retries, expiry, notice of the private reveal and real-device flow. |
-| L/U | Run the arcade checks above. Home and lobby independently default to All; six filters work by touch, keyboard and remote. Selecting a locked-only category preserves selected Yuno, timer and Start reason. Check QR, manual join, roster counts, large text and 4K safe margins. |
-| S | Unit-test supported choices, invalid keys, missing safe content and frozen settings. With test-only title definitions verify round controls, kids rules and normal publication. With Yuno show only Off/30/60/90, including after a rematch. |
+| L/U | Run the arcade checks above. Home and lobby independently default to All; six filters work by touch, keyboard and remote. Selecting a locked-only category preserves selected yUno, timer and Start reason. Check QR, manual join, roster counts, large text and 4K safe margins. |
+| S | Unit-test supported choices, invalid keys, missing safe content and frozen settings. With test-only title definitions verify round controls, kids rules and normal publication. With yUno show only Off/30/60/90, including after a rematch. |
 | B/C | Run the [device-role cases](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles) separately and together. Verify two phones without a TV, then add a TV. Test seat races, shared-screen privacy, denied display actions, disconnect and rematch. |
 | R | Finish twice, tie on wins, switch seats and reconnect. Duplicate names stay distinct; early end, spectator and repeated submissions add no win. Verify browser preference clearing, denied storage, closure, expiry, cleanup and reused codes. |
 | H | Refresh after deal, pending Wild effect, last-card call, disconnect and winning save. Compare every card and saved duration, not just the turn. Force a lost reply, stale tab, corrupt save, expiry and save failure. Never duplicate a move or expose a hand. Measure save latency, request count and storage for long games. |

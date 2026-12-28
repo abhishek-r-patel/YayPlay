@@ -38,13 +38,13 @@ describe('shared game catalogue', () => {
     expect(games.map((game) => game.name)).toEqual(expect.arrayContaining([
       ...referenceGames,
       ...originalGames,
-      'Yuno',
+      'yUno',
     ]))
   })
 
-  it('keeps only Yuno playable under its own ID and groups every entry', () => {
+  it('keeps only yUno playable under its own ID and groups every entry', () => {
     expect(games.filter((game) => game.status === 'playable'))
-      .toMatchObject([{ id: 'yuno', name: 'Yuno' }])
+      .toMatchObject([{ id: 'yuno', name: 'yUno' }])
     expect(new Set(games.map((game) => game.id)).size).toBe(games.length)
     expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(25)
     expect(games.every((game) => categories.includes(game.category))).toBe(true)
@@ -62,7 +62,7 @@ describe('shared game catalogue', () => {
       'Card:Cabo',
       'Card:Make 21',
       'Card:Snap!',
-      'Card:Yuno',
+      'Card:yUno',
       'Creative:3D Pictionary',
       'Creative:Doodle Dash',
       'Party:Bomb Defuse',

@@ -5,7 +5,7 @@ laptop or TV can host a room. The local build supports an optional `/display`
 dashboard and Host & Play private controls. The v2 platform and v3 recovery
 migrations are applied to the approved disposable test database, but the
 current frontend is deployed with them on beta and its hosted host/player
-round has been verified. Yuno's UNO-based rounds, challenge reveal and seat recovery are
+round has been verified. yUno's UNO-based rounds, challenge reveal and seat recovery are
 deployed to the password-protected beta. A local v4 avatar build adds 54
 owner-supplied icons, a TV-first shared board and room-wide avatar membership;
 its v4 migration is applied to the approved disposable beta/testdb. See the

@@ -2,13 +2,13 @@
 
 This document owns the detailed specifications for card games. The catalogue
 status and shared contracts remain in [GAME_DESIGNS.md](GAME_DESIGNS.md).
-Only Yuno is playable; the other card titles are Coming Soon.
+Only yUno is playable; the other card titles are Coming Soon.
 
 ## Original card-game lineage
 
 The original app design named its UNO-style first playable game **Color Clash
 Cards** and specified 2–10 players. That concept is now represented by
-[Yuno](#yuno), not as a second playable card game. The app's reference
+[yUno](#yuno), not as a second playable card game. The app's reference
 catalogue separately defines **Colour Clash** as a 2–8-player word-and-colour
 reaction game in [GAME_DESIGNS_PARTY.md](GAME_DESIGNS_PARTY.md#colour-clash).
 Keep these names and mechanics separate to avoid merging two different
@@ -43,13 +43,13 @@ products.
   Otherwise (including a tie), score `0`.
 - **End and edge cases:** Settle the hand once after the dealer's turn.
 
-## Yuno
+## yUno
 
-**Status:** The P01A UNO-based Yuno rules, private challenge controls and
+**Status:** The P01A UNO-based yUno rules, private challenge controls and
 player seat recovery are deployed to beta. The v3 recovery migration is
 applied to the disposable test database. One hosted round passed; full-match,
 recovery and physical-device verification remain open. The canonical current rules are in
-[Yuno how to play](#yuno-how-to-play) below. Yuno is the only playable game.
+[yUno how to play](#yuno-how-to-play) below. yUno is the only playable game.
 
 The live host owns rounds, scores, hands, DQ and all private challenge state in
 memory. Public clients receive the board and aggregate information; each
@@ -60,7 +60,7 @@ challenge.
 ### TV scene
 
 - A circular tabletop frames a spinning discard pile; keep the top card
-  readable. Yuno's arcade artwork appears on the 3D discard; a glow ring and
+  readable. yUno's arcade artwork appears on the 3D discard; a glow ring and
   a label/symbol show the active color.
 - Card faces use the familiar red, yellow, blue and green colors, with black
   Wild cards. Player hands and the public card use the same palette in both
@@ -106,7 +106,7 @@ challenge.
   follow [UI_UX_DESIGN.md](UI_UX_DESIGN.md). Keep Catch available to eligible
   players during a Wild Draw Four challenge; it is separate from accept/challenge.
 
-### Yuno how to play
+### yUno how to play
 
 **Current local implementation.** This version is based on Mattel's
 [108-card UNO Deluxe M2062 rules](https://service.mattel.com/instruction_sheets/M2062-Eng.pdf)
