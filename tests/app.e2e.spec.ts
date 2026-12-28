@@ -344,6 +344,20 @@ test('homepage uses a platform-wide hero and keeps availability clear', async ({
   await expect(page.locator('.game-tile').filter({ hasText: 'COMING SOON' })).toHaveCount(25)
 })
 
+test('homepage footer offers the optional support link on phone and desktop', async ({ page }) => {
+  for (const width of [320, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const footer = page.getByRole('navigation', { name: 'Footer' })
+    await expect(footer.getByRole('link', { name: 'Hall of Fame' })).toHaveAttribute('href', '/leaderboard')
+    const support = footer.getByRole('link', { name: 'Buy me a coffee' })
+    await expect(support).toBeVisible()
+    await expect(support).toHaveAttribute('href', 'https://buymeacoffee.com/abhishek.patel')
+    await support.focus()
+    await expect(support).toBeFocused()
+  }
+})
+
 test('homepage text stays readable on phones and bounded on TV-sized screens', async ({ page }) => {
   for (const viewport of [
     { width: 320, height: 720 },

@@ -14,6 +14,9 @@ remaining release checks, the [product requirements](docs/PRD.md) for the
 platform behavior, and [game designs](docs/GAME_DESIGNS.md) for the category
 catalogue and rules.
 
+The footer and GitHub repository may show an optional owner support link. It is
+not required for hosting, joining or playing, and YayPlay remains free-to-play.
+
 ## Run locally
 
 Install the project's Node.js dependencies with `npm ci` (not rerun during the
