@@ -65,8 +65,18 @@ challenge.
 - Card faces use the familiar red, yellow, blue and green colors, with black
   Wild cards. Player hands and the public card use the same palette in both
   3D and 2D; labels and symbols remain available independently of color.
-- Show a clockwise/counterclockwise direction indicator. Avatars show names,
-  connection state, turn and card counts; never show hidden card faces.
+- Use one 16:9 table stage. Put the previous, current and next eligible
+  players around the board, with the current name as the focal point. Names
+  replace player-number labels. Show the previous player's latest confirmed
+  card as a small visual beside that player; keep the completed-action text
+  under the center card with the card name styled distinctly.
+- Show connection state with connected, disconnected and left/Disqualified
+  icons that retain accessible labels. Compact roster chips show name, public
+  card count and score, using the player's selected owner avatar. Never show
+  hidden card faces.
+- Use a short card-deal/play entrance animation when the round or public
+  discard changes. The animation does not imply an action before authoritative
+  snapshots confirm it, and reduced motion removes it.
 - Put a prominent red turn/decision countdown at the top of the active host
   view. Use the same timer for normal turns and Wild Draw Four decisions.
 - Round and match completion use a compact winner heading and ranked standings

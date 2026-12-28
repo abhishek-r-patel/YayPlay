@@ -3,9 +3,9 @@
 **Status:** Beta is deployed and a real host/two-phone/spectator round passed.
 The remaining end-to-end scope is physical-TV, recovery and longer match
 coverage. The
-latest local unit run passed 110 tests, including P01A Yuno rules, P02-P08 paths
+latest local unit run passed 115 tests, including P01A Yuno rules, P02-P08 paths
 and beta access rules; the
-production build passed with the existing Three.js chunk-size warning, and all 33
+production build passed with the existing Three.js chunk-size warning, and all 36
 isolated Chromium tests passed. The new visual phase was inspected in a local
 browser at desktop and phone widths. A hosted round is also verified; physical
 TV readability, full-match and deployment-to-live checks remain open. Mocked room
@@ -234,7 +234,7 @@ After the Yuno palette and homepage shelf update, the same commands passed
 84 unit tests and 31 isolated browser tests, with the same build warning.
 After the homepage image and typography update, the same commands passed
 84 unit tests and 32 isolated browser tests, with the same build warning.
-After the beta password update and state-control audit, `npm test` passed 110 tests, including signed
+After the beta password update, state-control audit, TV-stage redesign and avatar compatibility fixes, `npm test` passed 115 tests, including signed
 cookie, wrong password, cross-origin, beta identity-mode and Vercel routing
 checks. The browser suite later passed 33 tests, including the two-state game
 card appearance checks.
@@ -272,14 +272,16 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 
 ## P01A and P02-P08 local verification (2026-12-27)
 
-- `npm test`: 110 tests passed across 25 files.
+- `npm test`: 115 tests passed across 25 files.
 - `npm run build`: TypeScript and Vite production build passed. Vite still
   reports a large shared Three.js chunk warning.
-- `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 34 isolated Chromium
+- `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 36 isolated Chromium
   tests passed, including the launcher at 720p/1080p/4K, `/display` direct
   access, filters, phone flows, player-card scrolling and keyboard use, WebGL
-  failure and context loss, spectator privacy, compact round standings and
-  the top red timer, and reduced motion.
+  failure and context loss, spectator privacy, compact round standings, the
+  shared TV-first previous/current/next stage, last confirmed action card,
+  icon-only connection state, the 49-avatar phone picker and top red timer,
+  and reduced motion.
 - Added unit coverage for game settings, guest preference storage, v2 host
   confirmation, local host hands, display topic isolation, standings parsing,
   and one-time finish settlement in the mocked room flow.
@@ -297,6 +299,9 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 - Applied to the approved `yayplay-testdb` project: v2 and v3 migrations.
   The corrected v3 migration compiled from a fresh local PostgreSQL baseline.
   `supabase migration list` records all four local migrations as applied remotely.
+- Implemented locally but not applied to `yayplay-testdb`: forward migration
+  `20261228010000_yayplay_room_avatars.sql` for contract-4 avatar membership.
+  Hosted application requires separate owner approval.
 - Hosted Realtime integration and one host/two-player/spectator round passed.
   Not run: the separate `/display` device flow, real physical Host & Play test,
   physical TV/remote checks, cross-network display or persistent standings.
@@ -492,7 +497,8 @@ discard it or assume it is safe to push.
    database checks when relevant. Commit subjects use
    `type (scope): summary`: lowercase type and scope, an imperative lowercase
    summary of at most 72 characters, and no trailing period. After a blank
-   line, add 2-6 concise imperative bullets. For mixed commits, use precedence
+   line, add 2-6 concise imperative bullets without blank lines between them.
+   Do not add co-author or other trailers. For mixed commits, use precedence
    `feat > fix > perf > refactor > build > ci > test > docs > style > chore`;
    tests and documentation shipped with a feature or fix keep that type.
 2. With the necessary approvals, run the local checks on the feature-branch

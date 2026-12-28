@@ -44,15 +44,15 @@ retain the detailed scope, file paths, alternatives and release conditions.
   dashboard button. The homepage now uses the owner-supplied game-night image
   and revised responsive type sizes. Playable catalogue cards are colorful;
   Coming Soon artwork, icon, category, badge, title and metadata are muted.
-  The latest card-state change is local and awaits release; physical-device
+  The latest card-state and TV-stage changes are local and await release; physical-device
   verification remains open.
 - **Closed beta access:** Vercel Routing Middleware has a server-only password
   gate and signed seven-day cookie. It is deployed to beta; the disposable
   test project's CAPTCHA is disabled and beta builds omit the Turnstile UI.
   Hosted authorization and a full round passed; full-match and physical-device
   coverage remain open.
-- **Phase 1 status: implemented and deployed to beta.** Unit tests (100),
-  production build, and isolated browser tests (33) passed. The home, host
+- **Phase 1 status: implemented and deployed to beta.** Unit tests (115),
+  production build, and isolated browser tests (36) passed locally. The home, host
   setup, join and Hall of Fame placeholder were visually checked in a local
   browser at desktop and phone widths. A real hosted round passed separately;
   physical-TV, full-match and later card-state deployment checks remain open.
@@ -712,7 +712,7 @@ not the current rules first. [Scope, paths and stop conditions](#a-first-yuno-te
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P01.1 | Local baseline | Preserve the verified record: 110 tests, build and 34 isolated browser tests passed. | - | 0 | 🟡 **Verified locally** |
+| P01.1 | Local baseline | Preserve the verified record: 115 tests, build and 36 isolated browser tests passed. | - | 0 | 🟡 **Verified locally** |
 | P01.2 | Beta preparation | Confirm the beta revision, password gate, disposable testdb settings and quota. | P01.1, P01A.6 | 0.5 | 🟠 **On Beta/TestDB** — Verified for current beta |
 | P01.3 | Device session | Use a separate host, two phones and a spectator. Check joins, challenge privacy, score, seat recovery, mobile data, a completed 500-point game, replay, queue and closure. | P01.2 | 0.5 | 🟠 **On Beta/TestDB** — One automated round and owner-verified real-phone QR/mobile-network join passed; full-match and gameplay cases pending |
 | P01.4 | Evidence | Record the walkthrough outcomes and any untested edge cases. Stop on privacy, access or game-state failures; scope fixes separately. | P01.3 | 0.25 | 🟠 **On Beta/TestDB** — Hosted round evidence recorded; remaining cases open |
@@ -929,7 +929,7 @@ connection is verified. This does not require P06.
 | --- | --- | --- | --- | ---: | --- |
 | P07.1 | Display membership | Restricted display admission, spectator capacity and a distinct display topic are drafted. | - | 1.5 | 🟠 **On Beta/TestDB** — Implemented and migration applied; hosted display-device check pending |
 | P07.2 | Connection | Add code entry, normal verification and explicit Connect to `/display`; handle failures explicitly. | P02.2, P07.1 | 1 | 🟠 **On Beta/TestDB** — Deployed |
-| P07.3 | Public board | Render roster, QR, 2D game state and standings from validated public snapshots only. Keep 3D host-only. | P07.2 | 1.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P07.3 | Public board | Render roster, QR, public game state and standings from validated snapshots only. Host and display each render their own authorized scene, never the other device's canvas or private state. | P07.2 | 1.5 | 🟠 **On Beta/TestDB** — Deployed; TV-first turn-stage redesign built locally and pending release |
 | P07.4 | Reconnect | Mark stale state, reconnect and sync, and disconnect without closing the room. | P07.3 | 1 | 🟠 **On Beta/TestDB** — Deployed; separate display check pending |
 | P07.5 | Isolation checks | Test permissions, stale snapshots, capacity, reload and mid-game admission; verify no private subscription or player controls. | P07.4 | 1 | 🟠 **On Beta/TestDB** — Integration, host/player round and unit mocks passed; separate display-device check pending |
 | P07.6 | TV acceptance | Check direct access, full screen, remote, reconnect and replay on a separate display. | P02.3, P07.5 | 1 | 🟡 **Verified locally** — Browser sizing passed; physical TV pending |
@@ -948,6 +948,14 @@ connection is verified. This does not require P06.
 | P08.4 | Room standings | Show room wins including guests, with equal totals tied. Watching alone never earns a result. | P08.3 | 0.5 | 🟠 **On Beta/TestDB** — Deployed; full-match settlement coverage pending |
 | P08.5 | Expiry | Deny reads on close or expiry and cascade temporary records with the room. | P08.2 | 0.5 | 🟠 **On Beta/TestDB** — Applied; physical disposal checks pending |
 | P08.6 | Result checks | Test rematches, seat changes, duplicate names, lost confirmations, unauthorized reads, cleanup and clearing preferences. | P08.1, P08.4-P08.5 | 1 | 🟡 **Verified locally** — Unit/browser coverage; hosted checks pending |
+
+The 49-player outline-avatar set is owner-supplied artwork, not generated
+application artwork. `public/avatars/png/` supplies runtime color variants and
+the matching SVG filenames define validated IDs. The selected ID is stored in
+guest preferences, carried by v4 room membership and preserved through recovery
+and results for later profile reuse. The forward
+`20261228010000_yayplay_room_avatars.sql` migration is implemented locally and
+requires separate approval before applying to the disposable beta/testdb.
 
 ### P09
 
@@ -971,6 +979,11 @@ the same active host session. [Recovery paths](#h-same-host-pause-and-recovery)
 **Permanent profiles and authentication.** Keep the room session separate.
 [Profile plan and shared paths](#p-optional-profiles-and-private-history)
 &middot; [Session design](ARCHITECTURE.md#optional-profile-boundary-planned).
+
+**Open decision:** During P10 and P11.7 planning, consider requiring a
+signed-in account to host while letting players join as guests or signed-in
+users. Compare it with the current account-free hosting plan before approving
+any change; see [audit history planning](#audit-history-planning).
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
@@ -997,6 +1010,11 @@ Plan P11.1 alongside P10.3, not after all of P10.
 | P11.4 | Earlier games | Preview and import selected own results from this open room. Never publish retroactively, import after closure or award old wins globally. | P11.2 | 1 | ⬜ **Planned** |
 | P11.5 | My history | List only personal outcomes across devices. Confirm deletion, prevent reimport of deleted claims and explain any effect on rankings. | P11.1, P10.6 | 1 | ⬜ **Planned** |
 | P11.6 | History checks | Verify all three save windows, lost replies, account switching, private reads, repeat claims, expiration and deletion. | P10.7, P11.3-P11.5 | 1 | ⬜ **Planned** |
+| P11.7 | App audit history | Scope a private administrative room and match history alongside P11/P12; resolve privacy, access, retention and implementation approval before building. | P08.2-P08.3 | TBD | ⛔ **Blocked** — owner decisions and review needed |
+
+P11.7 is an additional proposal, not included in the tracker counts or effort
+estimates and not an approval to retain guest data. See
+[audit history planning](#audit-history-planning).
 
 ### P12
 
@@ -1464,7 +1482,7 @@ All four use the common UI and database paths and rollout gates above.
 
 #### R. Room standings and guests
 
-- Remember only validated guest nickname and avatar color in this browser
+- Remember only validated guest nickname, avatar color and avatar ID in this browser
   until cleared. Offer Forget on shared devices; storage failure warns but
   still allows manual entry. Keep the existing tab-only room session.
 - At Start freeze the confirmed roster. At a normal finish the host submits
@@ -1560,6 +1578,37 @@ periodic saves lose accepted moves. Save changed versions, then pause on restore
 **Alternatives considered:** replacing the anonymous session breaks room
 authority; a remembered nickname proves nothing. Isolate profile sign-in
 from play and require proof from both sessions.
+
+#### Audit history planning
+
+**Proposed, not built or approved for collection.** Alongside P11/P12, review
+the owner's request for a private administrative history of rooms: who hosted,
+how many players joined, and each match's player scores and placements. The
+current room-scoped data is temporary and is deleted with the room; personal
+history and public rankings do not themselves provide this audit history.
+
+Consider whether hosts should sign in before creating a room to associate it
+with an account, while players may join signed in or as guests. Compare
+account-free hosting with required host sign-in, including hosting friction,
+identity and audit benefits, and effects on the separate profile and room
+sessions, host recovery, sign-in failure and privacy. An account identifies
+the account, not necessarily a real person, and does not verify game results.
+This is an open question, not an approved change to current hosting.
+
+Before any implementation, agree which host and player identifiers may be
+retained, whether the player count means unique joiners or match participants,
+whether join/leave events are needed, how unfinished games are represented,
+and which scores and standings to keep. Decide who may access the history,
+notice or consent requirements, retention, deletion, handling of minors,
+and free-tier limits. Review how these choices interact with private guest
+play, profile deletion and publication opt-ins. Do not retain hands, recovery
+codes, credentials or other unnecessary sensitive data.
+
+After those decisions, choose whether existing results or a separate audit
+record best meets the approved scope; specify failure behavior, trusted data
+sources and access controls. Add a separately reviewed forward migration only
+if needed, test authorization, duplicate events, retention and deletion, and
+obtain the normal separate approvals for implementation and hosted changes.
 
 #### F. Public matches and Hall of Fame
 

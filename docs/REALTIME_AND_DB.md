@@ -19,8 +19,10 @@ behavior without polling the database for every live update. The current app
 does not persist game state, hands or results, and a host refresh still loses
 the live game.
 
-The applied v2/v3 migrations implement temporary room results and player-seat recovery,
-but host-save checkpoints, profiles and history remain unbuilt. Review the
+The applied v2/v3 migrations implement temporary room results and player-seat recovery.
+The local v4 avatar migration is not applied to the disposable project yet; it
+adds only validated owner-avatar IDs to room membership, participants and frozen
+match rows. Host-save checkpoints, profiles and history remain unbuilt. Review the
 [Phase 2 data contract](#phase-2-data-contract), privacy, access, retention,
 free-tier usage and each new migration first. This direction does not approve
 hosted schema changes or data operations.
@@ -69,8 +71,9 @@ maintenance can write; card actions and snapshots do not.
    server function atomically reserves it with a room UUID and host identity.
    Retry a unique conflict with a fresh code up to ten times, then show an
    error. Enforce uniqueness in Postgres, independently of scheduled cleanup.
-3. A join function validates code, requested role, avatar color and a trimmed
-   1-24-character name, binds membership to `auth.uid()`, and returns the room
+3. A join function validates code, requested role, avatar color, one of 49
+   validated avatar IDs and a trimmed 1-24-character name, binds membership to
+   `auth.uid()`, and returns the room
    UUID and identity. Reject invalid, expired or full rooms explicitly.
    Existing membership reconnects to its own seat, never by name or claimed ID.
 4. The database owns membership, queue and lobby/game phase; the trusted host

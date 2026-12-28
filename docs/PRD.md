@@ -67,7 +67,8 @@ The plan excludes implementing the 15 additional games.
 - **Implemented locally:** filter games by category on both home and host screens. Only hosts select
   playable games. Show only settings supported by the chosen title. Yuno
   keeps its existing turn timer, not rounds or kids mode.
-- **Implemented locally:** a guest may reuse a browser-local nickname and avatar color or clear them.
+- **Implemented locally:** a guest may reuse a browser-local nickname, avatar
+  color and one of 49 owner-supplied avatar icons, or clear them.
   These preferences never restore a seat. Guests, including a playing host,
   compete on the room leaderboard across rematches until closure or expiry.
 - Optional permanent profiles use Google or an emailed code. A guest may link
@@ -110,7 +111,7 @@ The plan excludes implementing the 15 additional games.
    seated players. A TV or laptop may show the shared dashboard. A playing
    host counts as one player and uses private local controls.
 2. **Join from another device:** Scan the QR or open `/join` and
-   scan it in the app or enter the code. Choose a name, avatar color and player
+   scan it in the app or enter the code. Choose a name, avatar color, avatar icon and player
    or spectator role. Wait in the lobby, then use the card-hand controller or
    watch the public game state.
 3. **Auto-reconnect:** A phone with its anonymous session intact reconnects to
@@ -168,6 +169,12 @@ The plan excludes implementing the 15 additional games.
   its browser state and is trusted; see [ARCHITECTURE.md](ARCHITECTURE.md).
 - Show useful join, connection, timeout, invalid-action and recovery errors;
   never pretend an unconfirmed action succeeded.
+- On active shared screens, show the previous, current and next eligible
+  players around the public table. Keep the last confirmed play visible as a
+  small card beside the previous player and as distinct action text below the
+  center card. Use names instead of player numbers and icon-only connection
+  states with accessible labels. Reuse the selected owner avatar in the lobby,
+  phone identity, TV turn rail, roster and standings.
 
 ## Non-functional requirements
 

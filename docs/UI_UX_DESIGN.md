@@ -169,11 +169,12 @@ manual entry and inline error recovery throughout.
 - **Games:** keep the grouped shelf below the launcher. Show Yuno first and
   mark all 25 upcoming games **Coming Soon**. Use the same card layout in
   the lobby, but keep game selection a host action.
-- **Footer:** place the tagline below the YayPlay brand.
+- **Footer:** place the tagline below the YayPlay brand and offer an optional
+  Buy Me a Coffee support link.
 - **Host setup:** use one focused panel with a short explanation, verification
   and an obvious Create room action. Show a persistent warning that the host
-  browser owns the live game and must stay open. For the future Host & play option,
-  preview the entered nickname and avatar color as they will appear in the
+  browser owns the live game and must stay open. For the Host & play option,
+  preview the entered nickname, player color and owner avatar as they will appear in the
   roster. Host only should not require a player profile.
 - While room transitions or Start are pending, lock selection/settings and
   disable repeated transition actions. Disable Sync after room expiry and hide
@@ -207,6 +208,10 @@ manual entry and inline error recovery throughout.
   visibly muted across artwork, icon, category, badge and metadata, including
   a softer title color. Keep the playable card colorful and prominent while
   preserving readable text and a non-selectable card with hover feedback.
+- Load decorative game icons from `public/game-icons/<game-id>.png`. If a game
+  icon is missing or fails to load, use `default-<category>.png` from the same
+  folder (lowercase category); if that also fails, use the built-in icon.
+  Keep the icon tile and muted treatment for upcoming games.
 - On home and in the host lobby, use **All** plus Party, Word, Puzzle,
   Creative, Board and Card filters drawn from the registry. Each shelf
   starts on All, with Yuno first. Do not add a library route.
@@ -275,8 +280,9 @@ of the host view so it remains visible independently of the 3D table.
 - - **Implemented locally in P08 — Room:** show the last podium and a separate room wins list including
   guests. Use visible tie labels and distinguish duplicate names without
   exposing identifiers. A room with no finishes has no champion.
-- **Implemented locally — Private screen preferences:** remember the saved guest name and color and offer
-  Forget. Keep guest play primary. Optional profiles later offer Google or email code on `/profile`
+- **Implemented locally — Private screen preferences:** remember the saved
+  guest name, color and avatar ID and offer Forget. Keep guest play primary.
+  Optional profiles later offer Google or email code on `/profile`
   and from the player's own screen. Do not put profile sign-in in the
   launcher tiles or shared dashboard. Keep the active game open and warn
   that timers keep running. Show verifying, cancellation, blocked window,
@@ -309,10 +315,19 @@ of the host view so it remains visible independently of the 3D table.
   clearly enabled/disabled Start control with a reason. QR uses the deployed
   origin and the unformatted code in `/join/<CODE>`. Offer an optional turn
   timer, off by default, with 30-, 60- and 90-second choices.
-- Game: prioritize tabletop and discard, with active player, direction, color,
-  card counts and connection status legible as overlays. Never show hands.
-  Show call countdown, winner and tied standings. Provide a host-only End Game
-  control that returns to the lobby without a winner.
+- Game: use one 16:9 stage rather than stacked panels. Put the previous player
+  on the left, current player in the center and next player on the right.
+  Keep the tabletop and public discard card central; show the previous player's
+  latest confirmed card only as a small visual card, not as a history strip.
+  Show the action sentence beside the table, with the card name visually
+  distinct from ordinary copy. Use a short deal/play entrance animation and
+  respect reduced motion.
+- Keep player numbers out of active play when names are already available.
+  Show the compact roster with name, card count and score. Connected,
+  disconnected and left are icon states with accessible labels/tooltips, not
+  repeated text. Never show hands. Keep the turn/decision timer at the top.
+  Show call/catch state, winner and tied standings. Provide a host-only End
+  Game control that returns to the lobby without a winner.
 - If 3D is unavailable, explain the failure and show a readable, usable 2D
   board rather than stopping the game.
 - Connection and unrecoverable host-state errors remain visible; avoid an
@@ -330,7 +345,20 @@ of the host view so it remains visible independently of the 3D table.
   zoom and a visible keyboard. Put frequent actions within thumb reach without
   obscuring the hand or system navigation.
 - `/join` asks for the six-character code, required display name and avatar
-  color. `/join/:code` pre-fills the normalized code; both let the visitor
+  player color. The five colors are compact circle swatches sampled from the
+  supplied artwork: coral `#FF8D9C`, blue `#60A5FA`, teal `#18D9C4`, gold
+  `#FFC857` and violet `#B58CFF`. Phone widths keep the swatches compact; wider
+  layouts stretch the five choices across the fieldset and show each color
+  name. The selected swatch changes the avatar artwork tint and the
+  player's accent across the phone, lobby, TV roster and results.
+  The 49-icon outline picker uses the owner-supplied PNG color variants
+  in `public/avatars/png/`, while the matching SVG names define the stable
+  icon IDs. The picker is 8 columns on desktop and 4 on phones, uses one
+  selected accent and follows the existing color choice. The stable icon ID is
+  saved with guest preferences, sent with room membership and reused by lobby,
+  phone, TV/results and later profile flows. New room icons require contract 4;
+  the approved migration is local and not yet applied to beta.
+  `/join/:code` pre-fills the normalized code; both let the visitor
   choose player or spectator and explicitly join. Uppercase and strip invalid
   code characters. Show invalid, full, expired and network errors inline,
   preserving input where safe; distinguish duplicate names on screen. Phone
