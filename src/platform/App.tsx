@@ -3,6 +3,7 @@ import { ArrowLeft, Gamepad2, LogIn, Monitor, Sparkles, Tv } from 'lucide-react'
 import gameNight from './game-night.png'
 import { FullscreenButton } from './components/FullscreenButton'
 import { ThemeControl } from './components/ThemeControl'
+import { BetaPill } from './components/BetaPill'
 import { GamePicker } from './components/lobby/GamePicker'
 import { DisplayPage } from './pages/DisplayPage'
 import { HostPage } from './pages/HostPage'
@@ -13,7 +14,7 @@ function Brand({ tagline, byline }: { tagline?: string; byline?: string }) {
   return <a className="brand" href="/">
     <span className="brand-mark"><Gamepad2 aria-hidden="true" /></span>
     <span className="brand-copy">
-      <span className="brand-name">YayPlay</span>
+      <span className="brand-name">YayPlay<BetaPill /></span>
       {tagline && <span className="brand-tagline">{tagline}</span>}
       {byline && <span className="brand-byline">{byline}</span>}
     </span>

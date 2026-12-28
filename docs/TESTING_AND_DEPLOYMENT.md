@@ -3,7 +3,7 @@
 **Status:** Beta is deployed and a real host/two-phone/spectator round passed.
 The remaining end-to-end scope is physical-TV, recovery and longer match
 coverage. The
-latest local unit run passed 122 tests, including P01A Yuno rules, P02-P08 paths
+latest local unit run passed 123 tests, including P01A Yuno rules, P02-P08 paths
 and beta access rules; the
 production build passed with the existing Three.js chunk-size warning, and all 39
 isolated Chromium tests passed. The new visual phase was inspected in a local
@@ -234,7 +234,7 @@ After the Yuno palette and homepage shelf update, the same commands passed
 84 unit tests and 31 isolated browser tests, with the same build warning.
 After the homepage image and typography update, the same commands passed
 84 unit tests and 32 isolated browser tests, with the same build warning.
-After the beta password update, state-control audit, TV-stage redesign, avatar compatibility and theme work, `npm test` passed 122 tests, including signed
+After the beta password update, state-control audit, TV-stage redesign, avatar compatibility and theme work, `npm test` passed 123 tests, including signed
 cookie, wrong password, cross-origin, beta identity-mode and Vercel routing
 checks. The browser suite later passed 33 tests, including the two-state game
 card appearance checks.
@@ -272,7 +272,7 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 
 ## P01A and P02-P08 local verification (2026-12-27)
 
-- `npm test`: 122 tests passed across 26 files.
+- `npm test`: 123 tests passed across 27 files.
 - `npm run build`: TypeScript and Vite production build passed. Vite still
   reports a large shared Three.js chunk warning.
 - `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 39 isolated Chromium
@@ -578,6 +578,46 @@ Configure a required reviewer for `production-live`, and for `beta-testdb` if
 the GitHub plan supports environment protection rules. Environment names and
 secrets are not proof that provider credentials are configured; a workflow
 run reports missing values as a failed target check.
+
+### Production launch gate
+
+The full public launch is a separate, owner-approved phase. Beta/testdb success
+does not approve main, Vercel production or the live Supabase project.
+
+Before any production action:
+
+1. Confirm the live Supabase project is a separate, intended production
+   project—not `yayplay-testdb`. Pin its ref in a protected variable and fail
+   the workflow if the database URL resolves to another project or the testdb
+   ref.
+2. Confirm the live migration ledger and require the production workflow's
+   preview to contain exactly the reviewed pending migrations, in order.
+   Reject empty, extra, renamed or out-of-order migrations before apply.
+3. Keep Vercel production's old app deployed while the live schema is advanced
+   from its verified baseline. The reviewed platform sequence is v2, then v3,
+   then v4 avatar membership. A frontend-first rollout can call functions that
+   are not yet present in production.
+4. After the schema preview/apply, smoke-test host, join, private-hand,
+   recovery, display, standings and room-close functions against production
+   schema before promoting the app. Do not expose or log secrets, hands,
+   recovery codes or personal data.
+5. Only then open the normal PR from `beta` to `main`. Wait for CI, release-path
+   and CodeQL checks, merge approval and the deployment. Verify real CAPTCHA,
+   live public environment values, direct routes, anonymous identity, RLS and
+   Realtime isolation. The beta password and beta no-CAPTCHA mode must not be
+   used on main/live.
+6. Verify a small hosted round with a host, two phones and a spectator,
+   including avatar choice, refresh/reconnect, recovery, private-hand
+   isolation, display view, standings and room close. Keep the first traffic
+   level small until quota, cleanup and failure behavior are acceptable.
+7. Obtain owner acceptance and record the exact compatible Vercel commit and
+   applied migration set. A Vercel rollback alone does not roll back SQL.
+   Recovery is forward-only: keep the compatible frontend or use a reviewed
+   corrective migration; never delete live data or history as a shortcut.
+
+The release remains blocked if the live project/ref, CAPTCHA, privacy notice,
+RLS/Realtime verification, cleanup/retention plan, exact migration preview,
+required reviewer, rollback point or post-v4 beta smoke is missing.
 
 ## Deployment and remaining checks
 

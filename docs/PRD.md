@@ -16,7 +16,10 @@ verification.
   links to the game shelf, How to play, and the Hall of Fame.
 - Closed beta website access requires a shared beta password before the app
   loads. This is a test-site boundary, not production authentication and not
-  a replacement for Supabase authorization.
+  a replacement for Supabase authorization. Public production launch must
+  omit the beta password/no-CAPTCHA mode, use its own live Supabase project and
+  real CAPTCHA, and complete privacy/RLS/Realtime verification before opening
+  access.
 - **Implemented and deployed to beta:** the [arcade launcher](UI_UX_DESIGN.md#proposed-arcade-launcher)
   introduces the platform rather than one game. It offers **Show dashboard**
   (`/display`), **Host a game** (`/host`) and **Join a game** (`/join`) in

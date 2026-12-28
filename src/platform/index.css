@@ -99,7 +99,7 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
   text-decoration: none;
 }
 .brand-copy { display: grid; align-items: center; min-width: 0; }
-.brand-name { line-height: 1; }
+.brand-name { display: inline-flex; align-items: center; gap: .35rem; line-height: 1; }
 .brand-tagline, .brand-byline {
   margin-top: .2rem;
   color: var(--muted);
@@ -111,6 +111,7 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
 }
 .brand-tagline { max-width: 19rem; white-space: nowrap; }
 .brand-byline { font-size: .75rem; }
+.beta-pill { display: inline-flex; align-items: center; min-height: 1rem; border: 1px solid rgb(0 164 146 / .55); border-radius: 999px; background: rgb(0 164 146 / .12); padding: .04rem .3rem; color: var(--teal); font: 900 .5rem/1 Nunito, sans-serif; letter-spacing: .1em; }
 .brand-mark {
   width: 2rem;
   height: 2rem;
