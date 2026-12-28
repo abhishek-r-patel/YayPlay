@@ -3,6 +3,7 @@ import { ArrowLeft, LogOut, Monitor, RefreshCw } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { FullscreenButton } from '../components/FullscreenButton'
 import { ThemeControl } from '../components/ThemeControl'
+import { BetaPill } from '../components/BetaPill'
 import { HumanCheck } from '../components/lobby/HumanCheck'
 import { PublicBoard } from '../components/PublicBoard'
 import { useIdentity } from '../components/lobby/useIdentity'
@@ -83,7 +84,7 @@ export function DisplayPage() {
 
   return <main className="page display-page">
     <header className="masthead">
-      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay</a>
+      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay<BetaPill /></a>
       <div className="masthead-tools"><FullscreenButton /><ThemeControl /></div>
     </header>
     {error && <div className="notice" role="alert">

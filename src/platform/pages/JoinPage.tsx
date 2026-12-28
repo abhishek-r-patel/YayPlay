@@ -10,6 +10,7 @@ import { RoomStandings } from '../components/lobby/RoomStandings'
 import { PlayerAvatar } from '../components/lobby/PlayerAvatar'
 import { useIdentity } from '../components/lobby/useIdentity'
 import { ThemeControl } from '../components/ThemeControl'
+import { BetaPill } from '../components/BetaPill'
 import { forgetParticipant, joinRoom, readParticipant, recoverRoom } from '../lib/clientRoom'
 import type { Participant } from '../lib/clientRoom'
 import { PlayerSession } from '../lib/playerSession'
@@ -176,7 +177,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   }
   return <main className="page phone-page join-page">
     <header className="masthead">
-      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay</a>
+      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay<BetaPill /></a>
       <div className="masthead-tools"><span className="soft-label">PHONE CONTROLLER</span><ThemeControl /></div>
     </header>
     {error && <div className="notice" role="alert">

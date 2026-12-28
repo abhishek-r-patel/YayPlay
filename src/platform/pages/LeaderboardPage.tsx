@@ -1,10 +1,11 @@
 import { ArrowLeft, Trophy } from 'lucide-react'
 import { ThemeControl } from '../components/ThemeControl'
+import { BetaPill } from '../components/BetaPill'
 
 export function LeaderboardPage() {
   return <main className="page leaderboard-page">
     <header className="masthead">
-      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay</a>
+      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay<BetaPill /></a>
       <div className="masthead-tools"><span className="soft-label">HALL OF FAME</span><ThemeControl /></div>
     </header>
     <section className="leaderboard-empty" aria-labelledby="leaderboard-title">

@@ -180,6 +180,9 @@ manual entry and inline error recovery throughout.
 - **Games:** keep the grouped shelf below the launcher. Show Yuno first and
   mark all 25 upcoming games **Coming Soon**. Use the same card layout in
   the lobby, but keep game selection a host action.
+- **Header state:** when `VITE_BETA_ACCESS_ENABLED=true`, place a compact
+  **BETA** pill beside YayPlay in every header. Omit it from production builds;
+  it identifies the deployed environment without changing navigation.
 - **Footer:** put the YayPlay brand and "by Abhishek Patel" on the left, a
   small optional Buy Me a Coffee link in the center and Hall of Fame on the
   right. Do not add a Privacy Policy link until its wording and destination
