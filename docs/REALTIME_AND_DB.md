@@ -361,6 +361,8 @@ private mapping to the verified session that survives seat changes until
 room cleanup. Never authorize by nickname, avatar, local storage or room
 code. The local P01A seat-recovery credential has its own
 reviewed verification and identity-rebinding controls.
+The browser-local theme is presentation-only and is never sent as a room
+identity, membership claim or authorization input.
 No emails, credentials, hands or join information in result responses or
 logs. A public read returns only the approved fields, never internal keys.
 

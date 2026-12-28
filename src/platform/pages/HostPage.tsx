@@ -14,6 +14,7 @@ import { HumanCheck } from '../components/lobby/HumanCheck'
 import { PlayerList } from '../components/lobby/PlayerList'
 import { RoomStandings } from '../components/lobby/RoomStandings'
 import { useIdentity } from '../components/lobby/useIdentity'
+import { ThemeControl } from '../components/ThemeControl'
 import { closeRoom, createHostRoom, createPlayingHostRoom, setHostSeat } from '../lib/hostRoom'
 import { HostSession } from '../lib/hostSession'
 import type { HostStatus } from '../lib/hostSession'
@@ -167,7 +168,7 @@ export function HostPage() {
   return <main className={`page host-page${status?.game ? ' host-page-live' : ''}`}>
     <header className="masthead">
       <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay</a>
-      <span className="soft-label">BIG SCREEN HOST</span>
+      <div className="masthead-tools"><span className="soft-label">BIG SCREEN HOST</span><ThemeControl /></div>
     </header>
     <YunoGuide />
     {error && <div className="notice" role="alert">{error}</div>}

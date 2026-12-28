@@ -16,6 +16,8 @@ catalogue and rules.
 
 The footer and GitHub repository may show an optional owner support link. It is
 not required for hosting, joining or playing, and YayPlay remains free-to-play.
+The app follows the device's light or dark appearance until the player chooses
+one; the explicit choice stays in that browser.
 
 ## Run locally
 

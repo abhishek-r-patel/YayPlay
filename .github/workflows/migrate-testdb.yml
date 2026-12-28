@@ -40,9 +40,15 @@ jobs:
           SUPABASE_PROJECT_REF: bvfowszswkvmiglwplrg
         run: npm run check:migration-target
       - name: Preview pending migrations
+        id: migration-preview
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
-        run: npx supabase db push --remote="$SUPABASE_DB_URL" --dry-run --skip-vault
+          EXPECTED_PENDING_MIGRATION: 20261228010000_yayplay_room_avatars.sql
+        run: |
+          set -o pipefail
+          preview="$RUNNER_TEMP/pending-migrations.txt"
+          npx supabase db push --remote="$SUPABASE_DB_URL" --dry-run --skip-vault --output-format json | tee "$preview"
+          node scripts/validate-pending-migrations.mjs "$preview"
       - name: Apply pending migrations
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}

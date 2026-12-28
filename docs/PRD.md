@@ -71,6 +71,9 @@ The plan excludes implementing the 15 additional games.
   color and one of 49 owner-supplied avatar icons, or clear them.
   These preferences never restore a seat. Guests, including a playing host,
   compete on the room leaderboard across rematches until closure or expiry.
+- **Implemented locally:** Light and Dark appearance follows the device until
+  the player chooses. Store the explicit theme only in that browser; changing
+  appearance never changes identity, room membership or authorization.
 - Optional permanent profiles use Google or an emailed code. A guest may link
   during a match without changing seats, at the podium or later in that open
   room. Save the current match on completion and offer private import of

@@ -2,16 +2,21 @@ import { useEffect, useRef } from 'react'
 import { ArrowLeft, Gamepad2, LogIn, Monitor, Sparkles, Tv } from 'lucide-react'
 import gameNight from './game-night.png'
 import { FullscreenButton } from './components/FullscreenButton'
+import { ThemeControl } from './components/ThemeControl'
 import { GamePicker } from './components/lobby/GamePicker'
 import { DisplayPage } from './pages/DisplayPage'
 import { HostPage } from './pages/HostPage'
 import { JoinPage } from './pages/JoinPage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 
-function Brand() {
+function Brand({ tagline, byline }: { tagline?: string; byline?: string }) {
   return <a className="brand" href="/">
     <span className="brand-mark"><Gamepad2 aria-hidden="true" /></span>
-    <span>YayPlay</span>
+    <span className="brand-copy">
+      <span className="brand-name">YayPlay</span>
+      {tagline && <span className="brand-tagline">{tagline}</span>}
+      {byline && <span className="brand-byline">{byline}</span>}
+    </span>
   </a>
 }
 
@@ -36,13 +41,16 @@ function Landing() {
   }
   return <main className="page landing-page">
     <header className="site-header">
-      <Brand />
+      <Brand tagline="Good Games. Great Company. Your Kind of Night." />
       <nav aria-label="Primary">
         <a className="nav-games" href="#games">Games</a>
         <a className="nav-how" href="#how-it-works">How to play</a>
         <a className="nav-hall" href="/leaderboard">Hall of Fame</a>
       </nav>
-      <FullscreenButton />
+      <div className="header-utilities">
+        <FullscreenButton />
+        <ThemeControl />
+      </div>
     </header>
     <section className="arcade-launcher" aria-labelledby="launcher-title">
       <div className="launcher-copy">
@@ -79,10 +87,10 @@ function Landing() {
       </div>
     </section>
     <footer className="site-footer">
-      <div className="footer-brand"><Brand /><p>Good games. Great company. Your kind of night.</p></div>
+      <div className="footer-brand"><Brand byline="by Abhishek Patel" /></div>
+      <a className="footer-support" href="https://buymeacoffee.com/abhishek.patel">Buy me a coffee</a>
       <nav className="footer-links" aria-label="Footer">
         <a href="/leaderboard">Hall of Fame</a>
-        <a href="https://buymeacoffee.com/abhishek.patel">Buy me a coffee</a>
       </nav>
     </footer>
   </main>
@@ -90,7 +98,7 @@ function Landing() {
 
 function NotFound() {
   return <main className="page">
-    <header className="masthead"><Brand /></header>
+    <header className="masthead"><Brand /><ThemeControl /></header>
     <section className="unavailable">
       <span className="eyebrow">COMING TOGETHER</span>
       <h1>Page not found</h1>

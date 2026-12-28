@@ -118,6 +118,7 @@ test('home shows the merged catalogue and an honest Hall of Fame preview', async
 })
 
 test('game artwork falls back when missing and upcoming cards remain locked but hoverable', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
   await page.route('**/game-art/battleships.webp', (route) => route.fulfill({ status: 404 }))
   await page.route('**/game-art/yuno.webp', (route) => route.fulfill({
     contentType: 'image/svg+xml',
@@ -344,18 +345,61 @@ test('homepage uses a platform-wide hero and keeps availability clear', async ({
   await expect(page.locator('.game-tile').filter({ hasText: 'COMING SOON' })).toHaveCount(25)
 })
 
-test('homepage footer offers the optional support link on phone and desktop', async ({ page }) => {
+test('homepage header and footer use the approved credit layout on phone and desktop', async ({ page }) => {
   for (const width of [320, 1280]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
+    const header = page.locator('.site-header')
+    const tagline = header.getByText('Good Games. Great Company. Your Kind of Night.')
+    if (width >= 600) await expect(tagline).toBeVisible()
+    else await expect(tagline).toBeHidden()
     const footer = page.getByRole('navigation', { name: 'Footer' })
     await expect(footer.getByRole('link', { name: 'Hall of Fame' })).toHaveAttribute('href', '/leaderboard')
-    const support = footer.getByRole('link', { name: 'Buy me a coffee' })
+    await expect(page.locator('.footer-brand')).toContainText('by Abhishek Patel')
+    const support = page.locator('.footer-support')
     await expect(support).toBeVisible()
     await expect(support).toHaveAttribute('href', 'https://buymeacoffee.com/abhishek.patel')
     await support.focus()
     await expect(support).toBeFocused()
   }
+})
+
+test('appearance follows the device until a player chooses and remains available on every route', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: 'Use dark mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(page.getByRole('button', { name: 'Use dark mode' })).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => localStorage.getItem('yayplay.theme'))).toBe('dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+  for (const path of ['/', '/host', '/join', '/display', '/leaderboard']) {
+    await page.goto(path)
+    await expect(page.getByRole('group', { name: 'Appearance' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  }
+})
+
+test('light mode keeps selected controls and primary actions readable', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/join')
+  const selectedRole = page.locator('.role-choice input:checked + span')
+  await expect(selectedRole).toHaveCSS('background-color', 'rgb(0, 127, 112)')
+  await expect(selectedRole).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(page.getByRole('button', { name: 'New join' })).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(page.getByRole('button', { name: 'Join via QR Code' })).toHaveCSS('color', 'rgb(0, 111, 98)')
+
+  await page.goto('/host')
+  const selectedHostRole = page.locator('.role-choice input:checked + span')
+  await expect(selectedHostRole).toHaveCSS('background-color', 'rgb(0, 127, 112)')
+  await expect(selectedHostRole).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(page.getByRole('button', { name: 'Create room' })).toHaveCSS('opacity', '0.58')
 })
 
 test('homepage text stays readable on phones and bounded on TV-sized screens', async ({ page }) => {
@@ -386,7 +430,7 @@ test('homepage text stays readable on phones and bounded on TV-sized screens', a
   }
 })
 
-test('homepage shelf has five equal cards per row and the footer tagline below the brand', async ({ page }) => {
+test('homepage shelf has five equal cards per row and an aligned footer', async ({ page }) => {
   for (const width of [1200, 1280, 1440, 1920, 3840]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
@@ -402,10 +446,12 @@ test('homepage shelf has five equal cards per row and the footer tagline below t
     }
     const footer = page.locator('.site-footer')
     const brand = footer.locator('.brand')
-    const tagline = footer.getByText('Good games. Great company. Your kind of night.')
-    const positions = await Promise.all([brand.boundingBox(), tagline.boundingBox()])
+    const support = footer.locator('.footer-support')
+    const links = footer.locator('.footer-links')
+    const positions = await Promise.all([brand.boundingBox(), support.boundingBox(), links.boundingBox()])
     expect(positions.every(Boolean)).toBe(true)
-    expect(positions[1]!.y).toBeGreaterThan(positions[0]!.y)
+    expect(Math.abs((positions[0]!.y + positions[0]!.height / 2) - (positions[1]!.y + positions[1]!.height / 2))).toBeLessThan(2)
+    expect(Math.abs((positions[1]!.y + positions[1]!.height / 2) - (positions[2]!.y + positions[2]!.height / 2))).toBeLessThan(2)
   }
   await page.setViewportSize({ width: 320, height: 900 })
   await page.goto('/')
@@ -485,6 +531,7 @@ test('catalogue filters preserve a host selection when Yuno is hidden', async ({
 })
 
 test('public dashboard shows turn and last-card countdowns', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/')
   await page.evaluate(async () => {
     const reactPath = '/node_modules/.vite/deps/react.js'
@@ -515,6 +562,8 @@ test('public dashboard shows turn and last-card countdowns', async ({ page }) =>
   await expect(page.getByRole('timer')).toContainText('TURN')
   await expect(page.getByRole('img', { name: 'Top card: Wild draw four' })).toBeVisible()
   await expect(page.getByText('Clockwise · blue is active')).toBeVisible()
+  await expect(page.locator('.current-turn-copy h1')).toHaveCSS('color', 'rgb(23, 32, 51)')
+  await expect(page.locator('.game-player-copy strong').first()).toHaveCSS('color', 'rgb(23, 32, 51)')
   await expect(page.locator('.game-player-avatar img').first())
     .toHaveAttribute('src', '/avatars/png/coral/01-cat.png')
 })

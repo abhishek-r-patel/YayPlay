@@ -38,7 +38,9 @@ describe('beta access middleware', () => {
     vi.stubEnv('YAYPLAY_BETA_PASSWORD', password)
     const response = await proxy(request())
     expect(response?.status).toBe(401)
-    expect(await response!.text()).toContain('shared beta password')
+    const html = await response!.text()
+    expect(html).toContain('shared beta password')
+    expect(html).toContain('prefers-color-scheme:light')
     expect(response!.headers.get('cache-control')).toBe('private, no-store')
   })
 

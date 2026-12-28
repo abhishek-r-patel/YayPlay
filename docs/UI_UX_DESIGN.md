@@ -17,7 +17,11 @@ physical-TV checks remain open.
 
 ## Theme and accessibility
 
-Use the dark “Arcade at Night” theme. Keep the current app's
+Use “Arcade at Night” as the default dark theme and provide a readable light
+version. Follow the device's `prefers-color-scheme` setting until the player
+chooses Light or Dark; save that explicit choice in browser storage and apply
+it across the app. If storage is unavailable, keep the choice for the current
+visit and announce that it could not be saved. Keep the current app's
 bundled Fredoka for headings and Nunito for body text and controls; do not
 switch to Plus Jakarta Sans. The approved brand palette is:
 
@@ -38,6 +42,11 @@ switch to Plus Jakarta Sans. The approved brand palette is:
 | `yellow` | `#FFE082` | Yellow selector/active indicator, triangle symbol |
 | `green` | `#1B5E20` | Green selector/active indicator, square symbol |
 | `blue` | `#0D47A1` | Blue selector/active indicator, diamond symbol |
+
+The light theme uses a `#F5F7FB` page, white surfaces, `#172033` text,
+`#536176` secondary text, `#CCD4E1` borders and darker versions of the teal
+and status accents. The Yuno card faces and 3D table artwork retain their
+game-specific colors in both themes.
 
 The card colors remain game-specific and do not replace the platform's teal
 and pink brand colors. Never communicate card color or status with color
@@ -102,7 +111,8 @@ private host controls from a read-only shared display.
 ## `/` - home
 
 Closed beta deployments may show a server-rendered password screen before any
-app page. Use the dark palette, one labelled password field, a prominent Enter
+app page. Follow the device's light or dark appearance independently of the
+saved app choice, with one labelled password field, a prominent Enter
 beta action and an inline wrong-password message. The screen uses no external
 assets or tracking and is absent in local and future main/live builds.
 
@@ -121,9 +131,10 @@ whole platform, not centering one game. Keep the Arcade at Night palette,
 Fredoka and Nunito. The owner's dashboard-first, platform-wide direction
 supersedes the former Host-first Yuno spotlight.
 
-**Proposed composition:** use a slim dark header with the gamepad and YayPlay
-wordmark on the left, secondary links in the middle and Full screen on the
-right where available. Separate it from the near-black play area with a thin
+**Proposed composition:** use a slim header with the gamepad and YayPlay
+wordmark on the left, the line "Good Games. Great Company. Your Kind of
+Night." beneath it, secondary links in the middle, and Full screen and the
+Light/Dark selector on the right. Separate it from the play area with a thin
 rule. Do not add sign-in, another Join action or a second product name.
 
 On wide screens pair the heading and short copy on the left with the
@@ -169,8 +180,10 @@ manual entry and inline error recovery throughout.
 - **Games:** keep the grouped shelf below the launcher. Show Yuno first and
   mark all 25 upcoming games **Coming Soon**. Use the same card layout in
   the lobby, but keep game selection a host action.
-- **Footer:** place the tagline below the YayPlay brand and offer an optional
-  Buy Me a Coffee support link.
+- **Footer:** put the YayPlay brand and "by Abhishek Patel" on the left, a
+  small optional Buy Me a Coffee link in the center and Hall of Fame on the
+  right. Do not add a Privacy Policy link until its wording and destination
+  are approved.
 - **Host setup:** use one focused panel with a short explanation, verification
   and an obvious Create room action. Show a persistent warning that the host
   browser owns the live game and must stay open. For the Host & play option,
@@ -241,7 +254,7 @@ the display never ends the host's room. See the
 
 ## `/leaderboard` - Hall of Fame preview
 
-- Use the same dark palette, a trophy accent and a calm, centered empty state.
+- Use the selected Light/Dark palette, a trophy accent and a calm, centered empty state.
   Reserve summary panels, rankings and recent games for real, authorized
   results. Do not display blank tables or imply that Yuno awards points.
 - Do not invent or seed scores. Explain that saved results are not connected
