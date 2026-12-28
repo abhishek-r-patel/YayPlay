@@ -1,7 +1,33 @@
-import { describe, expect, it, vi } from 'vitest'
-import { parseMembers, reserveRoomCode } from '../platform/lib/hostRoom'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+const fake = vi.hoisted(() => ({ rpc: vi.fn() }))
+vi.mock('../platform/lib/supabase', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../platform/lib/supabase')>(),
+  getSupabase: () => ({ rpc: fake.rpc }),
+}))
+
+import { createHostRoom, parseMembers, reserveRoomCode } from '../platform/lib/hostRoom'
+
+afterEach(() => fake.rpc.mockReset())
 
 describe('host room reservation', () => {
+  it('falls back to v2 room creation when v4 is not installed', async () => {
+    const id = crypto.randomUUID()
+    const hostUserId = crypto.randomUUID()
+    fake.rpc
+      .mockResolvedValueOnce({
+        data: null,
+        error: { code: 'PGRST202', message: 'Could not find the function public.yay_create_room_v4' },
+      })
+      .mockImplementationOnce(async (_name: string, args: { p_code: string }) => ({
+        data: { id, code: args.p_code, contractVersion: 2, hostUserId, hostPlayerId: null },
+        error: null,
+      }))
+    const room = await createHostRoom()
+    expect(room.contractVersion).toBe(2)
+    expect(fake.rpc.mock.calls.map(([name]) => name)).toEqual(['yay_create_room_v4', 'yay_create_room_v2'])
+  })
+
   it('retries a collision with a fresh code', async () => {
     const id = crypto.randomUUID()
     const nextCode = vi.fn().mockReturnValueOnce('ABC234').mockReturnValueOnce('DEF567')

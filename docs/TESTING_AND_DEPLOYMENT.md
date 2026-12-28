@@ -3,7 +3,7 @@
 **Status:** Beta is deployed and a real host/two-phone/spectator round passed.
 The remaining end-to-end scope is physical-TV, recovery and longer match
 coverage. The
-latest local unit run passed 115 tests, including P01A Yuno rules, P02-P08 paths
+latest local unit run passed 117 tests, including P01A Yuno rules, P02-P08 paths
 and beta access rules; the
 production build passed with the existing Three.js chunk-size warning, and all 37
 isolated Chromium tests passed. The new visual phase was inspected in a local
@@ -234,7 +234,7 @@ After the Yuno palette and homepage shelf update, the same commands passed
 84 unit tests and 31 isolated browser tests, with the same build warning.
 After the homepage image and typography update, the same commands passed
 84 unit tests and 32 isolated browser tests, with the same build warning.
-After the beta password update, state-control audit, TV-stage redesign and avatar compatibility fixes, `npm test` passed 115 tests, including signed
+After the beta password update, state-control audit, TV-stage redesign and avatar compatibility fixes, `npm test` passed 117 tests, including signed
 cookie, wrong password, cross-origin, beta identity-mode and Vercel routing
 checks. The browser suite later passed 33 tests, including the two-state game
 card appearance checks.
@@ -272,7 +272,7 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 
 ## P01A and P02-P08 local verification (2026-12-27)
 
-- `npm test`: 115 tests passed across 25 files.
+- `npm test`: 117 tests passed across 25 files.
 - `npm run build`: TypeScript and Vite production build passed. Vite still
   reports a large shared Three.js chunk warning.
 - `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e`: 37 isolated Chromium
@@ -301,7 +301,10 @@ bounds and enlarged phone text. These do not replace physical-device checks.
   `supabase migration list` records all four local migrations as applied remotely.
 - Implemented locally but not applied to `yayplay-testdb`: forward migration
   `20261228010000_yayplay_room_avatars.sql` for contract-4 avatar membership.
-  Hosted application requires separate owner approval.
+  The frontend first uses contract 4, then falls back only for missing v4
+  functions or an explicit legacy-contract response so an existing beta remains
+  playable while the migration is pending. Hosted application still requires
+  separate owner approval.
 - Hosted Realtime integration and one host/two-player/spectator round passed.
   Not run: the separate `/display` device flow, real physical Host & Play test,
   physical TV/remote checks, cross-network display or persistent standings.
@@ -542,9 +545,12 @@ Database migrations are never automatic. Run them only after the reviewed
 migration, app compatibility, rollback and required beta/live checks are
 approved:
 
-- **Beta:** open `Migrate beta testdb` from the `beta` branch, type
-  `migrate-testdb`, and approve the `beta-testdb` GitHub environment. The
-  workflow accepts only the pinned `yayplay-testdb` project reference.
+- **Beta:** the workflow file currently exists on `beta`, but GitHub does not
+  register a manual `workflow_dispatch` that is absent from the repository's
+  default branch. Do not bypass its guards with a raw push. Resolve the
+  default-branch workflow-registration issue through a separately approved
+  change, then type `migrate-testdb` and approve the `beta-testdb` environment.
+  The workflow accepts only the pinned `yayplay-testdb` project reference.
 - **Live:** open `Migrate live database` from `main`, type `migrate-live`, and
   approve the `production-live` GitHub environment. The workflow refuses to
   run until the live project reference is configured and its database URL

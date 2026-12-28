@@ -146,7 +146,7 @@ export class HostSession {
     await this.refreshMembers()
     if (this.closed) throw new Error('The room was closed.')
     this.started = true
-    this.standings = await fetchRoomStandings(this.room.id)
+    this.standings = await fetchRoomStandings(this.room)
     this.update()
     await this.publish()
     if (this.closed) throw new Error('The room was closed.')
@@ -186,7 +186,7 @@ export class HostSession {
   }
 
   private async refreshMembers(): Promise<boolean> {
-    const members = await fetchMembers(this.room.id)
+    const members = await fetchMembers(this.room)
     if (this.closed) throw new Error('The room was closed.')
     const activeMembers = members.filter((member) => !member.disqualified)
     const ids = new Set(activeMembers.map((member) => member.id))
@@ -392,7 +392,7 @@ export class HostSession {
       await settleMatch(
         this.room.id, state.gameId, winnerParticipantId, placements, fingerprint, state.walkover,
       )
-      this.standings = await fetchRoomStandings(this.room.id)
+      this.standings = await fetchRoomStandings(this.room)
       this.settledMatches.add(state.gameId)
       this.revision++
       this.resultStatus = 'saved'
@@ -419,7 +419,7 @@ export class HostSession {
         const game = findGame(gameId)
         if (!game || game.status !== 'playable') throw new Error('Choose a playable game.')
         const settings = validateGameSettings(game.settings, input)
-        const match = await startRoomGame(this.room.id, game.id)
+        const match = await startRoomGame(this.room, game.id)
         await this.refreshMembers()
         const players = this.members.filter((member) => member.role === 'player')
           .map(({ id, name, color, avatarId, connected }) => ({ id, name, color, avatarId, connected }))

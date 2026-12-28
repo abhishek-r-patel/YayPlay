@@ -1,5 +1,5 @@
 import { createRoomCode } from './roomCode'
-import { getSupabase } from './supabase'
+import { getSupabase, isLegacyRoomFallback } from './supabase'
 import type { MatchStart, Member, Role, RoomInfo, RoomStanding } from '../types/room'
 import type { AvatarId } from './avatars'
 import { DEFAULT_AVATAR_ID, isAvatarId } from './avatars'
@@ -9,10 +9,11 @@ type ReservationResponse = {
   error: { code: string; message: string } | null
 }
 
-export async function setHostSeat(roomId: string, wanted: boolean, name: string, color: string, avatarId: AvatarId): Promise<void> {
+export async function setHostSeat(room: RoomInfo, wanted: boolean, name: string, color: string, avatarId: AvatarId): Promise<void> {
   if (!isAvatarId(avatarId)) throw new Error('Choose a valid avatar icon.')
-  const { error } = await getSupabase().rpc('yay_set_host_seat_v4', {
-    p_room_id: roomId, p_wanted: wanted, p_name: name.trim(), p_color: color, p_avatar_id: avatarId,
+  const { error } = await getSupabase().rpc(room.contractVersion === 4 ? 'yay_set_host_seat_v4' : 'yay_set_host_seat_v2', {
+    p_room_id: room.id, p_wanted: wanted, p_name: name.trim(), p_color: color,
+    ...(room.contractVersion === 4 ? { p_avatar_id: avatarId } : {}),
   })
   if (error) throw new Error(error.message)
 }
@@ -41,8 +42,11 @@ export async function settleMatch(
   if (error) throw new Error(error.message)
 }
 
-export async function fetchRoomStandings(roomId: string): Promise<RoomStanding[]> {
-  const { data, error } = await getSupabase().rpc('yay_room_standings_v4', { p_room_id: roomId })
+export async function fetchRoomStandings(room: RoomInfo): Promise<RoomStanding[]> {
+  const { data, error } = await getSupabase().rpc(
+    room.contractVersion === 4 ? 'yay_room_standings_v4' : 'yay_room_standings_v2',
+    { p_room_id: room.id },
+  )
   if (error) throw new Error(error.message)
   if (!Array.isArray(data)) throw new Error('The server returned invalid room standings.')
   const seen = new Set<string>()
@@ -125,9 +129,16 @@ export async function reserveRoomCode(
 
 export async function createHostRoom(): Promise<RoomInfo> {
   const client = getSupabase()
-  return reserveRoomCode(async (code) => client.rpc('yay_create_room_v4', {
-    p_code: code, p_host_play: false, p_name: null, p_color: null, p_avatar_id: DEFAULT_AVATAR_ID,
-  }), createRoomCode, 4)
+  try {
+    return await reserveRoomCode(async (code) => client.rpc('yay_create_room_v4', {
+      p_code: code, p_host_play: false, p_name: null, p_color: null, p_avatar_id: DEFAULT_AVATAR_ID,
+    }), createRoomCode, 4)
+  } catch (error) {
+    if (!isLegacyRoomFallback(error)) throw error
+    return reserveRoomCode(async (code) => client.rpc('yay_create_room_v2', {
+      p_code: code, p_host_play: false, p_name: null, p_color: null,
+    }), createRoomCode, 2)
+  }
 }
 
 export async function createPlayingHostRoom(name: string, color: string, avatarId: AvatarId): Promise<RoomInfo> {
@@ -137,9 +148,16 @@ export async function createPlayingHostRoom(name: string, color: string, avatarI
     throw new Error('Enter a valid host nickname and avatar color.')
   }
   const client = getSupabase()
-  return reserveRoomCode(async (code) => client.rpc('yay_create_room_v4', {
-    p_code: code, p_host_play: true, p_name: trimmed, p_color: color, p_avatar_id: avatarId,
-  }), createRoomCode, 4, trimmed)
+  try {
+    return await reserveRoomCode(async (code) => client.rpc('yay_create_room_v4', {
+      p_code: code, p_host_play: true, p_name: trimmed, p_color: color, p_avatar_id: avatarId,
+    }), createRoomCode, 4, trimmed)
+  } catch (error) {
+    if (!isLegacyRoomFallback(error)) throw error
+    return reserveRoomCode(async (code) => client.rpc('yay_create_room_v2', {
+      p_code: code, p_host_play: true, p_name: trimmed, p_color: color,
+    }), createRoomCode, 2, trimmed)
+  }
 }
 
 function isRole(value: unknown): value is Role {
@@ -182,8 +200,11 @@ export function parseMembers(value: unknown): Member[] {
   })
 }
 
-export async function fetchMembers(roomId: string): Promise<Member[]> {
-  const { data, error } = await getSupabase().rpc('yay_members_v4', { p_room_id: roomId })
+export async function fetchMembers(room: RoomInfo): Promise<Member[]> {
+  const { data, error } = await getSupabase().rpc(
+    room.contractVersion === 4 ? 'yay_members_v4' : 'yay_members_v2',
+    { p_room_id: room.id },
+  )
   if (error) throw new Error(error.message)
   return parseMembers(data)
 }
@@ -200,10 +221,13 @@ export async function setPresence(roomId: string, playerId: string, connected: b
   if (error) throw new Error(error.message)
 }
 
-export async function startRoomGame(roomId: string, gameName: string): Promise<MatchStart> {
-  const { data, error } = await getSupabase().rpc('yay_start_game_v4', {
-    p_room_id: roomId, p_game_id: gameName,
-  })
+export async function startRoomGame(room: RoomInfo, gameName: string): Promise<MatchStart> {
+  const { data, error } = await getSupabase().rpc(
+    room.contractVersion === 4 ? 'yay_start_game_v4' : 'yay_start_game_v3',
+    {
+    p_room_id: room.id, p_game_id: gameName,
+    },
+  )
   if (error) throw new Error(error.message)
   if (typeof data !== 'object' || data === null || !('gameId' in data) ||
       typeof data.gameId !== 'string' || !UUID.test(data.gameId) ||

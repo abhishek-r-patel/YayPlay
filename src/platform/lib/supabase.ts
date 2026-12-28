@@ -3,6 +3,14 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 let client: SupabaseClient | null = null
 
+export function isLegacyRoomFallback(error: unknown): boolean {
+  if (!(error instanceof Error)) return false
+  const message = error.message.toLowerCase()
+  return message.includes('could not find the function') ||
+    message.includes('another contract') ||
+    message.includes('unavailable to a display')
+}
+
 export function betaAccessEnabled(): boolean {
   return import.meta.env.VITE_BETA_ACCESS_ENABLED === 'true'
 }

@@ -260,7 +260,7 @@ export function HostPage() {
                   void (async () => {
                     setBusy(true)
                     try {
-                      await setHostSeat(room.id, false, hostName, hostColor, hostAvatarId)
+                      await setHostSeat(room, false, hostName, hostColor, hostAvatarId)
                       session.current?.requestSync()
                     } catch (reason) { setError(errorText(reason)) }
                     finally { setBusy(false) }
@@ -276,7 +276,7 @@ export function HostPage() {
                   void (async () => {
                     setBusy(true)
                     try {
-                      await setHostSeat(room.id, true, hostName, hostColor, hostAvatarId)
+                      await setHostSeat(room, true, hostName, hostColor, hostAvatarId)
                       session.current?.requestSync()
                     } catch (reason) { setError(errorText(reason)) }
                     finally { setBusy(false) }
