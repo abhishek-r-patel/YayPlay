@@ -68,6 +68,7 @@ vi.mock('../platform/lib/supabase', () => ({
 
 import { HostSession } from '../platform/lib/hostSession'
 import type { GameState } from '../games/yuno/types'
+import * as rules from '../games/yuno/logic'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -99,6 +100,14 @@ describe('authoritative host session', () => {
 
   it('sends hands only to their owners and does not apply an action retry twice', async () => {
     vi.stubGlobal('window', globalThis)
+    const originalStart = rules.startGame
+    const start = vi.spyOn(rules, 'startGame').mockImplementation((players, options) => {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const state = originalStart(players, options)
+        if (state.discard[0]?.kind === 'number' && state.phase === 'turn') return state
+      }
+      throw new Error('Could not create a neutral opening card for the host session test.')
+    })
     const room = { id: crypto.randomUUID(), code: 'ABC234' }
     fake.gameId = crypto.randomUUID()
     fake.members.push(
@@ -145,6 +154,7 @@ describe('authoritative host session', () => {
       })
       expect(errors).toEqual([])
     } finally {
+      start.mockRestore()
       await host.disconnect(false)
     }
   })
