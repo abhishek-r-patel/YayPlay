@@ -35,6 +35,17 @@ function GameArtwork({ game }: { game: GameEntry }) {
   </div>
 }
 
+function GameIconTile({ game }: { game: GameEntry }) {
+  const [source, setSource] = useState<'game' | 'category' | 'built-in'>('game')
+  const Icon = icons[game.icon]
+  const iconBase = `${import.meta.env.BASE_URL}game-icons/`
+  const filename = source === 'game' ? game.id : `default-${game.category.toLowerCase()}`
+  return <span className="game-icon" aria-hidden="true">
+    {source === 'built-in' ? <Icon /> : <img src={`${iconBase}${filename}.png`} alt=""
+      onError={() => setSource((current) => current === 'game' ? 'category' : 'built-in')} />}
+  </span>
+}
+
 type Props = {
   onSelect?: (gameId: string) => void
   selectedId?: string
@@ -64,12 +75,11 @@ export function GamePicker({ onSelect, selectedId, disabled = false }: Props) {
       <h3>{categoryName}<span>{visible.filter((game) => game.category === categoryName).length}</span></h3>
       <div className="game-grid">
         {visible.filter((game) => game.category === categoryName).map((game) => {
-          const Icon = icons[game.icon]
           return <article className={`game-tile ${game.status === 'playable' ? 'game-tile-featured' : 'game-tile-coming-soon'}`}
             data-accent={game.accent} key={game.id}>
             <GameArtwork game={game} />
             <div className="tile-top">
-              <span className="game-icon"><Icon aria-hidden="true" /></span>
+              <GameIconTile game={game} />
               <span className={`badge ${game.status === 'playable' ? 'badge-ready' : ''}`}>
                 {game.status === 'playable' ? 'PLAYABLE NOW' : 'COMING SOON'}
               </span>

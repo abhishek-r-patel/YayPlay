@@ -8,7 +8,8 @@ and Host & Play private controls. The v2 platform and v3 recovery migrations
 are applied to the approved disposable test database, but the current frontend
 is deployed with them on beta and current-frontend hosted authorization is not
 fully verified. P01A Yuno rules, private challenge controls and player recovery
-are deployed to the disposable beta. Read the relevant documents:
+are deployed to the disposable beta. A local v4 avatar migration and 49-icon
+TV/player experience are built but not applied or deployed. Read the relevant documents:
 
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md): decisions, status and
   pending verification; update it when planning the next build.

@@ -6,11 +6,16 @@ dashboard and Host & Play private controls. The v2 platform and v3 recovery
 migrations are applied to the approved disposable test database, but the
 current frontend is deployed with them on beta and its hosted host/player
 round has been verified. Yuno's UNO-based rounds, challenge reveal and seat recovery are
-deployed to the password-protected beta. See the
+deployed to the password-protected beta. A local v4 avatar build adds 54
+owner-supplied icons, a TV-first shared board and room-wide avatar membership;
+its migration is not applied to beta yet. See the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for verified work and
 remaining release checks, the [product requirements](docs/PRD.md) for the
 platform behavior, and [game designs](docs/GAME_DESIGNS.md) for the category
 catalogue and rules.
+
+The footer and GitHub repository may show an optional owner support link. It is
+not required for hosting, joining or playing, and YayPlay remains free-to-play.
 
 ## Run locally
 
@@ -55,6 +60,10 @@ $env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e
 See [testing and deployment](docs/TESTING_AND_DEPLOYMENT.md) for browser
 prerequisites, test-file settings, guarded real-service tests and outstanding
 checks. Vercel password routing is configured and verified on beta.
+
+## Support
+
+Supporting YayPlay is optional: [Buy me a coffee](https://buymeacoffee.com/abhishek.patel).
 
 ## Safety and cost
 

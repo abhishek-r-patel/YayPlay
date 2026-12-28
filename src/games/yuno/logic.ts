@@ -498,7 +498,8 @@ export function publicGame(state: GameState): PublicGame {
   const topCard = discard.at(-1)!
   return {
     ...rest,
-    players: state.players.map(({ id, name, color, connected }) => ({ id, name, color, connected })),
+    players: state.players.map(({ id, name, color, avatarId, connected }) =>
+      ({ id, name, color, avatarId, connected })),
     counts: Object.fromEntries(state.players.map((player) => [player.id, hands[player.id]!.length])),
     topCard,
     drawCount: drawPile.length,

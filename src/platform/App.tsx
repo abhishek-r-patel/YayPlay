@@ -80,7 +80,10 @@ function Landing() {
     </section>
     <footer className="site-footer">
       <div className="footer-brand"><Brand /><p>Good games. Great company. Your kind of night.</p></div>
-      <a href="/leaderboard">Hall of Fame</a>
+      <nav className="footer-links" aria-label="Footer">
+        <a href="/leaderboard">Hall of Fame</a>
+        <a href="https://buymeacoffee.com/abhishek.patel">Buy me a coffee</a>
+      </nav>
     </footer>
   </main>
 }

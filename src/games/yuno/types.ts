@@ -9,6 +9,7 @@ export type Player = {
   id: string
   name: string
   color: string
+  avatarId?: string
   connected: boolean
   dq?: boolean
 }

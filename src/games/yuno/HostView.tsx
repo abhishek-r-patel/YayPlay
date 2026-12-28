@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
-import { ArrowLeft, Clock3, Play, Square, Trophy } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Clock3, Play, Square, Trophy, UserMinus, Wifi, WifiOff } from 'lucide-react'
 import { TableScene } from '../../platform/components/three/TableScene'
-import type { PublicGame } from './types'
+import { PlayerAvatar } from '../../platform/components/lobby/PlayerAvatar'
+import { CardFace } from './CardFace'
+import { cardName } from './cardArt'
+import type { Card, PublicGame } from './types'
 import { TARGET_SCORE } from './types'
 
 type Props = {
@@ -11,31 +14,64 @@ type Props = {
   onEnd: () => void
   onBackToLobby: () => void
   onNextRound?: () => void
+  showControls?: boolean
 }
 
-export default function HostView({ game, connected = true, transitioning = false, onEnd, onBackToLobby, onNextRound }: Props) {
+export default function HostView({
+  game, connected = true, transitioning = false, onEnd, onBackToLobby, onNextRound, showControls = true,
+}: Props) {
   const [failed, setFailed] = useState(false)
   const [now, setNow] = useState(Date.now())
+  const previousSnapshot = useRef({ gameId: game.gameId, round: game.round, topCardId: game.topCard.id, current: game.current })
+  const [lastAction, setLastAction] = useState<{ playerId: string; card: Card } | null>(null)
   useEffect(() => {
     if (game.phase !== 'challenge' && game.turnDeadline === null) return
     setNow(Date.now())
     const timer = window.setInterval(() => setNow(Date.now()), 250)
     return () => window.clearInterval(timer)
   }, [game.phase, game.challengeDeadline, game.turnDeadline])
-  const current = game.players[game.current]
+  useEffect(() => {
+    const previous = previousSnapshot.current
+    if (previous.gameId !== game.gameId || previous.round !== game.round) {
+      setLastAction(null)
+    } else if (previous.topCardId !== game.topCard.id) {
+      const actor = game.players[previous.current]
+      if (actor) setLastAction({ playerId: actor.id, card: game.topCard })
+    } else if (previous.current !== game.current) {
+      setLastAction(null)
+    }
+    previousSnapshot.current = {
+      gameId: game.gameId,
+      round: game.round,
+      topCardId: game.topCard.id,
+      current: game.current,
+    }
+  }, [game.current, game.gameId, game.players, game.round, game.topCard])
   const winner = game.players.find((player) => player.id === game.winnerId)
   const roundWinner = game.players.find((player) => player.id === game.roundWinnerId)
   const challengePlayer = game.players.find((player) => player.id === game.challengePlayerId)
-  const label = (id: string) => {
-    const index = game.players.findIndex((player) => player.id === id)
-    return index < 0 ? 'Player' : `${game.players[index]!.name} (Player ${index + 1})`
+  const focusIndex = challengePlayer
+    ? game.players.findIndex((player) => player.id === challengePlayer.id)
+    : game.current
+  const focused = game.players[focusIndex]
+  const label = (id: string) => game.players.find((player) => player.id === id)?.name ?? 'Player'
+  const turnNeighbor = (offset: -1 | 1) => {
+    for (let distance = 1; distance <= game.players.length; distance++) {
+      const index = (focusIndex + game.direction * offset * distance + game.players.length * 2) % game.players.length
+      const player = game.players[index]
+      if (player && game.eligiblePlayerIds.includes(player.id) && !game.dqPlayerIds.includes(player.id)) return player
+    }
+    return null
   }
+  const lastActor = lastAction
+    ? game.players.find((player) => player.id === lastAction.playerId) ?? null
+    : null
+  const previousPlayer = lastActor ?? turnNeighbor(-1)
+  const nextPlayer = turnNeighbor(1)
   const scoreOrder = [...game.players]
     .filter((player) => !game.dqPlayerIds.includes(player.id))
     .sort((left, right) => (game.scores[right.id] ?? 0) - (game.scores[left.id] ?? 0))
   let position = 1
-  const top = game.topCard.kind === 'number' ? String(game.topCard.value) :
-    ({ skip: 'Skip', reverse: 'Reverse', draw2: 'Draw two', wild: 'Wild', wild4: 'Wild draw four' }[game.topCard.kind])
   const deadline = game.phase === 'challenge' ? game.challengeDeadline : game.turnDeadline
   const secondsLeft = typeof deadline === 'number' && Number.isFinite(deadline)
     ? Math.max(0, Math.ceil((deadline - now) / 1000))
@@ -62,9 +98,7 @@ export default function HostView({ game, connected = true, transitioning = false
             if (index > 0 && game.scores[player.id] !== game.scores[scoreOrder[index - 1]!.id]) position = index + 1
             return <li key={player.id}>
               <span className={`result-rank rank-${position}`}>{position}</span>
-              <span className="avatar" style={{ backgroundColor: player.color }} aria-hidden="true">
-                {player.name.slice(0, 1).toUpperCase()}
-              </span>
+              <PlayerAvatar avatarId={player.avatarId} color={player.color} name={player.name} />
               <strong>{label(player.id)}</strong>
               <span>{game.scores[player.id] ?? 0} <small>pts</small></span>
             </li>
@@ -79,38 +113,99 @@ export default function HostView({ game, connected = true, transitioning = false
       </div>
     </section>
   }
-  return <section className="host-game">
-    {secondsLeft !== null && <div className={`turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}
-      role="timer" aria-label={`${game.phase === 'challenge' ? 'Decision' : 'Turn'} time remaining`}>
-      <Clock3 aria-hidden="true" />
-      <span>{game.phase === 'challenge' ? 'DECISION ENDS IN' : 'TURN ENDS IN'}</span>
-      <strong>{secondsLeft}</strong>
-      <span>SEC</span>
-    </div>}
+  return <section className="host-game host-game-active">
+    <header className="game-stage-header">
+      <div className="game-stage-brand"><span className="brand-mark">YP</span><strong>Yuno</strong></div>
+      <div className="game-round-label">Round {game.round}<strong>First to {TARGET_SCORE}</strong></div>
+      {secondsLeft !== null ? <div className={`turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}
+        role="timer" aria-label={`${game.phase === 'challenge' ? 'Decision' : 'Turn'} time remaining`}>
+        <Clock3 aria-hidden="true" />
+        <span>{game.phase === 'challenge' ? 'DECISION' : 'TURN'}</span>
+        <strong>{secondsLeft}</strong>
+        <span>SEC</span>
+      </div> : <div className="game-stage-open">No turn timer</div>}
+    </header>
+
     {failed && <p role="alert" className="notice">3D is unavailable. Showing the accessible 2D board instead.</p>}
-    {!failed && <div key={game.topCard.id} className={['draw2', 'wild4', 'reverse'].includes(game.topCard.kind) ? 'table-impact' : ''}>
-      <TableScene game={game} onFailure={() => setFailed(true)} />
-    </div>}
-    <div className="board-summary">
-      <p>Round {game.round} · First to {TARGET_SCORE} points · Active color: <strong>{game.activeColor}</strong> · {game.direction === 1 ? 'clockwise' : 'counterclockwise'}</p>
-      <p>Top card: <strong>{game.topCard.color ?? 'Wild'} {top}</strong></p>
-      <p role="status">
-        {game.phase === 'challenge' && secondsLeft !== null
-          ? <>{challengePlayer ? label(challengePlayer.id) : 'Player'}: accept four or challenge.</>
-          : game.phase === 'opening'
-            ? `${current ? label(current.id) : 'Player'} chooses the opening Wild color.`
-            : game.phase === 'draw-choice'
-              ? `${current ? label(current.id) : 'Player'} may play the drawn card or keep it.`
-              : `${current ? label(current.id) : 'Player'}’s turn`}
-      </p>
-      {game.lastCardPlayerId && <p>{label(game.lastCardPlayerId)} has one card. The catch window is still open.</p>}
+    <div className="game-stage">
+      <aside className="turn-player turn-player-previous" aria-label="Previous player">
+        <span className="turn-player-label"><ChevronLeft aria-hidden="true" />Previous</span>
+        {previousPlayer ? <>
+          <PlayerAvatar avatarId={previousPlayer.avatarId} color={previousPlayer.color}
+            name={previousPlayer.name} className="turn-player-avatar" />
+          <strong>{previousPlayer.name}</strong>
+          <span>{game.counts[previousPlayer.id]} cards</span>
+          {lastAction && lastActor?.id === previousPlayer.id && <div className="previous-action-card"
+            role="img" aria-label={`${lastActor.name} played ${cardName(lastAction.card)}`}>
+            <CardFace card={lastAction.card} />
+          </div>}
+        </> : <span>Waiting</span>}
+      </aside>
+
+      <div className="game-stage-center">
+        <div className="current-turn-copy">
+          <span>{game.phase === 'challenge' ? 'Decision for' : 'Your move'}</span>
+          <h1>{focused?.name ?? 'Player'}</h1>
+          <p role="status">
+            {game.phase === 'challenge'
+              ? 'Accept the four-card draw or challenge'
+              : game.phase === 'opening'
+                ? 'Choose the opening Wild color'
+                : game.phase === 'draw-choice'
+                  ? 'Play the drawn card or keep it'
+                  : 'Match the color, number or action'}
+          </p>
+        </div>
+        <div key={`${game.gameId}-${game.round}-${game.topCard.id}`}
+          className={['draw2', 'wild4', 'reverse'].includes(game.topCard.kind) ? 'table-deal table-impact' : 'table-deal'}
+          role="img" aria-label={`Top card: ${cardName(game.topCard)}`}>
+          {!failed ? <TableScene game={game} onFailure={() => setFailed(true)} /> : <div className="table-card-fallback"
+            aria-hidden="true"><CardFace card={game.topCard} /></div>}
+        </div>
+        <div className="last-move-copy">
+          {lastAction && lastActor
+            ? <><strong>{lastActor.name}</strong><span>just played</span><b>{cardName(lastAction.card)}</b></>
+            : <span>Top card</span>}
+        </div>
+        <div className="game-direction">
+          <span aria-hidden="true">{game.direction === 1 ? '↻' : '↺'}</span>
+          {game.direction === 1 ? 'Clockwise' : 'Counter-clockwise'} · {game.activeColor} is active
+        </div>
+        {game.lastCardPlayerId && <p className="catch-callout">{label(game.lastCardPlayerId)} has one card</p>}
+      </div>
+
+      <aside className="turn-player turn-player-next" aria-label="Next player">
+        <span className="turn-player-label">Next<ChevronRight aria-hidden="true" /></span>
+        {nextPlayer ? <>
+          <PlayerAvatar avatarId={nextPlayer.avatarId} color={nextPlayer.color}
+            name={nextPlayer.name} className="turn-player-avatar" />
+          <strong>{nextPlayer.name}</strong>
+          <span>{game.counts[nextPlayer.id]} cards</span>
+        </> : <span>Waiting</span>}
+      </aside>
     </div>
-    <div className="board-players">
-      {game.players.map((player, index) => <div key={player.id} className={index === game.current ? 'active-player' : ''}>
-        <strong>{label(player.id)}</strong> <span>· {game.counts[player.id]} cards · {game.scores[player.id] ?? 0} points · {game.dqPlayerIds.includes(player.id) ? 'DQ' : player.connected ? 'Connected' : 'Disconnected'}</span>
+
+    <div className="game-roster" aria-label="Players">
+      {game.players.map((player) => <div key={player.id}
+        className={player.id === focused?.id ? 'game-player game-player-current' : 'game-player'}>
+        {player.id === focused?.id && <span className="current-player-tag">Current</span>}
+        <PlayerAvatar avatarId={player.avatarId} color={player.color} name={player.name}
+          className="game-player-avatar" />
+        <span className="game-player-copy"><strong>{player.name}</strong><small>{game.counts[player.id]} cards · {game.scores[player.id] ?? 0} pts</small></span>
+        <span className={`connection-icon ${game.dqPlayerIds.includes(player.id) ? 'connection-left' :
+          player.connected ? 'connection-online' : 'connection-offline'}`}
+          role="img"
+          aria-label={game.dqPlayerIds.includes(player.id) ? 'Left the game' : player.connected ? 'Connected' : 'Disconnected'}
+          title={game.dqPlayerIds.includes(player.id) ? 'Left the game' : player.connected ? 'Connected' : 'Disconnected'}>
+          {game.dqPlayerIds.includes(player.id) ? <UserMinus aria-hidden="true" /> :
+            player.connected ? <Wifi aria-hidden="true" /> : <WifiOff aria-hidden="true" />}
+        </span>
       </div>)}
     </div>
     {!connected && <p className="notice" role="status">Reconnect the host before changing the game.</p>}
-    <button type="button" className="button button-secondary" disabled={!connected || transitioning} onClick={onEnd}><Square aria-hidden="true" />End game</button>
+    {showControls && <div className="game-host-action">
+      <button type="button" className="button button-secondary" disabled={!connected || transitioning}
+        onClick={onEnd}><Square aria-hidden="true" />End game</button>
+    </div>}
   </section>
 }

@@ -1,13 +1,17 @@
 import { getSupabase } from './supabase'
 import { normalizeCode } from './roomCode'
 import type { Role, RoomInfo } from '../types/room'
+import type { AvatarId } from './avatars'
+import { DEFAULT_AVATAR_ID, isAvatarId } from './avatars'
 
 export type Participant = {
   playerId: string
   name: string
   color: string
+  avatarId: AvatarId
   roomCode: string
   recoveryCode?: string | null
+  contractVersion?: 2 | 4
 }
 export type JoinResult = { room: RoomInfo; participant: Participant; role: Role; requestedRole: Role }
 
@@ -37,6 +41,7 @@ export function readParticipant(): Participant | null {
       typeof value.name !== 'string' || value.name.trim() !== value.name ||
       [...value.name].length < 1 || [...value.name].length > 24 ||
       typeof value.color !== 'string' || !COLOR.test(value.color) ||
+      ('avatarId' in value && !isAvatarId(value.avatarId)) ||
       typeof value.roomCode !== 'string' || value.roomCode.length !== 6 || normalizeCode(value.roomCode) !== value.roomCode) {
     throw new Error('Your saved session is invalid. Please rejoin as a new participant.')
   }
@@ -46,8 +51,11 @@ export function readParticipant(): Participant | null {
     throw new Error('Your saved recovery details are invalid. Please keep playing in this tab or recover manually.')
   }
   return {
-    playerId: value.playerId, name: value.name, color: value.color, roomCode: value.roomCode,
+    playerId: value.playerId, name: value.name, color: value.color,
+    avatarId: 'avatarId' in value && isAvatarId(value.avatarId) ? value.avatarId : DEFAULT_AVATAR_ID,
+    roomCode: value.roomCode,
     recoveryCode: typeof value.recoveryCode === 'string' ? value.recoveryCode : null,
+    contractVersion: value.contractVersion === 4 ? 4 : 2,
   }
 }
 
@@ -59,38 +67,56 @@ export async function joinRoom(input: {
   roomCode: string
   name: string
   color: string
+  avatarId: AvatarId
   role: Role
   playerId: string
   recoveryCode?: string | null
+  contractVersion?: 2 | 4
 }): Promise<JoinResult> {
+  const contractVersion = input.contractVersion ?? 4
+  if (contractVersion !== 2 && contractVersion !== 4) throw new Error('This room uses an unsupported contract.')
   const name = input.name.trim()
   if (normalizeCode(input.roomCode) !== input.roomCode || input.roomCode.length !== 6 ||
       [...name].length < 1 || [...name].length > 24 || !COLOR.test(input.color) ||
+      !isAvatarId(input.avatarId) ||
       !isRole(input.role) || !UUID.test(input.playerId)) {
     throw new Error('Enter a valid code, name and avatar color.')
   }
   const recoveryCode = input.recoveryCode ?? createRecoveryCode()
-  const { data, error } = await getSupabase().rpc('yay_join_room_v3', {
-    p_code: input.roomCode, p_name: name, p_color: input.color, p_role: input.role,
-    p_recovery_code: recoveryCode,
-  })
+  const { data, error } = await getSupabase().rpc(
+    contractVersion === 4 ? 'yay_join_room_v4' : 'yay_join_room_v3',
+    contractVersion === 4
+      ? {
+          p_code: input.roomCode, p_name: name, p_color: input.color, p_role: input.role,
+          p_recovery_code: recoveryCode, p_avatar_id: input.avatarId,
+        }
+      : {
+          p_code: input.roomCode, p_name: name, p_color: input.color, p_role: input.role,
+          p_recovery_code: recoveryCode,
+        },
+  )
   if (error) throw new Error(error.message)
   if (!isRecord(data) || typeof data.id !== 'string' || !UUID.test(data.id) ||
       data.code !== input.roomCode || data.playerId !== input.playerId ||
-      data.contractVersion !== 2 ||
+      data.contractVersion !== contractVersion ||
       typeof data.name !== 'string' || data.name.trim() !== data.name ||
       [...data.name].length < 1 || [...data.name].length > 24 ||
       typeof data.color !== 'string' || !COLOR.test(data.color) ||
+      (contractVersion === 4 && (!('avatarId' in data) || !isAvatarId(data.avatarId))) ||
       !isRole(data.role) || !isRole(data.requestedRole) ||
       data.recoveryCode !== recoveryCode) {
     throw new Error('The server returned invalid room details.')
   }
-  const participant = {
-    playerId: input.playerId, name: data.name, color: data.color, roomCode: input.roomCode,
-    recoveryCode: data.recoveryCode,
+  const participant: Participant = {
+    playerId: input.playerId, name: data.name, color: data.color,
+    avatarId: contractVersion === 4 && 'avatarId' in data && isAvatarId(data.avatarId)
+      ? data.avatarId
+      : input.avatarId,
+    roomCode: input.roomCode,
+    recoveryCode: data.recoveryCode, contractVersion,
   }
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(participant))
-  return { room: { id: data.id, code: input.roomCode, contractVersion: 2 }, participant, role: data.role, requestedRole: data.requestedRole }
+  return { room: { id: data.id, code: input.roomCode, contractVersion }, participant, role: data.role, requestedRole: data.requestedRole }
 }
 
 export function createRecoveryCode(): string {
@@ -119,7 +145,7 @@ export async function recoverRoom(input: {
     throw new Error('Enter a valid room code and eight-character recovery code.')
   }
   const newRecoveryCode = createRecoveryCode()
-  const { data, error } = await getSupabase().rpc('yay_recover_player_v3', {
+  const { data, error } = await getSupabase().rpc('yay_recover_player_v4', {
     p_code: input.roomCode, p_recovery_code: recoveryCode, p_new_recovery_code: newRecoveryCode,
   })
   if (error) throw new Error(error.message)
@@ -127,21 +153,23 @@ export async function recoverRoom(input: {
     throw new Error(typeof data.reason === 'string' ? data.reason : 'The recovery request failed.')
   }
   if (!isRecord(data) || typeof data.id !== 'string' || !UUID.test(data.id) ||
-      data.code !== input.roomCode || data.contractVersion !== 2 || data.playerId !== input.playerId ||
+      data.code !== input.roomCode || data.contractVersion !== 4 || data.playerId !== input.playerId ||
       typeof data.name !== 'string' || data.name.trim() !== data.name ||
       [...data.name].length < 1 || [...data.name].length > 24 ||
       typeof data.color !== 'string' || !COLOR.test(data.color) ||
+      !isAvatarId(data.avatarId) ||
       !isRole(data.role) || !isRole(data.requestedRole) ||
       data.recoveryCode !== newRecoveryCode) {
     throw new Error('The server returned invalid recovered seat details.')
   }
-  const participant = {
-    playerId: input.playerId, name: data.name, color: data.color, roomCode: input.roomCode,
-    recoveryCode: newRecoveryCode,
+  const participant: Participant = {
+    playerId: input.playerId, name: data.name, color: data.color, avatarId: data.avatarId,
+    roomCode: input.roomCode,
+    recoveryCode: newRecoveryCode, contractVersion: 4,
   }
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(participant))
   return {
-    room: { id: data.id, code: input.roomCode, contractVersion: 2 },
+    room: { id: data.id, code: input.roomCode, contractVersion: 4 },
     participant, role: data.role, requestedRole: data.requestedRole,
   }
 }

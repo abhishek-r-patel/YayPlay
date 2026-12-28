@@ -1,4 +1,7 @@
-export type GuestPreferences = { name: string; color: string }
+import type { AvatarId } from './avatars'
+import { DEFAULT_AVATAR_ID, isAvatarId } from './avatars'
+
+export type GuestPreferences = { name: string; color: string; avatarId: AvatarId }
 
 const KEY = 'yayplay.guest-preferences'
 const COLOR = /^#[0-9a-f]{6}$/i
@@ -13,11 +16,19 @@ export function readGuestPreferences(): PreferenceRead {
     if (typeof value !== 'object' || value === null || Array.isArray(value) ||
         !('name' in value) || typeof value.name !== 'string' || value.name.trim() !== value.name ||
         [...value.name].length < 1 || [...value.name].length > 24 ||
-        !('color' in value) || typeof value.color !== 'string' || !COLOR.test(value.color)) {
+        !('color' in value) || typeof value.color !== 'string' || !COLOR.test(value.color) ||
+        ('avatarId' in value && !isAvatarId(value.avatarId))) {
       localStorage.removeItem(KEY)
       return { value: null, error: 'Saved guest details were invalid and have been cleared.' }
     }
-    return { value: { name: value.name, color: value.color }, error: null }
+    return {
+      value: {
+        name: value.name,
+        color: value.color,
+        avatarId: 'avatarId' in value && isAvatarId(value.avatarId) ? value.avatarId : DEFAULT_AVATAR_ID,
+      },
+      error: null,
+    }
   } catch {
     return { value: null, error: 'Browser preferences are unavailable. You can still enter your details below.' }
   }

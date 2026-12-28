@@ -421,8 +421,8 @@ export class HostSession {
         const settings = validateGameSettings(game.settings, input)
         const match = await startRoomGame(this.room.id, game.id)
         await this.refreshMembers()
-        const players = this.members.filter((member) => member.role === 'player').map(({ id, name, color, connected }) =>
-          ({ id, name, color, connected }))
+        const players = this.members.filter((member) => member.role === 'player')
+          .map(({ id, name, color, avatarId, connected }) => ({ id, name, color, avatarId, connected }))
         const timer = settings.turnSeconds === undefined || settings.turnSeconds === 'off'
           ? null
           : Number(settings.turnSeconds)

@@ -30,7 +30,7 @@ const fake = vi.hoisted(() => {
   }
   return {
     Channel, channels, notifyPresence,
-    members: [] as Array<{ id: string; name: string; color: string; role: 'player' | 'spectator'; requestedRole: 'player' | 'spectator'; connected: boolean }>,
+    members: [] as Array<{ id: string; name: string; color: string; avatarId: '01-cat' | '02-dog' | '08-star'; role: 'player' | 'spectator'; requestedRole: 'player' | 'spectator'; connected: boolean }>,
     gameId: '',
     dropResults: 0,
     actions: [] as unknown[],
@@ -139,7 +139,7 @@ describe('mocked room flow', () => {
     let closing: Promise<void> | undefined
     const player = new PlayerSession({
       room,
-      participant: { playerId: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', roomCode: room.code },
+      participant: { playerId: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', avatarId: '01-cat', roomCode: room.code },
       role: 'player', requestedRole: 'player',
     }, {
       onUpdate: (status) => { if (status.connected) closing = player.disconnect() },
@@ -171,22 +171,22 @@ describe('mocked room flow', () => {
     const observed: { host?: HostStatus; first?: PlayerStatus; second?: PlayerStatus; spectator?: PlayerStatus } = {}
     const host = new HostSession(room, { onUpdate: (status) => { observed.host = status }, onError: (error) => errors.push(error) })
     const members = ['Alex', 'Sam'].map((name) => ({
-      id: crypto.randomUUID(), name, color: '#b71c1c', role: 'player' as const,
+      id: crypto.randomUUID(), name, color: '#b71c1c', avatarId: name === 'Alex' ? '01-cat' as const : '02-dog' as const, role: 'player' as const,
       requestedRole: 'player' as const, connected: false,
     }))
     const makePlayer = (member: typeof members[number], update: (status: PlayerStatus) => void) =>
       new PlayerSession({
-        room, participant: { playerId: member.id, name: member.name, color: member.color, roomCode: room.code },
+        room, participant: { playerId: member.id, name: member.name, color: member.color, avatarId: member.avatarId, roomCode: room.code },
         role: 'player', requestedRole: 'player',
       }, { onUpdate: update, onError: (error) => errors.push(error) })
     const one = makePlayer(members[0]!, (status) => { observed.first = status })
     const two = makePlayer(members[1]!, (status) => { observed.second = status })
     const spectator = {
-      id: crypto.randomUUID(), name: 'Taylor', color: '#0d47a1', role: 'spectator' as const,
+      id: crypto.randomUUID(), name: 'Taylor', color: '#0d47a1', avatarId: '08-star' as const, role: 'spectator' as const,
       requestedRole: 'spectator' as const, connected: false,
     }
     const watcher = new PlayerSession({
-      room, participant: { playerId: spectator.id, name: spectator.name, color: spectator.color, roomCode: room.code },
+      room, participant: { playerId: spectator.id, name: spectator.name, color: spectator.color, avatarId: spectator.avatarId, roomCode: room.code },
       role: 'spectator', requestedRole: 'spectator',
     }, { onUpdate: (status) => { observed.spectator = status }, onError: (error) => errors.push(error) })
     try {
@@ -262,12 +262,12 @@ describe('mocked room flow', () => {
     const observed: { first?: PlayerStatus; second?: PlayerStatus } = {}
     const host = new HostSession(room, { onUpdate: () => {}, onError: (error) => errors.push(error) })
     const members = ['Alex', 'Sam'].map((name) => ({
-      id: crypto.randomUUID(), name, color: '#b71c1c', role: 'player' as const,
+      id: crypto.randomUUID(), name, color: '#b71c1c', avatarId: name === 'Alex' ? '01-cat' as const : '02-dog' as const, role: 'player' as const,
       requestedRole: 'player' as const, connected: false,
     }))
     const makePlayer = (member: typeof members[number], update: (status: PlayerStatus) => void) =>
       new PlayerSession({
-        room, participant: { playerId: member.id, name: member.name, color: member.color, roomCode: room.code },
+        room, participant: { playerId: member.id, name: member.name, color: member.color, avatarId: member.avatarId, roomCode: room.code },
         role: 'player', requestedRole: 'player',
       }, { onUpdate: update, onError: (error) => errors.push(error) })
     const one = makePlayer(members[0]!, (status) => { observed.first = status })

@@ -7,6 +7,8 @@ import { findGame } from '../../games/registry'
 import type { GameSettings as GameSettingsValue } from '../../games/registry'
 import { GameSettings } from '../components/lobby/GameSettings'
 import { avatarColors, PlayerDetails } from '../components/lobby/PlayerDetails'
+import { DEFAULT_AVATAR_ID } from '../lib/avatars'
+import type { AvatarId } from '../lib/avatars'
 import { GamePicker } from '../components/lobby/GamePicker'
 import { HumanCheck } from '../components/lobby/HumanCheck'
 import { PlayerList } from '../components/lobby/PlayerList'
@@ -55,6 +57,7 @@ export function HostPage() {
   const [hostPlays, setHostPlays] = useState(false)
   const [hostName, setHostName] = useState('')
   const [hostColor, setHostColor] = useState(avatarColors[0]!.value)
+  const [hostAvatarId, setHostAvatarId] = useState<AvatarId>(DEFAULT_AVATAR_ID)
   const [revealHand, setRevealHand] = useState(false)
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null)
   const [gameSettings, setGameSettings] = useState<GameSettingsValue>({})
@@ -108,7 +111,7 @@ export function HostPage() {
     let active: HostSession | null = null
     try {
       await identity.establish()
-      const created = hostPlays ? await createPlayingHostRoom(hostName, hostColor) : await createHostRoom()
+      const created = hostPlays ? await createPlayingHostRoom(hostName, hostColor, hostAvatarId) : await createHostRoom()
       if (!mounted.current) {
         await closeRoom(created.id)
         return
@@ -161,7 +164,7 @@ export function HostPage() {
     }
   }
 
-  return <main className="page host-page">
+  return <main className={`page host-page${status?.game ? ' host-page-live' : ''}`}>
     <header className="masthead">
       <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay</a>
       <span className="soft-label">BIG SCREEN HOST</span>
@@ -189,8 +192,8 @@ export function HostPage() {
         </div>
       </fieldset>
       {hostPlays && <div className="host-player-details">
-        <PlayerDetails name={hostName} color={hostColor} onNameChange={setHostName}
-          onColorChange={setHostColor} nameLabel="Host nickname" />
+        <PlayerDetails name={hostName} color={hostColor} avatarId={hostAvatarId} onNameChange={setHostName}
+          onColorChange={setHostColor} onAvatarChange={setHostAvatarId} nameLabel="Host nickname" />
         <p className="field-help">Use this only on a private screen. Your hand is hidden until you reveal it.</p>
       </div>}
       {identity.state.phase === 'loading' && <p role="status">Preparing your room…</p>}
@@ -205,7 +208,7 @@ export function HostPage() {
       <p className="notice host-tab-warning" role="note">
         Keep this host tab open and connected. Refreshing or closing it can lose the live match.
       </p>
-      <section className="room-banner">
+      <section className={`room-banner${status?.game ? ' room-banner-live' : ''}`}>
         <div><span className="eyebrow">JOIN AT {window.location.host}</span><h1 className="room-code">{room.code}</h1>
           <p>Scan the QR code or enter this code on your phone.</p>
           <p className={`connection-pill ${status?.connected ? 'connection-online' : 'connection-pending'}`} role="status">
@@ -257,7 +260,7 @@ export function HostPage() {
                   void (async () => {
                     setBusy(true)
                     try {
-                      await setHostSeat(room.id, false, hostName, hostColor)
+                      await setHostSeat(room.id, false, hostName, hostColor, hostAvatarId)
                       session.current?.requestSync()
                     } catch (reason) { setError(errorText(reason)) }
                     finally { setBusy(false) }
@@ -266,14 +269,14 @@ export function HostPage() {
                 <UserRoundMinus aria-hidden="true" />Leave player seat
               </button>
             </> : <>
-              <PlayerDetails name={hostName} color={hostColor} onNameChange={setHostName}
-                onColorChange={setHostColor} nameLabel="Host nickname" />
+              <PlayerDetails name={hostName} color={hostColor} avatarId={hostAvatarId} onNameChange={setHostName}
+                onColorChange={setHostColor} onAvatarChange={setHostAvatarId} nameLabel="Host nickname" />
               <button type="button" className="button button-secondary" disabled={busy || !hostName.trim()}
                 onClick={() => {
                   void (async () => {
                     setBusy(true)
                     try {
-                      await setHostSeat(room.id, true, hostName, hostColor)
+                      await setHostSeat(room.id, true, hostName, hostColor, hostAvatarId)
                       session.current?.requestSync()
                     } catch (reason) { setError(errorText(reason)) }
                     finally { setBusy(false) }

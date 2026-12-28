@@ -15,7 +15,7 @@ const fake = vi.hoisted(() => {
     FakeChannel, channels: new Map<string, FakeChannel>(),
     sent: [] as Array<{ topic: string; event: string; payload: unknown }>,
     members: [] as Array<{
-      id: string; name: string; color: string; role: 'player' | 'spectator';
+      id: string; name: string; color: string; avatarId?: '01-cat' | '02-dog' | '08-star'; role: 'player' | 'spectator';
       requestedRole: 'player' | 'spectator'; connected: boolean; displayOnly?: boolean
     }>,
     gameId: '',
@@ -68,6 +68,7 @@ vi.mock('../platform/lib/supabase', () => ({
 
 import { HostSession } from '../platform/lib/hostSession'
 import type { GameState } from '../games/yuno/types'
+import * as rules from '../games/yuno/logic'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -99,11 +100,19 @@ describe('authoritative host session', () => {
 
   it('sends hands only to their owners and does not apply an action retry twice', async () => {
     vi.stubGlobal('window', globalThis)
+    const originalStart = rules.startGame
+    const start = vi.spyOn(rules, 'startGame').mockImplementation((players, options) => {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const state = originalStart(players, options)
+        if (state.discard[0]?.kind === 'number' && state.phase === 'turn') return state
+      }
+      throw new Error('Could not create a neutral opening card for the host session test.')
+    })
     const room = { id: crypto.randomUUID(), code: 'ABC234' }
     fake.gameId = crypto.randomUUID()
     fake.members.push(
-      { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
-      { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', avatarId: '01-cat', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', avatarId: '02-dog', role: 'player', requestedRole: 'player', connected: true },
     )
     const errors: string[] = []
     const host = new HostSession(room, { onUpdate: () => {}, onError: (error) => errors.push(error) })
@@ -145,6 +154,7 @@ describe('authoritative host session', () => {
       })
       expect(errors).toEqual([])
     } finally {
+      start.mockRestore()
       await host.disconnect(false)
     }
   })
@@ -156,8 +166,8 @@ describe('authoritative host session', () => {
     const room = { id: crypto.randomUUID(), code: 'ABC234', contractVersion: 2 as const, hostUserId, hostPlayerId: hostUserId }
     fake.gameId = crypto.randomUUID()
     fake.members.push(
-      { id: hostUserId, name: 'Host', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
-      { id: other, name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+      { id: hostUserId, name: 'Host', color: '#b71c1c', avatarId: '08-star', role: 'player', requestedRole: 'player', connected: true },
+      { id: other, name: 'Sam', color: '#0d47a1', avatarId: '02-dog', role: 'player', requestedRole: 'player', connected: true },
     )
     const statuses: Array<{ localPlayerId: string | null; handSize: number }> = []
     const host = new HostSession(room, {
@@ -176,6 +186,97 @@ describe('authoritative host session', () => {
       expect(statuses.at(-1)?.localPlayerId).toBe(hostUserId)
     } finally {
       await host.disconnect(false)
+    }
+  })
+
+  it('keeps a host-only TV out of the private player seat', async () => {
+    vi.stubGlobal('window', globalThis)
+    const hostUserId = crypto.randomUUID()
+    const room = {
+      id: crypto.randomUUID(), code: 'ABC234', contractVersion: 2 as const,
+      hostUserId,
+    }
+    fake.gameId = crypto.randomUUID()
+    fake.members.push(
+      { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+    )
+    const statuses: Array<{ localPlayerId: string | null; localHand: boolean }> = []
+    const host = new HostSession(room, {
+      onUpdate: (status) => statuses.push({
+        localPlayerId: status.localPlayerId,
+        localHand: status.localHand !== null,
+      }),
+      onError: () => {},
+    })
+
+    try {
+      await host.connect()
+      host.start('yuno', { turnSeconds: 'off' })
+      await vi.waitFor(() => expect(fake.sent.some((item) => item.event === 'game:public_state')).toBe(true))
+      expect(statuses.at(-1)).toEqual({ localPlayerId: null, localHand: false })
+      expect(fake.sent.filter((item) => item.event === 'game:private_hand')).toHaveLength(2)
+      expect(fake.sent.some((item) => item.topic.includes(`:out:${hostUserId}:`))).toBe(false)
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
+  it('does not carry a playing host seat into a later host-only room', async () => {
+    vi.stubGlobal('window', globalThis)
+    const hostUserId = crypto.randomUUID()
+    const other = crypto.randomUUID()
+    fake.gameId = crypto.randomUUID()
+    const playingRoom = {
+      id: crypto.randomUUID(), code: 'ABC234', contractVersion: 2 as const,
+      hostUserId, hostPlayerId: hostUserId,
+    }
+    fake.members.push(
+      { id: hostUserId, name: 'Host', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
+      { id: other, name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+    )
+    const playingStatuses: string[] = []
+    const playing = new HostSession(playingRoom, {
+      onUpdate: (status) => { if (status.localPlayerId) playingStatuses.push(status.localPlayerId) },
+      onError: () => {},
+    })
+
+    try {
+      await playing.connect()
+      playing.start('yuno', { turnSeconds: 'off' })
+      await vi.waitFor(() => expect(playingStatuses).toContain(hostUserId))
+    } finally {
+      await playing.disconnect(true)
+    }
+
+    fake.members.length = 0
+    fake.sent.length = 0
+    fake.members.push(
+      { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+    )
+    fake.gameId = crypto.randomUUID()
+    const hostOnlyRoom = {
+      id: crypto.randomUUID(), code: 'DEF567', contractVersion: 2 as const,
+      hostUserId,
+    }
+    const hostOnlyStatuses: Array<{ localPlayerId: string | null; localHand: boolean }> = []
+    const hostOnly = new HostSession(hostOnlyRoom, {
+      onUpdate: (status) => hostOnlyStatuses.push({
+        localPlayerId: status.localPlayerId,
+        localHand: status.localHand !== null,
+      }),
+      onError: () => {},
+    })
+
+    try {
+      await hostOnly.connect()
+      hostOnly.start('yuno', { turnSeconds: 'off' })
+      await vi.waitFor(() => expect(fake.sent.some((item) => item.event === 'game:public_state')).toBe(true))
+      expect(hostOnlyStatuses.at(-1)).toEqual({ localPlayerId: null, localHand: false })
+      expect(fake.sent.some((item) => item.topic.includes(`:out:${hostUserId}:`))).toBe(false)
+    } finally {
+      await hostOnly.disconnect(false)
     }
   })
 
