@@ -15,8 +15,10 @@ afterEach(() => vi.unstubAllGlobals())
 describe('guest preferences', () => {
   it('remembers and forgets details without storing a room seat', () => {
     expect(readGuestPreferences()).toEqual({ value: null, error: null })
-    expect(saveGuestPreferences({ name: 'Alex', color: '#b71c1c' })).toBeNull()
-    expect(readGuestPreferences()).toEqual({ value: { name: 'Alex', color: '#b71c1c' }, error: null })
+    expect(saveGuestPreferences({ name: 'Alex', color: '#b71c1c', avatarId: '09-fox' })).toBeNull()
+    expect(readGuestPreferences()).toEqual({
+      value: { name: 'Alex', color: '#b71c1c', avatarId: '09-fox' }, error: null,
+    })
     expect(localStorage.getItem('yayplay.guest-preferences')).not.toContain('playerId')
     expect(forgetGuestPreferences()).toBeNull()
     expect(readGuestPreferences().value).toBeNull()
@@ -29,7 +31,7 @@ describe('guest preferences', () => {
       removeItem: () => { throw new Error('blocked') },
     })
     expect(readGuestPreferences().error).toContain('unavailable')
-    expect(saveGuestPreferences({ name: 'Alex', color: '#b71c1c' })).toContain('could not be remembered')
+    expect(saveGuestPreferences({ name: 'Alex', color: '#b71c1c', avatarId: '08-star' })).toContain('could not be remembered')
     expect(forgetGuestPreferences()).toContain('could not be cleared')
   })
 })

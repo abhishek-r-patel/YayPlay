@@ -4,8 +4,8 @@ import type { Player } from '../games/yuno/types'
 import { applyGame, applyHand, applyLobby, applyStandings, initialClientState } from '../platform/lib/clientState'
 
 const players: Player[] = [
-  { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', connected: true },
-  { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', connected: true },
+  { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', avatarId: '01-cat', connected: true },
+  { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', avatarId: '02-dog', connected: true },
 ]
 
 describe('client snapshot ordering', () => {
@@ -41,7 +41,7 @@ describe('client snapshot ordering', () => {
   })
 
   it('rejects delayed equal-revision room standings', () => {
-    const old = { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', wins: 1 }
+    const old = { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', avatarId: '01-cat' as const, wins: 1 }
     const updated = { ...old, wins: 2 }
     let state = applyStandings(initialClientState(), 3, [old])
     state = applyStandings(state, 4, [updated])

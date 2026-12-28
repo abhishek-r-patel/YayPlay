@@ -4,7 +4,10 @@ import PhoneView from '../../games/yuno/PhoneView'
 import { HumanCheck } from '../components/lobby/HumanCheck'
 import { QrScanner } from '../components/lobby/QrScanner'
 import { avatarColors, PlayerDetails } from '../components/lobby/PlayerDetails'
+import { DEFAULT_AVATAR_ID } from '../lib/avatars'
+import type { AvatarId } from '../lib/avatars'
 import { RoomStandings } from '../components/lobby/RoomStandings'
+import { PlayerAvatar } from '../components/lobby/PlayerAvatar'
 import { useIdentity } from '../components/lobby/useIdentity'
 import { forgetParticipant, joinRoom, readParticipant, recoverRoom } from '../lib/clientRoom'
 import type { Participant } from '../lib/clientRoom'
@@ -30,6 +33,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   const [showCodeEndCaret, setShowCodeEndCaret] = useState(false)
   const [name, setName] = useState('')
   const [color, setColor] = useState(avatarColors[0]!.value)
+  const [avatarId, setAvatarId] = useState<AvatarId>(DEFAULT_AVATAR_ID)
   const [role, setRole] = useState<Role>('player')
   const [status, setStatus] = useState<PlayerStatus | null>(null)
   const [participant, setParticipant] = useState<Participant | null>(null)
@@ -49,10 +53,12 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
       if (previous) {
         setName(previous.name)
         setColor(previous.color)
+        setAvatarId(previous.avatarId)
         if (!initialCode) setCode(previous.roomCode)
       } else if (preferences.value) {
         setName(preferences.value.name)
         setColor(preferences.value.color)
+        setAvatarId(preferences.value.avatarId)
         setRemembered(true)
       }
     } catch (reason) {
@@ -87,7 +93,8 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   }
 
   const connect = async (input: {
-    roomCode: string; name: string; color: string; role: Role; playerId: string; recoveryCode?: string | null
+    roomCode: string; name: string; color: string; avatarId: AvatarId; role: Role; playerId: string;
+    recoveryCode?: string | null; contractVersion?: 2 | 4
   }) =>
     attach(await joinRoom(input))
 
@@ -113,7 +120,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
     autoAttempted.current = true
     joining.current = true
     setBusy(true)
-    void connect({ ...saved, role: 'player' }).catch((reason: unknown) => {
+    void connect({ ...saved, role: 'player', contractVersion: saved.contractVersion ?? 2 }).catch((reason: unknown) => {
       if (mounted.current) setError(`Could not reconnect: ${errorText(reason)}`)
     }).finally(() => {
       joining.current = false
@@ -128,8 +135,8 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
     setError(null)
     try {
       const playerId = await identity.establish()
-      await connect({ roomCode: code, name, color, role, playerId })
-      const preferenceError = saveGuestPreferences({ name: name.trim(), color })
+      await connect({ roomCode: code, name, color, avatarId, role, playerId })
+      const preferenceError = saveGuestPreferences({ name: name.trim(), color, avatarId })
       setRemembered(true)
       if (preferenceError) setError(preferenceError)
     } catch (reason) {
@@ -216,7 +223,8 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
             setRecoveryCode(event.target.value.toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '').slice(0, 8))}
             autoComplete="off" maxLength={8} required />
           <p className="field-help">Eight characters. Anyone who gets this code may take the seat. A successful claim replaces it.</p>
-        </> : <PlayerDetails name={name} color={color} onNameChange={setName} onColorChange={setColor} />}
+        </> : <PlayerDetails name={name} color={color} avatarId={avatarId} onNameChange={setName}
+          onColorChange={setColor} onAvatarChange={setAvatarId} />}
         {remembered && <button type="button" className="button button-quiet preference-forget" onClick={() => {
           const forgetError = forgetGuestPreferences()
           setRemembered(false)
@@ -247,7 +255,11 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
     </section> : <>
       <section className="phone-room">
         <span className="eyebrow">ROOM {participant.roomCode}</span>
-        <h1>Hi, {participant.name}!</h1>
+        <div className="phone-identity">
+          <PlayerAvatar avatarId={participant.avatarId} color={participant.color} name={participant.name}
+            className="phone-identity-avatar" />
+          <h1>Hi, {participant.name}!</h1>
+        </div>
         {participant.recoveryCode && <div className="recovery-code-panel">
           <KeyRound aria-hidden="true" />
           <div><span>Private seat recovery code</span><strong>{participant.recoveryCode}</strong></div>

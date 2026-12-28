@@ -1,4 +1,5 @@
 import type { RoomStanding } from '../../types/room'
+import { PlayerAvatar } from './PlayerAvatar'
 
 export function RoomStandings({ standings }: { standings: RoomStanding[] }) {
   if (standings.length === 0) return null
@@ -22,9 +23,7 @@ export function RoomStandings({ standings }: { standings: RoomStanding[] }) {
         previousWins = entry.wins
         return <li key={entry.id}>
           <span className="standing-rank">{entry.wins === 0 ? 'Unranked' : `Rank ${rank}`}</span>
-          <span className="avatar" style={{ backgroundColor: entry.color }} aria-hidden="true">
-            {entry.name.slice(0, 1).toUpperCase()}
-          </span>
+          <PlayerAvatar avatarId={entry.avatarId} color={entry.color} name={entry.name} />
           <strong aria-label={sameNameCount > 1 ? `${entry.name}, player ${seat}` : entry.name}>
             {entry.name}{sameNameCount > 1 && <small> · Player {seat}</small>}
           </strong>

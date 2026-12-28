@@ -4,6 +4,7 @@ import { decodeHand } from '../../games/yuno/wire'
 import type { Member, PrivateHand, RoomStanding } from '../types/room'
 import { parseMembers } from './hostRoom'
 import { validatePayloadSize } from './realtime'
+import { DEFAULT_AVATAR_ID, isAvatarId } from './avatars'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const GAME_KEYS = [
@@ -58,13 +59,19 @@ function parsePlayers(value: unknown): Player[] {
   if (!Array.isArray(value) || value.length < 2 || value.length > 10) throw new Error('Invalid game players.')
   const seen = new Set<string>()
   return value.map((entry: unknown): Player => {
-    if (!record(entry) || !exact(entry, ['id', 'name', 'color', 'connected']) || !id(entry.id) ||
+    if (!record(entry) || !(exact(entry, ['id', 'name', 'color', 'connected']) ||
+        exact(entry, ['id', 'name', 'color', 'avatarId', 'connected'])) || !id(entry.id) ||
         seen.has(entry.id) || typeof entry.name !== 'string' || entry.name.trim() !== entry.name ||
         [...entry.name].length < 1 || [...entry.name].length > 24 ||
         typeof entry.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(entry.color) ||
+        ('avatarId' in entry && !isAvatarId(entry.avatarId)) ||
         typeof entry.connected !== 'boolean') throw new Error('Invalid game players.')
     seen.add(entry.id)
-    return { id: entry.id, name: entry.name, color: entry.color, connected: entry.connected }
+    return {
+      id: entry.id, name: entry.name, color: entry.color,
+      avatarId: 'avatarId' in entry && isAvatarId(entry.avatarId) ? entry.avatarId : DEFAULT_AVATAR_ID,
+      connected: entry.connected,
+    }
   })
 }
 
@@ -137,7 +144,9 @@ export function parseLobbySnapshot(value: unknown, roomId: string): LobbySnapsho
       !count(value.revision, Number.MAX_SAFE_INTEGER) || (value.gameId !== null && !id(value.gameId)) ||
       !Array.isArray(value.members) || value.members.some((member: unknown) =>
         !record(member) || !(exact(member, ['id', 'name', 'color', 'role', 'requestedRole', 'connected']) ||
-          exact(member, ['id', 'name', 'color', 'role', 'requestedRole', 'connected', 'displayOnly'])))) {
+          exact(member, ['id', 'name', 'color', 'role', 'requestedRole', 'connected', 'displayOnly']) ||
+          exact(member, ['id', 'name', 'color', 'avatarId', 'role', 'requestedRole', 'connected']) ||
+          exact(member, ['id', 'name', 'color', 'avatarId', 'role', 'requestedRole', 'connected', 'displayOnly'])))) {
     throw new Error('Invalid lobby update.')
   }
 
@@ -155,15 +164,21 @@ export function parseStandingsSnapshot(value: unknown, roomId: string): Standing
   }
   const seen = new Set<string>()
   const standings = value.standings.map((entry: unknown): RoomStanding => {
-    if (!record(entry) || !exact(entry, ['id', 'name', 'color', 'wins']) || !id(entry.id) ||
+    if (!record(entry) || !(exact(entry, ['id', 'name', 'color', 'wins']) ||
+        exact(entry, ['id', 'name', 'color', 'avatarId', 'wins'])) || !id(entry.id) ||
         seen.has(entry.id) || typeof entry.name !== 'string' || entry.name.trim() !== entry.name ||
         [...entry.name].length < 1 || [...entry.name].length > 24 ||
         typeof entry.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(entry.color) ||
+        ('avatarId' in entry && !isAvatarId(entry.avatarId)) ||
         !count(entry.wins, Number.MAX_SAFE_INTEGER)) {
       throw new Error('Invalid room standings.')
     }
     seen.add(entry.id)
-    return { id: entry.id, name: entry.name, color: entry.color, wins: entry.wins }
+    return {
+      id: entry.id, name: entry.name, color: entry.color,
+      avatarId: 'avatarId' in entry && isAvatarId(entry.avatarId) ? entry.avatarId : DEFAULT_AVATAR_ID,
+      wins: entry.wins,
+    }
   })
   return { revision: value.revision, standings }
 }

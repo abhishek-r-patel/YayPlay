@@ -19,7 +19,7 @@ describe('host room reservation', () => {
         role: 'player', requestedRole: 'player', connected: true, queueOrder: null,
       }
       expect(parseMembers([member])).toEqual([{
-        id: member.id, name: member.name, color: member.color,
+        id: member.id, name: member.name, color: member.color, avatarId: '08-star',
         role: 'player', requestedRole: 'player', connected: true,
       }])
       const recovered = {

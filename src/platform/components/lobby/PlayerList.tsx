@@ -1,4 +1,5 @@
 import type { Member } from '../../types/room'
+import { PlayerAvatar } from './PlayerAvatar'
 
 export function PlayerList({ members }: { members: Member[] }) {
   const players = members.filter((member) => member.role === 'player')
@@ -8,9 +9,7 @@ export function PlayerList({ members }: { members: Member[] }) {
     {entries.length === 0 ? <p className="empty-players">{empty}</p> :
       <ul className="player-list">
       {entries.map((member) => <li className="player-chip" key={member.id}>
-      <span className="avatar" style={{ backgroundColor: member.color }} aria-hidden="true">
-        {member.name.slice(0, 1).toUpperCase()}
-      </span>
+      <PlayerAvatar avatarId={member.avatarId} color={member.color} name={member.name} />
       <span className="player-details">
         <strong>{member.name}</strong>
         <small>{member.role === 'spectator'
