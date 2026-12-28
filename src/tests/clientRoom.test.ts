@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const fake = vi.hoisted(() => ({ rpc: vi.fn() }))
-vi.mock('../platform/lib/supabase', () => ({ getSupabase: () => ({ rpc: fake.rpc }) }))
+vi.mock('../platform/lib/supabase', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../platform/lib/supabase')>(),
+  getSupabase: () => ({ rpc: fake.rpc }),
+}))
 
 import { createRecoveryCode, forgetParticipant, joinRoom, readParticipant } from '../platform/lib/clientRoom'
+import { joinDisplay } from '../platform/lib/clientDisplay'
 
 beforeEach(() => {
   const values = new Map<string, string>()
@@ -52,6 +56,7 @@ describe('saved participant', () => {
       },
       error: null,
     })
+
     await joinRoom({
       roomCode: 'ABC234', name: 'Alice', color: '#b71c1c', avatarId: '08-star',
       role: 'player', playerId, recoveryCode: 'ABCD2345', contractVersion: 2,
@@ -59,6 +64,46 @@ describe('saved participant', () => {
     expect(fake.rpc).toHaveBeenCalledWith('yay_join_room_v3', expect.not.objectContaining({
       p_avatar_id: expect.anything(),
     }))
+  })
+
+  it('falls back from missing v4 room functions to legacy join and display contracts', async () => {
+      const playerId = crypto.randomUUID()
+      fake.rpc
+        .mockResolvedValueOnce({
+          data: null,
+          error: { code: 'PGRST202', message: 'Could not find the function public.yay_join_room_v4' },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            id: crypto.randomUUID(), code: 'ABC234', contractVersion: 2, playerId,
+            name: 'Alice', color: '#ff8d9c', role: 'player',
+            requestedRole: 'player', recoveryCode: 'ABCD2345',
+          },
+          error: null,
+        })
+        .mockResolvedValueOnce({
+          data: null,
+          error: { code: 'PGRST202', message: 'Could not find the function public.yay_join_display_v4' },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            id: crypto.randomUUID(), code: 'ABC234', contractVersion: 2, playerId,
+            name: 'Shared display', color: '#00A492', displayOnly: true,
+            role: 'spectator', requestedRole: 'spectator',
+          },
+          error: null,
+        })
+      const joined = await joinRoom({
+        roomCode: 'ABC234', name: 'Alice', color: '#ff8d9c', avatarId: '09-fox',
+        role: 'player', playerId, recoveryCode: 'ABCD2345',
+      })
+      const display = await joinDisplay('ABC234', playerId)
+      expect(joined.room.contractVersion).toBe(2)
+      expect(display.room.contractVersion).toBe(2)
+      expect(display.participant.avatarId).toBe('08-star')
+      expect(fake.rpc.mock.calls.map(([name]) => name)).toEqual([
+        'yay_join_room_v4', 'yay_join_room_v3', 'yay_join_display_v4', 'yay_join_display',
+      ])
   })
 
   it('reads a valid saved session and removes it only on request', () => {

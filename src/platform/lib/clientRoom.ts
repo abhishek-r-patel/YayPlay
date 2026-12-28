@@ -1,4 +1,4 @@
-import { getSupabase } from './supabase'
+import { getSupabase, isLegacyRoomFallback } from './supabase'
 import { normalizeCode } from './roomCode'
 import type { Role, RoomInfo } from '../types/room'
 import type { AvatarId } from './avatars'
@@ -73,7 +73,7 @@ export async function joinRoom(input: {
   recoveryCode?: string | null
   contractVersion?: 2 | 4
 }): Promise<JoinResult> {
-  const contractVersion = input.contractVersion ?? 4
+  let contractVersion = input.contractVersion ?? 4
   if (contractVersion !== 2 && contractVersion !== 4) throw new Error('This room uses an unsupported contract.')
   const name = input.name.trim()
   if (normalizeCode(input.roomCode) !== input.roomCode || input.roomCode.length !== 6 ||
@@ -83,7 +83,7 @@ export async function joinRoom(input: {
     throw new Error('Enter a valid code, name and avatar color.')
   }
   const recoveryCode = input.recoveryCode ?? createRecoveryCode()
-  const { data, error } = await getSupabase().rpc(
+  let { data, error } = await getSupabase().rpc(
     contractVersion === 4 ? 'yay_join_room_v4' : 'yay_join_room_v3',
     contractVersion === 4
       ? {
@@ -95,6 +95,13 @@ export async function joinRoom(input: {
           p_recovery_code: recoveryCode,
         },
   )
+  if (error && contractVersion === 4 && isLegacyRoomFallback(new Error(error.message))) {
+    contractVersion = 2
+    ;({ data, error } = await getSupabase().rpc('yay_join_room_v3', {
+      p_code: input.roomCode, p_name: name, p_color: input.color, p_role: input.role,
+      p_recovery_code: recoveryCode,
+    }))
+  }
   if (error) throw new Error(error.message)
   if (!isRecord(data) || typeof data.id !== 'string' || !UUID.test(data.id) ||
       data.code !== input.roomCode || data.playerId !== input.playerId ||
@@ -145,31 +152,39 @@ export async function recoverRoom(input: {
     throw new Error('Enter a valid room code and eight-character recovery code.')
   }
   const newRecoveryCode = createRecoveryCode()
-  const { data, error } = await getSupabase().rpc('yay_recover_player_v4', {
+  let { data, error } = await getSupabase().rpc('yay_recover_player_v4', {
     p_code: input.roomCode, p_recovery_code: recoveryCode, p_new_recovery_code: newRecoveryCode,
   })
+  if (error && isLegacyRoomFallback(new Error(error.message))) {
+    ;({ data, error } = await getSupabase().rpc('yay_recover_player_v3', {
+      p_code: input.roomCode, p_recovery_code: recoveryCode,
+      p_new_recovery_code: newRecoveryCode,
+    }))
+  }
   if (error) throw new Error(error.message)
   if (isRecord(data) && data.ok === false) {
     throw new Error(typeof data.reason === 'string' ? data.reason : 'The recovery request failed.')
   }
   if (!isRecord(data) || typeof data.id !== 'string' || !UUID.test(data.id) ||
-      data.code !== input.roomCode || data.contractVersion !== 4 || data.playerId !== input.playerId ||
+      data.code !== input.roomCode || (data.contractVersion !== 2 && data.contractVersion !== 4) ||
+      data.playerId !== input.playerId ||
       typeof data.name !== 'string' || data.name.trim() !== data.name ||
       [...data.name].length < 1 || [...data.name].length > 24 ||
       typeof data.color !== 'string' || !COLOR.test(data.color) ||
-      !isAvatarId(data.avatarId) ||
+      (data.contractVersion === 4 && !isAvatarId(data.avatarId)) ||
       !isRole(data.role) || !isRole(data.requestedRole) ||
       data.recoveryCode !== newRecoveryCode) {
     throw new Error('The server returned invalid recovered seat details.')
   }
   const participant: Participant = {
-    playerId: input.playerId, name: data.name, color: data.color, avatarId: data.avatarId,
+    playerId: input.playerId, name: data.name, color: data.color,
+    avatarId: data.contractVersion === 4 && isAvatarId(data.avatarId) ? data.avatarId : DEFAULT_AVATAR_ID,
     roomCode: input.roomCode,
-    recoveryCode: newRecoveryCode, contractVersion: 4,
+    recoveryCode: newRecoveryCode, contractVersion: data.contractVersion,
   }
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(participant))
   return {
-    room: { id: data.id, code: input.roomCode, contractVersion: 4 },
+    room: { id: data.id, code: input.roomCode, contractVersion: data.contractVersion },
     participant, role: data.role, requestedRole: data.requestedRole,
   }
 }
