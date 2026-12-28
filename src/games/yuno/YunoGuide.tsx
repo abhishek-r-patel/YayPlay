@@ -5,12 +5,12 @@ export function YunoGuide() {
   const dialog = useRef<HTMLDialogElement>(null)
   return <>
     <button type="button" className="button button-secondary yuno-guide-button"
-      onClick={() => dialog.current?.showModal()}><BookOpen aria-hidden="true" />How to play Yuno</button>
+      onClick={() => dialog.current?.showModal()}><BookOpen aria-hidden="true" />How to play yUno</button>
     <dialog ref={dialog} className="yuno-guide" aria-labelledby="yuno-guide-title">
-      <button type="button" className="guide-close" aria-label="Close Yuno guide"
+      <button type="button" className="guide-close" aria-label="Close yUno guide"
         onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button>
       <span className="eyebrow">108-CARD RULES</span>
-      <h2 id="yuno-guide-title">How to play Yuno</h2>
+      <h2 id="yuno-guide-title">How to play yUno</h2>
       <ol>
         <li><strong>Deal seven.</strong> The dealer and player order are selected at the start. Action cards revealed as the opening card take their normal first-turn effect. A Wild Draw Four is put back and replaced.</li>
         <li><strong>Match the active color, value or action.</strong> Wild cards can be played and choose the next color. You may draw one card instead, even if you could play. If the drawn card matches, play it now or keep it; you cannot play another card from your hand.</li>

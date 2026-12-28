@@ -32,7 +32,7 @@ retain the detailed scope, file paths, alternatives and release conditions.
   Phase 2 now covers optional profiles, private history, publication and
   rankings as well as room results and same-host recovery. No build,
   provider setup or migration is approved.
-- **Next test: [Yuno device coverage](#yuno-playtest-and-device-roles).**
+- **Next test: [yUno device coverage](#yuno-playtest-and-device-roles).**
   A hosted host/two-phone/spectator round is verified. Continue with the
   separate physical-device, display, recovery and full-match cases.
 - **Production launch:** no main/Vercel production or live Supabase promotion
@@ -44,7 +44,7 @@ retain the detailed scope, file paths, alternatives and release conditions.
 - **Homepage:** the [arcade launcher](#arcade-launcher-and-dashboard-preview)
   is implemented locally with a platform-wide hero and Dashboard first and
   initially focused. Physical TV and hosted dashboard verification remain open.
-- **Visual refinements:** use red, yellow, blue and green Yuno cards and black
+- **Visual refinements:** use red, yellow, blue and green yUno cards and black
   Wilds in both renderers; use five equal homepage catalogue cards per wide
   row and no test-build text on the dashboard button. The homepage now uses
   the owner-supplied game-night image, revised responsive type sizes, a
@@ -71,8 +71,8 @@ retain the detailed scope, file paths, alternatives and release conditions.
   push to `main`. Preserve existing work and obtain separate approval before
   further commits, pushing, deleting or overwriting unrelated work.
 
-  - **P01A + P02-P08 implementation:** the owner approved building the upgraded Yuno and shared
-    platform through P08 while explicitly excluding P01A's Yuno rules and
+  - **P01A + P02-P08 implementation:** the owner approved building the upgraded yUno and shared
+    platform through P08 while explicitly excluding P01A's yUno rules and
     recovery work. The launcher, filters, settings, host seat controls, display
     client and room standings are implemented locally. P01A adds official-rule
     rounds, private challenges, recovery and the in-app guide. P01A/P06-P08
@@ -90,11 +90,11 @@ retain the detailed scope, file paths, alternatives and release conditions.
 - Product, visual and game requirements are recorded in
   [PRD.md](PRD.md), [UI_UX_DESIGN.md](UI_UX_DESIGN.md),
   [ARCHITECTURE.md](ARCHITECTURE.md), [REALTIME_AND_DB.md](REALTIME_AND_DB.md),
-  and [GAME_DESIGNS.md](GAME_DESIGNS.md). The playable card game is **Yuno**
+  and [GAME_DESIGNS.md](GAME_DESIGNS.md). The playable card game is **yUno**
   (catalogue ID `yuno`); the upcoming colour-word game is **Colour Clash**.
 - The approved visual direction is “Arcade at Night”; retain the bundled
   Fredoka and Nunito fonts instead of switching to Plus Jakarta Sans.
-- The owner selected the premium-arcade card concept for Yuno and future card
+- The owner selected the premium-arcade card concept for yUno and future card
   games, with a fanned hand angled toward the player. The owner also approved
   a separate Three.js player-hand scene, superseding the earlier phone-side
   Three.js exclusion. The public display remains separate from private hands;
@@ -167,7 +167,7 @@ game and recovered from one stale-state rejection. The bounded test retry
 refuses to treat an already-visible stale notice or a rate-limit error as a new
 stale rejection. The phone's error notice had no way to dismiss it after
 recovery; a dismiss control was added afterward and its focused browser test
-passed. A later password-only beta run completed one full Yuno round with a
+passed. A later password-only beta run completed one full yUno round with a
 host, two phones and a spectator, including stale-confirmation recovery.
 Recovery and broader full-match cases remain unverified. At the last capacity check the test
 project had 29 recent tracked test identities. This count is only a
@@ -437,7 +437,7 @@ Approval is limited to the disposable test project and the stated retention.
 Evolve the current app toward the product and experience defined in its
 app-owned product and design documents. Phase 1 rebuilds the shared/core visual
 experience and catalogue while preserving current room behavior. Its merged
-catalogue contains 25 upcoming games and the playable **Yuno**. The 15
+catalogue contains 25 upcoming games and the playable **yUno**. The 15
 reference games have detailed designs; the 10 original app-design entries have
 only confirmed names and catalogue descriptions. Future game screens and
 mechanics are not implemented. YayPlay remains the owner's free-tier hobby
@@ -483,12 +483,12 @@ documents listed above; target requirements do not imply implementation.
   spectator view. The QR links to the current app origin and `/join/<CODE>`.
 - `/leaderboard`: visual-only Hall of Fame placeholder; it does not read or
   invent saved results before Phase 2.
-- The central registry contains Yuno and the 25 upcoming games
-  documented in `GAME_DESIGNS.md`. Only Yuno is playable; every
+- The central registry contains yUno and the 25 upcoming games
+  documented in `GAME_DESIGNS.md`. Only yUno is playable; every
   future game is marked Coming Soon and has no game route or implemented rules:
   - Board: Battleships, Dots and Boxes, Four in a Row, Ludo Blitz,
     Noughts and Crosses, Snakes and Ladders.
-  - Card: Bluff / Cheat, Cabo, Make 21, Snap!, Yuno.
+  - Card: Bluff / Cheat, Cabo, Make 21, Snap!, yUno.
   - Creative: 3D Pictionary, Doodle Dash.
   - Party: Bomb Defuse, Bomb Pass, Bumper Blobs, Colour Clash, Fib Finder,
     Hot Potato Meteor, Mini-Golf Showdown, Pass the Poison, Quiz Show,
@@ -554,7 +554,7 @@ documents listed above; target requirements do not imply implementation.
 - Browser sleep or throttling can cause a lease to expire. Keep this limitation
   visible; never imply recovery after expiry or promise a latency target.
 
-## Yuno
+## yUno
 
 The complete, canonical rules and screen design for the playable card game are
 in [GAME_DESIGNS_CARD.md](GAME_DESIGNS_CARD.md#yuno). Keep this separate
@@ -660,7 +660,7 @@ explicit preview placeholder until persistence is implemented.
 
 ## Platform delivery tracker
 
-**Planning only.** P01A upgrades Yuno before P01's device verification. P02-P07 cover the
+**Planning only.** P01A upgrades yUno before P01's device verification. P02-P07 cover the
 shared platform, P08-P12 split the earlier Phase 2 target, and P13 checks
 the combined result. The earlier Phase 1 visual baseline is already built;
 it is not P01. No new game is included. The letters match the existing
@@ -668,8 +668,8 @@ it is not P01. No new game is included. The letters match the existing
 
 | Phase | Scope | Earlier work item | Subphases | 6h blocks | Status |
 | --- | --- | --- | ---: | ---: | --- |
-| [P01](#p01) | Platform and upgraded Yuno verification | A | 4 | 1.25 | 🟠 **On Beta/TestDB** — One hosted round passed; physical/full-match cases pending |
-| [P01A](#p01a) | Yuno rules, guide and player recovery | New | 6 | 15 | 🟠 **On Beta/TestDB** — Implemented and deployed; v3 applied to testdb |
+| [P01](#p01) | Platform and upgraded yUno verification | A | 4 | 1.25 | 🟠 **On Beta/TestDB** — One hosted round passed; physical/full-match cases pending |
+| [P01A](#p01a) | yUno rules, guide and player recovery | New | 6 | 15 | 🟠 **On Beta/TestDB** — Implemented and deployed; v3 applied to testdb |
 | [P02](#p02) | Arcade homepage and full screen | L | 4 | 2 | 🟠 **On Beta/TestDB** — Deployed to beta; physical TV checks pending |
 | [P03](#p03) | Games library and supporting screens | U | 4 | 2 | 🟠 **On Beta/TestDB** — Latest two-state card styling local; prior version deployed |
 | [P04](#p04) | Host setup, join and lobby | U | 4 | 2 | 🟠 **On Beta/TestDB** — Deployed; hosted host/player round passed |
@@ -716,7 +716,7 @@ discovered fixes. Completed baseline work is not charged again.
 
 ### P01
 
-**Platform and upgraded Yuno verification.** Test the new rules after P01A,
+**Platform and upgraded yUno verification.** Test the new rules after P01A,
 not the current rules first. [Scope, paths and stop conditions](#a-first-yuno-test-separate-host-and-phones)
 &middot; [Device walkthrough](TESTING_AND_DEPLOYMENT.md#first-yuno-playtest).
 
@@ -729,7 +729,7 @@ not the current rules first. [Scope, paths and stop conditions](#a-first-yuno-te
 
 ### P01A
 
-**Yuno rules and player-seat recovery.** Implemented and deployed after the owner
+**yUno rules and player-seat recovery.** Implemented and deployed after the owner
 approved the build. Current beta deployment is verified for one hosted round;
 further provider or release work still needs approval. The [current how-to guide](GAME_DESIGNS_CARD.md#yuno-how-to-play)
 records the owner's decisions. Use Mattel's 108-card UNO Deluxe M2062 edition
@@ -746,7 +746,7 @@ remain out of scope.
 | P01A.6 | Final review and rollout preparation | Recheck schema and authorization, compatibility, migration order and rollback. | P01A.5 | 1 | 🟡 **Verified locally** — Local db-safety review passed; hosted approval pending |
 
 **Decisions and data flow:** Mattel's 108-card UNO Deluxe M2062 edition
-linked from the guide, not the current Yuno implementation or all UNO
+linked from the guide, not the current yUno implementation or all UNO
 variants, is the baseline; explicit YayPlay additions are labelled. A player
 submits an action on their verified
 private ingress -> the authoritative host checks seat, turn, game, version
@@ -835,7 +835,7 @@ migration, it also implements the
 earlier migration must provide it. No new package or route is proposed.
 Recheck paths and obtain approval before building; never edit applied migrations.
 
-**Alternatives considered:** keep current simpler Yuno rules, which does not
+**Alternatives considered:** keep current simpler yUno rules, which does not
 meet the requested experience; reveal only the challenge result, which the
 owner declined; use the original tab session alone, which cannot reliably
 recover after phone failure. A private reveal plus reviewed seat codes meets
@@ -881,9 +881,9 @@ on both surfaces. [Shared scope and paths](#u-shared-screens-and-library)
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P03.1 | Game cards | Render responsive cards with optional local artwork and a bundled fallback, icons, accents, real metadata and availability. Lead with a colorful playable Yuno card; keep all 25 upcoming titles locked and visibly muted across all card elements. | - | 0.5 | 🟡 **Verified locally** — two-state appearance, artwork fallback and locked hover verified; release pending |
+| P03.1 | Game cards | Render responsive cards with optional local artwork and a bundled fallback, icons, accents, real metadata and availability. Lead with a colorful playable yUno card; keep all 25 upcoming titles locked and visibly muted across all card elements. | - | 0.5 | 🟡 **Verified locally** — two-state appearance, artwork fallback and locked hover verified; release pending |
 | P03.2 | Filters | Add All plus the registry categories to home and lobby. Keep filters independent and preserve host selection when hidden. | P03.1 | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
-| P03.3 | How to play | Illustrate creating a room, joining by QR or code and starting Yuno. Remove TV-only instructions without implying a live separate display. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P03.3 | How to play | Illustrate creating a room, joining by QR or code and starting yUno. Remove TV-only instructions without implying a live separate display. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
 | P03.4 | Browse checks | Test locked-only categories, missing duration, focus, result announcements and narrow layouts. Home never selects a game for a room. | P03.1-P03.3 | 0.5 | 🟡 **Verified locally** — Browser checks passed |
 
 ### P04
@@ -908,10 +908,10 @@ who can play. [Shared scope and paths](#u-shared-screens-and-library)
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
 | P05.1 | Setting definitions | Declare supported controls, choices and defaults per game. Reject unsupported keys and invalid values. | - | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
-| P05.2 | Lobby controls | Render only declared options. Preserve Yuno's Off/30/60/90 timer and hide rounds and kids mode for Yuno. | P05.1 | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
+| P05.2 | Lobby controls | Render only declared options. Preserve yUno's Off/30/60/90 timer and hide rounds and kids mode for yUno. | P05.1 | 0.5 | 🟠 **On Beta/TestDB** — Deployed |
 | P05.3 | Future controls | Support adjustable rounds, seconds and room kids mode using test definitions. Exclude unmarked content and block insufficient safe content. | P05.1 | 0.5 | 🟡 **Verified locally** — Unit tested |
 | P05.4 | Start and replay | Restrict edits to the lobby host. Revalidate and freeze settings at Start, retain them on rematch and reset for a new room. | P05.2-P05.3 | 0.5 | 🟠 **On Beta/TestDB** — Deployed; rematch device case pending |
-| P05.5 | Settings checks | Verify invalid input, double Start, filter changes, fixed rounds, kids rules and unchanged Yuno timing without unlocking new games. | P05.4 | 1 | 🟡 **Verified locally** — Local unit/browser checks passed |
+| P05.5 | Settings checks | Verify invalid input, double Start, filter changes, fixed rounds, kids rules and unchanged yUno timing without unlocking new games. | P05.4 | 1 | 🟡 **Verified locally** — Local unit/browser checks passed |
 
 ### P06
 
@@ -1056,7 +1056,7 @@ planning and testing documents are updated for this phase.
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P13.1 | Regression | Repeat local checks across the integrated build. Verify upgraded Yuno rules, access, room versions, routes and failure handling. | P01A.6, P02.4, P03.4, P04.4, P05.5, P06.8, P07.6, P08.6, P09.8, P12.8 | 1 | ⬜ **Planned** |
+| P13.1 | Regression | Repeat local checks across the integrated build. Verify upgraded yUno rules, access, room versions, routes and failure handling. | P01A.6, P02.4, P03.4, P04.4, P05.5, P06.8, P07.6, P08.6, P09.8, P12.8 | 1 | ⬜ **Planned** |
 | P13.2 | Real-device match | Repeat the baseline with a playing host, private phone hand, TV, mobile data, sign-in, host recovery, rematch and close on approved beta. | P01.4, P13.1 | 1 | ⬜ **Planned** |
 | P13.3 | Accessibility | Check phone and tablet controls, screen readers, keyboard, TV remote, viewing distance, zoom, contrast and reduced motion. | P13.1 | 1 | ⬜ **Planned** |
 | P13.4 | Data and operations | Verify reviewed access boundaries, expired-room cleanup, history retention, public withdrawal behavior, usage and no-charge limits. | P13.1 | 1 | ⬜ **Planned** |
@@ -1127,7 +1127,7 @@ preview with privacy-sensitive database work, so that remains deferred.
 
 ### Platform work and estimates
 
-**Planning baseline, 2026-12-27.** The first separate-host Yuno
+**Planning baseline, 2026-12-27.** The first separate-host yUno
 [device test](#a-first-yuno-test-separate-host-and-phones) follows P01A
 and needs an approved beta revision. No additional playable games, content
 packs, replacement transport, paid services or host transfer.
@@ -1142,7 +1142,7 @@ rollout and major redesign after device tests.
 | --- | --- | ---: | --- |
 | L. Launcher, full screen and static dashboard preview | Existing app | 1-2 | Three destinations visible without scrolling on TV |
 | U. Library, instructions, host setup, join and lobby | Existing app | 2-4 | Filters on both shelves; working QR, roster and Start |
-| S. Settings including hidden rounds and kids mode | Existing picker | 2-3 | Yuno timer unchanged; capability tests pass |
+| S. Settings including hidden rounds and kids mode | Existing picker | 2-3 | yUno timer unchanged; capability tests pass |
 | B. Host & play, including lobby role changes | Existing room model | 4-7 | Two phones finish and replay; queue and privacy enforced |
 | C. Live display | L, not B | 4-6 | Separate public board reconnects without affecting play |
 | R. Room results and guest preferences | Existing room model | 3-5 | Wins across rematches in that active room only |
@@ -1191,7 +1191,7 @@ first slice. Release each later version with its matching server contract.
 
 ### Arcade launcher and dashboard preview
 
-**Deployed to beta; physical display verification incomplete.** The original Yuno
+**Deployed to beta; physical display verification incomplete.** The original yUno
 spotlight and static dashboard preview were superseded by the owner's
 platform-wide homepage direction and the deployed read-only display build.
 Host/player Realtime passed a hosted round; separate display authorization
@@ -1256,7 +1256,7 @@ catalogue logic. Keep one picker with local filter state.
 
 Use the [settings contract](GAME_DESIGNS.md#shared-settings-plan). Host
 chooses a playable title -> show supported options -> validate again inside
-the serialized Start operation -> freeze a copy for the deal. Keep Yuno's
+the serialized Start operation -> freeze a copy for the deal. Keep yUno's
 timer wire format. Exercise hidden controls with synthetic test definitions,
 including missing safe content, unsupported values, repeated Start and
 rematch. Retain the old timer UI if checks fail; never relax game rules.
@@ -1269,16 +1269,16 @@ create `src/platform/components/lobby/GameSettings.tsx`,
 **Alternatives considered:** one global form offers irrelevant choices;
 per-game forms duplicate validation. Use typed, opt-in settings per title.
 
-### Yuno playtest and device roles
+### yUno playtest and device roles
 
 **Planning only.** The owner chooses when to proceed with each item. A follows
 P01A but does not require B or C. B and C are separate proposals, not Phase 2
-persistence. All use the [current local Yuno rules](GAME_DESIGNS_CARD.md#yuno-how-to-play)
+persistence. All use the [current local yUno rules](GAME_DESIGNS_CARD.md#yuno-how-to-play)
 once implemented, private Realtime, real human verification on beta and
 disposable test data. No new dependency, paid service, permanent result,
 saved hand or host-refresh recovery.
 
-#### A. First Yuno test: separate host and phones
+#### A. First yUno test: separate host and phones
 
 **New P01A build needed.** Allow extra time for a complete 500-point game;
 do not report an unfinished game as passed.
@@ -1292,7 +1292,7 @@ The host is not a seat. Follow the
    `npm run test:e2e` with `PLAYWRIGHT_BROWSERS_PATH=0`. Stop on failure.
    These checks do not exercise live sign-in or a real match.
 2. Only after separate owner approvals for commits, push and beta deployment,
-   verify the intended revision on beta/testdb, direct routes, Yuno tile,
+   verify the intended revision on beta/testdb, direct routes, yUno tile,
    beta password gate and free-tier capacity. P01A's reviewed migration requires
    separate testdb approval before this test. If the new
    beta fails, stop testing and request approval to restore the last working
@@ -1636,7 +1636,7 @@ obtain the normal separate approvals for implementation and hosted changes.
   publication and profile opt-in before Start. Equal wins share rank.
   Removing an own result removes its ranked win. Opting out erases ranking
   contributions; rejoining starts fresh. Neither edits public match pages.
-  Yuno records match points and outcome, including DQ and walkover status.
+  yUno records match points and outcome, including DQ and walkover status.
   Exclude walkovers from global rankings. Show only real eligible stats, recent
   games, match podiums and per-game leaders. No fabricated third place.
 - Keep the placeholder until access, withdrawal, partial results, ties and
@@ -1705,7 +1705,7 @@ boundary. Configuration errors are preferable to an insecure user-facing mock.
 
 The initial `src\games\registry.ts`, game and lobby implementations and the
 following moves are complete; broader gameplay verification remains.
-Yuno's card rules, deck and types moved out of the old `cards` grouping
+yUno's card rules, deck and types moved out of the old `cards` grouping
 into `src\games\yuno\logic.ts`, `src\games\yuno\deck.ts` and
 `src\games\yuno\types.ts`.
 

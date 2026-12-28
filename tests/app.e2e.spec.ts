@@ -104,7 +104,7 @@ test('home shows the merged catalogue and an honest Hall of Fame preview', async
   await page.goto('/')
   await expect(page.locator('.game-tile')).toHaveCount(26)
   await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(25)
-  const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'Yuno', exact: true }) })
+  const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'yUno', exact: true }) })
   await expect(yuno).toHaveCount(1)
   await expect(yuno).toContainText('PLAYABLE NOW')
   await expect(page.locator('.game-tile').filter({ hasText: 'Colour Clash' })).toHaveCount(1)
@@ -126,7 +126,7 @@ test('game artwork falls back when missing and upcoming cards remain locked but 
   }))
   await page.goto('/')
   const yuno = page.locator('.game-tile-featured').filter({
-    has: page.getByRole('heading', { name: 'Yuno', exact: true }),
+    has: page.getByRole('heading', { name: 'yUno', exact: true }),
   })
   const customArtwork = yuno.locator('.game-artwork-image')
   await expect(customArtwork).toBeVisible()
@@ -157,7 +157,7 @@ test('game icons load and fall back to category or built-in icons', async ({ pag
   await page.route('**/game-icons/default-card.png', (route) => route.fulfill({ status: 404 }))
   await page.goto('/')
 
-  const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'Yuno', exact: true }) })
+  const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'yUno', exact: true }) })
   const customIcon = yuno.locator('.game-icon img')
   await expect(customIcon).toHaveAttribute('src', /\/game-icons\/yuno\.png$/)
   await expect.poll(() => customIcon.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(512)
@@ -262,15 +262,15 @@ test('phone join offers 49 avatars and updates the selected icon color', async (
     getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(8)
 })
 
-test('Yuno guide and lost-session recovery are accessible from entry screens', async ({ page }) => {
+test('yUno guide and lost-session recovery are accessible from entry screens', async ({ page }) => {
   await page.goto('/join')
   await page.getByRole('button', { name: 'Recover seat' }).click()
   await expect(page.getByLabel('Private recovery code')).toBeVisible()
   await expect(page.getByRole('group', { name: 'Join as' })).toHaveCount(0)
   await expect(page.getByText('Anyone who gets this code may take the seat.', { exact: false })).toBeVisible()
   await page.goto('/host')
-  await page.getByRole('button', { name: 'How to play Yuno' }).click()
-  await expect(page.getByRole('dialog', { name: 'How to play Yuno' })).toBeVisible()
+  await page.getByRole('button', { name: 'How to play yUno' }).click()
+  await expect(page.getByRole('dialog', { name: 'How to play yUno' })).toBeVisible()
   await expect(page.getByText('After a correct challenge, the challenger takes the turn.', { exact: false })).not.toBeVisible()
   await expect(page.getByRole('dialog')).toContainText('A correct challenge makes the player who played it draw four')
   await page.getByRole('button', { name: 'Close guide' }).click()
@@ -335,8 +335,8 @@ test('homepage starts on dashboard and supports remote-style navigation', async 
 
 test('homepage uses a platform-wide hero and keeps availability clear', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).not.toContainText('Yuno')
-  await expect(page.locator('.launcher-art')).not.toContainText('Yuno')
+  await expect(page.getByRole('heading', { level: 1 })).not.toContainText('yUno')
+  await expect(page.locator('.launcher-art')).not.toContainText('yUno')
   const image = page.locator('img.launcher-art')
   await expect(image).toBeVisible()
   await expect(image).toHaveAttribute('alt', '')
@@ -465,7 +465,7 @@ test('homepage shelf has five equal cards per row and an aligned footer', async 
   expect(launcherFits).toBe(true)
 })
 
-test('Yuno cards use red, blue, green, yellow and black in 2D and canvas art', async ({ page }) => {
+test('yUno cards use red, blue, green, yellow and black in 2D and canvas art', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
       apply(target, thisArg, args) {
@@ -521,7 +521,7 @@ test('phone launcher supports vertical navigation and shows the full screen icon
   expect(inside).toBe(true)
 })
 
-test('catalogue filters preserve a host selection when Yuno is hidden', async ({ page }) => {
+test('catalogue filters preserve a host selection when yUno is hidden', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Card', exact: true }).click()
   await expect(page.locator('.game-tile')).toHaveCount(5)

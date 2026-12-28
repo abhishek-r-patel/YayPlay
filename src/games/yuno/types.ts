@@ -1,4 +1,4 @@
-export const GAME_NAME = 'Yuno'
+export const GAME_NAME = 'yUno'
 export const TARGET_SCORE = 500
 export const COLORS = ['red', 'blue', 'green', 'yellow'] as const
 export type Color = (typeof COLORS)[number]

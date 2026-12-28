@@ -118,7 +118,7 @@ free-tier terms and billing behavior before further use.
 | [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) | Help prevent automated anonymous account creation through Supabase Auth. | Future main/live keeps Turnstile. The disposable beta/testdb project currently disables it because its Vercel website is password-gated; this accepts direct-API abuse risk for test data only. |
 | Vercel Routing Middleware | Gate closed beta pages before the static app loads. | Deployed with a server-only beta password and signed seven-day HttpOnly cookie. It runs with `YAYPLAY_BETA_ACCESS_REQUIRED=true`; the password is never shipped in public code. |
 | Scheduled cleanup | Remove expired room records and eligible inactive anonymous identities according to the agreed retention rules. | `pg_cron` schedules are installed in the approved test project and the first hourly run succeeded. The daily job and ongoing monitoring remain to be verified; Free-project pauses can delay cleanup. |
-| Static web hosting | Serve the built app over HTTPS and route direct visits such as `/join/<CODE>` to the app. | The Git-connected Vercel Hobby projects `beta-yayplay` and `yayplay` track `beta` and `main`, respectively. Beta is deployed at [beta-yayplay.vercel.app](https://beta-yayplay.vercel.app) from merge commit `b2387ba`; live has not been deployed. Direct routes, password protection and a hosted Yuno round passed. Pushes to tracked branches can trigger deployments. |
+| Static web hosting | Serve the built app over HTTPS and route direct visits such as `/join/<CODE>` to the app. | The Git-connected Vercel Hobby projects `beta-yayplay` and `yayplay` track `beta` and `main`, respectively. Beta is deployed at [beta-yayplay.vercel.app](https://beta-yayplay.vercel.app) from merge commit `b2387ba`; live has not been deployed. Direct routes, password protection and a hosted yUno round passed. Pushes to tracked branches can trigger deployments. |
 
 Production promotion keeps the beta/testdb and live environments independent.
 Advance the live database to the reviewed compatible schema before serving the
@@ -174,7 +174,7 @@ presentation only and never decides the result.
 
 ### Public and private data
 
-- **Implemented locally, Yuno exception:** a validated Wild Draw Four challenge reveals
+- **Implemented locally, yUno exception:** a validated Wild Draw Four challenge reveals
   the challenged hand only to the eligible challenger on that player's
   authorized private output. The   The supporting transport is local and not hosted-verified. See
   [the implementation plan](IMPLEMENTATION_PLAN.md#p01a) for isolation,
@@ -226,9 +226,9 @@ code is part of the build.
 | `src/platform/components/controllers/` | Reusable phone controls, including the card-hand widget. |
 | `src/platform/components/three/` | The host table and a separately loaded private player-hand scene. |
 | `src/games/registry.ts` | Game IDs, categories, display metadata and playable/coming-soon status. |
-| `src/games/yuno/` | Yuno's source folder. Its catalogue ID is `yuno`, distinct from the unique ID assigned to each live match. |
-| `src/games/yuno/HostView.tsx` | Yuno's TV game view and 3D presentation. |
-| `src/games/yuno/PhoneView.tsx` | Yuno's phone controller and its game-specific state. |
+| `src/games/yuno/` | yUno's source folder. Its catalogue ID is `yuno`, distinct from the unique ID assigned to each live match. |
+| `src/games/yuno/HostView.tsx` | yUno's TV game view and 3D presentation. |
+| `src/games/yuno/PhoneView.tsx` | yUno's phone controller and its game-specific state. |
 | `src/tests/`, `tests/` | Focused unit tests and separate integration/browser tests. |
 | `supabase/` | Supabase configuration and reviewed database migrations. |
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createDeck, shuffle } from '../games/yuno/deck'
 import { COLORS } from '../games/yuno/types'
 
-describe('Yuno deck', () => {
+describe('yUno deck', () => {
   it('contains the complete 108-card deck with unique IDs', () => {
     const deck = createDeck()
     expect(deck).toHaveLength(108)

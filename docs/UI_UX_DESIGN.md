@@ -45,7 +45,7 @@ switch to Plus Jakarta Sans. The approved brand palette is:
 
 The light theme uses a `#F5F7FB` page, white surfaces, `#172033` text,
 `#536176` secondary text, `#CCD4E1` borders and darker versions of the teal
-and status accents. The Yuno card faces and 3D table artwork retain their
+and status accents. The yUno card faces and 3D table artwork retain their
 game-specific colors in both themes.
 
 The card colors remain game-specific and do not replace the platform's teal
@@ -57,7 +57,7 @@ symbol. Validate contrast with actual overlays and disabled styling, not just
 token values.
 
 The approved card-game direction is premium arcade: original bold card faces,
-an overlapping, player-facing hand and a matching public top card. Yuno
+an overlapping, player-facing hand and a matching public top card. yUno
 card faces use red, blue, green, yellow and black for Wild, while selectors
 retain the colors above. Use the same direction for future card games without
 implying those games are built. A private 3D player hand must keep individual
@@ -129,7 +129,7 @@ assistive-technology test.
 The first screen should answer **What do I press?** while introducing the
 whole platform, not centering one game. Keep the Arcade at Night palette,
 Fredoka and Nunito. The owner's dashboard-first, platform-wide direction
-supersedes the former Host-first Yuno spotlight.
+supersedes the former Host-first yUno spotlight.
 
 **Proposed composition:** use a slim header with the gamepad and YayPlay
 wordmark on the left, the line "Good Games. Great Company. Your Kind of
@@ -177,7 +177,7 @@ manual entry and inline error recovery throughout.
 - **How to play:** show three numbered steps: choose a host, scan or enter
   the code, then choose an available game and start. Stack the steps on small
   screens.
-- **Games:** keep the grouped shelf below the launcher. Show Yuno first and
+- **Games:** keep the grouped shelf below the launcher. Show yUno first and
   mark all 25 upcoming games **Coming Soon**. Use the same card layout in
   the lobby, but keep game selection a host action.
 - **Header state:** when `VITE_BETA_ACCESS_ENABLED=true`, place a compact
@@ -214,7 +214,7 @@ manual entry and inline error recovery throughout.
 - Give each card a thin accent strip, matching icon tile, availability label,
   bold title and short description of what players do. Align the bottom rows
   across each grid row. Below a divider show player range, duration when
-  known and category, each with an icon and text. Omit the clock for Yuno;
+  known and category, each with an icon and text. Omit the clock for yUno;
   its optional turn timer is not an estimate of match length.
 - Put a wide artwork banner at the top of each card. Load optional local art
   from `public/game-art/<game-id>.webp` (recommended 1200x600 px). The image
@@ -230,7 +230,7 @@ manual entry and inline error recovery throughout.
   Keep the icon tile and muted treatment for upcoming games.
 - On home and in the host lobby, use **All** plus Party, Word, Puzzle,
   Creative, Board and Card filters drawn from the registry. Each shelf
-  starts on All, with Yuno first. Do not add a library route.
+  starts on All, with yUno first. Do not add a library route.
   Use a filled pill and an announced selected state, distinct from keyboard
   focus. Let filters wrap on phones. A category with only upcoming titles
   still shows its cards and their availability, not a blank screen. Announce
@@ -259,7 +259,7 @@ the display never ends the host's room. See the
 
 - Use the selected Light/Dark palette, a trophy accent and a calm, centered empty state.
   Reserve summary panels, rankings and recent games for real, authorized
-  results. Do not display blank tables or imply that Yuno awards points.
+  results. Do not display blank tables or imply that yUno awards points.
 - Do not invent or seed scores. Explain that saved results are not connected
   in this preview, and link back to hosting or the home page.
 - Replace the placeholder with authorized, persisted results only in a
@@ -270,18 +270,18 @@ the display never ends the host's room. See the
 Only completed games the host opted to publish may contribute to this
 page, including its totals. Keep private room results separate.
 
-Use the same compact result hierarchy for Yuno's in-room round and match
+Use the same compact result hierarchy for yUno's in-room round and match
 screens: trophy accent, short winner heading, readable standings rows, and a
 clear primary next action. Timed active play places a red countdown at the top
 of the host view so it remains visible independently of the 3D table.
 
 1. **Summary:** use compact, tinted panels with icons, labels and prominent
    values. Start with published games played. Omit unsupported statistics
-   rather than showing zeros. Yuno records rank and cards remaining, not points.
+   rather than showing zeros. yUno records rank and cards remaining, not points.
 2. **Podium and standings:** for an eligible ranking, emphasize first place
    in the center with second and third alongside. Keep reading order first
    to last, label ranks in text, respect ties and show only actual finishers.
-   A two-player Yuno match needs no third slot. Continue with a readable
+   A two-player yUno match needs no third slot. Continue with a readable
    ranked list; stack entries on phones.
 3. **Per-game highlights:** use the library's icon and accent for each game
    with published results. Keep scores specific to their game; do not compare
@@ -392,12 +392,12 @@ of the host view so it remains visible independently of the 3D table.
 - The player view uses the [CardHandPad](GAME_DESIGNS_CARD.md#phone-cardhandpad):
   state banner, touchable cards, draw-then-play choice, call/catch, Wild Four
   accept/challenge, a dismissible private reveal and explicit pending/rejected
-  states. The in-app Yuno guide and private recovery code remain keyboard and
+  states. The in-app yUno guide and private recovery code remain keyboard and
   touch accessible.
 
 ## Lobby and registry states
 
-Yuno has available, selected, loading and start-disabled states.
+yUno has available, selected, loading and start-disabled states.
 Show the player-count requirement when starting is unavailable. Each of the
 25 future games is locked, labeled **Coming Soon**, and is not a link or
 clickable action; do not make color the only lock cue. Its card may respond to

@@ -19,7 +19,7 @@ const game: PublicGame = {
   turnDurationMs: null, turnDeadline: null, disconnectDeadline: null,
 }
 
-describe('Yuno TV view', () => {
+describe('yUno TV view', () => {
   it('renders a widescreen turn stage, score chips and icon-only connection states without hands', () => {
     const markup = renderToStaticMarkup(<HostView game={game} onEnd={() => {}} onBackToLobby={() => {}} />)
     expect(markup).toContain('class="host-game host-game-active"')

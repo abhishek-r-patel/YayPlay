@@ -109,7 +109,7 @@ All topics use `private: true`, and public Realtime access is disabled.
 Policies authorize **both** subscribing/reading and publishing by room UUID,
 current unexpired membership, role, topic and direction:
 
-**Implemented and deployed to beta:** Yuno's rules upgrade adds a
+**Implemented and deployed to beta:** yUno's rules upgrade adds a
 private challenge reveal to the eligible challenger's existing authorized
 output, never the public topic or the challenged player's topic. The v3
 applied v3 migration stores only a bcrypt recovery verifier, atomically rebinds the seat,
@@ -377,10 +377,10 @@ logs. A public read returns only the approved fields, never internal keys.
    eligibility and ranking consent version. Only pre-linked players can
    appear on a public match. Do not allow one profile to represent multiple
    seats in a match. Guests and profiles share room standings, with one win
-   for each completed Yuno game and ties by equal totals.
+   for each completed yUno game and ties by equal totals.
 3. Under the same room lock verify original host, live lease, current
    match and roster. Validate game-specific scores and placements, DQ and
-   walkover status; do not derive Yuno placements solely from cards left.
+   walkover status; do not derive yUno placements solely from cards left.
    Enforce one winner and no duplicate/missing rows. The host is trusted
    for game events, not the source of profile IDs or consent. In one
    transaction settle the room, private copies, eligible public rows and
@@ -390,7 +390,7 @@ logs. A public read returns only the approved fields, never internal keys.
    Never replay inserts.
 4. Publish only the frozen profile rows in opted-in rooms, preserving
    placements, no guest data, no guest-only match. Ranked wins additionally
-   require unchanged active opt-in at finish and exclude Yuno walkovers.
+   require unchanged active opt-in at finish and exclude yUno walkovers.
    Group by profile, overall and
    per title; equal wins share rank. Use the chosen alias, not a provider
    identity. No opt-in backfill. Serialize deletion and withdrawal against

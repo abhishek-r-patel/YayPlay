@@ -7,7 +7,7 @@ laptop or TV can host. The local P02-P08 build includes a display-only dashboard
 and Host & Play private controls. The v2 platform and v3 recovery migrations
 are applied to the approved disposable test database, but the current frontend
 is deployed with them on beta and current-frontend hosted authorization is not
-fully verified. P01A Yuno rules, private challenge controls and player recovery
+fully verified. P01A yUno rules, private challenge controls and player recovery
 are deployed to the disposable beta. A local v4 avatar migration and 49-icon
 TV/player experience are built but not applied or deployed. Read the relevant documents:
 
@@ -30,7 +30,7 @@ TV/player experience are built but not applied or deployed. Read the relevant do
 - The host browser owns game state regardless of device type. Other clients
   receive public state and only their own authorized private hand; they do not
   render the host's 3D scene. The local v2 platform can bind a host player seat
-  to the host identity; the applied v2/v3 schema and a hosted Yuno round have
+  to the host identity; the applied v2/v3 schema and a hosted yUno round have
   been verified on the disposable beta. Physical-device coverage remains open.
 - Applied Supabase migrations are immutable; use a new reviewed migration.
 - Use only free services or no-charge free tiers. The dedicated
