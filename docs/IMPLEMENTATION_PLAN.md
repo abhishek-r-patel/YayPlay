@@ -40,11 +40,15 @@ retain the detailed scope, file paths, alternatives and release conditions.
   initially focused. Physical TV and hosted dashboard verification remain open.
 - **Visual refinements:** use red, yellow, blue and green Yuno cards and black
   Wilds in both renderers; use five equal homepage catalogue cards per wide
-  row, the footer tagline below the brand and no test-build text on the
-  dashboard button. The homepage now uses the owner-supplied game-night image
-  and revised responsive type sizes. Playable catalogue cards are colorful;
-  Coming Soon artwork, icon, category, badge, title and metadata are muted.
-  The latest card-state and TV-stage changes are local and await release; physical-device
+  row and no test-build text on the dashboard button. The homepage now uses
+  the owner-supplied game-night image, revised responsive type sizes, a
+  tagline beneath the header brand and the approved three-part footer. A
+  whole-app Light/Dark selector follows the device until a player chooses and
+  preserves the choice locally; the beta password screen follows the device
+  independently. Privacy Policy remains omitted until reviewed. Playable
+  catalogue cards are colorful; Coming Soon artwork, icon, category, badge,
+  title and metadata are muted. The latest visual changes are local and await
+  release; physical-device
   verification remains open.
 - **Closed beta access:** Vercel Routing Middleware has a server-only password
   gate and signed seven-day cookie. It is deployed to beta; the disposable
@@ -712,7 +716,7 @@ not the current rules first. [Scope, paths and stop conditions](#a-first-yuno-te
 
 | ID | Subphase | What happens / completion evidence | Depends on | 6h blocks | Status |
 | --- | --- | --- | --- | ---: | --- |
-| P01.1 | Local baseline | Preserve the verified record: 117 tests, build and 37 isolated browser tests passed. | - | 0 | 🟡 **Verified locally** |
+| P01.1 | Local baseline | Preserve the verified record: 122 tests, build and 39 isolated browser tests passed. | - | 0 | 🟡 **Verified locally** |
 | P01.2 | Beta preparation | Confirm the beta revision, password gate, disposable testdb settings and quota. | P01.1, P01A.6 | 0.5 | 🟠 **On Beta/TestDB** — Verified for current beta |
 | P01.3 | Device session | Use a separate host, two phones and a spectator. Check joins, challenge privacy, score, seat recovery, mobile data, a completed 500-point game, replay, queue and closure. | P01.2 | 0.5 | 🟠 **On Beta/TestDB** — One automated round and owner-verified real-phone QR/mobile-network join passed; full-match and gameplay cases pending |
 | P01.4 | Evidence | Record the walkthrough outcomes and any untested edge cases. Stop on privacy, access or game-state failures; scope fixes separately. | P01.3 | 0.25 | 🟠 **On Beta/TestDB** — Hosted round evidence recorded; remaining cases open |
@@ -1711,6 +1715,9 @@ actions, `src\games\yuno\wire.ts` for bounded private-hand encoding,
 `src\platform\components\three\TableScene.tsx`,
 `src\platform\App.tsx` for the landing page,
 `src\platform\pages\HostPage.tsx` and `src\platform\pages\JoinPage.tsx`.
+The shared `src\platform\components\ThemeControl.tsx` and
+`src\platform\lib\theme.ts` apply device-aware Light/Dark appearance across
+the app and preserve an explicit browser-local choice.
 Affected imports were updated.
 
 Keep rules independent of rendering and network delivery. Lazy-load HostView

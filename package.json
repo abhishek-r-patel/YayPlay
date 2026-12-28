@@ -10,7 +10,7 @@
     "check:migration-target": "node scripts/validate-migration-target.mjs",
     "check:release-path": "node scripts/check-release-path.mjs",
     "test": "vitest run src/tests",
-    "test:migration-target": "node --test scripts/validate-migration-target.test.mjs",
+    "test:migration-target": "node --test scripts/validate-migration-target.test.mjs scripts/validate-pending-migrations.test.mjs",
     "test:release-path": "node --test scripts/check-release-path.test.mjs",
     "test:integration": "vitest run tests/realtime.integration.test.ts",
     "test:integration:testdb": "node --env-file=.env.testdb.local node_modules\\vitest\\vitest.mjs run tests\\realtime.integration.test.ts",
