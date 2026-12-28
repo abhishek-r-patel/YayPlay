@@ -150,6 +150,29 @@ test('game artwork falls back when missing and upcoming cards remain locked but 
     .not.toBe('none')
 })
 
+test('game icons load and fall back to category or built-in icons', async ({ page }) => {
+  await page.route('**/game-icons/battleships.png', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/game-icons/snap.png', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/game-icons/default-card.png', (route) => route.fulfill({ status: 404 }))
+  await page.goto('/')
+
+  const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'Yuno', exact: true }) })
+  const customIcon = yuno.locator('.game-icon img')
+  await expect(customIcon).toHaveAttribute('src', /\/game-icons\/yuno\.png$/)
+  await expect.poll(() => customIcon.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(512)
+
+  const battleships = page.locator('.game-tile').filter({
+    has: page.getByRole('heading', { name: 'Battleships', exact: true }),
+  })
+  const categoryIcon = battleships.locator('.game-icon img')
+  await expect(categoryIcon).toHaveAttribute('src', /\/game-icons\/default-board\.png$/)
+  await expect.poll(() => categoryIcon.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(512)
+
+  const snap = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'Snap!', exact: true }) })
+  await expect(snap.locator('.game-icon img')).toHaveCount(0)
+  await expect(snap.locator('.game-icon svg')).toBeVisible()
+})
+
 test('core pages fit narrow phone widths without horizontal scrolling', async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 900 })
@@ -192,6 +215,8 @@ test('join form shows six code slots and supports keyboard role selection', asyn
   await page.goto('/join')
   const code = page.getByLabel('Room code')
   await expect(page.locator('.room-code-slots span')).toHaveCount(6)
+  await expect(page.locator('.room-code-field')).toHaveCSS('justify-items', 'center')
+  await expect(page.locator('.qr-scanner-link')).toHaveCSS('text-align', 'center')
   await expect(code).toHaveCSS('font-family', /Chakra Petch/)
   await code.fill('ABC234')
   await expect(code).toHaveValue('ABC234')
@@ -212,6 +237,28 @@ test('join form shows six code slots and supports keyboard role selection', asyn
   await expect(spectator).toBeChecked()
   await player.locator('..').click()
   await expect(player).toBeChecked()
+})
+
+test('phone join offers 49 avatars and updates the selected icon color', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/join')
+  await expect(page.locator('.avatar-icon-choice')).toHaveCount(49)
+  expect(await page.locator('.avatar-icon-options').evaluate((element) =>
+    getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(4)
+  const tile = await page.locator('.avatar-icon-choice').first().boundingBox()
+  expect(tile?.width).toBeGreaterThanOrEqual(44)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await expect(page.locator('.avatar-color-name').first()).toBeHidden()
+  const fox = page.getByRole('radio', { name: 'Fox', exact: true })
+  await fox.check()
+  await expect(fox).toBeChecked()
+  await page.getByRole('radio', { name: 'Teal', exact: true }).check()
+  await expect(page.locator('.avatar-icon-choice:has(input:checked) img'))
+    .toHaveAttribute('src', '/avatars/png/teal/09-fox.png')
+  await page.setViewportSize({ width: 1200, height: 900 })
+  await expect(page.locator('.avatar-color-name').first()).toBeVisible()
+  expect(await page.locator('.avatar-icon-options').evaluate((element) =>
+    getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(8)
 })
 
 test('Yuno guide and lost-session recovery are accessible from entry screens', async ({ page }) => {
@@ -432,8 +479,8 @@ test('public dashboard shows turn and last-card countdowns', async ({ page }) =>
     const { default: React } = await import(reactPath)
     const { default: { createRoot } } = await import(domPath)
     const { PublicBoard } = await import(viewPath)
-    const player = { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', connected: true }
-    const other = { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', connected: true }
+    const player = { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', avatarId: '01-cat', connected: true }
+    const other = { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', avatarId: '09-fox', connected: true }
     const state = {
       revision: 1, standingsRevision: 0, gameId: 'game', members: [], hand: null, standings: [],
       game: {
@@ -451,9 +498,11 @@ test('public dashboard shows turn and last-card countdowns', async ({ page }) =>
     document.body.replaceChildren(container)
     createRoot(container).render(React.createElement(PublicBoard, { state }))
   })
-  await expect(page.getByRole('timer')).toContainText('Turn time:')
-  await expect(page.getByRole('img', { name: 'Top card: Wild draw four' }).locator('.yuno-face-wild')).toBeVisible()
-  await expect(page.getByText('Active color: blue')).toBeVisible()
+  await expect(page.getByRole('timer')).toContainText('TURN')
+  await expect(page.getByRole('img', { name: 'Top card: Wild draw four' })).toBeVisible()
+  await expect(page.getByText('Clockwise · blue is active')).toBeVisible()
+  await expect(page.locator('.game-player-avatar img').first())
+    .toHaveAttribute('src', '/avatars/png/coral/01-cat.png')
 })
 
 test('room code and QR options are visible and keyboard accessible', async ({ page }) => {
@@ -596,22 +645,37 @@ test('TV game view falls back to a readable board without WebGL', async ({ page 
     const container = document.createElement('div')
     document.body.replaceChildren(container)
     const game = {
-      gameId: 'game', version: 1, round: 1, dealer: 0, phase: 'turn', current: 0, direction: 1, activeColor: 'red',
+      gameId: 'game', version: 1, round: 1, dealer: 0, phase: 'turn', current: 1, direction: 1, activeColor: 'red',
       players: [
         { id: 'one', name: 'Alex', color: '#b71c1c', connected: true },
         { id: 'two', name: 'Sam', color: '#0d47a1', connected: true },
+        { id: 'three', name: 'Lee', color: '#1b5e20', connected: true },
       ],
-      eligiblePlayerIds: ['one', 'two'], scores: { one: 0, two: 0 }, dqPlayerIds: [],
-      counts: { one: 3, two: 5 }, topCard: { id: 'top', color: 'red', kind: 'number', value: 4 },
+      eligiblePlayerIds: ['one', 'two', 'three'], scores: { one: 0, two: 0, three: 0 }, dqPlayerIds: [],
+      counts: { one: 3, two: 5, three: 4 }, topCard: { id: 'top', color: 'red', kind: 'number', value: 4 },
       drawCount: 90, challengePlayerId: null, challengeDeadline: null, drawnCardPlayable: false,
       lastCardPlayerId: null, roundWinnerId: null, roundPoints: 0, winnerId: null, walkover: false,
       turnDurationMs: null, turnDeadline: null, disconnectDeadline: null,
     }
-    createRoot(container).render(React.createElement(HostView, { game, onEnd: () => {}, onBackToLobby: () => {} }))
+    const root = createRoot(container)
+    const render = (value: typeof game) => root.render(React.createElement(HostView, { game: value, onEnd: () => {}, onBackToLobby: () => {} }))
+    render(game)
+    ;(globalThis as typeof globalThis & { renderYunoAction: () => void }).renderYunoAction = () => render({
+      ...game,
+      version: 2,
+      current: 2,
+      activeColor: 'blue',
+      topCard: { id: 'blue-seven', color: 'blue', kind: 'number', value: 7 },
+    })
   })
   await expect(page.getByRole('alert')).toContainText('3D is unavailable')
-  await expect(page.getByText('Alex (Player 1)’s turn')).toBeVisible()
-  await expect(page.getByText('red 4')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sam' })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Top card: Red 4' })).toBeVisible()
+  await page.evaluate(() => (globalThis as typeof globalThis & { renderYunoAction: () => void }).renderYunoAction())
+  await expect(page.getByRole('heading', { name: 'Lee' })).toBeVisible()
+  await expect(page.getByText('Sam', { exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Blue 7', { exact: true })).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Sam played Blue 7' })).toBeVisible()
 })
 
 test('winner entrance shakes unless reduced motion is requested', async ({ page }) => {
@@ -640,7 +704,7 @@ test('winner entrance shakes unless reduced motion is requested', async ({ page 
     }
     createRoot(container).render(React.createElement(HostView, { game, onEnd: () => {}, onBackToLobby: () => {} }))
   })
-  await expect(page.getByRole('heading', { name: 'Alex (Player 1) reaches 500!' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Alex reaches 500!' })).toBeVisible()
   await expect(page.locator('.podium-title')).toHaveCSS('font-size', '40px')
   await expect(page.locator('.round-standings')).toBeVisible()
   const moved = await page.locator('.podium').evaluate((element) => {

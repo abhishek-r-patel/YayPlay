@@ -20,13 +20,16 @@ const game: PublicGame = {
 }
 
 describe('Yuno TV view', () => {
-  it('renders the public turn, score, top card and player counts without hands', () => {
+  it('renders a widescreen turn stage, score chips and icon-only connection states without hands', () => {
     const markup = renderToStaticMarkup(<HostView game={game} onEnd={() => {}} onBackToLobby={() => {}} />)
-    expect(markup).toContain('Alex (Player 1)’s turn')
-    expect(markup).toContain('red 4')
+    expect(markup).toContain('class="host-game host-game-active"')
+    expect(markup).toContain('Previous')
+    expect(markup).toContain('Next')
+    expect(markup).toContain('<h1>Alex</h1>')
     expect(markup).toContain('5 cards')
-    expect(markup).toContain('Disconnected')
-    expect(markup).toContain('0 points')
+    expect(markup).toContain('aria-label="Disconnected"')
+    expect(markup).toContain('0 pts')
+    expect(markup).not.toContain('Player 1')
   })
 
   it('shows cumulative point standings between rounds', () => {
@@ -36,7 +39,7 @@ describe('Yuno TV view', () => {
     }
     const markup = renderToStaticMarkup(<HostView game={finished} onEnd={() => {}} onBackToLobby={() => {}} onNextRound={() => {}} />)
     expect(markup).toContain('ROUND 1 COMPLETE')
-    expect(markup).toContain('Alex (Player 1)')
+    expect(markup).toContain('Alex')
     expect(markup).toContain('earns 80 points')
     expect(markup).toContain('Next round')
   })
@@ -49,7 +52,7 @@ describe('Yuno TV view', () => {
     const markup = renderToStaticMarkup(<HostView game={finished} onEnd={() => {}} onBackToLobby={() => {}} onNextRound={() => {}} />)
     expect(markup).toContain('class="podium-title"')
     expect(markup).toContain('class="round-standings"')
-    expect(markup).toContain('Alex (Player 1) wins the round!')
+    expect(markup).toContain('Alex wins the round!')
     expect(markup).toContain('ROUND 1 COMPLETE')
   })
 
@@ -59,7 +62,7 @@ describe('Yuno TV view', () => {
     }
     const markup = renderToStaticMarkup(<HostView game={timed} onEnd={() => {}} onBackToLobby={() => {}} />)
     expect(markup).toContain('class="turn-countdown ')
-    expect(markup).toContain('TURN ENDS IN')
+    expect(markup).toContain('<span>TURN</span>')
   })
 
   it('disables game transitions while the host is disconnected or busy', () => {

@@ -104,13 +104,17 @@ export function TableScene({ game, onFailure }: Props) {
       }
     })
 
+    let resizeFrame = 0
     const resize = () => {
       const width = Math.max(1, element.clientWidth)
       const height = Math.max(1, element.clientHeight)
-      renderer.setSize(width, height, false)
-      camera.aspect = width / height
-      camera.updateProjectionMatrix()
-      renderer.render(scene, camera)
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(() => {
+        renderer.setSize(width, height, false)
+        camera.aspect = width / height
+        camera.updateProjectionMatrix()
+        renderer.render(scene, camera)
+      })
     }
     const observer = new ResizeObserver(resize)
     observer.observe(element)
@@ -127,6 +131,7 @@ export function TableScene({ game, onFailure }: Props) {
     render()
     return () => {
       cancelAnimationFrame(frame)
+      cancelAnimationFrame(resizeFrame)
       observer.disconnect()
       renderer.domElement.removeEventListener('webglcontextlost', lost)
       scene.traverse((object) => {
