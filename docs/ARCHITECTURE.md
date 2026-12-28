@@ -85,8 +85,8 @@ no custom server or user-facing login today.
 Preserve the per-tab anonymous client for all room activity. Create a separate
 Supabase Auth client with its own storage key and isolated callback for
 profiles. A profile is durable across sign-ins, not a second seat or a
-replacement host. Only nickname and avatar preferences persist locally
-across guest visits; neither proves ownership. Keep profile sessions separate
+replacement host. Nickname, avatar and appearance preferences persist locally
+across guest visits; none proves ownership or restores a room seat. Keep profile sessions separate
 from the shared dashboard and expose no account details in room messages.
 
 Use the installed client for [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)

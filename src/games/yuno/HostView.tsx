@@ -6,6 +6,7 @@ import { CardFace } from './CardFace'
 import { cardName } from './cardArt'
 import type { Card, PublicGame } from './types'
 import { TARGET_SCORE } from './types'
+import { ThemeControl } from '../../platform/components/ThemeControl'
 
 type Props = {
   game: PublicGame
@@ -78,6 +79,7 @@ export default function HostView({
     : null
   if (game.phase === 'round-ended' || game.phase === 'finished') {
     return <section className="host-game">
+      <div className="result-theme-control"><ThemeControl /></div>
       <div className="podium">
         <Trophy className="podium-trophy" aria-hidden="true" />
         <span className="eyebrow">{game.phase === 'finished' ? 'FINAL STANDINGS' : `ROUND ${game.round} COMPLETE`}</span>
@@ -117,6 +119,7 @@ export default function HostView({
     <header className="game-stage-header">
       <div className="game-stage-brand"><span className="brand-mark">YP</span><strong>Yuno</strong></div>
       <div className="game-round-label">Round {game.round}<strong>First to {TARGET_SCORE}</strong></div>
+      <div className="game-stage-tools">
       {secondsLeft !== null ? <div className={`turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}
         role="timer" aria-label={`${game.phase === 'challenge' ? 'Decision' : 'Turn'} time remaining`}>
         <Clock3 aria-hidden="true" />
@@ -124,6 +127,8 @@ export default function HostView({
         <strong>{secondsLeft}</strong>
         <span>SEC</span>
       </div> : <div className="game-stage-open">No turn timer</div>}
+        <ThemeControl />
+      </div>
     </header>
 
     {failed && <p role="alert" className="notice">3D is unavailable. Showing the accessible 2D board instead.</p>}

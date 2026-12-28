@@ -110,6 +110,12 @@ function loginPage(request: Request, message = ''): Response {
     input,button{min-height:48px;border-radius:.7rem;font:inherit}input{border:1px solid #657084;background:#08090b;color:#fff;padding:.75rem 1rem}
     button{width:100%;margin-top:1rem;border:0;background:#00a492;color:#061411;font-weight:900;cursor:pointer}
     .error{color:#ffaaaa}.brand{color:#4de0cc;font-size:.8rem;font-weight:900;letter-spacing:.12em}
+    @media(prefers-color-scheme:light){
+      body{background:#f5f7fb;color:#172033}
+      main{border-color:#ccd4e1;background:#fff;box-shadow:0 24px 80px #23304629}
+      p{color:#536176}input{border-color:#8995a6;background:#fff;color:#172033}
+      button{background:#007f70;color:#fff}.error{color:#bd2935}.brand{color:#007365}
+    }
   </style>
 </head>
 <body>
