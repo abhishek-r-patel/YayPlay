@@ -13,7 +13,7 @@ flows cover two phones, a spectator, draw-and-play, a lost confirmation,
 last-card call/catch, final scoring and lobby return using shortened test hands;
 synthetic PostgreSQL checks include concurrent last-seat admission and code
 reservation, but are not actual
-Supabase Realtime tests. In the approved disposable project the v1-v3 migrations and
+Supabase Realtime tests. In the approved disposable project the v1-v4 migrations and
 Auth and private Realtime settings were applied; a guarded integration run
 passed after an initial private-channel failure, including isolation of a new
 game from an old still-connected channel. A hosted browser run with a
@@ -301,12 +301,17 @@ bounds and enlarged phone text. These do not replace physical-device checks.
 - Applied to the approved `yayplay-testdb` project: v2 and v3 migrations.
   The corrected v3 migration compiled from a fresh local PostgreSQL baseline.
   `supabase migration list` records all four local migrations as applied remotely.
-- Implemented locally but not applied to `yayplay-testdb`: forward migration
+- Applied to the approved `yayplay-testdb` on 2026-12-28: forward migration
   `20261228010000_yayplay_room_avatars.sql` for contract-4 avatar membership.
-  The frontend first uses contract 4, then falls back only for missing v4
-  functions or an explicit legacy-contract response so an existing beta remains
-  playable while the migration is pending. Hosted application still requires
-  separate owner approval.
+  The guarded workflow validated the pinned project and confirmation, previewed
+  exactly that one migration, then applied it successfully over the transaction
+  pooler. The frontend retains its strict v2/v3 fallback for existing rooms and
+  legacy saved sessions.
+- Not rerun after v4: the dedicated hosted Vitest integration command requires
+  separate `YAYPLAY_TEST_TURNSTILE_TOKEN` and `YAYPLAY_DISPOSABLE_CONFIRMED`
+  variables that are not present in the local `.env.testdb.local`. Do not infer
+  a failed hosted game from this missing harness configuration; keep the
+  post-v4 smoke check open.
 - Hosted Realtime integration and one host/two-player/spectator round passed.
   Not run: the separate `/display` device flow, real physical Host & Play test,
   physical TV/remote checks, cross-network display or persistent standings.
@@ -547,9 +552,9 @@ Database migrations are never automatic. Run them only after the reviewed
 migration, app compatibility, rollback and required beta/live checks are
 approved:
 
-- **Beta:** register `Migrate beta testdb` on the repository's default branch,
+- **Beta:** `Migrate beta testdb` is registered on the repository's default branch,
   then dispatch it from `beta`, type `migrate-testdb` and approve the
-  `beta-testdb` environment. The workflow accepts only the pinned
+  `beta-testdb` environment.   The workflow accepts only the pinned
   `yayplay-testdb` project reference. Its preview gate must list exactly the
   reviewed `20261228010000_yayplay_room_avatars.sql`; no other pending
   migration may proceed to apply.

@@ -8,7 +8,7 @@ current frontend is deployed with them on beta and its hosted host/player
 round has been verified. Yuno's UNO-based rounds, challenge reveal and seat recovery are
 deployed to the password-protected beta. A local v4 avatar build adds 54
 owner-supplied icons, a TV-first shared board and room-wide avatar membership;
-its migration is not applied to beta yet. See the
+its v4 migration is applied to the approved disposable beta/testdb. See the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for verified work and
 remaining release checks, the [product requirements](docs/PRD.md) for the
 platform behavior, and [game designs](docs/GAME_DESIGNS.md) for the category

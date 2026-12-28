@@ -958,11 +958,12 @@ application artwork. `public/avatars/png/` supplies runtime color variants and
 the matching SVG filenames define validated IDs. The selected ID is stored in
 guest preferences, carried by v4 room membership and preserved through recovery
 and results for later profile reuse. The forward
-`20261228010000_yayplay_room_avatars.sql` migration is implemented locally and
-requires separate approval before applying to the disposable beta/testdb. Until
-then, the client strictly falls back from missing/legacy v4 contract paths to
-the existing v2/v3 RPCs. The beta migration workflow must be registered on the
-default branch before GitHub can manually dispatch it.
+`20261228010000_yayplay_room_avatars.sql` migration was applied to the approved
+disposable beta/testdb on 2026-12-28. The guarded workflow validated the pinned
+project and confirmation, previewed exactly this migration and applied it over
+the transaction pooler. The client retains strict v2/v3 fallback for existing
+rooms and legacy saved sessions. The workflow is now registered on the default
+branch.
 
 ### P09
 
