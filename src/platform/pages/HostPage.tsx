@@ -37,7 +37,6 @@ import type { RoomInfo } from '../types/room'
 import { defaultGameSettings } from '../lib/gameSettings'
 import PhoneView from '../../games/yuno/PhoneView'
 import { GenericHostView, GenericPhoneView } from '../../games/adapterViews'
-import { YunoGuide } from '../../games/yuno/YunoGuide'
 
 const HostView = lazy(() => import('../../games/yuno/HostView'))
 
@@ -401,7 +400,6 @@ export function HostPage() {
       <Brand />
       <div className="masthead-tools"><span className="soft-label">BIG SCREEN HOST</span><SoundToggle enabled={soundEnabled} onToggle={toggleSound} /><ThemeControl /></div>
     </header>
-    <YunoGuide />
     {error && <div className="notice" role="alert">{error}</div>}
     {!room ? <section className="room-setup">
       {recoveryCandidate && <div className="notice recovery-prompt" role="alertdialog" aria-labelledby="recovery-title">
@@ -410,7 +408,7 @@ export function HostPage() {
         <p>Round {recoveryCandidate.payload.round} (save v{recoveryCandidate.version}, generation {recoveryCandidate.hostGeneration}). Choose Resume to reclaim this host session or End room to start fresh.</p>
         <div className="confirm-dialog-actions">
           <button type="button" className="button button-primary" disabled={busy} onClick={() => void resumeRecoveredRoom()}>Resume match</button>
-          <button type="button" className="button button-secondary" disabled={busy} onClick={() => void discardRecovery()}>End room</button>
+          <button type="button" className="button button-danger" disabled={busy} onClick={() => void discardRecovery()}>End room</button>
         </div>
       </div>}
       <h1>Host game night</h1>
@@ -648,7 +646,7 @@ export function HostPage() {
           setGameSettings(defaultGameSettings(game.settings))
         }} />
       </>}
-      <button ref={endRoomButton} type="button" className="button button-secondary end-room" disabled={busy}
+      <button ref={endRoomButton} type="button" className="button button-danger end-room" disabled={busy}
         onClick={requestEndRoom}><X aria-hidden="true" />End room</button>
       <dialog ref={endRoomDialog} className="confirm-dialog" aria-labelledby="end-room-title"
         onCancel={(event) => {
@@ -660,7 +658,7 @@ export function HostPage() {
         <p>Everyone will need the new code to rejoin.</p>
         <div className="confirm-dialog-actions">
           <button type="button" className="button button-secondary" onClick={closeEndRoomDialog}>Cancel</button>
-          <button type="button" className="button button-primary" disabled={busy} onClick={() => void endRoom()}>
+          <button type="button" className="button button-danger" disabled={busy} onClick={() => void endRoom()}>
             <X aria-hidden="true" />End room
           </button>
         </div>

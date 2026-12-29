@@ -1898,3 +1898,68 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
   .yp-turn-arrow { display: none; }
   .yp-turn-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Destructive End room button (red/coral) */
+.button-danger {
+  background: linear-gradient(180deg, #d4474d, #a92d32);
+  color: #fff;
+  border-color: #8d262b;
+  box-shadow: 0 3px 0 #701d21, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.button-danger:hover:not(:disabled) {
+  background: linear-gradient(180deg, #df5359, #b63237);
+}
+.button-danger:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* Match host page game selector cards to main landing page sizing */
+.host-page .game-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+.host-page .game-tile {
+  min-height: 300px;
+}
+@media (min-width: 1180px) {
+  .host-page .game-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .landing-page .game-tile,
+  .host-page .game-tile {
+    min-height: 545px;
+    height: 545px;
+  }
+}
+
+/* Compact game-card action row (Select + Rules) */
+.tile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+  align-items: center;
+}
+.tile-actions .game-select {
+  flex: 1 1 auto;
+  margin-top: 0;
+}
+.game-guide-btn {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  min-height: 40px;
+}
+.guide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.guide-head h2 { margin: 0; }
+.guide-steps {
+  display: grid;
+  gap: 0.55rem;
+  padding-left: 1.25rem;
+  margin: 0;
+  line-height: 1.5;
+}
