@@ -94,6 +94,25 @@ retain the detailed scope, file paths, alternatives and release conditions.
     to testdb and the recovery flow is deployed to beta; one hosted round
     passed, while a full match and physical-device cases remain open.
 
+## P11–P14 owner decisions locked (`/grill-me`, 2026-12-29)
+
+- **P11.7 (App audit history):** minimal aggregate log only (`yay_audit_log`:
+  room created/ended timestamps, game ID, player count, winner type
+  `profile`/`guest`/`none`), owner/service-only RLS, **90-day retention**, zero
+  player names, hands, or IP addresses. Drafted locally in `v8` migration.
+- **P11 (Deletion & re-import):** deleting a personal match result calls
+  `yay_delete_personal_result` to soft-delete the row (blocking re-import from
+  the same room) **and** remove the linked public Hall of Fame win atomically.
+- **P12 (Hall of Fame publication):** completed matches publish **by default**
+  unless the host turns publication off before Start; guest names, guest-only
+  matches, room codes, hands, and account IDs are always omitted.
+- **P13 (Real-device acceptance):** maintain a reusable in-repo release
+  checklist alongside local multi-device Playwright smoke checks so physical
+  TV/phone/mobile-data verification runs once before open public launch.
+- **P14 (Launch scope & legal):** free hobby project (no ads or paid tiers),
+  optional Buy Me a Coffee link, general family audience (**13+** for optional
+  profile accounts; guests welcome with no persistent personal data).
+
 ## UI/UX v2 — 3D Tactile Tabletop redesign (approved docs, awaiting build)
 
 On **2026-12-29**, the owner reviewed and approved the proposal pack in
