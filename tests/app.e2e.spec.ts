@@ -964,7 +964,7 @@ test('homepage shows agreed clarity copy and a phone-only How to play shortcut',
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await expect(page.getByText(
-    'Play online party games together. Host from your device, then invite friends by code or QR. yUno is playable now; more games are coming.',
+    'Play online party games together. Host from your device, then invite friends by code or QR.',
   )).toBeVisible()
   await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).toContainText('Connect an existing room')
 

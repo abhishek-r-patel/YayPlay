@@ -59,7 +59,7 @@ function Landing() {
     <section className="arcade-launcher" aria-labelledby="launcher-title">
       <div className="launcher-copy">
         <h1 id="launcher-title">Bring everyone<br />to the game</h1>
-        <p>Play online party games together. Host from your device, then invite friends by code or QR. yUno is playable now; more games are coming.</p>
+        <p>Play online party games together. Host from your device, then invite friends by code or QR.</p>
         <div className="launcher-choices" ref={choices} onKeyDown={moveFocus} aria-label="Choose how to play">
           <a ref={dashboard} className="launcher-choice launcher-choice-primary" href="/display">
             <Monitor aria-hidden="true" /><span><strong>Show dashboard</strong><small>Connect an existing room</small></span>
