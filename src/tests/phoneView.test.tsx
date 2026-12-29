@@ -144,4 +144,45 @@ describe('yUno phone view', () => {
     expect(markup).toContain('1')
     expect(markup).toContain('4')
   })
+
+  it('skips ineligible players in the phone turn rail', () => {
+    const markup = render('one', hand, {
+      players: [
+        { id: 'one', name: 'Alex', color: '#b71c1c', connected: true },
+        { id: 'two', name: 'Sam', color: '#0d47a1', connected: true },
+        { id: 'three', name: 'Lee', color: '#1b5e20', connected: true },
+      ],
+      eligiblePlayerIds: ['one', 'three'],
+      dqPlayerIds: ['two'],
+      counts: { one: 2, two: 0, three: 4 },
+      current: 0,
+      direction: 1,
+    })
+    expect(markup).toContain('<span>Next</span><strong>Lee</strong>')
+    expect(markup).not.toContain('<strong>Sam</strong>')
+  })
+
+  it('shows placement banner to finished players in full-podium mode', () => {
+    const markup = render('one', { ...hand, cards: [] }, {
+      matchFormat: 'full-podium',
+      phase: 'turn',
+      current: 1,
+      finishedOrder: ['one'],
+      eligiblePlayerIds: ['two'],
+    })
+    expect(markup).toContain('You finished 1st!')
+  })
+
+  it('formats wild top cards without duplicating the word Wild', () => {
+    const wildMarkup = render('one', hand, {
+      topCard: { id: 'w1', color: null, kind: 'wild' },
+    })
+    const wild4Markup = render('one', hand, {
+      topCard: { id: 'w4', color: null, kind: 'wild4' },
+    })
+    expect(wildMarkup).toContain('Top card: <strong>Wild</strong>')
+    expect(wildMarkup).not.toContain('Wild Wild')
+    expect(wild4Markup).toContain('Top card: <strong>Wild draw four</strong>')
+    expect(wild4Markup).not.toContain('Wild Wild')
+  })
 })

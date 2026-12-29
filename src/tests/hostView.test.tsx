@@ -83,4 +83,22 @@ describe('yUno TV view', () => {
     expect(markup).toContain('How to play yUno')
     expect(markup).not.toContain('theme-control')
   })
+
+  it('uses format-accurate headings for quick-game and full-podium finishes', () => {
+    const quick: PublicGame = {
+      ...game, matchFormat: 'quick-game', phase: 'finished', winnerId: 'one',
+      scores: { one: 42, two: 0, three: 0 },
+    }
+    const quickMarkup = renderToStaticMarkup(<HostView game={quick} onEnd={() => {}} onBackToLobby={() => {}} />)
+    expect(quickMarkup).toContain('Alex wins the match!')
+    expect(quickMarkup).not.toContain('reaches 500')
+
+    const podium: PublicGame = {
+      ...game, matchFormat: 'full-podium', phase: 'finished', winnerId: 'one',
+      finishedOrder: ['one', 'two', 'three'], scores: { one: 2, two: 1, three: 0 },
+    }
+    const podiumMarkup = renderToStaticMarkup(<HostView game={podium} onEnd={() => {}} onBackToLobby={() => {}} />)
+    expect(podiumMarkup).toContain('Alex wins 1st place!')
+    expect(podiumMarkup).not.toContain('reaches 500')
+  })
 })

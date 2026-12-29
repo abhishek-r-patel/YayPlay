@@ -335,4 +335,100 @@ describe('yUno 108-card rules', () => {
     state.lastCard = { playerId: 'alice', sinceVersion: 1 }
     expect(tick(reconnected, 40_000).lastCard).toBeNull()
   })
+
+  it('skips the next eligible player rather than an already ineligible player', () => {
+    const state = game()
+    state.players.push({ id: 'dave', name: 'Dave', color: '#7b1fa2', connected: true })
+    state.eligiblePlayerIds = ['alice', 'casey', 'dave']
+    state.players.find((player) => player.id === 'bob')!.dq = true
+    state.dqPlayerIds = ['bob']
+    state.current = 0
+    state.hands.alice = [card('skip', 'red', 'skip'), card('a2', 'blue', 'number', 1)]
+    const afterSkip = applyAction(state, 'alice', { type: 'play', cardId: 'skip' }, 100)
+    expect(afterSkip.players[afterSkip.current]?.id).toBe('dave')
+  })
+
+  it('preserves the last-card opportunity when a one-card player plays a drawn card', () => {
+    const state = game()
+    state.hands.bob = [card('only', 'blue', 'number', 7)]
+    state.drawPile = [card('drawn', 'red', 'number', 9)]
+    const choice = applyAction(state, 'bob', { type: 'draw' }, 100)
+    expect(choice.phase).toBe('draw-choice')
+    const played = applyAction(choice, 'bob', { type: 'play-drawn' }, 101)
+    expect(played.hands.bob).toHaveLength(1)
+    expect(played.lastCard?.playerId).toBe('bob')
+  })
+
+  it('handles deck exhaustion safely when discard only has the top card', () => {
+    const state = game()
+    state.drawPile = []
+    state.discard = [card('top', 'red', 'number', 3)]
+    state.hands.bob = [card('b1', 'green', 'number', 9)]
+    const after = applyAction(state, 'bob', { type: 'draw' }, 100)
+    expect(after.hands.bob).toHaveLength(1)
+    expect(after.drawPile).toHaveLength(0)
+    expect(after.discard).toHaveLength(1)
+    expect(after.current).toBe(2)
+  })
+
+  it('reshuffles discard into draw pile without losing or duplicating the top card', () => {
+    const state = game()
+    state.drawPile = []
+    state.discard = [
+      card('d1', 'yellow', 'number', 1),
+      card('d2', 'green', 'number', 4),
+      card('top', 'red', 'number', 3),
+    ]
+    const after = applyAction(state, 'bob', { type: 'draw' }, 100)
+    expect(after.discard).toEqual([card('top', 'red', 'number', 3)])
+    expect(after.hands.bob!.length + after.drawPile.length).toBe(4)
+  })
+
+  it('closes an active last-card opportunity when tick expires the turn', () => {
+    const state = game()
+    state.turnDurationMs = 30_000
+    state.turnRemainingMs = 30_000
+    state.turnDeadline = 30_000
+    state.lastCard = { playerId: 'alice', sinceVersion: 1 }
+    const expired = tick(state, 30_000)
+    expect(expired.lastCard).toBeNull()
+    expect(expired.current).toBe(2)
+  })
+
+  it('rejects wild4 without a chosen color without mutating state', () => {
+    const state = game()
+    state.hands.bob = [card('wild4', null, 'wild4'), card('b2', 'blue', 'number', 7)]
+    const before = structuredClone(state)
+    expect(() => applyAction(state, 'bob', { type: 'play', cardId: 'wild4' }, 100)).toThrow('Choose a color')
+    expect(state).toEqual(before)
+  })
+
+  it('handles opening reverse and skip before the first turn', () => {
+    const dealCards = Array.from({ length: players.length * 7 }, (_, index) =>
+      card(`deal-${index}`, 'blue', 'number', index % 10))
+    const spyDeck = vi.spyOn(deck, 'createDeck')
+    const spyShuffle = vi.spyOn(deck, 'shuffle').mockImplementation((items) => [...items])
+    try {
+      spyDeck.mockReturnValue([...dealCards, card('open-rev', 'red', 'reverse')])
+      const rev = startGame(players, { dealer: 0, now: 0 })
+      expect(rev.direction).toBe(-1)
+      expect(rev.current).toBe(0)
+
+      spyDeck.mockReturnValue([...dealCards, card('open-skip', 'red', 'skip')])
+      const skip = startGame(players, { dealer: 0, now: 0 })
+      expect(skip.direction).toBe(1)
+      expect(skip.current).toBe(2)
+    } finally {
+      spyDeck.mockRestore()
+      spyShuffle.mockRestore()
+    }
+  })
+
+  it('reverses direction cleanly in 3-player mode', () => {
+    const state = game()
+    state.hands.bob = [card('rev', 'red', 'reverse'), card('b2', 'blue', 'number', 1)]
+    const after = applyAction(state, 'bob', { type: 'play', cardId: 'rev' }, 100)
+    expect(after.direction).toBe(-1)
+    expect(after.current).toBe(0)
+  })
 })
