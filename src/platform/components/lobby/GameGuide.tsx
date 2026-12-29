@@ -149,7 +149,14 @@ export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?:
     >
       <BookOpen aria-hidden="true" />{label}
     </button>
-    <dialog ref={dialog} className="guide-dialog" aria-labelledby={`guide-title-${gameId}`}>
+    <dialog
+      ref={dialog}
+      className="guide-dialog"
+      aria-labelledby={`guide-title-${gameId}`}
+      onClick={(event) => {
+        if (event.target === dialog.current) dialog.current?.close()
+      }}
+    >
       <div className="guide-head">
         <div>
           <h2 id={`guide-title-${gameId}`}>{guide.title}</h2>

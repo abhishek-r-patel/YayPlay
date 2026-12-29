@@ -2095,3 +2095,86 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
   color: var(--teal, #0fa695);
   background: color-mix(in srgb, var(--teal, #0fa695) 12%, transparent);
 }
+
+/* Dual-side game filter bar (Categories left, Availability right) */
+.game-filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.85rem;
+}
+.game-filters-bar .game-filters { margin-bottom: 0; }
+.status-filter-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.2));
+  background: var(--surface, #1b1f27);
+}
+.status-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted, #b8c0cc);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.status-filter-btn svg { width: 0.92rem; height: 0.92rem; }
+.status-filter-btn.is-ready.is-active {
+  background: color-mix(in srgb, var(--teal, #0fa695) 18%, transparent);
+  border-color: var(--teal, #0fa695);
+  color: var(--teal, #0fa695);
+}
+.status-filter-btn.is-soon.is-active {
+  background: var(--surface-2, #242a34);
+  border-color: var(--border-strong, rgba(255, 255, 255, 0.35));
+  color: var(--ink, #f5f2eb);
+}
+
+/* Centered modal styling for per-game Rules <dialog> (overrides reset) */
+.guide-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 2rem), 540px);
+  max-height: min(85dvh, 640px);
+  overflow-y: auto;
+  padding: 1.5rem 1.75rem;
+  border-radius: 18px;
+  border: 1px solid var(--line-strong, #4a5364);
+  background: var(--surface, #1b1f27);
+  color: var(--ink, #f5f2eb);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.6);
+}
+.guide-dialog::backdrop {
+  background: rgba(8, 10, 14, 0.68);
+  backdrop-filter: blur(6px);
+}
+.guide-dialog .guide-head {
+  align-items: center;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line, #323946);
+}
+.guide-dialog .guide-head h2 {
+  font-family: var(--font-display, 'Fredoka', sans-serif);
+  font-size: 1.4rem;
+}
+.guide-dialog .guide-steps {
+  gap: 0.7rem;
+  padding-left: 1.35rem;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--ink, #f5f2eb);
+}
