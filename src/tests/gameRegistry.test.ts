@@ -59,17 +59,17 @@ describe('shared game catalogue', () => {
     expect(games.find((game) => game.id === 'yuno')?.settings.map((setting) => setting.key)).toEqual(['matchFormat', 'turnSeconds'])
     expect(categories).toEqual(['Board', 'Card', 'Creative', 'Party', 'Puzzle', 'Word'])
     expect(games.map((game) => `${game.category}:${game.name}`)).toEqual([
-      'Board:Battleships',
-      'Board:Dots and Boxes',
       'Board:Four in a Row',
       'Board:Ludo Blitz',
       'Board:Noughts and Crosses',
       'Board:Snakes and Ladders',
+      'Card:Make 21',
+      'Card:yUno',
+      'Board:Battleships',
+      'Board:Dots and Boxes',
       'Card:Bluff / Cheat',
       'Card:Cabo',
-      'Card:Make 21',
       'Card:Snap!',
-      'Card:yUno',
       'Creative:3D Pictionary',
       'Creative:Doodle Dash',
       'Party:Bomb Defuse',

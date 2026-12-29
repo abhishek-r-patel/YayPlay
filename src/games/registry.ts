@@ -516,6 +516,8 @@ export const categories = ['Board', 'Card', 'Creative', 'Party', 'Puzzle', 'Word
 const categoryOrder = new Map(categories.map((category, index) => [category, index]))
 
 games.sort((left, right) => {
+  const statusDifference = (left.status === 'playable' ? 0 : 1) - (right.status === 'playable' ? 0 : 1)
+  if (statusDifference !== 0) return statusDifference
   const categoryDifference =
     (categoryOrder.get(left.category) ?? categories.length) -
     (categoryOrder.get(right.category) ?? categories.length)
