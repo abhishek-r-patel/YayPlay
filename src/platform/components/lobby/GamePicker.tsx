@@ -25,7 +25,17 @@ const icons: Record<GameIcon, LucideIcon> = {
   target: Target,
 }
 
-const promotedJpgArtwork = new Set(['yuno', 'battleships', 'doodle-dash', 'word-rush', 'four-in-a-row'])
+const promotedJpgArtwork = new Set([
+  'yuno',
+  'battleships',
+  'doodle-dash',
+  'word-rush',
+  'four-in-a-row',
+  'ludo-blitz',
+  'make-21',
+  'noughts-and-crosses',
+  'snakes-and-ladders',
+])
 
 function GameArtwork({ game }: { game: GameEntry }) {
   const [source, setSource] = useState<'game' | 'category' | 'default'>('game')
@@ -70,10 +80,11 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
     ? [...categories].sort((left, right) => Number(right === 'Card') - Number(left === 'Card'))
     : [category]
   ).filter((categoryName) => visible.some((game) => game.category === categoryName))
+  const playableCount = games.filter((game) => game.status === 'playable').length
   return <section className="game-picker" id="games" aria-labelledby="games-heading">
     <div className="section-heading">
       <div><h2 id="games-heading">The game shelf</h2></div>
-      <p>One game is ready to play. The rest are on their way.</p>
+      <p>{playableCount === 1 ? 'One game is' : `${playableCount} games are`} ready to play. The rest are on their way.</p>
     </div>
     <div className="game-filters" aria-label="Filter games">
       {['All', ...categories].map((name) => <button type="button" key={name}
