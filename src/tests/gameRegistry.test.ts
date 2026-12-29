@@ -49,7 +49,7 @@ describe('shared game catalogue', () => {
     expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(25)
     expect(games.every((game) => categories.includes(game.category))).toBe(true)
     expect(games.every((game) => game.players.length > 0)).toBe(true)
-    expect(games.find((game) => game.id === 'yuno')?.settings.map((setting) => setting.key)).toEqual(['turnSeconds'])
+    expect(games.find((game) => game.id === 'yuno')?.settings.map((setting) => setting.key)).toEqual(['matchFormat', 'turnSeconds'])
     expect(categories).toEqual(['Board', 'Card', 'Creative', 'Party', 'Puzzle', 'Word'])
     expect(games.map((game) => `${game.category}:${game.name}`)).toEqual([
       'Board:Battleships',

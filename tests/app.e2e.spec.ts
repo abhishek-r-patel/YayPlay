@@ -119,8 +119,8 @@ test('home shows the merged catalogue and an honest Hall of Fame preview', async
 
 test('game artwork falls back when missing and non-clickable cards have no hover lift or border change', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.route('**/game-art/battleships.webp', (route) => route.fulfill({ status: 404 }))
-  await page.route('**/game-art/yuno.webp', (route) => route.fulfill({
+  await page.route('**/game-art/battleships.jpg', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/game-art/yuno.jpg', (route) => route.fulfill({
     contentType: 'image/svg+xml',
     body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450"><rect width="1200" height="450" fill="#00a492"/></svg>',
   }))
@@ -136,11 +136,10 @@ test('game artwork falls back when missing and non-clickable cards have no hover
     has: page.getByRole('heading', { name: 'Battleships', exact: true }),
   })
   await comingSoon.scrollIntoViewIfNeeded()
-  await expect(comingSoon.locator('.game-artwork-default')).toBeVisible()
-  await expect(comingSoon.locator('.game-artwork-image')).toHaveCount(0)
+  await expect(comingSoon.locator('.game-artwork-image')).toHaveAttribute('src', /\/game-art\/default-board\.svg$/)
   await expect(comingSoon.getByRole('button')).toHaveCount(0)
   await expect(comingSoon.getByRole('link')).toHaveCount(0)
-  await expect(comingSoon.locator('.game-artwork-default')).toHaveCSS('filter', 'grayscale(1)')
+  await expect(comingSoon.locator('.game-artwork-image')).toHaveCSS('filter', 'grayscale(1)')
   await expect(comingSoon.locator('.game-icon')).toHaveCSS('filter', 'grayscale(1)')
   await expect(comingSoon.locator('.game-category')).toHaveCSS('color', 'rgb(137, 146, 162)')
   await expect(comingSoon.locator('h4')).toHaveCSS('color', 'rgb(190, 197, 210)')
@@ -256,21 +255,24 @@ test('join form shows six code slots and supports keyboard role selection', asyn
 test('phone join offers 49 avatars and updates the selected icon color', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/join')
+  await expect(page.locator('.avatar-color-name').first()).toBeHidden()
+  await page.getByRole('button', { name: 'Change' }).click()
   await expect(page.locator('.avatar-icon-choice')).toHaveCount(49)
   expect(await page.locator('.avatar-icon-options').evaluate((element) =>
     getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(4)
   const tile = await page.locator('.avatar-icon-choice').first().boundingBox()
   expect(tile?.width).toBeGreaterThanOrEqual(44)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  await expect(page.locator('.avatar-color-name').first()).toBeHidden()
   const fox = page.getByRole('radio', { name: 'Fox', exact: true })
   await fox.check()
   await expect(fox).toBeChecked()
+  await page.getByRole('button', { name: 'Close avatar picker' }).click()
   await page.getByRole('radio', { name: 'Teal', exact: true }).check()
-  await expect(page.locator('.avatar-icon-choice:has(input:checked) img'))
-    .toHaveAttribute('src', '/avatars/png/teal/09-fox.png')
+  await expect(page.locator('.avatar-preview-badge .player-avatar-svg-mask'))
+    .toHaveAttribute('data-avatar-id', '09-fox')
   await page.setViewportSize({ width: 1200, height: 900 })
   await expect(page.locator('.avatar-color-name').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Change' }).click()
   expect(await page.locator('.avatar-icon-options').evaluate((element) =>
     getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(8)
 })
@@ -317,8 +319,7 @@ test('TV launcher keeps all three destinations visible and supports direct displ
   await page.getByRole('link', { name: 'Show dashboard', exact: false }).click()
   await expect(page).toHaveURL(/\/display$/)
   await expect(page.getByLabel('Room code')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'The room, on the big screen.' })).toBeVisible()
-  await expect(page.getByText('PUBLIC BOARD')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The room, on the big screen' })).toBeVisible()
   await expect(page.getByText('Connect a TV, laptop or tablet to follow a room without showing player hands.')).toBeVisible()
 })
 
@@ -404,14 +405,14 @@ test('light mode keeps selected controls and primary actions readable', async ({
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/join')
   const selectedRole = page.locator('.role-choice input:checked + span')
-  await expect(selectedRole).toHaveCSS('background-color', 'rgb(0, 127, 112)')
+  await expect(selectedRole).toHaveCSS('background-color', 'rgb(11, 127, 113)')
   await expect(selectedRole).toHaveCSS('color', 'rgb(255, 255, 255)')
   await expect(page.getByRole('button', { name: 'New join' })).toHaveCSS('color', 'rgb(255, 255, 255)')
   await expect(page.getByRole('button', { name: 'Join via QR Code' })).toHaveCSS('color', 'rgb(0, 111, 98)')
 
   await page.goto('/host')
   const selectedHostRole = page.locator('.role-choice input:checked + span')
-  await expect(selectedHostRole).toHaveCSS('background-color', 'rgb(0, 127, 112)')
+  await expect(selectedHostRole).toHaveCSS('background-color', 'rgb(11, 127, 113)')
   await expect(selectedHostRole).toHaveCSS('color', 'rgb(255, 255, 255)')
   await expect(page.getByRole('button', { name: 'Create room' })).toHaveCSS('opacity', '0.58')
 })
@@ -576,10 +577,10 @@ test('public dashboard shows turn and last-card countdowns', async ({ page }) =>
   await expect(page.getByRole('timer')).toContainText('TURN')
   await expect(page.getByRole('img', { name: 'Top card: Wild draw four' })).toBeVisible()
   await expect(page.getByText('Clockwise · blue is active')).toBeVisible()
-  await expect(page.locator('.current-turn-copy h1')).toHaveCSS('color', 'rgb(23, 32, 51)')
-  await expect(page.locator('.game-player-copy strong').first()).toHaveCSS('color', 'rgb(23, 32, 51)')
-  await expect(page.locator('.game-player-avatar img').first())
-    .toHaveAttribute('src', '/avatars/png/coral/01-cat.png')
+  await expect(page.locator('.current-turn-copy h1')).toHaveCSS('color', 'rgb(34, 30, 25)')
+  await expect(page.locator('.game-player-copy strong').first()).toHaveCSS('color', 'rgb(34, 30, 25)')
+  await expect(page.locator('.game-player-avatar').first())
+    .toHaveAttribute('data-avatar-id', '01-cat')
 })
 
 test('room code and QR options are visible and keyboard accessible', async ({ page }) => {
@@ -698,7 +699,7 @@ test('all code slots remain visible with enlarged text on a narrow screen', asyn
 
 test('host explains missing configuration without creating a room', async ({ page }) => {
   await page.goto('/host')
-  await expect(page.getByRole('heading', { name: 'Host game night.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Host game night' })).toBeVisible()
   await expect(page.getByRole('note')).toContainText('Keep this host tab open')
   await expect(page.getByRole('alert')).toContainText('Supabase is not configured')
   await expect(page.getByRole('button', { name: 'Create room' })).toBeDisabled()
@@ -1089,6 +1090,8 @@ test('recovery code copy handles success, failure, and unavailable clipboard wit
         async disconnect() {}
         async leaveMatch() {}
         requestSync() {}
+        notifyMemberRemoved() {}
+        restore() {}
         retry() {}
         dispatch() {}
         seat() {}
@@ -1169,6 +1172,9 @@ test('host invite link copy and accessible End room dialog work cleanly', async 
       export async function fetchRoomStandings() { return [] }
       export async function settleMatch() {}
       export async function disqualifyPlayer() {}
+      export async function setRoomLock() {}
+      export async function kickMember() {}
+      export async function approveDisplayPairing() { return { pairCode: 'ABC234', displayUserId: 'display-1' } }
       export async function reserveRoomCode() { return createHostRoom() }
     `,
   }))
@@ -1195,6 +1201,8 @@ test('host invite link copy and accessible End room dialog work cleanly', async 
         }
         async disconnect() {}
         requestSync() {}
+        notifyMemberRemoved() {}
+        restore() {}
         lobby() {}
         nextRound() {}
         start() {}
@@ -1248,5 +1256,5 @@ test('host invite link copy and accessible End room dialog work cleanly', async 
   await endButton.click()
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'End room' }).click()
-  await expect(page.getByRole('heading', { name: 'Host game night.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Host game night' })).toBeVisible()
 })

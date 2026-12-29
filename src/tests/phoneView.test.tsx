@@ -5,7 +5,8 @@ import type { PublicGame } from '../games/yuno/types'
 import type { PrivateHand } from '../platform/types/room'
 
 const game: PublicGame = {
-  gameId: 'game', version: 2, round: 1, dealer: 0, phase: 'turn', current: 0,
+  gameId: 'game', version: 2, round: 1, dealer: 0, matchFormat: 'classic-500', finishedOrder: [],
+  phase: 'turn', current: 0,
   direction: 1, activeColor: 'red',
   players: [
     { id: 'one', name: 'Alex', color: '#b71c1c', connected: true },
@@ -132,5 +133,15 @@ describe('yUno phone view', () => {
     expect(markup).toContain('Accept four')
     expect(markup).toContain('Challenge')
     expect(markup).not.toContain('disabled=""')
+  })
+
+  it('includes color-blind shape symbols and shortcut hints on opening wild choices', () => {
+    const markup = render('one', hand, { phase: 'opening', current: 0 })
+    expect(markup).toContain('● Red')
+    expect(markup).toContain('◆ Blue')
+    expect(markup).toContain('■ Green')
+    expect(markup).toContain('▲ Yellow')
+    expect(markup).toContain('1')
+    expect(markup).toContain('4')
   })
 })

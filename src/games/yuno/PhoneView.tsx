@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { BellRing, Check, Clock3, Hand, ShieldAlert, X } from 'lucide-react'
 import { CardHandPad } from '../../platform/components/controllers/CardHandPad'
+import { playSound, triggerHaptic } from '../../platform/lib/sound'
 import type { PrivateHand } from '../../platform/types/room'
+import { CardFace } from './CardFace'
+import { colorNames, colorSymbols } from './cardArt'
 import { COLORS } from './types'
 import type { Color, GameAction, PublicGame } from './types'
 import { YunoGuide } from './YunoGuide'
@@ -15,7 +18,7 @@ type Props = {
   onAction: (action: GameAction) => void
 }
 
-const colorNames: Record<Color, string> = { red: 'Red', blue: 'Blue', green: 'Green', yellow: 'Yellow' }
+const colorKeys = ['1', '2', '3', '4'] as const
 
 export default function PhoneView({ game, hand, playerId, connected, pending, onAction }: Props) {
   const colorDialog = useRef<HTMLDialogElement>(null)
@@ -44,22 +47,109 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
     ? Math.max(0, Math.ceil((deadline - now) / 1000))
     : null
   const canCatch = game.lastCardPlayerId !== null && game.lastCardPlayerId !== playerId && connected && !pending
+  const isMyTurn = Boolean(player && canAct && (game.phase === 'turn' || game.phase === 'opening' || game.phase === 'challenge' || game.phase === 'draw-choice'))
+  const wasMyTurn = useRef(false)
+  const prevPlayer = game.players[(game.current - game.direction + game.players.length) % game.players.length]
+  const nextPlayer = game.players[(game.current + game.direction + game.players.length) % game.players.length]
+
+  useEffect(() => {
+    if (isMyTurn && !wasMyTurn.current) {
+      playSound('yourTurn')
+      triggerHaptic([35, 25, 35])
+    }
+    wasMyTurn.current = isMyTurn
+  }, [isMyTurn])
+
+  useEffect(() => {
+    const baseTitle = document.title.replace(/^\(Your Turn\)\s+/, '')
+    if (isMyTurn) {
+      document.title = `(Your Turn) ${baseTitle}`
+    } else {
+      document.title = baseTitle
+    }
+    return () => {
+      document.title = baseTitle
+    }
+  }, [isMyTurn])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return
+      const key = event.key.toLowerCase()
+      const colorIndex = colorKeys.indexOf(event.key as (typeof colorKeys)[number])
+      if (colorIndex >= 0 && canAct && synchronized) {
+        const picked = COLORS[colorIndex]
+        if (!picked) return
+        if (colorDialog.current?.open) {
+          event.preventDefault()
+          onAction({ type: 'play-drawn', color: picked })
+          colorDialog.current.close()
+          return
+        }
+        if (game.phase === 'opening' && current?.id === playerId) {
+          event.preventDefault()
+          onAction({ type: 'choose-color', color: picked })
+          return
+        }
+      }
+      if (document.querySelector('dialog[open]')) return
+      if (key === 'd' && game.phase === 'turn' && canAct && synchronized) {
+        event.preventDefault()
+        onAction({ type: 'draw' })
+      } else if (key === 'c' && connected && !pending) {
+        if (game.lastCardPlayerId === playerId) {
+          event.preventDefault()
+          onAction({ type: 'call' })
+        } else if (canCatch) {
+          event.preventDefault()
+          onAction({ type: 'catch' })
+        }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [game.phase, game.lastCardPlayerId, canAct, synchronized, connected, pending, playerId, canCatch, current?.id, onAction])
+
+  const finishedRankIndex = game.finishedOrder?.indexOf(playerId) ?? -1
+  const ordinal = (rank: number) =>
+    rank === 1 ? '1st' : rank === 2 ? '2nd' : rank === 3 ? '3rd' : `${rank}th`
 
   const chooseOpening = (color: Color) => onAction({ type: 'choose-color', color })
   const playDrawn = (color?: Color) => {
     onAction(color ? { type: 'play-drawn', color } : { type: 'play-drawn' })
   }
   return <section className="phone-game">
-    <YunoGuide />
-    {secondsLeft !== null && <div className={`phone-turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}
-      role="timer" aria-label={`${game.phase === 'challenge' ? 'Decision' : 'Turn'} time remaining`}>
-      <Clock3 aria-hidden="true" />
-      <span>{game.phase === 'challenge' ? 'DECISION' : 'TURN'} ENDS IN</span>
-      <strong>{secondsLeft}</strong>
-      <span>SEC</span>
-    </div>}
-    <p>Round {game.round} · Active color: <strong>{game.activeColor}</strong> · Score: <strong>{game.scores[playerId] ?? 0}</strong></p>
-    <p>Top card: <strong>{game.topCard.color ?? 'Wild'} {top}</strong></p>
+    <div className="phone-game-status-col">
+      <YunoGuide />
+      {secondsLeft !== null && <div className={`phone-turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}
+        role="timer" aria-label={`${game.phase === 'challenge' ? 'Decision' : 'Turn'} time remaining`}>
+        <Clock3 aria-hidden="true" />
+        <span>{game.phase === 'challenge' ? 'DECISION' : 'TURN'} ENDS IN</span>
+        <strong>{secondsLeft}</strong>
+        <span>SEC</span>
+      </div>}
+      {finishedRankIndex >= 0 && game.phase !== 'finished' && (
+        <p className="notice" role="status">
+          <strong>You finished {ordinal(finishedRankIndex + 1)}!</strong> Watching the remaining players finish the podium.
+        </p>
+      )}
+      <p>Round {game.round} · Active color: <strong>{game.activeColor}</strong> · Score: <strong>{game.scores[playerId] ?? 0}</strong></p>
+      <p>Top card: <strong>{game.topCard.color ?? 'Wild'} {top}</strong></p>
+      {player && game.phase !== 'round-ended' && game.phase !== 'finished' && (
+        <div className="phone-mini-topcard" aria-hidden="true"><CardFace card={game.topCard} /></div>
+      )}
+      <div className="laptop-turn-rail" aria-label="Turn order">
+        <div><span>Previous</span><strong>{prevPlayer?.name ?? '—'}</strong><small>{prevPlayer ? `${game.counts?.[prevPlayer.id] ?? 0} cards` : ''}</small></div>
+        <div className="is-current"><span>Current</span><strong>{current?.name ?? '—'}</strong><small>{current ? `${game.counts?.[current.id] ?? 0} cards` : ''}</small></div>
+        <div><span>Next</span><strong>{nextPlayer?.name ?? '—'}</strong><small>{nextPlayer ? `${game.counts?.[nextPlayer.id] ?? 0} cards` : ''}</small></div>
+      </div>
+      <p className="laptop-shortcuts" aria-label="Keyboard shortcuts">
+        Keys: <kbd>←</kbd><kbd>→</kbd> select · <kbd>Enter</kbd> play · <kbd>D</kbd> draw · <kbd>C</kbd> call/catch · <kbd>1</kbd>–<kbd>4</kbd> wild
+      </p>
+    </div>
+    <div className="phone-game-hand-col">
 
     {hand?.challengeReveal && <section className="challenge-reveal" role="dialog" aria-label="Private challenge reveal">
       <span className="eyebrow">PRIVATE REVEAL · ONLY YOU CAN SEE THIS</span>
@@ -90,9 +180,9 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
           !synchronized ? <p role="status">Syncing your cards…</p> :
             game.phase === 'opening' && current?.id === playerId ? <section className="phone-decision">
             <h2>Choose the opening color</h2>
-            <div className="hand-actions">{COLORS.map((color) =>
+            <div className="hand-actions">{COLORS.map((color, index) =>
               <button type="button" className={`button card-${color}`} key={color} disabled={!canAct}
-                onClick={() => chooseOpening(color)}>{colorNames[color]}</button>)}</div>
+                onClick={() => chooseOpening(color)}>{colorSymbols[color]} {colorNames[color]} <span className="shortcut-hint" aria-hidden="true">({index + 1})</span></button>)}</div>
           </section> :
             game.phase === 'challenge' && game.challengePlayerId === playerId ? <section className="phone-decision">
               <ShieldAlert aria-hidden="true" />
@@ -121,9 +211,12 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
                 </div>
                 <dialog ref={colorDialog} className="color-dialog" aria-labelledby="drawn-color-dialog-title">
                   <h2 id="drawn-color-dialog-title">Choose the next color</h2>
-                  <div className="color-options">{COLORS.map((color) =>
+                  <div className="color-options">{COLORS.map((color, index) =>
                     <button type="button" key={color} className={`color-choice card-${color}`}
-                      onClick={() => { playDrawn(color); colorDialog.current?.close() }}>{colorNames[color]}</button>)}</div>
+                      onClick={() => { playDrawn(color); colorDialog.current?.close() }}>{colorSymbols[color]} {colorNames[color]} <span className="shortcut-hint" aria-hidden="true">({index + 1})</span></button>)}</div>
+                  <button type="button" className="button button-secondary" onClick={() => colorDialog.current?.close()}>
+                    <X aria-hidden="true" />Cancel
+                  </button>
                 </dialog>
               </section> :
                 <CardHandPad
@@ -143,5 +236,6 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
     {game.lastCardPlayerId && game.lastCardPlayerId !== playerId && <p role="status">
       <BellRing aria-hidden="true" /> Catch {game.players.find((entry) => entry.id === game.lastCardPlayerId)?.name ?? 'that player'} before the next player’s first valid move.
     </p>}
+    </div>
   </section>
 }

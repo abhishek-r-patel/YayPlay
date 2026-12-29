@@ -7,6 +7,7 @@ import { cardName } from './cardArt'
 import type { Card, PublicGame } from './types'
 import { TARGET_SCORE } from './types'
 import { ThemeControl } from '../../platform/components/ThemeControl'
+import { YunoGuide } from './YunoGuide'
 
 type Props = {
   game: PublicGame
@@ -16,10 +17,13 @@ type Props = {
   onBackToLobby: () => void
   onNextRound?: () => void
   showControls?: boolean
+  showThemeControl?: boolean
+  roomCode?: string
 }
 
 export default function HostView({
-  game, connected = true, transitioning = false, onEnd, onBackToLobby, onNextRound, showControls = true,
+  game, connected = true, transitioning = false, onEnd, onBackToLobby, onNextRound,
+  showControls = true, showThemeControl = true, roomCode,
 }: Props) {
   const [failed, setFailed] = useState(false)
   const [now, setNow] = useState(Date.now())
@@ -79,7 +83,7 @@ export default function HostView({
     : null
   if (game.phase === 'round-ended' || game.phase === 'finished') {
     return <section className="host-game">
-      <div className="result-theme-control"><ThemeControl /></div>
+      {showThemeControl && <div className="result-theme-control"><ThemeControl /></div>}
       <div className="podium">
         <Trophy className="podium-trophy" aria-hidden="true" />
         <span className="eyebrow">{game.phase === 'finished' ? 'FINAL STANDINGS' : `ROUND ${game.round} COMPLETE`}</span>
@@ -117,7 +121,11 @@ export default function HostView({
   }
   return <section className="host-game host-game-active">
     <header className="game-stage-header">
-      <div className="game-stage-brand"><span className="brand-mark">YP</span><strong>yUno</strong></div>
+      <div className="game-stage-brand">
+        <span className="brand-mark">YP</span>
+        <strong>yUno</strong>
+        {roomCode && <span className="stage-room-code" aria-label={`Room code ${roomCode}`}>{roomCode}</span>}
+      </div>
       <div className="game-round-label">Round {game.round}<strong>First to {TARGET_SCORE}</strong></div>
       <div className="game-stage-tools">
       {secondsLeft !== null ? <div className={`turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}
@@ -127,7 +135,8 @@ export default function HostView({
         <strong>{secondsLeft}</strong>
         <span>SEC</span>
       </div> : <div className="game-stage-open">No turn timer</div>}
-        <ThemeControl />
+        <YunoGuide />
+        {showThemeControl && <ThemeControl />}
       </div>
     </header>
 
@@ -164,8 +173,11 @@ export default function HostView({
         <div key={`${game.gameId}-${game.round}-${game.topCard.id}`}
           className={['draw2', 'wild4', 'reverse'].includes(game.topCard.kind) ? 'table-deal table-impact' : 'table-deal'}
           role="img" aria-label={`Top card: ${cardName(game.topCard)}`}>
-          {!failed ? <TableScene game={game} onFailure={() => setFailed(true)} /> : <div className="table-card-fallback"
-            aria-hidden="true"><CardFace card={game.topCard} /></div>}
+          {!failed ? <TableScene game={game} onFailure={() => setFailed(true)} /> :
+            <div className="table-card-fallback-3d" aria-hidden="true">
+              <div className="table-fallback-deck">yUno</div>
+              <div className="table-card-fallback"><CardFace card={game.topCard} /></div>
+            </div>}
         </div>
         <div className="last-move-copy">
           {lastAction && lastActor
