@@ -5,8 +5,8 @@
 ## Fill in before open public launch
 - [ ] **Operator contact email / Grievance Officer contact** (required under GDPR Art. 13 and India DPDP Act) — add your real contact email in `src/platform/pages/LegalPage.tsx` before promoting to `main` for open public traffic.
 - [ ] **Physical jurisdiction / governing law** (optional for hobby project, recommended if advised by counsel).
-- [ ] **Data export / full account-deletion procedure** (how a signed-in user requests deletion of their `auth.users` row beyond individual match removal).
-- [ ] **Language notice (India DPDP):** consider adding a Hindi/regional summary if targeting broad Indian family audiences.
+- [x] **Data export / full account-deletion procedure** (implemented on `/profile` via `Withdraw consent & delete profile data` calling `yay_delete_own_profile`; confirm full `auth.users` deletion process with counsel before open public launch).
+- [x] **Language notice (India DPDP):** English/Hindi toggle is implemented on `/privacy`.
 - [ ] **Verify third-party provider DPAs/regions:** Vercel, Supabase (`yayplay-live` region), Cloudflare Turnstile, Google OAuth, and Brevo SMTP.
 - [ ] **Cookie notice check:** YayPlay sets **no non-essential tracking/ad cookies** (only strictly necessary `__Host-yayplay_beta` session cookie on closed beta and browser `sessionStorage`/`localStorage`). Confirm no future analytics script is added without consent gating.
 - [ ] **Final counsel sign-off:** record reviewer name, date, and resolved findings in `docs/IMPLEMENTATION_PLAN.md`.

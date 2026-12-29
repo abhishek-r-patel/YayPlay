@@ -1,10 +1,11 @@
 # Architecture
 
-**Status:** Beta is deployed from the reviewed P01A/P02-P08 build. The
-password-only closed beta uses the approved disposable test project. A hosted
-host/two-phone/spectator round completed successfully, including phone
-recovery and stale-action recovery. Physical TV, full 500-point and broader
-device coverage remain open. V2/v3 are applied only to the disposable project.
+**Status:** `beta` (`20d5f8f`) is deployed to `beta-yayplay` with P01A,
+P02–P08, UI/UX v2, and P10–P14 (isolated `/profile` auth, personal match
+history, live Hall of Fame `/leaderboard`, and India DPDP `/privacy` notice).
+The password-only closed beta uses the approved disposable `yayplay-testdb`
+project with migrations `v1`–`v8` applied. Live beta `/profile` smoke testing,
+physical TV, full 500-point match, and broader device coverage remain open.
 
 ## Approved target direction
 

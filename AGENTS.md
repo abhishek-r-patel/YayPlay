@@ -3,17 +3,18 @@
 ## Product and documents
 
 YayPlay is a free-tier hobby party-game platform. Any supported phone, tablet,
-laptop or TV can host. The local P02-P08 build includes a display-only dashboard
-and Host & Play private controls. The v2 platform and v3 recovery migrations
-are applied to the approved disposable test database, but the current frontend
-is deployed with them on beta and current-frontend hosted authorization is not
-fully verified. P01A yUno rules, private challenge controls and player recovery
-are deployed to the disposable beta. A local v4 avatar migration and 49-icon
-TV/player experience are built but not applied or deployed. The UI/UX v2
-**3D Tactile Tabletop Realism** design (Walnut Dark + Sunlit Light, arcade-at-home
-rear-view hero, upgraded PBR Three.js + physical CSS-3D fallback, and anti-AI-slop
-rules) is approved in docs (`docs/proposals/uiux-v2/`) and awaiting build
-approval. Read the relevant documents:
+laptop or TV can host. The `beta` branch (`20d5f8f`) is deployed to
+`beta-yayplay` with P01A yUno rules, P02–P08 shared platform, UI/UX v2
+**3D Tactile Tabletop Realism** (Walnut Dark + Sunlit Light, rear-view
+arcade-at-home hero, PBR Three.js + CSS-3D fallback, 49 flat tintable SVG
+avatars, 6 category defaults, 5 promoted 3D game-art photos, 2-col Host Lobby,
+and `100dvh` phone drawers), and P10–P14 (isolated `/profile` auth, personal
+match history, live Hall of Fame `/leaderboard`, host publish toggle, India
+DPDP 18+ consent/erasure, English/Hindi `/privacy` notice, and
+`docs/P13_RELEASE_CHECKLIST.md`). Migrations `v1`–`v8` are applied to the
+approved disposable `yayplay-testdb` project. Live beta `/profile` smoke
+testing, Grievance Officer email, real-device acceptance, and `main`/live
+production promotion remain open. Read the relevant documents:
 
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md): decisions, status and
   pending verification; update it when planning the next build.

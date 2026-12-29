@@ -1,14 +1,14 @@
 # Realtime and data
 
-**Status:** Agreed target contract; the v2/v3 migrations are applied to
-the approved disposable test project. Real private-channel isolation, presence
-and stale-game subscription tests passed after an initial channel error. An
-old, still-connected game channel did not receive the next game's private
-update. A hosted browser test also covered a draw, phone refresh, last-card
-call, winner and return to the lobby. Broader
-authorization, scheduled cleanup and abuse-control checks remain release
-gates. Host/player Realtime completed a hosted round; separate display and
-physical-device coverage remain open.
+**Status:** Migrations `v1`–`v8` are applied to the approved disposable
+`yayplay-testdb` project (most recently `v8` via `Migrate beta testdb` run
+`52528054897`). Real private-channel isolation, presence, stale-game
+subscription, and a hosted host/two-phone/spectator round passed earlier.
+Optional profiles, personal match history, live Hall of Fame reads, host
+publish toggle, and minimal aggregate `yay_audit_log` (90-day retention) are
+built and deployed on `beta` (`20d5f8f`). Live beta `/profile` smoke testing,
+broader authorization, physical-device coverage, and `main`/live setup remain
+open.
 
 ## Approved hybrid target (partly implemented locally)
 
@@ -19,13 +19,12 @@ behavior without polling the database for every live update. The current app
 does not persist game state, hands or results, and a host refresh still loses
 the live game.
 
-The applied v2/v3 migrations implement temporary room results and player-seat recovery.
-The v4 avatar migration is applied to the disposable project; it adds only
-validated owner-avatar IDs to room membership, participants and frozen match
-rows. Host-save checkpoints, profiles and history remain unbuilt. Review the
-[Phase 2 data contract](#phase-2-data-contract), privacy, access, retention,
-free-tier usage and each new migration first. This direction does not approve
-hosted schema changes or data operations.
+The applied `v2`–`v8` migrations implement temporary room results, player-seat
+recovery, validated owner-avatar IDs (`v4`), reverse-QR display pairing and host
+moderation (`v5`–`v7`), and optional profiles / personal match history / public
+Hall of Fame / minimal 90-day aggregate `yay_audit_log` (`v8`). Host-save
+gameplay checkpoints remain unbuilt. Review privacy, access, retention,
+free-tier usage and each new migration before any live/production change.
 
 ## Device roles
 
@@ -54,7 +53,7 @@ Only presence and public-state sync are needed from the display. No private
 hand, seat request, game action, host control or new public channel. Recheck
 membership and room identity on reconnect; never resume by code alone.
 
-**Planned v5 additions (reverse-QR pairing & moderation):**
+**Applied v5 additions (reverse-QR pairing & moderation):**
 - `public.yay_display_pairings`: short-lived (5-min TTL) pending pairing code
   created by an anonymous TV/display at `/display`. The host approves it from
   `/host` (`yay_approve_display_pairing_v5`), atomically inserting the display

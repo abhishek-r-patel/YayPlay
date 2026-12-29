@@ -1,14 +1,18 @@
 # Testing and deployment
 
-**Status:** Beta is deployed and a real host/two-phone/spectator round passed.
-The remaining end-to-end scope is physical-TV, recovery and longer match
-coverage. The website-review UI slice (A1-A8 + B1-B4) was verified locally on
-2026-12-29: `npm test` passed 27/27 files (123/123 tests), `npm run build`
-passed (`tsc --noEmit && vite build`, with the existing Three.js chunk-size
-warning), and the isolated Playwright suite passed 41/44 on the first full run
-(the 3 new tests were updated for missing mock exports and 200% zoom header
-wrapping at 320px and passed individually). Physical-TV, screen-reader, and
-hosted beta verification remain open.
+**Status:** `beta` (`20d5f8f`, PR #17) is deployed to `beta-yayplay` with P01A,
+P02–P08, UI/UX v2, and P10–P14. Migrations `v1`–`v8` are applied to the
+approved disposable `yayplay-testdb` project (`Migrate beta testdb` run
+`52528054897` applied `20261231000000_yayplay_profiles_history_v8.sql`).
+Production `Vercel – yayplay` was properly skipped (`Canceled by Ignored
+Build Step`). Latest verification on `2026-12-29`: `npm run build` passed,
+`npm run test:migration-target` passed `10/10`, Vitest unit/mocked suite
+passed `33/33` files (`147/147` tests), and PR #17 CI passed `release-path`,
+`checks` (including `44/44` isolated Playwright E2E tests after updating the
+Hall of Fame unavailable-preview assertion in `34eba19`), and CodeQL.
+Physical-TV, screen-reader, live beta `/profile` smoke testing (Google OAuth +
+Brevo OTP + DPDP consent/erasure), and full-match coverage remain open; see
+[P13_RELEASE_CHECKLIST.md](P13_RELEASE_CHECKLIST.md).
 
 The latest local unit run passed 123 tests, including P01A yUno rules, P02-P08 paths
 and beta access rules; the

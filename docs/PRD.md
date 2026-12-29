@@ -1,13 +1,13 @@
 # Yayplay product requirements
 
 **Status:** This file and the linked app-owned architecture, design and game
-documents are the product source of truth. The shared P02-P08 platform is
-implemented locally and deployed to the password-gated beta. The v2/v3
-migrations are applied to the disposable test database. A hosted yUno round
-with two phones and a spectator is verified; physical-device behavior and
-longer match coverage remain open. P01A rules and recovery are in that beta
-build. See
-[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for phase boundaries and
+documents are the product source of truth. P01A, the shared P02–P08 platform,
+UI/UX v2, and P10–P14 (optional `/profile`, personal match history, live Hall
+of Fame `/leaderboard`, host publish toggle, and India DPDP `/privacy` notice)
+are deployed to the password-gated `beta` (`20d5f8f`). Migrations `v1`–`v8`
+are applied to `yayplay-testdb`. Live beta `/profile` smoke testing, Grievance
+Officer email, physical-device behavior, and longer match coverage remain open.
+See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for phase boundaries and
 verification.
 
 ## Approved shared-platform baseline
