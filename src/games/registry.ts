@@ -65,10 +65,24 @@ export const games: GameEntry[] = [
     description: 'Big-screen trivia where every phone becomes a buzzer.',
     icon: 'lightbulb',
     accent: 'teal',
-    status: 'coming-soon',
+    status: 'playable',
     players: '2–8',
     duration: '10–20 min',
-    settings: [],
+    settings: [
+      { key: 'pack', label: 'Question pack', kind: 'select', default: 'mixed', options: [
+        { value: 'mixed', label: 'Mixed (all packs)' },
+        { value: 'general', label: 'General' },
+        { value: 'pop-tech', label: 'Pop Culture & Tech' },
+        { value: 'science-geo', label: 'Science & Geography' },
+      ] },
+      { key: 'rounds', label: 'Rounds', kind: 'select', default: '5', options: [
+        { value: '3', label: '3 rounds' }, { value: '5', label: '5 rounds' }, { value: '7', label: '7 rounds' }, { value: '10', label: '10 rounds' },
+      ] },
+      { key: 'roundSeconds', label: 'Seconds per question', kind: 'select', default: '20', options: [
+        { value: '15', label: '15 seconds' }, { value: '20', label: '20 seconds' }, { value: '30', label: '30 seconds' },
+      ] },
+      { key: 'kidsMode', label: 'Kids mode', kind: 'boolean', enabledLabel: 'Kid-safe questions only', default: false, hasSafeContent: true },
+    ],
   },
   {
     id: 'colour-clash',
@@ -77,10 +91,18 @@ export const games: GameEntry[] = [
     description: 'Read the word, ignore the ink, and tap the colour you see.',
     icon: 'palette',
     accent: 'pink',
-    status: 'coming-soon',
+    status: 'playable',
     players: '2–8',
     duration: '5 min',
-    settings: [],
+    settings: [
+      { key: 'rounds', label: 'Rounds', kind: 'select', default: '5', options: [
+        { value: '3', label: '3 rounds' }, { value: '5', label: '5 rounds' }, { value: '7', label: '7 rounds' }, { value: '10', label: '10 rounds' },
+      ] },
+      { key: 'roundSeconds', label: 'Seconds per round', kind: 'select', default: '15', options: [
+        { value: '10', label: '10 seconds' }, { value: '15', label: '15 seconds' }, { value: '20', label: '20 seconds' },
+      ] },
+      { key: 'kidsMode', label: 'Kids mode', kind: 'boolean', enabledLabel: 'No wrong-answer penalty', default: false, hasSafeContent: true },
+    ],
   },
   {
     id: 'simon-says',
@@ -89,10 +111,14 @@ export const games: GameEntry[] = [
     description: 'Repeat a pattern as it grows each round.',
     icon: 'repeat',
     accent: 'amber',
-    status: 'coming-soon',
+    status: 'playable',
     players: '2–8',
     duration: '5 min',
-    settings: [],
+    settings: [
+      { key: 'rounds', label: 'Rounds', kind: 'select', default: '5', options: [
+        { value: '3', label: '3 rounds' }, { value: '5', label: '5 rounds' }, { value: '7', label: '7 rounds' }, { value: '10', label: '10 rounds' },
+      ] },
+    ],
   },
   {
     id: 'fib-finder',
@@ -101,10 +127,15 @@ export const games: GameEntry[] = [
     description: 'Write a convincing fib, then spot the truth.',
     icon: 'scale',
     accent: 'pink',
-    status: 'coming-soon',
+    status: 'playable',
     players: '2–8',
     duration: '5 min',
-    settings: [],
+    settings: [
+      { key: 'rounds', label: 'Rounds', kind: 'select', default: '5', options: [
+        { value: '3', label: '3 rounds' }, { value: '5', label: '5 rounds' }, { value: '7', label: '7 rounds' }, { value: '10', label: '10 rounds' },
+      ] },
+      { key: 'kidsMode', label: 'Kids mode', kind: 'boolean', enabledLabel: 'Kid-safe prompts only', default: false, hasSafeContent: true },
+    ],
   },
   {
     id: 'word-rush',
@@ -113,10 +144,18 @@ export const games: GameEntry[] = [
     description: 'One category, one letter, sixty seconds, everyone types.',
     icon: 'type',
     accent: 'pink',
-    status: 'coming-soon',
+    status: 'playable',
     players: '2–8',
     duration: '10 min',
-    settings: [],
+    settings: [
+      { key: 'rounds', label: 'Rounds', kind: 'select', default: '5', options: [
+        { value: '3', label: '3 rounds' }, { value: '5', label: '5 rounds' }, { value: '7', label: '7 rounds' }, { value: '10', label: '10 rounds' },
+      ] },
+      { key: 'roundSeconds', label: 'Seconds per round', kind: 'select', default: '60', options: [
+        { value: '30', label: '30 seconds' }, { value: '45', label: '45 seconds' }, { value: '60', label: '60 seconds' }, { value: '90', label: '90 seconds' },
+      ] },
+      { key: 'kidsMode', label: 'Kids mode', kind: 'boolean', enabledLabel: 'Kid-safe prompts only', default: false, hasSafeContent: true },
+    ],
   },
   {
     id: 'category-crunch',
@@ -406,8 +445,9 @@ export const games: GameEntry[] = [
     description: 'Don’t get caught holding it.',
     icon: 'target',
     accent: 'amber',
-    status: 'coming-soon',
-    players: 'TBD',
+    status: 'playable',
+    players: '2–8',
+    duration: '5 min',
     settings: [],
   },
   {
@@ -417,8 +457,9 @@ export const games: GameEntry[] = [
     description: 'Pass it before time runs out.',
     icon: 'target',
     accent: 'pink',
-    status: 'coming-soon',
-    players: 'TBD',
+    status: 'playable',
+    players: '2–8',
+    duration: '5 min',
     settings: [],
   },
   {

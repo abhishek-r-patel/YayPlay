@@ -78,13 +78,25 @@ type Props = {
 export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomingDefault = false }: Props) {
   const [category, setCategory] = useState('All')
   const [showUpcoming, setShowUpcoming] = useState(!hideUpcomingDefault)
-  const ordered = [...games].sort((left, right) =>
-    Number(right.id === 'yuno') - Number(left.id === 'yuno'))
+  const ordered = [...games].sort((left, right) => {
+    const statusDiff = (left.status === 'playable' ? 0 : 1) - (right.status === 'playable' ? 0 : 1)
+    if (statusDiff !== 0) return statusDiff
+    if (left.category === 'Card' && right.category === 'Card') {
+      const yunoDiff = Number(right.id === 'yuno') - Number(left.id === 'yuno')
+      if (yunoDiff !== 0) return yunoDiff
+    }
+    return left.name.localeCompare(right.name)
+  })
   const filtered = category === 'All' ? ordered : ordered.filter((game) => game.category === category)
   const visible = showUpcoming ? filtered : filtered.filter((game) => game.status === 'playable')
   const upcomingCount = filtered.filter((game) => game.status !== 'playable').length
   const categoryOrder = (category === 'All'
-    ? [...categories].sort((left, right) => Number(right === 'Card') - Number(left === 'Card'))
+    ? [...categories].sort((left, right) => {
+        const leftHas = visible.some((g) => g.category === left && g.status === 'playable') ? 0 : 1
+        const rightHas = visible.some((g) => g.category === right && g.status === 'playable') ? 0 : 1
+        if (leftHas !== rightHas) return leftHas - rightHas
+        return Number(right === 'Card') - Number(left === 'Card')
+      })
     : [category]
   ).filter((categoryName) => visible.some((game) => game.category === categoryName))
   const playableCount = games.filter((game) => game.status === 'playable').length
@@ -135,19 +147,21 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
           )}
         </article>
       )
-      const playableVisible = visible.filter((game) => game.status === 'playable')
-      const upcomingVisible = visible.filter((game) => game.status !== 'playable')
-      const upcomingCategories = categoryOrder.filter((name) => upcomingVisible.some((game) => game.category === name))
-      return <>
-        {playableVisible.length > 0 && <div className="category" key="playable-now">
-          <h3>Playable now<span>{playableVisible.length}</span></h3>
-          <div className="game-grid">{playableVisible.map(renderCard)}</div>
-        </div>}
-        {upcomingCategories.map((categoryName) => <div className="category" key={categoryName}>
-          <h3>{categoryName}<span>{upcomingVisible.filter((game) => game.category === categoryName).length}</span></h3>
-          <div className="game-grid">{upcomingVisible.filter((game) => game.category === categoryName).map(renderCard)}</div>
-        </div>)}
-      </>
+      return categoryOrder.map((categoryName) => {
+        const items = visible.filter((game) => game.category === categoryName)
+        const catPlayable = items.filter((g) => g.status === 'playable').length
+        const catSoon = items.length - catPlayable
+        return <div className="category" key={categoryName}>
+          <div className="category-header-row">
+            <h3>{categoryName}<span>{items.length}</span></h3>
+            <div className="category-status-pills">
+              {catPlayable > 0 && <span className="cat-pill is-ready"><Check aria-hidden="true" />{catPlayable} Playable now</span>}
+              {catSoon > 0 && <span className="cat-pill is-soon">{catSoon} Coming soon</span>}
+            </div>
+          </div>
+          <div className="game-grid">{items.map(renderCard)}</div>
+        </div>
+      })
     })()}
   </section>
 }
