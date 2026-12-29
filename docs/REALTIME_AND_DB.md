@@ -54,6 +54,21 @@ Only presence and public-state sync are needed from the display. No private
 hand, seat request, game action, host control or new public channel. Recheck
 membership and room identity on reconnect; never resume by code alone.
 
+**Planned v5 additions (reverse-QR pairing & moderation):**
+- `public.yay_display_pairings`: short-lived (5-min TTL) pending pairing code
+  created by an anonymous TV/display at `/display`. The host approves it from
+  `/host` (`yay_approve_display_pairing_v5`), atomically inserting the display
+  as `display_only = true`. The display polls `yay_check_display_pairing_v5`
+  only while pending.
+- `yay_rooms.locked` + `yay_set_room_lock_v5(p_room_id, p_locked)`: blocks new
+  non-existing members while allowing existing members and recovery-code
+  reclaims.
+- `yay_kick_member_v5(p_room_id, p_member_id)`: host-only removal with a
+  short-lived room-scoped kick fence. Because Realtime caches authorization on
+  open sockets, the host stops sending private hands immediately and the
+  removed client disconnects on notice; **Lock room** + **End room / new code**
+  remains the hard boundary.
+
 ## Boundaries and lifecycle
 
 In the current implementation, Supabase Realtime Broadcast carries transient

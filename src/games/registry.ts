@@ -223,18 +223,31 @@ export const games: GameEntry[] = [
     accent: 'teal',
     status: 'playable',
     players: '2–10',
-    settings: [{
-      key: 'turnSeconds',
-      label: 'Turn timer',
-      kind: 'select',
-      default: 'off',
-      options: [
-        { value: 'off', label: 'Off' },
-        { value: '30', label: '30 seconds' },
-        { value: '60', label: '60 seconds' },
-        { value: '90', label: '90 seconds' },
-      ],
-    }],
+    settings: [
+      {
+        key: 'matchFormat',
+        label: 'Match format',
+        kind: 'select',
+        default: 'classic-500',
+        options: [
+          { value: 'classic-500', label: 'Classic 500 (official)' },
+          { value: 'quick-game', label: 'Quick game (1 round)' },
+          { value: 'full-podium', label: 'Full podium (play to last)' },
+        ],
+      },
+      {
+        key: 'turnSeconds',
+        label: 'Turn timer',
+        kind: 'select',
+        default: 'off',
+        options: [
+          { value: 'off', label: 'Off' },
+          { value: '30', label: '30 seconds' },
+          { value: '60', label: '60 seconds' },
+          { value: '90', label: '90 seconds' },
+        ],
+      },
+    ],
   },
   {
     id: 'snap',

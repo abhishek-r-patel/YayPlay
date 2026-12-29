@@ -1,7 +1,7 @@
 import { createDeck, shuffle } from './deck'
 import { COLORS, GAME_NAME, TARGET_SCORE } from './types'
 import type {
-  Card, ChallengeReveal, Color, GameAction, GameState, Player, PublicGame,
+  Card, ChallengeReveal, Color, GameAction, GameState, MatchFormat, Player, PublicGame,
 } from './types'
 
 const CHALLENGE_MS = 60_000
@@ -90,6 +90,35 @@ function setNoWinner(state: GameState): void {
 
 function finishRound(state: GameState, winnerId: string, now: number): void {
   if (state.challenge) throw new Error('Resolve the Wild Draw Four challenge first.')
+  if (state.matchFormat === 'full-podium') {
+    if (!state.finishedOrder.includes(winnerId)) {
+      state.finishedOrder = [...state.finishedOrder, winnerId]
+    }
+    state.eligiblePlayerIds = state.eligiblePlayerIds.filter((id) => id !== winnerId)
+    if (state.eligiblePlayerIds.length > 1) {
+      // Continuous round: skip the finished player and let the next active player continue.
+      if (!state.eligiblePlayerIds.includes(state.players[state.current]!.id)) {
+        advance(state)
+      }
+      beginTurn(state, now)
+      return
+    }
+    for (const remainingId of state.eligiblePlayerIds) {
+      if (!state.finishedOrder.includes(remainingId)) {
+        state.finishedOrder = [...state.finishedOrder, remainingId]
+      }
+    }
+    const total = state.finishedOrder.length
+    state.finishedOrder.forEach((playerId, index) => {
+      state.scores[playerId] = Math.max(0, total - 1 - index)
+    })
+    state.roundWinnerId = state.finishedOrder[0] ?? winnerId
+    state.roundPoints = state.scores[state.roundWinnerId] ?? 0
+    state.winnerId = state.finishedOrder[0] ?? winnerId
+    state.phase = 'finished'
+    clearTurnClock(state)
+    return
+  }
   const roundPoints = state.players.reduce((total, player) => {
     if (player.id === winnerId || player.dq || !state.eligiblePlayerIds.includes(player.id)) return total
     return total + state.hands[player.id]!.reduce((sum, card) => sum + cardPoints(card), 0)
@@ -98,7 +127,7 @@ function finishRound(state: GameState, winnerId: string, now: number): void {
   state.roundPoints = roundPoints
   state.scores[winnerId] = (state.scores[winnerId] ?? 0) + roundPoints
   clearTurnClock(state)
-  if ((state.scores[winnerId] ?? 0) >= TARGET_SCORE) {
+  if (state.matchFormat === 'quick-game' || (state.scores[winnerId] ?? 0) >= TARGET_SCORE) {
     state.phase = 'finished'
     state.winnerId = winnerId
   } else {
@@ -202,6 +231,7 @@ export function startGame(
     now?: number
     turnSeconds?: 30 | 60 | 90 | null
     dealer?: number
+    matchFormat?: MatchFormat
   } = {},
 ): GameState {
   if (players.length < 2 || players.length > 10 || new Set(players.map((player) => player.id)).size !== players.length) {
@@ -212,6 +242,8 @@ export function startGame(
   const dealer = options.dealer ?? draw[0]! % players.length
   const seed: GameState = {
     gameId: crypto.randomUUID(), version: 1, round: 0, dealer,
+    matchFormat: options.matchFormat ?? 'classic-500',
+    finishedOrder: [],
     players: structuredClone(players), eligiblePlayerIds: players.map((player) => player.id),
     scores: Object.fromEntries(players.map((player) => [player.id, 0])), dqPlayerIds: [],
     hands: {}, drawPile: [], discard: [], activeColor: 'red', direction: 1, current: dealer,

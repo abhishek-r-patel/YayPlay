@@ -1,24 +1,25 @@
 import { useEffect, useRef } from 'react'
-import { ArrowLeft, Gamepad2, LogIn, Monitor, Sparkles, Tv } from 'lucide-react'
-import gameNight from './game-night.png'
+import { ArrowLeft, Gamepad2, LogIn, Monitor, Tv } from 'lucide-react'
+import gameNight from './game-night.jpg'
 import { FullscreenButton } from './components/FullscreenButton'
 import { ThemeControl } from './components/ThemeControl'
-import { BetaPill } from './components/BetaPill'
+import { Brand } from './components/Brand'
 import { GamePicker } from './components/lobby/GamePicker'
 import { DisplayPage } from './pages/DisplayPage'
 import { HostPage } from './pages/HostPage'
 import { JoinPage } from './pages/JoinPage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
+import { LegalPage } from './pages/LegalPage'
 
-function Brand({ tagline, byline }: { tagline?: string; byline?: string }) {
-  return <a className="brand" href="/">
-    <span className="brand-mark"><Gamepad2 aria-hidden="true" /></span>
-    <span className="brand-copy">
-      <span className="brand-name">YayPlay<BetaPill /></span>
-      {tagline && <span className="brand-tagline">{tagline}</span>}
-      {byline && <span className="brand-byline">{byline}</span>}
-    </span>
-  </a>
+const routeTitles = {
+  home: 'YayPlay | game night, anywhere',
+  host: 'Host a game | YayPlay',
+  join: 'Join a game | YayPlay',
+  display: 'Show dashboard | YayPlay',
+  leaderboard: 'Hall of Fame | YayPlay',
+  privacy: 'Privacy Policy | YayPlay',
+  terms: 'Terms of Use | YayPlay',
+  notFound: 'Page not found | YayPlay',
 }
 
 function Landing() {
@@ -55,12 +56,11 @@ function Landing() {
     </header>
     <section className="arcade-launcher" aria-labelledby="launcher-title">
       <div className="launcher-copy">
-        <span className="eyebrow launcher-eyebrow"><Sparkles aria-hidden="true" /> GAME NIGHT, YOUR WAY</span>
-        <h1 id="launcher-title">Bring everyone<br />to the game.</h1>
-        <p>One room, plenty of ways to play. Host from your device, join with a phone, or bring the room to the big screen.</p>
+        <h1 id="launcher-title">Bring everyone<br />to the game</h1>
+        <p>Play online party games together. Host from your device, then invite friends by code or QR. yUno is playable now; more games are coming.</p>
         <div className="launcher-choices" ref={choices} onKeyDown={moveFocus} aria-label="Choose how to play">
           <a ref={dashboard} className="launcher-choice launcher-choice-primary" href="/display">
-            <Monitor aria-hidden="true" /><span><strong>Show dashboard</strong><small>Public board</small></span>
+            <Monitor aria-hidden="true" /><span><strong>Show dashboard</strong><small>Connect an existing room</small></span>
           </a>
           <a className="launcher-choice" href="/host">
             <Gamepad2 aria-hidden="true" /><span><strong>Host a game</strong><small>Create a room</small></span>
@@ -72,13 +72,14 @@ function Landing() {
         <div className="launcher-facts">
           <span>Join by code or QR</span><span>No account needed</span><span>Internet required</span>
         </div>
+        <a className="launcher-how-link" href="#how-it-works">How to play</a>
       </div>
       <img className="launcher-art" src={gameNight} alt="" width="1152" height="768" />
     </section>
     <GamePicker />
     <section className="how-section" id="how-it-works" aria-labelledby="how-heading">
       <div className="section-heading">
-        <div><span className="eyebrow">THREE STEPS. ZERO FUSS.</span><h2 id="how-heading">Everyone’s in, just like that.</h2></div>
+        <div><h2 id="how-heading">Everyone’s in, just like that</h2></div>
         <p>Works for the couch crew and friends joining from somewhere else.</p>
       </div>
       <div className="steps-grid">
@@ -92,6 +93,8 @@ function Landing() {
       <a className="footer-support" href="https://buymeacoffee.com/abhishek.patel">Buy me a coffee</a>
       <nav className="footer-links" aria-label="Footer">
         <a href="/leaderboard">Hall of Fame</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms</a>
       </nav>
     </footer>
   </main>
@@ -101,7 +104,6 @@ function NotFound() {
   return <main className="page">
     <header className="masthead"><Brand /><ThemeControl /></header>
     <section className="unavailable">
-      <span className="eyebrow">COMING TOGETHER</span>
       <h1>Page not found</h1>
       <p>That page does not exist.</p>
       <a className="button button-secondary" href="/"><ArrowLeft aria-hidden="true" />Back to home</a>
@@ -111,12 +113,34 @@ function NotFound() {
 
 export function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  const joinMatch = /^\/join\/([^/]+)$/.exec(path)
+  const title = path === '/'
+    ? routeTitles.home
+    : path === '/host'
+      ? routeTitles.host
+      : path === '/join' || joinMatch
+        ? routeTitles.join
+        : path === '/display'
+          ? routeTitles.display
+          : path === '/leaderboard'
+            ? routeTitles.leaderboard
+            : path === '/privacy'
+              ? routeTitles.privacy
+              : path === '/terms'
+                ? routeTitles.terms
+                : routeTitles.notFound
+
+  useEffect(() => {
+    document.title = title
+  }, [title])
+
   if (path === '/') return <Landing />
   if (path === '/host') return <HostPage />
   if (path === '/join') return <JoinPage initialCode="" />
   if (path === '/display') return <DisplayPage />
   if (path === '/leaderboard') return <LeaderboardPage />
-  const match = /^\/join\/([^/]+)$/.exec(path)
-  if (match) return <JoinPage initialCode={match[1]!} />
+  if (path === '/privacy') return <LegalPage kind="privacy" />
+  if (path === '/terms') return <LegalPage kind="terms" />
+  if (joinMatch) return <JoinPage initialCode={joinMatch[1]!} />
   return <NotFound />
 }

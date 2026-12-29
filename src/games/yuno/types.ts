@@ -1,5 +1,7 @@
 export const GAME_NAME = 'yUno'
 export const TARGET_SCORE = 500
+export const MATCH_FORMATS = ['classic-500', 'quick-game', 'full-podium'] as const
+export type MatchFormat = (typeof MATCH_FORMATS)[number]
 export const COLORS = ['red', 'blue', 'green', 'yellow'] as const
 export type Color = (typeof COLORS)[number]
 export type CardKind = 'number' | 'skip' | 'reverse' | 'draw2' | 'wild' | 'wild4'
@@ -52,6 +54,8 @@ export type GameState = {
   version: number
   round: number
   dealer: number
+  matchFormat: MatchFormat
+  finishedOrder: string[]
   players: Player[]
   eligiblePlayerIds: string[]
   scores: Record<string, number>

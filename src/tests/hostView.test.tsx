@@ -4,7 +4,8 @@ import HostView from '../games/yuno/HostView'
 import type { PublicGame } from '../games/yuno/types'
 
 const game: PublicGame = {
-  gameId: 'game', version: 1, round: 1, dealer: 0, phase: 'turn', current: 0,
+  gameId: 'game', version: 1, round: 1, dealer: 0, matchFormat: 'classic-500', finishedOrder: [],
+  phase: 'turn', current: 0,
   direction: 1, activeColor: 'red', players: [
     { id: 'one', name: 'Alex', color: '#b71c1c', connected: true },
     { id: 'two', name: 'Sam', color: '#0d47a1', connected: false },
@@ -73,5 +74,13 @@ describe('yUno TV view', () => {
       onEnd={() => {}} onBackToLobby={() => {}} onNextRound={() => {}} />)
     expect(markup).toContain('Starting…')
     expect(markup).toContain('disabled=""')
+  })
+
+  it('shows compact room code and rules button, and can hide duplicate theme control', () => {
+    const markup = renderToStaticMarkup(<HostView game={game} roomCode="K7M4P9"
+      showThemeControl={false} onEnd={() => {}} onBackToLobby={() => {}} />)
+    expect(markup).toContain('K7M4P9')
+    expect(markup).toContain('How to play yUno')
+    expect(markup).not.toContain('theme-control')
   })
 })

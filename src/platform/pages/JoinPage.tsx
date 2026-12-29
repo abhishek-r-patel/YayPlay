@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Clipboard, KeyRound, LogIn, LogOut, RefreshCw, RotateCcw, UserRoundMinus, UserRoundPlus } from 'lucide-react'
+import { Check, Clipboard, KeyRound, LogIn, LogOut, Menu, RefreshCw, RotateCcw, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
 import PhoneView from '../../games/yuno/PhoneView'
 import { HumanCheck } from '../components/lobby/HumanCheck'
 import { QrScanner } from '../components/lobby/QrScanner'
@@ -9,18 +9,22 @@ import type { AvatarId } from '../lib/avatars'
 import { RoomStandings } from '../components/lobby/RoomStandings'
 import { PlayerAvatar } from '../components/lobby/PlayerAvatar'
 import { useIdentity } from '../components/lobby/useIdentity'
+import { SoundToggle } from '../components/SoundToggle'
 import { ThemeControl } from '../components/ThemeControl'
-import { BetaPill } from '../components/BetaPill'
+import { Brand } from '../components/Brand'
+import { classifyServiceError } from '../lib/errors'
 import { forgetParticipant, joinRoom, readParticipant, recoverRoom } from '../lib/clientRoom'
 import type { Participant } from '../lib/clientRoom'
 import { PlayerSession } from '../lib/playerSession'
 import type { PlayerStatus } from '../lib/playerSession'
 import { normalizeCode } from '../lib/roomCode'
+import { readSoundEnabled, saveSoundEnabled } from '../lib/sound'
+import { useWakeLock } from '../lib/useWakeLock'
 import type { Role } from '../types/room'
 import { forgetGuestPreferences, readGuestPreferences, saveGuestPreferences } from '../lib/guestPreferences'
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : 'Could not join the room.'
+  return classifyServiceError(error, 'Could not join the room.').message
 }
 
 export function JoinPage({ initialCode }: { initialCode: string }) {
@@ -44,6 +48,43 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   const [remembered, setRemembered] = useState(false)
   const [recovering, setRecovering] = useState(false)
   const [recoveryCode, setRecoveryCode] = useState('')
+  const [recoveryCopyState, setRecoveryCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const recoveryCopyAttempt = useRef(0)
+  const keyDialog = useRef<HTMLDialogElement>(null)
+  const menuDialog = useRef<HTMLDialogElement>(null)
+  const [soundEnabled, setSoundEnabled] = useState(() => readSoundEnabled())
+
+  useWakeLock(Boolean(participant))
+
+  const toggleSound = () => {
+    setSoundEnabled((current) => {
+      const next = !current
+      saveSoundEnabled(next)
+      return next
+    })
+  }
+
+  useEffect(() => {
+    recoveryCopyAttempt.current += 1
+    setRecoveryCopyState('idle')
+  }, [participant?.roomCode, participant?.playerId, participant?.recoveryCode])
+
+  const copyRecoveryCode = async () => {
+    const codeToCopy = participant?.recoveryCode
+    if (!codeToCopy) return
+    const attempt = ++recoveryCopyAttempt.current
+    setRecoveryCopyState('idle')
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      if (mounted.current && recoveryCopyAttempt.current === attempt) setRecoveryCopyState('failed')
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(codeToCopy)
+      if (mounted.current && recoveryCopyAttempt.current === attempt) setRecoveryCopyState('copied')
+    } catch {
+      if (mounted.current && recoveryCopyAttempt.current === attempt) setRecoveryCopyState('failed')
+    }
+  }
 
   useEffect(() => {
     mounted.current = true
@@ -158,6 +199,8 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
       await current.leaveMatch()
       await current.disconnect()
       forgetParticipant()
+      recoveryCopyAttempt.current += 1
+      setRecoveryCopyState('idle')
       setSaved(null)
       setParticipant(null)
       setStatus(null)
@@ -177,16 +220,15 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   }
   return <main className="page phone-page join-page">
     <header className="masthead">
-      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay<BetaPill /></a>
-      <div className="masthead-tools"><span className="soft-label">PHONE CONTROLLER</span><ThemeControl /></div>
+      <Brand />
+      <div className="masthead-tools"><span className="soft-label">CONTROLLER</span><SoundToggle enabled={soundEnabled} onToggle={toggleSound} /><ThemeControl /></div>
     </header>
     {error && <div className="notice" role="alert">
       <p>{error}</p>
       <button type="button" className="button button-secondary" onClick={() => setError(null)}>Dismiss error</button>
     </div>}
     {!participant ? <section className="join-form">
-      <span className="eyebrow">YOU'RE INVITED</span>
-      <h1>Join the party.</h1>
+      <h1>Join the party</h1>
       {saved && identity.state.phase !== 'loading' &&
         (identity.state.phase !== 'ready' || identity.state.userId !== saved.playerId) &&
         <p className="notice">Your previous session is unavailable. Use your private recovery code to reclaim the seat, or explicitly join as a new participant.</p>}
@@ -254,7 +296,74 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
           {busy ? 'Connecting…' : recovering ? 'Recover seat' : 'Join room'}
         </button>
       </form>
-    </section> : <>
+    </section> : status?.state.game ? <div className="phone-live-shell">
+      <div className="phone-compact-bar">
+        <div className="phone-compact-identity">
+          <PlayerAvatar avatarId={participant.avatarId} color={participant.color} name={participant.name}
+            className="phone-compact-avatar" />
+          <strong>{participant.name}</strong>
+          <span className={`phone-conn-dot ${status.connected ? 'is-online' : 'is-offline'}`}
+            role="status" aria-label={status.expired ? 'Room ended' : status.connected ? 'Connected' : 'Reconnecting'} />
+        </div>
+        <div className="phone-compact-tools">
+          {participant.recoveryCode && (
+            <button type="button" className="button button-secondary phone-tool-btn"
+              onClick={() => keyDialog.current?.showModal()}>
+              <KeyRound aria-hidden="true" /><span>Key</span>
+            </button>
+          )}
+          <button type="button" className="button button-secondary phone-tool-btn"
+            onClick={() => menuDialog.current?.showModal()}>
+            <Menu aria-hidden="true" /><span>Menu</span>
+          </button>
+        </div>
+      </div>
+
+      <PhoneView game={status.state.game} hand={status.state.hand} playerId={participant.playerId}
+        connected={status.connected} pending={status.pending} onAction={(action) => session.current?.dispatch(action)} />
+
+      {status.canRetry && <button type="button" className="button button-secondary" onClick={() => session.current?.retry()}><RotateCcw aria-hidden="true" />Retry the same action</button>}
+
+      {participant.recoveryCode && <dialog ref={keyDialog} className="phone-drawer-dialog" aria-labelledby="key-dialog-title">
+        <div className="avatar-drawer-head">
+          <h2 id="key-dialog-title">Private seat key</h2>
+          <button type="button" className="button button-secondary avatar-drawer-close"
+            onClick={() => keyDialog.current?.close()}><X aria-hidden="true" />Done</button>
+        </div>
+        <div className="recovery-code-panel">
+          <KeyRound aria-hidden="true" />
+          <div><span>Private seat recovery code</span><strong className="selectable-code">{participant.recoveryCode}</strong></div>
+          <button type="button" className="button button-secondary" onClick={() => void copyRecoveryCode()}>
+            <Clipboard aria-hidden="true" />Copy
+          </button>
+          {recoveryCopyState === 'copied' && <p className="copy-feedback" role="status">Recovery code copied.</p>}
+          {recoveryCopyState === 'failed' && <p className="copy-feedback copy-feedback-error" role="alert">Could not copy the recovery code. Select and save it manually.</p>}
+          <p>Save this privately. It expires with the room and can be used to take this seat after a lost tab session.</p>
+        </div>
+      </dialog>}
+
+      <dialog ref={menuDialog} className="phone-drawer-dialog" aria-labelledby="menu-dialog-title">
+        <div className="avatar-drawer-head">
+          <h2 id="menu-dialog-title">Room menu · {participant.roomCode}</h2>
+          <button type="button" className="button button-secondary avatar-drawer-close"
+            onClick={() => menuDialog.current?.close()}><X aria-hidden="true" />Close</button>
+        </div>
+        <p role="status">{status.expired ? 'Room ended or seat expired' : status.connected ? 'Connected to the room' : 'Host unreachable or reconnecting…'}</p>
+        {member && <p>{member.role === 'player' ? 'Playing' : member.requestedRole === 'player' ? 'Watching · Waiting for a seat' : 'Watching as spectator'}</p>}
+        {member?.role === 'spectator' && <button type="button" className="button button-secondary" disabled={!status.connected}
+          onClick={() => { session.current?.seat(member.requestedRole !== 'player'); menuDialog.current?.close() }}>
+          {member.requestedRole === 'player' ? <UserRoundMinus aria-hidden="true" /> : <UserRoundPlus aria-hidden="true" />}
+          {member.requestedRole === 'player' ? 'Withdraw seat request' : 'Request a seat'}
+        </button>}
+        <RoomStandings standings={status.state.standings ?? []} />
+        <div className="phone-actions">
+          <button type="button" className="button button-secondary" disabled={status.expired || !status.connected}
+            onClick={() => { session.current?.requestSync(); menuDialog.current?.close() }}><RefreshCw aria-hidden="true" />Sync room</button>
+          <button type="button" className="button button-secondary" disabled={busy}
+            onClick={() => { menuDialog.current?.close(); void leave() }}><LogOut aria-hidden="true" />Leave room</button>
+        </div>
+      </dialog>
+    </div> : <>
       <section className="phone-room">
         <span className="eyebrow">ROOM {participant.roomCode}</span>
         <div className="phone-identity">
@@ -264,13 +373,12 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
         </div>
         {participant.recoveryCode && <div className="recovery-code-panel">
           <KeyRound aria-hidden="true" />
-          <div><span>Private seat recovery code</span><strong>{participant.recoveryCode}</strong></div>
-          <button type="button" className="button button-secondary" onClick={() => {
-            void navigator.clipboard.writeText(participant.recoveryCode!).then(
-              () => setError(null),
-              () => setError('Could not copy the recovery code. Select and save it manually.'),
-            )
-          }}><Clipboard aria-hidden="true" />Copy</button>
+          <div><span>Private seat recovery code</span><strong className="selectable-code">{participant.recoveryCode}</strong></div>
+          <button type="button" className="button button-secondary" onClick={() => void copyRecoveryCode()}>
+            <Clipboard aria-hidden="true" />Copy
+          </button>
+          {recoveryCopyState === 'copied' && <p className="copy-feedback" role="status">Recovery code copied.</p>}
+          {recoveryCopyState === 'failed' && <p className="copy-feedback copy-feedback-error" role="alert">Could not copy the recovery code. Select and save it manually.</p>}
           <p>Save this privately. It expires with the room and can be used to take this seat after a lost tab session.</p>
         </div>}
         <p role="status">{status?.expired ? 'Room ended or seat expired' : status?.connected ? 'Connected to the room' : 'Host unreachable or reconnecting…'}</p>

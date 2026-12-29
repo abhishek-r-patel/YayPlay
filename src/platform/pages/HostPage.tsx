@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowLeft, Eye, EyeOff, Play, Plus, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
+import { ArrowLeft, Clipboard, Eye, EyeOff, Lock, Play, Plus, Tv, Unlock, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { GAME_NAME, type PublicGame } from '../../games/yuno/types'
 import { findGame } from '../../games/registry'
@@ -12,13 +12,27 @@ import type { AvatarId } from '../lib/avatars'
 import { GamePicker } from '../components/lobby/GamePicker'
 import { HumanCheck } from '../components/lobby/HumanCheck'
 import { PlayerList } from '../components/lobby/PlayerList'
+import { QrScanner } from '../components/lobby/QrScanner'
 import { RoomStandings } from '../components/lobby/RoomStandings'
 import { useIdentity } from '../components/lobby/useIdentity'
+import { SoundToggle } from '../components/SoundToggle'
 import { ThemeControl } from '../components/ThemeControl'
-import { BetaPill } from '../components/BetaPill'
-import { closeRoom, createHostRoom, createPlayingHostRoom, setHostSeat } from '../lib/hostRoom'
+import { Brand } from '../components/Brand'
+import { classifyServiceError } from '../lib/errors'
+import {
+  claimHostGeneration,
+  clearHostCheckpoint,
+  clearHostRoomHint,
+  loadHostCheckpoint,
+  readHostRoomHint,
+  saveHostRoomHint,
+} from '../lib/hostCheckpoint'
+import type { LoadedCheckpoint } from '../lib/hostCheckpoint'
+import { approveDisplayPairing, closeRoom, createHostRoom, createPlayingHostRoom, kickMember, setHostSeat, setRoomLock } from '../lib/hostRoom'
 import { HostSession } from '../lib/hostSession'
 import type { HostStatus } from '../lib/hostSession'
+import { playSound, readSoundEnabled, saveSoundEnabled } from '../lib/sound'
+import { useWakeLock } from '../lib/useWakeLock'
 import type { RoomInfo } from '../types/room'
 import { defaultGameSettings } from '../lib/gameSettings'
 import PhoneView from '../../games/yuno/PhoneView'
@@ -44,7 +58,7 @@ class TableBoundary extends Component<{ children: ReactNode; game: PublicGame; o
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : 'Could not open the room.'
+  return classifyServiceError(error, 'Could not open the room.').message
 }
 
 export function HostPage() {
@@ -63,6 +77,74 @@ export function HostPage() {
   const [revealHand, setRevealHand] = useState(false)
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null)
   const [gameSettings, setGameSettings] = useState<GameSettingsValue>({})
+  const [inviteCopyState, setInviteCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const inviteCopyAttempt = useRef(0)
+  const [soundEnabled, setSoundEnabled] = useState(() => readSoundEnabled())
+  const [roomLocked, setRoomLocked] = useState(false)
+  const [pairCodeInput, setPairCodeInput] = useState(() => {
+    const raw = new URLSearchParams(window.location.search).get('pair') ?? ''
+    return raw.toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '').slice(0, 6)
+  })
+  const [pairNotice, setPairNotice] = useState<string | null>(null)
+  const [kickTarget, setKickTarget] = useState<{ id: string; name: string } | null>(null)
+  const [recoveryCandidate, setRecoveryCandidate] = useState<Extract<LoadedCheckpoint, { status: 'found' }> | null>(null)
+  const kickDialog = useRef<HTMLDialogElement>(null)
+  const recoveryChecked = useRef(false)
+  const lastGameVersion = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (room || recoveryChecked.current || identity.state.phase !== 'ready') return
+    const hint = readHostRoomHint()
+    if (!hint) {
+      recoveryChecked.current = true
+      return
+    }
+    recoveryChecked.current = true
+    void loadHostCheckpoint(hint.id).then((loaded) => {
+      if (!mounted.current) return
+      if (loaded.status === 'found') {
+        setRecoveryCandidate(loaded)
+      } else {
+        clearHostRoomHint()
+      }
+    }).catch(() => {
+      // If v6 RPC is not yet applied or unavailable, stay on normal room setup.
+    })
+  }, [room, identity.state.phase])
+  const endRoomDialog = useRef<HTMLDialogElement>(null)
+  const endRoomButton = useRef<HTMLButtonElement>(null)
+
+  useWakeLock(Boolean(room))
+
+  useEffect(() => {
+    const game = status?.game
+    if (!game) {
+      lastGameVersion.current = null
+      return
+    }
+    const marker = `${game.gameId}:${game.version}:${game.phase}`
+    if (lastGameVersion.current === null) {
+      lastGameVersion.current = marker
+      return
+    }
+    if (lastGameVersion.current === marker) return
+    lastGameVersion.current = marker
+    if (game.phase === 'finished') playSound('winFanfare', soundEnabled)
+    else if (game.lastCardPlayerId) playSound('lastCardCall', soundEnabled)
+    else if (game.topCard.kind === 'skip') playSound('actionSkip', soundEnabled)
+    else if (game.topCard.kind === 'reverse') playSound('actionReverse', soundEnabled)
+    else if (game.topCard.kind === 'draw2' || game.topCard.kind === 'wild4') playSound('actionDrawBig', soundEnabled)
+    else playSound('cardPlay', soundEnabled)
+  }, [status?.game, soundEnabled])
+
+  const toggleSound = () => {
+    setSoundEnabled((current) => {
+      const next = !current
+      saveSoundEnabled(next)
+      return next
+    })
+  }
+  const inviteUrl = room ? `${window.location.origin}/join/${room.code}` : ''
   const selectedGame = selectedGameId ? findGame(selectedGameId) : undefined
   const connectedPlayers = status?.members.filter((member) => member.role === 'player' && member.connected).length ?? 0
   const startReason = !selectedGame
@@ -96,6 +178,11 @@ export function HostPage() {
   useEffect(() => setRevealHand(false), [status?.game?.gameId])
 
   useEffect(() => {
+    inviteCopyAttempt.current += 1
+    setInviteCopyState('idle')
+  }, [room?.id, room?.code])
+
+  useEffect(() => {
     if (!room) return
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault()
@@ -104,6 +191,22 @@ export function HostPage() {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [room])
+
+  const copyInviteLink = async () => {
+    if (!inviteUrl) return
+    const attempt = ++inviteCopyAttempt.current
+    setInviteCopyState('idle')
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      if (mounted.current && inviteCopyAttempt.current === attempt) setInviteCopyState('failed')
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(inviteUrl)
+      if (mounted.current && inviteCopyAttempt.current === attempt) setInviteCopyState('copied')
+    } catch {
+      if (mounted.current && inviteCopyAttempt.current === attempt) setInviteCopyState('failed')
+    }
+  }
 
   const create = async () => {
     if (busy || creating.current) return
@@ -132,6 +235,8 @@ export function HostPage() {
       session.current = active
       await active.connect()
       if (!mounted.current) return
+      saveHostRoomHint(created)
+      setRecoveryCandidate(null)
       setRoom(created)
     } catch (reason) {
       let text = errorText(reason)
@@ -146,18 +251,131 @@ export function HostPage() {
     }
   }
 
+  const requestEndRoom = () => {
+    if (!session.current || busy) return
+    endRoomDialog.current?.showModal()
+  }
+
+  const closeEndRoomDialog = () => {
+    endRoomDialog.current?.close()
+    endRoomButton.current?.focus()
+  }
+
+  const toggleLock = async () => {
+    if (!room || busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const next = !roomLocked
+      await setRoomLock(room.id, next)
+      setRoomLocked(next)
+    } catch (reason) {
+      setError(errorText(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const pairTv = async () => {
+    if (!room || busy || pairCodeInput.length !== 6) return
+    setBusy(true)
+    setError(null)
+    setPairNotice(null)
+    try {
+      const result = await approveDisplayPairing(room.id, pairCodeInput)
+      setPairNotice(`Connected TV display (${result.pairCode}).`)
+      setPairCodeInput('')
+      session.current?.requestSync()
+    } catch (reason) {
+      setError(errorText(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const requestKick = (member: { id: string; name: string }) => {
+    setKickTarget(member)
+    kickDialog.current?.showModal()
+  }
+
+  const confirmKick = async () => {
+    if (!room || !kickTarget || busy) return
+    const target = kickTarget
+    kickDialog.current?.close()
+    setKickTarget(null)
+    setBusy(true)
+    setError(null)
+    try {
+      await kickMember(room.id, target.id)
+      session.current?.notifyMemberRemoved(target.id)
+    } catch (reason) {
+      setError(errorText(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const discardRecovery = async () => {
+    if (!recoveryCandidate || busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      await clearHostCheckpoint(recoveryCandidate.roomId).catch(() => undefined)
+      await closeRoom(recoveryCandidate.roomId).catch(() => undefined)
+      clearHostRoomHint()
+      setRecoveryCandidate(null)
+    } finally {
+      if (mounted.current) setBusy(false)
+    }
+  }
+
+  const resumeRecoveredRoom = async () => {
+    if (!recoveryCandidate || busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const generation = await claimHostGeneration(recoveryCandidate.roomId)
+      const recovered: RoomInfo = {
+        id: recoveryCandidate.roomId,
+        code: recoveryCandidate.roomCode,
+        contractVersion: 4,
+      }
+      const active = new HostSession(recovered, {
+        onUpdate: (value) => { if (mounted.current) setStatus(value) },
+        onError: (reason) => { if (mounted.current) setError(reason) },
+      })
+      session.current = active
+      await active.connect()
+      if (!mounted.current) return
+      active.restore(recoveryCandidate.payload, generation)
+      setPairNotice(`Resumed room ${recovered.code} (host generation ${generation}).`)
+      setRecoveryCandidate(null)
+      setRoom(recovered)
+    } catch (reason) {
+      if (mounted.current) setError(errorText(reason))
+    } finally {
+      if (mounted.current) setBusy(false)
+    }
+  }
+
   const endRoom = async () => {
-    if (!session.current || busy || !window.confirm('End this room? Everyone will need the new code to rejoin.')) return
+    if (!session.current || busy) return
+    endRoomDialog.current?.close()
     setBusy(true)
     const current = session.current
     session.current = null
+    inviteCopyAttempt.current += 1
+    setInviteCopyState('idle')
     try {
+      if (room) await clearHostCheckpoint(room.id).catch(() => undefined)
+      clearHostRoomHint()
       await current.disconnect(true)
       setRoom(null)
       setStatus(null)
       setSelectedGameId(null)
       setGameSettings({})
     } catch (reason) {
+      clearHostRoomHint()
       setRoom(null)
       setStatus(null)
       setError(errorText(reason))
@@ -168,14 +386,22 @@ export function HostPage() {
 
   return <main className={`page host-page${status?.game ? ' host-page-live' : ''}`}>
     <header className="masthead">
-      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay<BetaPill /></a>
-      <div className="masthead-tools"><span className="soft-label">BIG SCREEN HOST</span><ThemeControl /></div>
+      <Brand />
+      <div className="masthead-tools"><span className="soft-label">BIG SCREEN HOST</span><SoundToggle enabled={soundEnabled} onToggle={toggleSound} /><ThemeControl /></div>
     </header>
     <YunoGuide />
     {error && <div className="notice" role="alert">{error}</div>}
     {!room ? <section className="room-setup">
-      <span className="eyebrow">LET'S PLAY TOGETHER</span>
-      <h1>Host game night.</h1>
+      {recoveryCandidate && <div className="notice recovery-prompt" role="alertdialog" aria-labelledby="recovery-title">
+        <span className="eyebrow">UNFINISHED ROOM FOUND</span>
+        <h2 id="recovery-title">Resume room {recoveryCandidate.roomCode}?</h2>
+        <p>Round {recoveryCandidate.payload.round} (save v{recoveryCandidate.version}, generation {recoveryCandidate.hostGeneration}). Choose Resume to reclaim this host session or End room to start fresh.</p>
+        <div className="confirm-dialog-actions">
+          <button type="button" className="button button-primary" disabled={busy} onClick={() => void resumeRecoveredRoom()}>Resume match</button>
+          <button type="button" className="button button-secondary" disabled={busy} onClick={() => void discardRecovery()}>End room</button>
+        </div>
+      </div>}
+      <h1>Host game night</h1>
       <p>Host from a phone, tablet, laptop or TV, then share the room code or QR.</p>
       <p className="notice host-tab-warning" role="note">
         Keep this host tab open. The host browser owns the live game; refreshing or closing it can end the current match.
@@ -210,17 +436,31 @@ export function HostPage() {
       <p className="notice host-tab-warning" role="note">
         Keep this host tab open and connected. Refreshing or closing it can lose the live match.
       </p>
-      <section className={`room-banner${status?.game ? ' room-banner-live' : ''}`}>
+      {status?.game ? <>
+      <section className="room-banner room-banner-live">
         <div><span className="eyebrow">JOIN AT {window.location.host}</span><h1 className="room-code">{room.code}</h1>
           <p>Scan the QR code or enter this code on your phone.</p>
           <p className={`connection-pill ${status?.connected ? 'connection-online' : 'connection-pending'}`} role="status">
             <span aria-hidden="true" />{status?.connected ? 'Room connected' : 'Reconnecting room…'}
           </p>
+          <div className="invite-controls">
+            <div className="invite-action-row">
+              <button type="button" className="button button-secondary" onClick={() => void copyInviteLink()}>
+                <Clipboard aria-hidden="true" />Copy invite link
+              </button>
+              <span className="invite-note">Anyone with this link can request to join this room.</span>
+            </div>
+            {inviteCopyState === 'copied' && <p className="copy-feedback" role="status">Invite link copied.</p>}
+            {inviteCopyState === 'failed' && <div className="copy-feedback copy-feedback-error" role="alert">
+              <p>Could not copy the invite link. Select and copy it manually.</p>
+              <input type="text" className="invite-fallback-url" readOnly value={inviteUrl} aria-label="Invite link"
+                onFocus={(event) => event.currentTarget.select()} />
+            </div>}
+          </div>
         </div>
-        <div className="qr"><QRCodeSVG value={`${window.location.origin}/join/${room.code}`} size={150} title="Join this room" /></div>
+        <div className="qr"><QRCodeSVG value={inviteUrl} size={150} title="Join this room" /></div>
       </section>
-      {status?.game ? <>
-        {status.game.phase === 'finished' && status.resultStatus !== 'saved' ? <section className="notice result-pending" role="status">
+      {status.game.phase === 'finished' && status.resultStatus !== 'saved' ? <section className="notice result-pending" role="status">
           <span className="eyebrow">FINISHED</span>
           <h2>{status.resultStatus === 'failed' ? 'The result could not be saved.' : 'Saving the room result…'}</h2>
           <p>{status.resultError ?? 'Keep this host page open while YayPlay confirms the result. The winner is not final yet.'}</p>
@@ -230,6 +470,7 @@ export function HostPage() {
           <TableBoundary game={status.game} onEnd={() => session.current?.lobby()}>
             <Suspense fallback={<p role="status">Loading the game table…</p>}>
               <HostView game={status.game} connected={status.connected} transitioning={status.transitioning}
+                roomCode={room.code}
                 onEnd={() => session.current?.lobby()}
                 onBackToLobby={() => session.current?.lobby()} onNextRound={() => session.current?.nextRound()} />
             </Suspense>
@@ -238,7 +479,7 @@ export function HostPage() {
         </>}
         {status.localPlayerId && <section className="host-private-controls">
           <div className="host-private-heading">
-            <div><span className="eyebrow">PRIVATE HOST CONTROLS</span><h2>Your hand</h2></div>
+            <div><h2>Your hand</h2></div>
             <button type="button" className="button button-secondary" onClick={() => setRevealHand((value) => !value)}>
               {revealHand ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
               {revealHand ? 'Hide hand' : 'Reveal hand'}
@@ -249,12 +490,70 @@ export function HostPage() {
             connected={status.connected} pending={status.localPending} onAction={(action) => session.current?.dispatchLocal(action)} />}
         </section>}
       </> : <>
+        <div className="host-lobby-grid">
+        <section className="room-banner">
+          <div><span className="eyebrow">JOIN AT {window.location.host}</span><h1 className="room-code">{room.code}</h1>
+            <p>Scan the QR code or enter this code on your phone.</p>
+            <p className={`connection-pill ${status?.connected ? 'connection-online' : 'connection-pending'}`} role="status">
+              <span aria-hidden="true" />{status?.connected ? 'Room connected' : 'Reconnecting room…'}
+            </p>
+            <div className="invite-controls">
+              <div className="invite-action-row">
+                <button type="button" className="button button-secondary" onClick={() => void copyInviteLink()}>
+                  <Clipboard aria-hidden="true" />Copy invite link
+                </button>
+                <span className="invite-note">Anyone with this link can request to join this room.</span>
+              </div>
+              {inviteCopyState === 'copied' && <p className="copy-feedback" role="status">Invite link copied.</p>}
+              {inviteCopyState === 'failed' && <div className="copy-feedback copy-feedback-error" role="alert">
+                <p>Could not copy the invite link. Select and copy it manually.</p>
+                <input type="text" className="invite-fallback-url" readOnly value={inviteUrl} aria-label="Invite link"
+                  onFocus={(event) => event.currentTarget.select()} />
+              </div>}
+            </div>
+          </div>
+          <div className="qr"><QRCodeSVG value={inviteUrl} size={150} title="Join this room" /></div>
+        </section>
         <section className="room-members">
           <div className="section-heading">
-            <div><span className="eyebrow">THE ROOM</span><h2>Players and spectators</h2></div>
-            <span className="soft-label">{status?.members.length ?? 0} joined</span>
+            <div><h2>Players and spectators</h2></div>
+            <div className="room-moderation-tools">
+              <span className="soft-label">{status?.members.length ?? 0} joined</span>
+              <button type="button" className="button button-secondary" disabled={busy}
+                aria-pressed={roomLocked} onClick={() => void toggleLock()}>
+                {roomLocked ? <Lock aria-hidden="true" /> : <Unlock aria-hidden="true" />}
+                {roomLocked ? 'Room locked' : 'Lock room'}
+              </button>
+            </div>
           </div>
-          <PlayerList members={status?.members ?? []} />
+          <PlayerList members={status?.members ?? []} hostUserId={room.hostUserId} disabled={busy}
+            onKick={(member) => requestKick({ id: member.id, name: member.name })} />
+          <div className="tv-pair-bar">
+            <label htmlFor="host-pair-code"><Tv aria-hidden="true" /> Connect a TV display</label>
+            <input id="host-pair-code" value={pairCodeInput}
+              onChange={(event) => setPairCodeInput(event.target.value.toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '').slice(0, 6))}
+              placeholder="6-char TV code" maxLength={6} autoComplete="off" />
+            <button type="button" className="button button-secondary"
+              disabled={busy || pairCodeInput.length !== 6} onClick={() => void pairTv()}>
+              Pair TV
+            </button>
+            <QrScanner
+              disabled={busy}
+              onScan={(code) => setPairCodeInput(code)}
+              parse={(text, origin) => {
+                try {
+                  const url = new URL(text)
+                  if (url.origin !== origin) return { error: 'different-origin' }
+                  const code = (url.searchParams.get('pair') ?? '').toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '')
+                  if (url.pathname.replace(/\/+$/, '') === '/host' && code.length === 6) return { code }
+                  return { error: 'invalid' }
+                } catch {
+                  return { error: 'invalid' }
+                }
+              }}
+            />
+            {pairNotice && <span className="copy-feedback" role="status">{pairNotice}</span>}
+          </div>
           <div className="host-seat-controls">
             {room.hostUserId && status?.members.some((member) => member.id === room.hostUserId) ? <>
               <button type="button" className="button button-secondary" disabled={busy}
@@ -289,9 +588,9 @@ export function HostPage() {
             </>}
           </div>
         </section>
+        </div>
         <RoomStandings standings={status?.standings ?? []} />
-        <section className="start-game">
-          <span className="eyebrow">GAME SETUP</span>
+        <section className="start-game start-game-sticky">
           <h2>{selectedGame ? selectedGame.name : 'Choose a game'}</h2>
           <p className="start-summary">{connectedPlayers} connected {connectedPlayers === 1 ? 'player' : 'players'}</p>
           {selectedGame && <GameSettings game={selectedGame} value={gameSettings} onChange={setGameSettings} disabled={status?.starting} />}
@@ -304,14 +603,49 @@ export function HostPage() {
           </button>
           <p role="status">{startReason}</p>
         </section>
-        <GamePicker disabled={status?.starting} selectedId={selectedGameId ?? undefined} onSelect={(id) => {
+        <GamePicker hideUpcomingDefault disabled={status?.starting} selectedId={selectedGameId ?? undefined} onSelect={(id) => {
           const game = findGame(id)
           if (!game) return
           setSelectedGameId(id)
           setGameSettings(defaultGameSettings(game.settings))
         }} />
       </>}
-      <button type="button" className="button button-secondary end-room" disabled={busy} onClick={() => void endRoom()}><X aria-hidden="true" />End room</button>
+      <button ref={endRoomButton} type="button" className="button button-secondary end-room" disabled={busy}
+        onClick={requestEndRoom}><X aria-hidden="true" />End room</button>
+      <dialog ref={endRoomDialog} className="confirm-dialog" aria-labelledby="end-room-title"
+        onCancel={(event) => {
+          event.preventDefault()
+          closeEndRoomDialog()
+        }}>
+        <span className="eyebrow">CONFIRM</span>
+        <h2 id="end-room-title">End this room?</h2>
+        <p>Everyone will need the new code to rejoin.</p>
+        <div className="confirm-dialog-actions">
+          <button type="button" className="button button-secondary" onClick={closeEndRoomDialog}>Cancel</button>
+          <button type="button" className="button button-primary" disabled={busy} onClick={() => void endRoom()}>
+            <X aria-hidden="true" />End room
+          </button>
+        </div>
+      </dialog>
+      <dialog ref={kickDialog} className="confirm-dialog" aria-labelledby="kick-member-title"
+        onCancel={(event) => {
+          event.preventDefault()
+          kickDialog.current?.close()
+          setKickTarget(null)
+        }}>
+        <span className="eyebrow">REMOVE MEMBER</span>
+        <h2 id="kick-member-title">Remove {kickTarget?.name ?? 'this member'}?</h2>
+        <p>They will be disconnected and blocked from rejoining this room. Use Lock room or End room for extra protection.</p>
+        <div className="confirm-dialog-actions">
+          <button type="button" className="button button-secondary" onClick={() => {
+            kickDialog.current?.close()
+            setKickTarget(null)
+          }}>Cancel</button>
+          <button type="button" className="button button-primary" disabled={busy} onClick={() => void confirmKick()}>
+            Remove
+          </button>
+        </div>
+      </dialog>
     </>}
   </main>
 }

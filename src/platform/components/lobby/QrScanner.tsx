@@ -6,11 +6,12 @@ import { parseRoomQr } from '../../lib/roomCode'
 type Props = {
   disabled: boolean
   onScan: (code: string) => void
+  parse?: typeof parseRoomQr
 }
 
 type Phase = 'idle' | 'starting' | 'scanning' | 'error'
 
-export function QrScanner({ disabled, onScan }: Props) {
+export function QrScanner({ disabled, onScan, parse = parseRoomQr }: Props) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [message, setMessage] = useState('')
   const video = useRef<HTMLVideoElement>(null)
@@ -97,7 +98,7 @@ export function QrScanner({ disabled, onScan }: Props) {
       const scanner = await reader.decodeFromStream(camera, video.current, (result, error, callbackControls) => {
         if (attempt.current !== currentAttempt) return
         if (result) {
-          const parsed = parseRoomQr(result.getText(), window.location.origin)
+          const parsed = parse(result.getText(), window.location.origin)
           if ('error' in parsed) {
             setMessage(parsed.error === 'different-origin'
               ? 'This QR code uses a different app address. Open the same address as the host or enter the code.'
@@ -145,7 +146,7 @@ export function QrScanner({ disabled, onScan }: Props) {
     </div>
     <video ref={video} className="qr-scanner-preview" aria-label="Camera preview" autoPlay muted playsInline hidden={!scanning} />
     {scanning && <>
-      <p role="status">{phase === 'starting' ? 'Starting camera…' : 'Point your camera at the room QR code on the TV.'}</p>
+      <p role="status">{phase === 'starting' ? 'Starting camera…' : 'Point your camera at the room QR code.'}</p>
       <button type="button" className="button button-secondary" onClick={cancel}><X aria-hidden="true" />Cancel scan</button>
     </>}
     {message && <p role="alert">{message}</p>}

@@ -33,6 +33,6 @@ export function avatarPngColor(color: string): 'blue' | 'coral' | 'gold' | 'teal
   return 'blue'
 }
 
-export function avatarPath(avatarId: AvatarId, color: string): string {
-  return `/avatars/png/${avatarPngColor(color)}/${avatarId}.png`
+export function avatarPath(avatarId: AvatarId, _color?: string): string {
+  return `/avatars/svg/${avatarId}.svg`
 }

@@ -9,7 +9,11 @@ are applied to the approved disposable test database, but the current frontend
 is deployed with them on beta and current-frontend hosted authorization is not
 fully verified. P01A yUno rules, private challenge controls and player recovery
 are deployed to the disposable beta. A local v4 avatar migration and 49-icon
-TV/player experience are built but not applied or deployed. Read the relevant documents:
+TV/player experience are built but not applied or deployed. The UI/UX v2
+**3D Tactile Tabletop Realism** design (Walnut Dark + Sunlit Light, arcade-at-home
+rear-view hero, upgraded PBR Three.js + physical CSS-3D fallback, and anti-AI-slop
+rules) is approved in docs (`docs/proposals/uiux-v2/`) and awaiting build
+approval. Read the relevant documents:
 
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md): decisions, status and
   pending verification; update it when planning the next build.

@@ -1,7 +1,48 @@
 import { getSupabase, isLegacyRoomFallback } from './supabase'
-import { normalizeCode } from './roomCode'
+import { createRoomCode, normalizeCode } from './roomCode'
 import type { JoinResult } from './clientRoom'
 import { DEFAULT_AVATAR_ID } from './avatars'
+
+export type DisplayPairingStatus =
+  | { status: 'pending' }
+  | { status: 'expired' }
+  | { status: 'approved'; roomId: string; roomCode: string; contractVersion: 2 | 4 }
+
+export async function createDisplayPairing(pairCode: string = createRoomCode()): Promise<{ pairCode: string; expiresAt: number }> {
+  const normalized = normalizeCode(pairCode)
+  if (normalized.length !== 6) throw new Error('Invalid pairing code.')
+  const { data, error } = await getSupabase().rpc('yay_create_display_pairing_v5', { p_pair_code: normalized })
+  if (error) throw new Error(error.message)
+  if (typeof data !== 'object' || data === null ||
+      !('pairCode' in data) || typeof data.pairCode !== 'string' ||
+      !('expiresAt' in data) || typeof data.expiresAt !== 'number') {
+    throw new Error('The server returned invalid pairing details.')
+  }
+  return { pairCode: data.pairCode, expiresAt: data.expiresAt }
+}
+
+export async function checkDisplayPairing(pairCode: string): Promise<DisplayPairingStatus> {
+  const normalized = normalizeCode(pairCode)
+  if (normalized.length !== 6) throw new Error('Invalid pairing code.')
+  const { data, error } = await getSupabase().rpc('yay_check_display_pairing_v5', { p_pair_code: normalized })
+  if (error) throw new Error(error.message)
+  if (typeof data !== 'object' || data === null || !('status' in data)) {
+    throw new Error('The server returned invalid pairing status.')
+  }
+  if (data.status === 'pending') return { status: 'pending' }
+  if (data.status === 'expired') return { status: 'expired' }
+  if (data.status === 'approved' && 'roomId' in data && typeof data.roomId === 'string' &&
+      'roomCode' in data && typeof data.roomCode === 'string' &&
+      'contractVersion' in data && (data.contractVersion === 2 || data.contractVersion === 4)) {
+    return {
+      status: 'approved',
+      roomId: data.roomId,
+      roomCode: data.roomCode,
+      contractVersion: data.contractVersion,
+    }
+  }
+  throw new Error('The server returned invalid pairing status.')
+}
 
 const DISPLAY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

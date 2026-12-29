@@ -18,6 +18,7 @@ const card = (id: string, color: Card['color'], kind: Card['kind'], value?: numb
 function game(): GameState {
   return {
     gameId: 'game', version: 1, round: 1, dealer: 0,
+    matchFormat: 'classic-500', finishedOrder: [],
     players: structuredClone(players), eligiblePlayerIds: players.map((player) => player.id),
     scores: { alice: 0, bob: 0, casey: 0 }, dqPlayerIds: [],
     current: 1, direction: 1, phase: 'turn',

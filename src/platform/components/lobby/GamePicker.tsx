@@ -25,13 +25,18 @@ const icons: Record<GameIcon, LucideIcon> = {
   target: Target,
 }
 
+const promotedJpgArtwork = new Set(['yuno', 'battleships', 'doodle-dash', 'word-rush', 'four-in-a-row'])
+
 function GameArtwork({ game }: { game: GameEntry }) {
-  const [unavailable, setUnavailable] = useState(false)
+  const [source, setSource] = useState<'game' | 'category' | 'default'>('game')
   const artworkBase = `${import.meta.env.BASE_URL}game-art/`
+  const gameFile = promotedJpgArtwork.has(game.id) ? `${game.id}.jpg` : `${game.id}.webp`
+  const categoryFile = `default-${game.category.toLowerCase()}.svg`
   return <div className="game-artwork" aria-hidden="true">
     <img className="game-artwork-default" src={`${artworkBase}default.svg`} alt="" />
-    {!unavailable && <img className="game-artwork-image" src={`${artworkBase}${game.id}.webp`} alt="" loading="lazy"
-      onError={() => setUnavailable(true)} />}
+    {source !== 'default' && <img className="game-artwork-image"
+      src={`${artworkBase}${source === 'game' ? gameFile : categoryFile}`} alt="" loading="lazy"
+      onError={() => setSource((current) => current === 'game' ? 'category' : 'default')} />}
   </div>
 }
 
@@ -50,25 +55,36 @@ type Props = {
   onSelect?: (gameId: string) => void
   selectedId?: string
   disabled?: boolean
+  hideUpcomingDefault?: boolean
 }
 
-export function GamePicker({ onSelect, selectedId, disabled = false }: Props) {
+export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomingDefault = false }: Props) {
   const [category, setCategory] = useState('All')
+  const [showUpcoming, setShowUpcoming] = useState(!hideUpcomingDefault)
   const ordered = [...games].sort((left, right) =>
     Number(right.id === 'yuno') - Number(left.id === 'yuno'))
-  const visible = category === 'All' ? ordered : ordered.filter((game) => game.category === category)
-  const categoryOrder = category === 'All'
+  const filtered = category === 'All' ? ordered : ordered.filter((game) => game.category === category)
+  const visible = showUpcoming ? filtered : filtered.filter((game) => game.status === 'playable')
+  const upcomingCount = filtered.filter((game) => game.status !== 'playable').length
+  const categoryOrder = (category === 'All'
     ? [...categories].sort((left, right) => Number(right === 'Card') - Number(left === 'Card'))
     : [category]
+  ).filter((categoryName) => visible.some((game) => game.category === categoryName))
   return <section className="game-picker" id="games" aria-labelledby="games-heading">
     <div className="section-heading">
-      <div><span className="eyebrow">PICK YOUR NEXT FAVORITE</span><h2 id="games-heading">The game shelf.</h2></div>
+      <div><h2 id="games-heading">The game shelf</h2></div>
       <p>One game is ready to play. The rest are on their way.</p>
     </div>
     <div className="game-filters" aria-label="Filter games">
       {['All', ...categories].map((name) => <button type="button" key={name}
         className={`filter-pill ${category === name ? 'filter-active' : ''}`}
         disabled={disabled} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
+      {hideUpcomingDefault && upcomingCount > 0 && (
+        <button type="button" className={`filter-pill ${showUpcoming ? 'filter-active' : ''}`}
+          disabled={disabled} aria-pressed={showUpcoming} onClick={() => setShowUpcoming((value) => !value)}>
+          {showUpcoming ? 'Hide upcoming' : `Show ${upcomingCount} coming soon`}
+        </button>
+      )}
     </div>
     <p className="filter-result" role="status">{visible.length} {visible.length === 1 ? 'game' : 'games'} shown.</p>
     {categoryOrder.map((categoryName) => <div className="category" key={categoryName}>

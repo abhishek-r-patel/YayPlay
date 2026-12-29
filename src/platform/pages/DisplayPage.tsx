@@ -2,19 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, LogOut, Monitor, RefreshCw } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { FullscreenButton } from '../components/FullscreenButton'
+import { SoundToggle } from '../components/SoundToggle'
 import { ThemeControl } from '../components/ThemeControl'
-import { BetaPill } from '../components/BetaPill'
+import { Brand } from '../components/Brand'
 import { HumanCheck } from '../components/lobby/HumanCheck'
 import { PublicBoard } from '../components/PublicBoard'
 import { useIdentity } from '../components/lobby/useIdentity'
 import type { JoinResult } from '../lib/clientRoom'
-import { joinDisplay } from '../lib/clientDisplay'
+import { checkDisplayPairing, createDisplayPairing, joinDisplay } from '../lib/clientDisplay'
 import { DisplaySession } from '../lib/displaySession'
 import type { DisplayStatus } from '../lib/displaySession'
+import { classifyServiceError } from '../lib/errors'
 import { normalizeCode } from '../lib/roomCode'
+import { playSound, readSoundEnabled, saveSoundEnabled } from '../lib/sound'
+import { useWakeLock } from '../lib/useWakeLock'
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : 'Could not connect the dashboard.'
+  return classifyServiceError(error, 'Could not connect the dashboard.').message
 }
 
 export function DisplayPage() {
@@ -26,6 +30,41 @@ export function DisplayPage() {
   const [status, setStatus] = useState<DisplayStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [soundEnabled, setSoundEnabled] = useState(() => readSoundEnabled())
+  const [pairCode, setPairCode] = useState<string | null>(null)
+  const [pairStatus, setPairStatus] = useState<'idle' | 'creating' | 'waiting' | 'expired'>('idle')
+  const lastGameVersion = useRef<string | null>(null)
+
+  useWakeLock(Boolean(room))
+
+  useEffect(() => {
+    const game = status?.state.game
+    if (!game) {
+      lastGameVersion.current = null
+      return
+    }
+    const marker = `${game.gameId}:${game.version}:${game.phase}`
+    if (lastGameVersion.current === null) {
+      lastGameVersion.current = marker
+      return
+    }
+    if (lastGameVersion.current === marker) return
+    lastGameVersion.current = marker
+    if (game.phase === 'finished') playSound('winFanfare', soundEnabled)
+    else if (game.lastCardPlayerId) playSound('lastCardCall', soundEnabled)
+    else if (game.topCard.kind === 'skip') playSound('actionSkip', soundEnabled)
+    else if (game.topCard.kind === 'reverse') playSound('actionReverse', soundEnabled)
+    else if (game.topCard.kind === 'draw2' || game.topCard.kind === 'wild4') playSound('actionDrawBig', soundEnabled)
+    else playSound('cardPlay', soundEnabled)
+  }, [status?.state.game, soundEnabled])
+
+  const toggleSound = () => {
+    setSoundEnabled((current) => {
+      const next = !current
+      saveSoundEnabled(next)
+      return next
+    })
+  }
 
   useEffect(() => {
     mounted.current = true
@@ -36,6 +75,73 @@ export function DisplayPage() {
       if (current) void current.disconnect().catch(() => console.error('Dashboard cleanup failed.'))
     }
   }, [])
+
+  const startPairing = async () => {
+    if (busy || pairStatus === 'creating') return
+    setPairStatus('creating')
+    setError(null)
+    try {
+      await identity.establish()
+      const created = await createDisplayPairing()
+      if (!mounted.current) return
+      setPairCode(created.pairCode)
+      setPairStatus('waiting')
+    } catch (reason) {
+      if (mounted.current) {
+        setPairStatus('idle')
+        setError(errorText(reason))
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (pairStatus !== 'waiting' || !pairCode || room) return
+    let stopped = false
+    const timer = window.setInterval(() => {
+      void (async () => {
+        try {
+          const result = await checkDisplayPairing(pairCode)
+          if (stopped || !mounted.current) return
+          if (result.status === 'expired') {
+            setPairStatus('expired')
+          } else if (result.status === 'approved') {
+            stopped = true
+            window.clearInterval(timer)
+            const playerId = await identity.establish()
+            const joined: JoinResult = {
+              room: { id: result.roomId, code: result.roomCode, contractVersion: result.contractVersion },
+              participant: {
+                playerId,
+                name: 'Shared display',
+                color: '#00A492',
+                avatarId: '08-star',
+                roomCode: result.roomCode,
+              },
+              role: 'spectator',
+              requestedRole: 'spectator',
+            }
+            const active = new DisplaySession(joined, {
+              onUpdate: (value) => { if (mounted.current) setStatus(value) },
+              onError: (value) => { if (mounted.current) setError(value) },
+            })
+            session.current = active
+            await active.connect()
+            if (mounted.current) {
+              setPairCode(null)
+              setPairStatus('idle')
+              setRoom(joined)
+            }
+          }
+        } catch (reason) {
+          if (!stopped && mounted.current) setError(errorText(reason))
+        }
+      })()
+    }, 2500)
+    return () => {
+      stopped = true
+      window.clearInterval(timer)
+    }
+  }, [pairStatus, pairCode, room, identity])
 
   const connect = async () => {
     if (busy) return
@@ -84,16 +190,15 @@ export function DisplayPage() {
 
   return <main className="page display-page">
     <header className="masthead">
-      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay<BetaPill /></a>
-      <div className="masthead-tools"><FullscreenButton /><ThemeControl /></div>
+      <Brand />
+      <div className="masthead-tools"><SoundToggle enabled={soundEnabled} onToggle={toggleSound} /><FullscreenButton /><ThemeControl /></div>
     </header>
     {error && <div className="notice" role="alert">
       <p>{error}</p><button type="button" className="button button-secondary" onClick={() => setError(null)}>Dismiss error</button>
     </div>}
     {!room ? <section className="display-connect" aria-labelledby="display-title">
       <span className="display-icon"><Monitor aria-hidden="true" /></span>
-      <span className="eyebrow">DASHBOARD · TEST BUILD</span>
-      <h1 id="display-title">The room, on the big screen.</h1>
+      <h1 id="display-title">The room, on the big screen</h1>
       <p>Connect this separate screen to a room’s public lobby and board. Player hands and controls never appear here.</p>
       <form onSubmit={(event) => { event.preventDefault(); void connect() }}>
         <label htmlFor="display-code">Room code</label>
@@ -109,7 +214,25 @@ export function DisplayPage() {
           <Monitor aria-hidden="true" />{busy ? 'Connecting…' : 'Connect dashboard'}
         </button>
       </form>
-      <p className="field-help">Hosted authorization and real-TV verification are not complete yet.</p>
+      <div className="display-pairing-box">
+        <h2>Pair with a host (QR)</h2>
+        {pairStatus === 'waiting' && pairCode ? <>
+          <p className="field-help">Scan this QR from the host device or enter code <strong>{pairCode}</strong> on /host.</p>
+          <div className="qr"><QRCodeSVG value={`${window.location.origin}/host?pair=${pairCode}`} size={160} title={`Pair TV ${pairCode}`} /></div>
+          <p className="room-code" aria-label="TV pairing code">{pairCode}</p>
+          <button type="button" className="button button-secondary" onClick={() => { setPairCode(null); setPairStatus('idle') }}>Cancel pairing</button>
+        </> : <>
+          <p className="field-help">Show a QR code on this TV so the host can connect it without typing on a remote.</p>
+          {pairStatus === 'expired' && <p role="status">Pairing code expired. Generate a new one.</p>}
+          <button type="button" className="button button-secondary"
+            disabled={busy || pairStatus === 'creating' || identity.state.phase === 'loading' || identity.state.phase === 'error' ||
+              (identity.state.phase === 'verify' && !identity.token)}
+            onClick={() => void startPairing()}>
+            <Monitor aria-hidden="true" />{pairStatus === 'creating' ? 'Preparing code…' : 'Show pairing QR'}
+          </button>
+        </>}
+      </div>
+      <p className="field-help">Connect a TV, laptop or tablet to follow a room without showing player hands.</p>
       <a className="button button-secondary" href="/"><ArrowLeft aria-hidden="true" />Back to YayPlay</a>
     </section> : <section className="live-display">
       <div className="display-statusbar">
@@ -125,7 +248,7 @@ export function DisplayPage() {
         <div><strong>Join the room</strong><span>{window.location.host}</span></div>
         <QRCodeSVG value={`${window.location.origin}/join/${room.room.code}`} size={120} title={`Join room ${room.room.code}`} />
       </div>
-      {status?.state && <PublicBoard state={status.state} />}
+      {status?.state && <PublicBoard state={status.state} roomCode={room.room.code} />}
     </section>}
   </main>
 }

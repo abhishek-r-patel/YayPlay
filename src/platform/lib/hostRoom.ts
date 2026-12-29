@@ -30,14 +30,16 @@ export async function settleMatch(
   }>,
   fingerprint: string,
   walkover: boolean,
+  matchFormat: 'classic-500' | 'quick-game' | 'full-podium' = 'classic-500',
 ): Promise<void> {
-  const { error } = await getSupabase().rpc('yay_settle_match_v3', {
+  const { error } = await getSupabase().rpc('yay_settle_match_v7', {
     p_room_id: roomId,
     p_match_id: matchId,
     p_winner_participant_id: winnerParticipantId,
     p_placements: placements,
     p_fingerprint: fingerprint,
     p_walkover: walkover,
+    p_match_format: matchFormat,
   })
   if (error) throw new Error(error.message)
 }
@@ -75,6 +77,35 @@ export async function disqualifyPlayer(roomId: string, playerId: string): Promis
     p_room_id: roomId, p_player_id: playerId,
   })
   if (error) throw new Error(error.message)
+}
+
+export async function setRoomLock(roomId: string, locked: boolean): Promise<void> {
+  const { error } = await getSupabase().rpc('yay_set_room_lock_v5', {
+    p_room_id: roomId, p_locked: locked,
+  })
+  if (error) throw new Error(error.message)
+}
+
+export async function kickMember(roomId: string, memberId: string): Promise<void> {
+  const { error } = await getSupabase().rpc('yay_kick_member_v5', {
+    p_room_id: roomId, p_member_id: memberId,
+  })
+  if (error) throw new Error(error.message)
+}
+
+export async function approveDisplayPairing(roomId: string, pairCode: string): Promise<{ pairCode: string; displayUserId: string }> {
+  const normalized = pairCode.trim().toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '')
+  if (normalized.length !== 6) throw new Error('Enter a valid 6-character TV pairing code.')
+  const { data, error } = await getSupabase().rpc('yay_approve_display_pairing_v5', {
+    p_room_id: roomId, p_pair_code: normalized,
+  })
+  if (error) throw new Error(error.message)
+  if (typeof data !== 'object' || data === null || !('paired' in data) || data.paired !== true ||
+      !('pairCode' in data) || typeof data.pairCode !== 'string' ||
+      !('displayUserId' in data) || typeof data.displayUserId !== 'string') {
+    throw new Error('The server returned invalid TV pairing details.')
+  }
+  return { pairCode: data.pairCode, displayUserId: data.displayUserId }
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

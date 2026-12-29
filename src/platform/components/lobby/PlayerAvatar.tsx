@@ -11,14 +11,11 @@ type Props = {
 
 export function PlayerAvatar({ avatarId, color, name, className = 'avatar' }: Props) {
   const stableId: AvatarId = isAvatarId(avatarId) ? avatarId : DEFAULT_AVATAR_ID
+  const url = avatarPath(stableId, color)
   return <span className={`${className} player-avatar-image`}
-    style={{ '--avatar-color': color } as CSSProperties} aria-hidden="true">
-    <img src={avatarPath(stableId, color)} alt="" draggable={false}
-      onError={(event) => {
-        event.currentTarget.style.display = 'none'
-        const fallback = event.currentTarget.nextElementSibling
-        if (fallback instanceof HTMLElement) fallback.style.display = 'grid'
-      }} />
+    style={{ '--avatar-color': color, '--avatar-mask': `url("${url}")` } as CSSProperties}
+    data-avatar-id={stableId} aria-hidden="true">
+    <span className="player-avatar-svg-mask" />
     <span className="player-avatar-fallback">{name.slice(0, 1).toUpperCase()}</span>
   </span>
 }

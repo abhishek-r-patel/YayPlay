@@ -44,6 +44,15 @@ retain the detailed scope, file paths, alternatives and release conditions.
 - **Homepage:** the [arcade launcher](#arcade-launcher-and-dashboard-preview)
   is implemented locally with a platform-wide hero and Dashboard first and
   initially focused. Physical TV and hosted dashboard verification remain open.
+- **Next core-platform build completed locally:** the
+  [website-review improvements](#website-review-improvements) (items 1-12,
+  including clearer entry copy, accessible controls, room-invite copying,
+  shared Brand mark, plain beta copy, and accessible End room dialog) are
+  built and locally verified (`npm test` 27/27 files, 123/123 tests;
+  `npm run build` passed; 41/44 tests passed on the initial full Playwright run
+  and the 3 new tests passed after fixing test-mock exports and 200% zoom
+  header wrapping at 320px). Hosted/device checks and the post-build
+  first-time-user walkthrough remain open.
 - **Visual refinements:** use red, yellow, blue and green yUno cards and black
   Wilds in both renderers; use five equal homepage catalogue cards per wide
   row and no test-build text on the dashboard button. The homepage now uses
@@ -84,6 +93,132 @@ retain the detailed scope, file paths, alternatives and release conditions.
     with a successful recovery preserving the shared budget. V2/v3 are applied
     to testdb and the recovery flow is deployed to beta; one hosted round
     passed, while a full match and physical-device cases remain open.
+
+## UI/UX v2 — 3D Tactile Tabletop redesign (approved docs, awaiting build)
+
+On **2026-12-29**, the owner reviewed and approved the proposal pack in
+[docs/proposals/uiux-v2/index.html](proposals/uiux-v2/index.html) and locked
+the **3D Tactile Tabletop Realism** direction (see
+[UI_UX_DESIGN.md](UI_UX_DESIGN.md#uiux-v2--3d-tactile-tabletop--anti-ai-slop-direction-approved-plan)).
+**No source code or `public/` assets have been changed yet; build starts only
+after explicit owner approval.**
+
+- **Approved art proposals (`docs/proposals/uiux-v2/art/`):**
+  - `game-night-3d.jpg` — Rear-view arcade-at-home hero photo (no faces/age
+    visible, teal/coral/amber TV bias lighting, 3D tabletop game on TV).
+  - `yuno-3d.jpg` — Studio macro linen-textured playing cards on wool felt
+    matching YayPlay's color-blind shapes.
+  - `art/avatars-flat/*.svg` (49 files, exact ID match) — Approved smooth flat
+    `currentColor` avatars replacing jagged auto-traced SVGs and 245 static
+    PNGs via dynamic CSS `mask-image` tinting (keeps all 49 v4 DB IDs).
+  - `default-tabletop-v2.svg` — Approved charcoal wool-felt & brass inlay
+    fallback replacing `public/game-art/default.svg`.
+  - `yayplay-app-icon-v2.svg` — Proposed dedicated PWA/iOS brand icon
+    replacing reused `yuno.png` in `manifest.webmanifest` and `index.html`.
+  - Quiz Show tactile brass/coral buzzer photo and remaining upcoming game
+    banners are planned in the same 3D studio-photo style during Phase 2
+    (deferred from initial image batch due to temporary HTTP 503 capacity).
+- **Planned phased build (same PR sequence):**
+  - 🟡 **Phase 0 — Quick-win bug fixes & cleanup (built locally):** fixed
+    undefined `--primary` and `--border-control` tokens in
+    `src/platform/index.css`; fixed `h1{margin:0 0:.5rem}` typo in `proxy.ts`;
+    removed duplicate `ThemeControl` on live `/display` via
+    `showThemeControl={false}` in `PublicBoard.tsx`; kept compact `roomCode`
+    pill and `YunoGuide` visible during active play in `HostView.tsx`; added
+    color-blind shape symbols (`● ◆ ■ ▲`) and Cancel button to opening /
+    draw-choice wild pickers in `src/games/yuno/PhoneView.tsx`; wired
+    `ArrowLeft`/`ArrowRight` card cycling (`CardHandPad.tsx`) and `1`–`4` wild
+    picker keys (`CardHandPad.tsx`, `PhoneView.tsx`); removed dead hero/display
+    CSS; raised TV/host-stage micro-text floors; collapsed the 49-icon avatar
+    picker into a `<dialog>` drawer behind a live preview badge in
+    `PlayerDetails.tsx` (and updated `tests/app.e2e.spec.ts` accordingly).
+  - 🟡 **Phase 1 — Theme tokens, anti-slop pass & physical `CardFace 3D` (built locally):**
+    1. **Semantic CSS tokens (`src/platform/index.css`, `index.html`, `proxy.ts`):**
+       replace all hardcoded dark hex colors (`#0e1219`, `#090d15`, `#111b2b`,
+       `#46173d`, etc.) and the ~70-line `:root[data-theme="light"]` override
+       block with clean semantic tokens for **Walnut Dark** (`#13161B` canvas,
+       `#1E282B` felt, `#5A3A24` wood, `#1B1F27` surface, `#242A34` surface-2,
+       `#0FA695` teal, `#D9A441` brass, `#D4474D` coral) and **Sunlit Light**
+       (`#EFE9DC` canvas, `#2F5D4E` felt, `#A8764A` wood, `#FAF6EE` surface,
+       `#EAE1D0` surface-2, `#0B7F71` teal, `#C28A20` brass, `#C83E44` coral).
+       Match `proxy.ts` beta gate styling to the same Walnut Dark / Sunlit Light
+       palette and update `meta[name="theme-color"]` / `manifest.webmanifest`
+       colors consistently.
+    2. **Remove AI-slop chrome (`src/platform/App.tsx`, `HostPage.tsx`,
+       `DisplayPage.tsx`, `JoinPage.tsx`, `LeaderboardPage.tsx`,
+       `LegalPage.tsx`, `src/platform/index.css`):** strip ambient radial
+       background glow blobs and diagonal white sheen gradients on cards;
+       remove redundant wide-tracked uppercase eyebrows above every heading;
+       convert hero/section titles to warm sentence case without trailing
+       periods.
+    3. **Tactile physical controls (`src/platform/index.css`):** add subtle
+       beveled dome gradient, top inset highlight, and physical bottom
+       press-lip shadow to primary, secondary, and coral buttons (active
+       `translateY(3px)` press feedback, strictly disabled under
+       `prefers-reduced-motion`).
+    4. **Physical linen `CardFace 3D` (`src/games/yuno/CardFace.tsx`,
+       `src/games/yuno/cardArt.ts`, `src/platform/index.css`):** replace the
+       yellow spiky starburst and `#211426` dark-purple corner badges with
+       thick cream-bordered (`#F3ECE0`) cardstock, subtle linen-weave
+       micro-texture, layered paper-edge shadows, matte pigments matching
+       `yuno-3d.jpg` (crimson `#A92D32`, cobalt `#1F5796`, forest-teal
+       `#1E6D61`, ochre `#D5A32B`, charcoal Wild `#232830`), bold Fredoka
+       numerals/symbols, and preserved non-color labels/shapes (`● ◆ ■ ▲`) in
+       both DOM and Three.js `drawCardFace()` canvas textures.
+    5. **Tests & contrast check:** verify WCAG contrast (`≥ 4.5:1` body,
+       `≥ 3:1` large/controls) in both Walnut Dark and Sunlit Light, update
+       affected snapshots/assertions in `src/tests/hostView.test.tsx`,
+       `src/tests/phoneView.test.tsx`, and `src/tests/theme.test.ts`, then run
+       `npm test` and `npm run build` before advancing to Phase 2.
+  - 🟡 **Phase 2 — Artwork rollout (built locally):** promoted
+    `game-night-3d.jpg` into `src/platform/game-night.jpg`,
+    `yuno-3d.jpg` into `public/game-art/yuno.jpg` (wired in `GamePicker.tsx`),
+    `default-tabletop-v2.svg` into `public/game-art/default.svg`,
+    `yayplay-app-icon-v2.svg` into `public/app-icon.svg` (wired in
+    `index.html` and `public/manifest.webmanifest`), and all **49 smooth flat
+    `currentColor` SVGs** into `public/avatars/svg/` (rendered dynamically via
+    CSS `mask-image` in `PlayerAvatar.tsx` and `PlayerDetails.tsx`, keeping
+    all 49 canonical v4 DB IDs unchanged). Remaining upcoming game studio photos
+    (Quiz Show + others) remain queued for a later image-model capacity window.
+  - 🟡 **Phase 3 — Core screens & PBR Three.js v2 (built locally):**
+    upgraded `TableScene.tsx` with procedural wool-felt `bumpMap`, walnut wood
+    outer rim, brass inlay ring, physical stacked draw deck, crooked discard
+    pile, raised player tokens, warm tungsten key + rim lights, and
+    `PCFSoftShadowMap`; upgraded `HostView.tsx` WebGL fallback to a physical
+    CSS-3D felt/walnut tabletop; moved **Host/Join** above **Show dashboard**
+    on phones while keeping **Show dashboard** first on landscape TVs; added
+    `:focus-visible` focus rings on launcher tiles; added a visual mini top
+    `CardFace` for players in `PhoneView.tsx`; tightened desktop `.game-tile`
+    minimum height from `510px` to `310px`.
+  - ⬜ **Phase 4 — Verification:** run `npm test`, `npm run build`, and
+    Playwright captures at phone (`390×844`), laptop (`1280×720`), and TV
+    (`1920×1080`) in both **Walnut Dark** and **Sunlit Light** modes; confirm
+    WCAG contrast, keyboard/D-pad focus, reduced motion, and color-blind
+    legibility.
+
+## Public platform readiness update (2026-12-29)
+
+On branch `feature/public-platform`, the owner approved preparing YayPlay for
+public web launch (yUno-first, guest-only) with the following slices:
+- **Slices 1–4 (local frontend, no DB migrations):** updated docs, `/privacy`
+  and `/terms` pages + footer links, `useWakeLock` (Screen Wake Lock API),
+  `classifyServiceError` ("Server paused / at capacity" messaging),
+  `public/manifest.webmanifest` (PWA), procedural Web Audio sound effects +
+  `SoundToggle` + haptics + `(Your Turn) YayPlay` tab-title cues, and a
+  responsive laptop/desktop `/join` layout with keyboard shortcuts.
+- **Slices 5–6 (planned `v5` migration):** host-only **Remove player (kick)**,
+  **Lock room**, and **reverse-QR TV pairing** (`yay_display_pairings`).
+- **Slice 7 (planned `v6` migration):** P09 same-host recovery checkpoints.
+- **Slice 8 (production gates):** separate live Supabase Free project, real
+  Cloudflare Turnstile CAPTCHA, optional read-only keep-alive workflow, and
+  explicit release approval before deploying `main`.
+- **Planned yUno match formats (2026-12-29, doc only):** add a host-selected
+  **Match format** setting (**Classic 500**, **Quick game** 1-round, and
+  continuous **Full podium** elimination with `N - rank` position scoring).
+  See [GAME_DESIGNS_CARD.md](GAME_DESIGNS_CARD.md#planned-match-formats-2026-12-29).
+  Implementation requires updating `gameSettings`, `yuno/logic.ts`,
+  `PhoneView`/`HostView` finished-player badges, and a new reviewed
+  settlement migration relaxing the `>= 500` check for non-Classic formats.
 
 ## Approved direction update (2026-12-27)
 
@@ -666,6 +801,12 @@ the combined result. The earlier Phase 1 visual baseline is already built;
 it is not P01. No new game is included. The letters match the existing
 [estimates](#platform-work-and-estimates) and [acceptance checks](TESTING_AND_DEPLOYMENT.md#platform-plan-acceptance).
 
+**Next core-platform slice:** build and locally verify
+[website-review improvements](#website-review-improvements) before starting
+any new playable game. This is a prerequisite for new-game implementation,
+not for independent platform work or the non-blocking user walkthrough. Its
+effort is not included in the tracker totals below.
+
 | Phase | Scope | Earlier work item | Subphases | 6h blocks | Status |
 | --- | --- | --- | ---: | ---: | --- |
 | [P01](#p01) | Platform and upgraded yUno verification | A | 4 | 1.25 | 🟠 **On Beta/TestDB** — One hosted round passed; physical/full-match cases pending |
@@ -1231,6 +1372,146 @@ another rule preemptively.
 playable title hidden and choices too small. A launcher with a preview makes
 each destination clear without requiring new service permissions. A live
 board (several days plus database and device review) belongs in C.
+
+### Website-review improvements
+
+**Status: built and locally verified (hosted/device checks and user walkthrough pending).** This core-platform
+build is a prerequisite for starting implementation of any new playable
+game: complete the build scope and the local acceptance and verification
+checks below first. The follow-up user walkthrough does not block this
+build; existing hosted and device release gates remain unchanged. The owner
+selected the scope and wording below after a review informed by the
+[wondelai skills](https://github.com/wondelai/skills). This is a separate
+small platform UI slice; its effort is not included in the P01-P14 estimates,
+and it does not claim that the
+external skills were installed. A request to build is separate from permission
+to commit, push, deploy or change a hosted service.
+
+**Keep:** Arcade at Night, the approved fonts and artwork, Dashboard first
+and initially focused, existing launcher navigation and keyboard behavior,
+the room and recovery contracts, and the current beta access gate. Do not add
+a dependency, migration, analytics, new service, native sharing flow or game.
+
+#### Build scope
+
+1. **Theme controls:** make each Light and Dark button's actual clickable
+   rectangle at least 44 by 44 CSS pixels on every route, including at 320px.
+   Keep accessible names, pressed state, keyboard focus and the existing
+   storage-error announcement. The header must not overflow or cover controls.
+2. **Recovery-code copy:** after a successful clipboard write, show and
+   announce `Recovery code copied.` beside the private recovery code. On an
+   unavailable clipboard or failed write, show `Could not copy the recovery
+   code. Select and save it manually.` Never show success before the write
+   completes. Keep copy feedback separate from unrelated errors; clear or
+   replace stale feedback on another attempt and when leaving the room or
+   changing seats. Do not log, transmit or add the private code to a URL.
+3. **Scanner wording:** while scanning, say `Point your camera at the room QR
+   code.` Preserve the camera-permission flow, same-origin validation,
+   cancellation, camera release, manual entry and existing error handling.
+4. **Browser titles:** set a descriptive title for each route: home
+   `YayPlay | game night, anywhere`, host `Host a game | YayPlay`, both join
+   routes `Join a game | YayPlay`, display `Show dashboard | YayPlay`,
+   leaderboard `Hall of Fame | YayPlay`, and unknown paths
+   `Page not found | YayPlay`. Never put room or recovery codes, names or
+   other participant data in the title. Preserve direct entry, hashes, Back
+   and current routing.
+5. **Homepage clarity:** keep the existing headline and replace its supporting
+   paragraph with `Play online party games together. Host from your device,
+   then invite friends by code or QR. yUno is playable now; more games are
+   coming.` Replace the Dashboard choice's small text with `Connect an
+   existing room`. Keep the three choices, their destinations and order,
+   initial focus and the facts about joining, accounts and internet access.
+6. **Phone instructions:** below the launcher facts, show a `How to play`
+   link at widths of 760px and below. Link to the existing `#how-it-works`
+   section; do not create a page or change desktop navigation. Keep the link
+   keyboard-accessible, visibly focused and at least 44 by 44 CSS pixels.
+7. **Game-card feedback:** remove card-level hover movement and hover border
+   changes from non-clickable game articles, including the playable card.
+   Preserve the host shelf's actual Select game button, its states and
+   feedback, category filters and availability labels.
+8. **Host invitation:** while in the host room lobby (hidden in the compact
+   live-game corner header), place a `Copy invite link` button in the room
+   banner. Construct the same current-origin `/join/<room code>` URL already
+   encoded in the room QR. Explain next to the action: `Anyone with this link
+   can request to join this room.` Copy only after a deliberate button press.
+   After the clipboard write succeeds, announce `Invite link copied.` If the
+   clipboard is unavailable or rejects the write, show `Could not copy the
+   invite link. Select and copy it manually.` and expose the current link as
+   selectable text. Keep this feedback separate from room and connection
+   errors; replace stale feedback on retry and remove it when the room closes
+   or changes. Do not copy or expose a private recovery code, player identity,
+   hand or beta password. Keep the existing room code and QR available; the
+   invite neither joins automatically nor bypasses the beta gate or server
+   admission checks.
+9. **Player-facing beta copy:** on `/display`, replace the developer-oriented
+   `DASHBOARD · TEST BUILD` eyebrow with `PUBLIC BOARD` and replace the
+   verification-status note with plain player-facing copy (`Connect a TV,
+   laptop or tablet to follow a room without showing player hands.`). On
+   `/leaderboard`, replace `this visual preview` with plain coming-soon copy
+   (`Saved results are coming soon. Opted-in games will appear here.`). Keep
+   both screens honest about what is not yet connected.
+10. **Shared Brand mark:** extract `Brand` (`Gamepad2` icon + `YayPlay` +
+    `BetaPill`) into a shared component and reuse it across `/`, `/host`,
+    `/join`, `/display`, `/leaderboard` and unknown paths. Keep the tagline
+    and byline on home only.
+11. **Accessible End room confirmation:** on `/host`, replace native
+    `window.confirm(...)` for `End room` with an accessible `<dialog>` modal
+    matching the `YunoGuide` pattern (traps focus via `showModal()`, explains
+    that ending the room closes it for everyone, offers `Cancel` and `End
+    room` actions, cancels on `Escape`, and returns focus to the triggering
+    button on cancel).
+12. **Targeted CSS token cleanup:** replace hardcoded light-mode hover/surface
+    values in touched styles (including `.button-secondary:hover`) with
+    semantic CSS custom properties so dark and light themes stay consistent
+    without changing unrelated layouts.
+
+**Implementation paths:** read and update `src/platform/App.tsx`,
+`src/platform/components/Brand.tsx`, `src/platform/index.css`,
+`src/platform/components/ThemeControl.tsx` if needed,
+`src/platform/components/lobby/GamePicker.tsx`,
+`src/platform/components/lobby/QrScanner.tsx`,
+`src/platform/pages/HostPage.tsx`, `src/platform/pages/JoinPage.tsx`,
+`src/platform/pages/DisplayPage.tsx` and
+`src/platform/pages/LeaderboardPage.tsx`.
+Add focused coverage to existing tests, including `tests/app.e2e.spec.ts`,
+using synthetic room and recovery codes and mocked clipboard/room behavior.
+Do not connect tests to a hosted project. Update this plan,
+`docs/PRD.md`, `docs/UI_UX_DESIGN.md` and
+`docs/TESTING_AND_DEPLOYMENT.md` to reflect the actual built behavior and
+checks; update other existing documents only if their statements are affected.
+
+#### Acceptance and verification
+
+- Check each theme button's bounding rectangle at 320px and desktop widths
+  on home, host, join, display and Hall of Fame. Check 200% text enlargement,
+  visible focus, both themes, no overlap and no horizontal page overflow.
+- Test successful, rejected and unavailable clipboard writes for both copy
+  actions; repeat attempts, unrelated errors, and room/seat changes. A
+  rejected or unavailable write must never produce a success message. The
+  invite fallback must be selectable and contain the same synthetic URL as
+  the room QR, without private data. Check keyboard operation and status
+  announcements. Keep manual recovery-code selection available on failure.
+- Test each direct route title, including a prefilled join URL and unknown
+  route; titles must not include the synthetic room code. Check scanner text,
+  camera denial and cancellation, and the existing QR scan behavior.
+- At 320px, 390px, 1280x720 and 1920x1080, check launcher choices, focus,
+  normal hash navigation, the phone-only shortcut, text wrapping and
+  keyboard/remote-style navigation. The three choices must remain visible
+  without scrolling at the previously specified landscape TV sizes. Check
+  home and host shelves: non-interactive articles do not suggest a hover
+  action, while the actual host selection button still works.
+- Run focused tests first, then `npm test`, `npm run build`, and
+  `$env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e`. Record exact
+  results and any failures; do not claim device, hosted or deployment
+  verification from isolated tests. No hosted test or deployment is approved
+  by this plan.
+- **After the build, not a build gate:** observe first-time participants
+  choosing Host, Join and Dashboard and locating the instructions, without
+  leading them. Record the device, task, unaided result and points of
+  confusion without storing names, room codes or private data. A small
+  walkthrough identifies possible problems, not statistical proof. Bring any
+  further design changes back for owner approval; physical-TV, screen-reader
+  and hosted-display checks remain separate open release gates.
 
 ### U. Shared screens and library
 
