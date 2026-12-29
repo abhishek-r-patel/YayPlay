@@ -10,6 +10,7 @@ import { HostPage } from './pages/HostPage'
 import { JoinPage } from './pages/JoinPage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 import { LegalPage } from './pages/LegalPage'
+import { ProfilePage } from './pages/ProfilePage'
 
 const routeTitles = {
   home: 'YayPlay | game night, anywhere',
@@ -17,6 +18,7 @@ const routeTitles = {
   join: 'Join a game | YayPlay',
   display: 'Show dashboard | YayPlay',
   leaderboard: 'Hall of Fame | YayPlay',
+  profile: 'Profile | YayPlay',
   privacy: 'Privacy Policy | YayPlay',
   terms: 'Terms of Use | YayPlay',
   notFound: 'Page not found | YayPlay',
@@ -93,6 +95,7 @@ function Landing() {
       <a className="footer-support" href="https://buymeacoffee.com/abhishek.patel">Buy me a coffee</a>
       <nav className="footer-links" aria-label="Footer">
         <a href="/leaderboard">Hall of Fame</a>
+        <a href="/profile">Profile</a>
         <a href="/privacy">Privacy Policy</a>
         <a href="/terms">Terms</a>
       </nav>
@@ -124,6 +127,8 @@ export function App() {
           ? routeTitles.display
           : path === '/leaderboard'
             ? routeTitles.leaderboard
+            : path === '/profile'
+              ? routeTitles.profile
             : path === '/privacy'
               ? routeTitles.privacy
               : path === '/terms'
@@ -139,6 +144,7 @@ export function App() {
   if (path === '/join') return <JoinPage initialCode="" />
   if (path === '/display') return <DisplayPage />
   if (path === '/leaderboard') return <LeaderboardPage />
+  if (path === '/profile') return <ProfilePage />
   if (path === '/privacy') return <LegalPage kind="privacy" />
   if (path === '/terms') return <LegalPage kind="terms" />
   if (joinMatch) return <JoinPage initialCode={joinMatch[1]!} />

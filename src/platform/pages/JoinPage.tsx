@@ -357,6 +357,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
         </button>}
         <RoomStandings standings={status.state.standings ?? []} />
         <div className="phone-actions">
+          <a className="button button-secondary" href="/profile">Optional profile</a>
           <button type="button" className="button button-secondary" disabled={status.expired || !status.connected}
             onClick={() => { session.current?.requestSync(); menuDialog.current?.close() }}><RefreshCw aria-hidden="true" />Sync room</button>
           <button type="button" className="button button-secondary" disabled={busy}

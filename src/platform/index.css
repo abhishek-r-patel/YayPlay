@@ -1444,6 +1444,73 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
   box-shadow: 0 20px 48px rgb(0 0 0 / .45);
 }
 .phone-drawer-dialog::backdrop { background: rgb(0 0 0 / .72); }
+.profile-page { max-width: 780px; }
+.profile-card {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 1.15rem;
+  background: var(--surface);
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+.profile-card h1 { font-size: clamp(1.85rem, 4vw, 2.6rem); }
+.profile-card > p { color: var(--muted); line-height: 1.55; }
+.profile-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.profile-form { display: grid; gap: .8rem; }
+.profile-form input:not([type="radio"]):not([type="checkbox"]) {
+  min-height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: .75rem;
+  background: var(--input-background);
+  color: var(--ink);
+  padding: .65rem .85rem;
+}
+.profile-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.profile-opt-in { font-weight: 700; color: var(--ink); }
+.profile-history-list { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.profile-history-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  background: var(--surface-2);
+  padding: .75rem 1rem;
+}
+.profile-history-list li > div { display: grid; gap: .15rem; }
+.profile-history-list small { color: var(--muted); }
+.profile-footer-link { margin-top: .5rem; }
+.hof-shell { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+.hof-header h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); }
+.hof-header p { color: var(--muted); margin-top: .35rem; }
+.hof-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .85rem; }
+.hof-stat {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: 1rem 1.25rem;
+  display: grid;
+  gap: .25rem;
+}
+.hof-stat span { color: var(--muted); font-size: .85rem; font-weight: 800; }
+.hof-stat strong { font: 700 2rem/1 Fredoka, sans-serif; }
+.hof-section h2 { font-size: 1.45rem; margin-bottom: .75rem; }
+.hof-list { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.hof-list li {
+  display: grid;
+  grid-template-columns: 2.25rem 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  background: var(--surface);
+  padding: .75rem 1rem;
+}
+.hof-list small { display: block; color: var(--muted); text-transform: uppercase; font-size: .75rem; }
+.hof-wins { font-weight: 900; color: var(--teal); }
 .display-pairing-box {
   margin-top: 1.25rem;
   padding-top: 1.25rem;

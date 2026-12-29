@@ -77,6 +77,7 @@ export function HostPage() {
   const [revealHand, setRevealHand] = useState(false)
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null)
   const [gameSettings, setGameSettings] = useState<GameSettingsValue>({})
+  const [publishHallOfFame, setPublishHallOfFame] = useState(true)
   const [inviteCopyState, setInviteCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const inviteCopyAttempt = useRef(0)
   const [soundEnabled, setSoundEnabled] = useState(() => readSoundEnabled())
@@ -593,6 +594,11 @@ export function HostPage() {
         <section className="start-game start-game-sticky">
           <h2>{selectedGame ? selectedGame.name : 'Choose a game'}</h2>
           <p className="start-summary">{connectedPlayers} connected {connectedPlayers === 1 ? 'player' : 'players'}</p>
+          <label className="setting-toggle" title="Guest names, room codes, and hands are never published">
+            <input type="checkbox" checked={publishHallOfFame} disabled={status?.starting}
+              onChange={(event) => setPublishHallOfFame(event.target.checked)} />
+            Publish opted-in winners to Hall of Fame (guests omitted)
+          </label>
           {selectedGame && <GameSettings game={selectedGame} value={gameSettings} onChange={setGameSettings} disabled={status?.starting} />}
           <button type="button" className="button button-primary" disabled={!selectedGame || !status?.connected ||
             connectedPlayers < 2 || status.starting}
