@@ -3,17 +3,33 @@ import { readFileSync } from 'node:fs'
 const MIGRATION_NAME = /\b\d{14}_[a-z0-9_-]+\.sql\b/gi
 
 export function validatePendingMigrations(output, expectedMigration) {
-  if (typeof expectedMigration !== 'string' ||
-      !/^\d{14}_[a-z0-9_-]+\.sql$/i.test(expectedMigration)) {
+  if (typeof expectedMigration !== 'string') {
     return 'The expected migration name is missing or invalid.'
+  }
+  const expectedList = expectedMigration
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean)
+  if (
+    expectedList.length === 0 ||
+    expectedList.some((name) => !/^\d{14}_[a-z0-9_-]+\.sql$/i.test(name))
+  ) {
+    return 'The expected migration name is missing or invalid.'
+  }
+  const expectedSorted = [...new Set(expectedList)].sort()
+  if (expectedSorted.length !== expectedList.length) {
+    return 'The expected migration list contains duplicates.'
   }
   if (typeof output !== 'string' || output.trim() === '') {
     return 'The migration preview is empty.'
   }
   const found = [...new Set(output.match(MIGRATION_NAME) ?? [])].sort()
-  if (found.length !== 1 || found[0] !== expectedMigration) {
+  if (
+    found.length !== expectedSorted.length ||
+    found.some((name, index) => name !== expectedSorted[index])
+  ) {
     const pending = found.length > 0 ? found.join(', ') : 'none'
-    return `Expected only ${expectedMigration}; preview listed: ${pending}.`
+    return `Expected only ${expectedSorted.join(', ')}; preview listed: ${pending}.`
   }
   return null
 }
