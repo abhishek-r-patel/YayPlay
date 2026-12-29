@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Clipboard, KeyRound, LogIn, LogOut, Menu, RefreshCw, RotateCcw, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
 import PhoneView from '../../games/yuno/PhoneView'
+import { GenericPhoneView } from '../../games/adapterViews'
 import { HumanCheck } from '../components/lobby/HumanCheck'
 import { QrScanner } from '../components/lobby/QrScanner'
 import { avatarColors, PlayerDetails } from '../components/lobby/PlayerDetails'
@@ -296,7 +297,27 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
           {busy ? 'Connecting…' : recovering ? 'Recover seat' : 'Join room'}
         </button>
       </form>
-    </section> : status?.state.game ? <div className="phone-live-shell">
+    </section> : status?.state.genericGame ? <div className="phone-live-shell">
+      <div className="phone-compact-bar">
+        <div className="phone-compact-identity">
+          <PlayerAvatar avatarId={participant.avatarId} color={participant.color} name={participant.name}
+            className="phone-compact-avatar" />
+          <strong>{participant.name}</strong>
+          <span className={`phone-conn-dot ${status.connected ? 'is-online' : 'is-offline'}`}
+            role="status" aria-label={status.expired ? 'Room ended' : status.connected ? 'Connected' : 'Reconnecting'} />
+        </div>
+        <button type="button" className="button button-secondary phone-tool-btn" onClick={() => session.current?.requestSync()}>
+          <RefreshCw aria-hidden="true" /><span>Sync</span>
+        </button>
+      </div>
+      <GenericPhoneView
+        game={status.state.genericGame}
+        privateState={status.state.genericPrivate ?? null}
+        playerId={participant.playerId}
+        disabled={!status.connected || status.expired}
+        onAction={(payload) => session.current?.dispatchGeneric(payload)}
+      />
+    </div> : status?.state.game ? <div className="phone-live-shell">
       <div className="phone-compact-bar">
         <div className="phone-compact-identity">
           <PlayerAvatar avatarId={participant.avatarId} color={participant.color} name={participant.name}

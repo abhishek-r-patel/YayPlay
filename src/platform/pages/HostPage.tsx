@@ -36,6 +36,7 @@ import { useWakeLock } from '../lib/useWakeLock'
 import type { RoomInfo } from '../types/room'
 import { defaultGameSettings } from '../lib/gameSettings'
 import PhoneView from '../../games/yuno/PhoneView'
+import { GenericHostView, GenericPhoneView } from '../../games/adapterViews'
 import { YunoGuide } from '../../games/yuno/YunoGuide'
 
 const HostView = lazy(() => import('../../games/yuno/HostView'))
@@ -447,7 +448,28 @@ export function HostPage() {
       <p className="notice host-tab-warning" role="note">
         Keep this host tab open and connected. Refreshing or closing it can lose the live match.
       </p>
-      {status?.game ? <>
+      {status?.genericGame ? <>
+        <section className="panel host-live-panel">
+          <div className="host-live-actions">
+            <span className="room-code-pill">Room {room.code}</span>
+            <button type="button" className="button button-secondary" onClick={() => session.current?.lobby()} disabled={status.transitioning}>
+              <ArrowLeft aria-hidden="true" />Back to lobby
+            </button>
+          </div>
+          <GenericHostView game={status.genericGame} />
+          {status.localPlayerId ? (
+            <div className="host-local-controller">
+              <GenericPhoneView
+                game={status.genericGame}
+                privateState={status.genericLocalPrivate ?? null}
+                playerId={status.localPlayerId}
+                disabled={status.localPending || !status.connected}
+                onAction={(payload) => session.current?.dispatchGenericLocal(payload)}
+              />
+            </div>
+          ) : null}
+        </section>
+      </> : status?.game ? <>
       <section className="room-banner room-banner-live">
         <div><span className="eyebrow">JOIN AT {window.location.host}</span><h1 className="room-code">{room.code}</h1>
           <p>Scan the QR code or enter this code on your phone.</p>

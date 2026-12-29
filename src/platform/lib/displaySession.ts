@@ -1,9 +1,10 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { JoinResult } from './clientRoom'
 import { roomAvailable } from './clientRoom'
-import { applyGame, applyLobby, applyStandings, initialClientState } from './clientState'
+import { isGenericPublicState } from '../../games/adapter'
+import { applyGame, applyGenericGame, applyLobby, applyStandings, initialClientState } from './clientState'
 import type { ClientState } from './clientState'
-import { parseGameSnapshot, parseLobbySnapshot, parseStandingsSnapshot } from './snapshots'
+import { parseAnyGameSnapshot, parseLobbySnapshot, parseStandingsSnapshot } from './snapshots'
 import { broadcast, channel, displayTopic, roomTopic, subscribe } from './realtime'
 import { getSupabase } from './supabase'
 
@@ -77,7 +78,10 @@ export class DisplaySession {
     this.publicChannel.on('broadcast', { event: 'game:public_state' }, ({ payload }) => {
       this.schedule(async () => {
         this.lastSnapshot = Date.now()
-        this.state = applyGame(this.state, parseGameSnapshot(payload, this.join.room.id))
+        const game = parseAnyGameSnapshot(payload, this.join.room.id)
+        this.state = isGenericPublicState(game)
+          ? applyGenericGame(this.state, game)
+          : applyGame(this.state, game)
         this.update()
       })
     })

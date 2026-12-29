@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { GenericHostView } from '../../games/adapterViews'
 import type { ClientState } from '../lib/clientState'
 import { RoomStandings } from './lobby/RoomStandings'
 import { PlayerAvatar } from './lobby/PlayerAvatar'
@@ -6,6 +7,12 @@ import { PlayerAvatar } from './lobby/PlayerAvatar'
 const HostView = lazy(() => import('../../games/yuno/HostView'))
 
 export function PublicBoard({ state, roomCode }: { state: ClientState; roomCode?: string }) {
+  if (state.genericGame) {
+    return <section className="public-board public-board-game">
+      <GenericHostView game={state.genericGame} />
+      {state.genericGame.phase === 'finished' ? <RoomStandings standings={state.standings} /> : null}
+    </section>
+  }
   const game = state.game
   if (!game) return <section className="public-board lobby-board">
     <span className="eyebrow">WAITING IN THE LOBBY</span>

@@ -1,6 +1,8 @@
 import { COLORS, MATCH_FORMATS } from '../../games/yuno/types'
 import type { Card, ChallengeReveal, Color, MatchFormat, Player, PublicGame } from '../../games/yuno/types'
 import { decodeHand } from '../../games/yuno/wire'
+import { isGenericPrivateState, isGenericPublicState } from '../../games/adapter'
+import type { GenericPrivateState, GenericPublicState } from '../../games/adapter'
 import type { Member, PrivateHand, RoomStanding } from '../types/room'
 import { parseMembers } from './hostRoom'
 import { validatePayloadSize } from './realtime'
@@ -194,6 +196,25 @@ export function parseGameSnapshot(value: unknown, roomId: string): PublicGame {
     throw new Error('Invalid game update.')
   }
   return parsePublicGame(value.state)
+}
+
+export function parseAnyGameSnapshot(value: unknown, roomId: string): PublicGame | GenericPublicState {
+  validatePayloadSize(value)
+  if (!record(value) || !exact(value, ['v', 'roomId', 'event', 'state']) ||
+      value.v !== 1 || value.roomId !== roomId || value.event !== 'game:public_state') {
+    throw new Error('Invalid game update.')
+  }
+  if (isGenericPublicState(value.state)) return value.state
+  return parsePublicGame(value.state)
+}
+
+export function parseAnyPrivateState(value: unknown, roomId: string, playerId: string): PrivateHand | GenericPrivateState {
+  validatePayloadSize(value)
+  if (record(value) && value.v === 1 && value.roomId === roomId && value.event === 'game:private_hand' &&
+      value.playerId === playerId && isGenericPrivateState(value.data)) {
+    return value.data
+  }
+  return parsePrivateHand(value, roomId, playerId)
 }
 
 export function parsePrivateHand(value: unknown, roomId: string, playerId: string): PrivateHand {
