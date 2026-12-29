@@ -3,10 +3,10 @@
 ## Status and boundaries
 
 This is the canonical catalogue and index for game designs.
-[yUno](GAME_DESIGNS_CARD.md#yuno) is deployed on `beta`. On branch
-`feature/multi-game-adapter-and-5-games`, 5 more games are built locally and
-unit/QA-verified (`6` playable total, `20` Coming Soon). Detailed gameplay
-lives in category documents:
+[yUno](GAME_DESIGNS_CARD.md#yuno) and 5 board/card titles are deployed on `beta`.
+On branch `feature/party-word-7-games`, 7 party/word games are being built
+(`13` playable total, `13` Coming Soon). Detailed gameplay lives in category
+documents:
 
 - [Card games](GAME_DESIGNS_CARD.md)
 - [Board games](GAME_DESIGNS_BOARD.md)
@@ -87,18 +87,18 @@ detailed specification.
 | `3d-pictionary` | 3D Pictionary | Creative | Not specified in original design | — | Coming Soon |
 | `doodle-dash` | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | Creative | 3–8 | 15 min | Coming Soon |
 | `bomb-defuse` | Bomb Defuse | Party | Not specified in original design | — | Coming Soon |
-| `bomb-pass` | Bomb Pass | Party | Not specified in original design | — | Coming Soon |
+| `bomb-pass` | [Bomb Pass](GAME_DESIGNS_PARTY.md#bomb-pass) | Party | 2–8 | 5 min | Playable (branch) |
 | `bumper-blobs` | Bumper Blobs | Party | Not specified in original design | — | Coming Soon |
-| `colour-clash` | [Colour Clash](GAME_DESIGNS_PARTY.md#colour-clash) | Party | 2–8 | 5 min | Coming Soon |
-| `fib-finder` | [Fib Finder](GAME_DESIGNS_PARTY.md#fib-finder) | Party | 2–8 | 5 min | Coming Soon |
-| `hot-potato-meteor` | Hot Potato Meteor | Party | Not specified in original design | — | Coming Soon |
+| `colour-clash` | [Colour Clash](GAME_DESIGNS_PARTY.md#colour-clash) | Party | 2–8 | 5 min | Playable (branch) |
+| `fib-finder` | [Fib Finder](GAME_DESIGNS_PARTY.md#fib-finder) | Party | 2–8 | 5 min | Playable (branch) |
+| `hot-potato-meteor` | [Hot Potato Meteor](GAME_DESIGNS_PARTY.md#hot-potato-meteor) | Party | 2–8 | 5 min | Playable (branch) |
 | `mini-golf-showdown` | Mini-Golf Showdown | Party | Not specified in original design | — | Coming Soon |
 | `pass-the-poison` | Pass the Poison | Party | Not specified in original design | — | Coming Soon |
-| `quiz-show` | [Quiz Show](GAME_DESIGNS_PARTY.md#quiz-show) | Party | 2–8 | 10–20 min | Coming Soon |
-| `simon-says` | [Simon Says](GAME_DESIGNS_PARTY.md#simon-says) | Party | 2–8 | 5 min | Coming Soon |
+| `quiz-show` | [Quiz Show](GAME_DESIGNS_PARTY.md#quiz-show) | Party | 2–8 | 10–20 min | Playable (branch) |
+| `simon-says` | [Simon Says](GAME_DESIGNS_PARTY.md#simon-says) | Party | 2–8 | 5 min | Playable (branch) |
 | `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Coming Soon |
 | `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Coming Soon |
-| `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Coming Soon |
+| `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable (branch) |
 
 ## Original app-design entries
 

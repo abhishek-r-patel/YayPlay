@@ -57,3 +57,38 @@ Every party title is currently Coming Soon.
   for every vote it attracts. Missing fibs, ties and unvoted fibs earn no
   fib points.
 - **Content:** 20 questions, each paired with its hidden true answer.
+- **Locked settings (2026-12-30):** 5 rounds default (`3 / 5 / 7 / 10`), `45s`
+  write / `30s` vote; reject exact duplicate of the real answer; cannot vote
+  own fib; `+10` truth vote, `+10` per vote attracted by your fib.
+
+## Bomb Pass
+
+- **Objective:** Do not hold the ticking bomb when its hidden fuse runs out.
+- **Setup and play:** 2–8 players. A bomb with a hidden random fuse starts on
+  one alive player. That player completes a quick **3-tap defuse combo** on
+  their phone to unlock **Pass**, then taps any other alive player to throw
+  the bomb. When the fuse hits `0`, the holder is eliminated and a new bomb
+  starts on a survivor until one player remains.
+- **Scoring:** Last survivor wins (`1`; elimination order sets placements).
+
+## Hot Potato Meteor
+
+- **Objective:** Fling the glowing meteor left or right before it explodes.
+- **Setup and play:** 2–8 players arranged in a ring. The meteor orbits with
+  escalating heat/speed and a hidden fuse. The holder solves a quick **3-choice
+  mini-prompt** (fast arithmetic / odd-one-out) to fling the meteor left or
+  right to an adjacent alive player. When the fuse expires, the holder is
+  eliminated until one survivor remains.
+- **Scoring:** Last survivor wins (`1`; elimination order sets placements).
+
+## Locked 7-game settings note (2026-12-30)
+
+- **Colour Clash:** 5 rounds default (`3 / 5 / 7 / 10`), `15s`/round
+  (`10 / 15 / 20s`); color-blind shapes (`● ◆ ■ ▲`) escalating to 6 colors in
+  rounds 4+; kids mode removes `-25` penalty.
+- **Simon Says:** 5 rounds default (`3 / 5 / 7 / 10`), starting at 3 pads
+  growing by +1/round; `0.8s`/pad playback; `10` pts per correct opening-run
+  pad; all players complete all rounds.
+- **Quiz Show:** 3 starter packs × 12 questions (36 total: General, Pop Culture
+  & Tech, Science & Geography) with `kidSafe` flags; host picks pack or Mixed;
+  5 rounds default, `20s`/question.

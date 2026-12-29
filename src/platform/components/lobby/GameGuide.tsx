@@ -70,6 +70,66 @@ const GUIDES: Record<string, GuideContent> = {
       'No blocking towers allowed. Entering Home requires an exact roll.',
     ],
   },
+  'colour-clash': {
+    title: 'How to play Colour Clash',
+    players: '2–8 players',
+    steps: [
+      'Read the colour word on screen, ignore what it says, and tap the INK colour.',
+      'Rounds 1–3 use 4 colour-blind-safe shapes; rounds 4+ escalate to 6 colours.',
+      'Faster right answers earn more points (max 25–100). Wrong taps cost -25 (0 in Kids mode).',
+    ],
+  },
+  'simon-says': {
+    title: 'How to play Simon Says',
+    players: '2–8 players',
+    steps: [
+      'Watch the glowing pad pattern play on the TV (starts at 3 pads, grows +1 each round).',
+      'Your buttons unlock after playback ends — repeat the exact sequence and tap Submit.',
+      'Score 10 points for every correct pad in your opening run.',
+    ],
+  },
+  'quiz-show': {
+    title: 'How to play Quiz Show',
+    players: '2–8 players',
+    steps: [
+      'Pick a trivia pack (General, Pop Culture & Tech, Science & Geography, or Mixed).',
+      'Tap the right answer on your phone before time runs out for 100 + speed bonus points.',
+    ],
+  },
+  'word-rush': {
+    title: 'How to play Word Rush',
+    players: '2–8 players',
+    steps: [
+      'A category and starting letter appear. Type as many matching words as you can before time expires.',
+      'Duplicates cancel out (0 points for everyone who typed it). Each unique word scores +100.',
+    ],
+  },
+  'fib-finder': {
+    title: 'How to play Fib Finder',
+    players: '2–8 players',
+    steps: [
+      'Phase 1: Write a sneaky fake answer (exact matches to the real answer are rejected).',
+      'Phase 2: Vote for the real answer among everyone’s shuffled fibs (no voting your own).',
+      'Score +10 for finding the truth, plus +10 for every player fooled by your fib.',
+    ],
+  },
+  'bomb-pass': {
+    title: 'How to play Bomb Pass',
+    players: '2–8 players',
+    steps: [
+      'If you hold the bomb, complete the 3-tap defuse combo to unlock Pass.',
+      'Tap any surviving player to throw the bomb before the hidden fuse explodes.',
+      'Last survivor standing wins!',
+    ],
+  },
+  'hot-potato-meteor': {
+    title: 'How to play Hot Potato Meteor',
+    players: '2–8 players',
+    steps: [
+      'Solve the quick 3-choice mini-prompt to fling the glowing meteor Left or Right.',
+      'Heat and spin speed escalate after every impact. Last survivor wins!',
+    ],
+  },
 }
 
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {

@@ -16,9 +16,11 @@ Every word title is currently Coming Soon.
 - **Scoring:** Each answer no one else gave scores `100`; a duplicated answer
   scores `0` for everyone who gave it. No answer scores `0`.
 - **Content:** 16 category-and-letter prompts.
-- **Open detail:** The product summary describes a 60-second round, while the
-  shared defaults specify 20 seconds for most games. Resolve the Word Rush
-  timer before implementation; do not silently choose between them.
+- **Locked timer & scoring (2026-12-30):** **60-second default** (adjustable
+  `30 / 45 / 60 / 90s`). Players may submit multiple words per round; trimmed,
+  lowercase exact duplicates score `0` for everyone who submitted them, and
+  each unique valid word scores `100`. Includes 16 starter prompts with
+  `kidSafe` flags.
 
 ## Category Crunch
 

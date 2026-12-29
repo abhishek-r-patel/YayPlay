@@ -13,12 +13,26 @@ const Make21Host = lazy(() => import('./make-21/HostView'))
 const Make21Phone = lazy(() => import('./make-21/PhoneView'))
 const LudoHost = lazy(() => import('./ludo-blitz/HostView'))
 const LudoPhone = lazy(() => import('./ludo-blitz/PhoneView'))
+const ColourClashHost = lazy(() => import('./colour-clash/HostView'))
+const ColourClashPhone = lazy(() => import('./colour-clash/PhoneView'))
+const SimonHost = lazy(() => import('./simon-says/HostView'))
+const SimonPhone = lazy(() => import('./simon-says/PhoneView'))
+const QuizHost = lazy(() => import('./quiz-show/HostView'))
+const QuizPhone = lazy(() => import('./quiz-show/PhoneView'))
+const WordRushHost = lazy(() => import('./word-rush/HostView'))
+const WordRushPhone = lazy(() => import('./word-rush/PhoneView'))
+const FibHost = lazy(() => import('./fib-finder/HostView'))
+const FibPhone = lazy(() => import('./fib-finder/PhoneView'))
+const BombHost = lazy(() => import('./bomb-pass/HostView'))
+const BombPhone = lazy(() => import('./bomb-pass/PhoneView'))
+const MeteorHost = lazy(() => import('./hot-potato-meteor/HostView'))
+const MeteorPhone = lazy(() => import('./hot-potato-meteor/PhoneView'))
 
 export function GenericHostView({ game }: { game: GenericPublicState }) {
   const note = String(game.data.notice ?? game.data.lastMove ?? '').toLowerCase()
   const isWin = game.phase === 'finished' && game.winnerId !== null
-  const isSpark = !isWin && /ladder|captured|reached home|blackjack|doubles down|splits/.test(note)
-  const isShake = /snake|bust|forfeited/.test(note)
+  const isSpark = !isWin && /ladder|captured|reached home|blackjack|doubles down|splits|unlocked/.test(note)
+  const isShake = /snake|bust|forfeited|boom|impact|wrong/.test(note)
   const currentIndex = typeof game.data.current === 'number'
     ? game.data.current
     : typeof game.data.activePlayerIndex === 'number'
@@ -29,18 +43,19 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
 
   const view = (() => {
     switch (game.gameKey) {
-      case 'noughts-and-crosses':
-        return <NoughtsHost game={game} />
-      case 'four-in-a-row':
-        return <FourHost game={game} />
-      case 'snakes-and-ladders':
-        return <SnakesHost game={game} />
-      case 'make-21':
-        return <Make21Host game={game} />
-      case 'ludo-blitz':
-        return <LudoHost game={game} />
-      default:
-        return <p role="alert">Unknown game: {game.gameKey}</p>
+      case 'noughts-and-crosses': return <NoughtsHost game={game} />
+      case 'four-in-a-row': return <FourHost game={game} />
+      case 'snakes-and-ladders': return <SnakesHost game={game} />
+      case 'make-21': return <Make21Host game={game} />
+      case 'ludo-blitz': return <LudoHost game={game} />
+      case 'colour-clash': return <ColourClashHost game={game} />
+      case 'simon-says': return <SimonHost game={game} />
+      case 'quiz-show': return <QuizHost game={game} />
+      case 'word-rush': return <WordRushHost game={game} />
+      case 'fib-finder': return <FibHost game={game} />
+      case 'bomb-pass': return <BombHost game={game} />
+      case 'hot-potato-meteor': return <MeteorHost game={game} />
+      default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
   return (
@@ -77,18 +92,19 @@ export function GenericPhoneView({
 }) {
   const view = (() => {
     switch (game.gameKey) {
-      case 'noughts-and-crosses':
-        return <NoughtsPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
-      case 'four-in-a-row':
-        return <FourPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
-      case 'snakes-and-ladders':
-        return <SnakesPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
-      case 'make-21':
-        return <Make21Phone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
-      case 'ludo-blitz':
-        return <LudoPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
-      default:
-        return <p role="alert">Unknown game: {game.gameKey}</p>
+      case 'noughts-and-crosses': return <NoughtsPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'four-in-a-row': return <FourPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'snakes-and-ladders': return <SnakesPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'make-21': return <Make21Phone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'ludo-blitz': return <LudoPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'colour-clash': return <ColourClashPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'simon-says': return <SimonPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'quiz-show': return <QuizPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'word-rush': return <WordRushPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'fib-finder': return <FibPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'bomb-pass': return <BombPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'hot-potato-meteor': return <MeteorPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
   return <Suspense fallback={<p role="status">Loading controller…</p>}>{view}</Suspense>
