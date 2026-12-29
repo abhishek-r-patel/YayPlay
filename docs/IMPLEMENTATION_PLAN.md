@@ -94,6 +94,108 @@ retain the detailed scope, file paths, alternatives and release conditions.
     to testdb and the recovery flow is deployed to beta; one hosted round
     passed, while a full match and physical-device cases remain open.
 
+## UI/UX v2 — 3D Tactile Tabletop redesign (approved docs, awaiting build)
+
+On **2026-12-29**, the owner reviewed and approved the proposal pack in
+[docs/proposals/uiux-v2/index.html](proposals/uiux-v2/index.html) and locked
+the **3D Tactile Tabletop Realism** direction (see
+[UI_UX_DESIGN.md](UI_UX_DESIGN.md#uiux-v2--3d-tactile-tabletop--anti-ai-slop-direction-approved-plan)).
+**No source code or `public/` assets have been changed yet; build starts only
+after explicit owner approval.**
+
+- **Approved art proposals (`docs/proposals/uiux-v2/art/`):**
+  - `game-night-3d.jpg` — Rear-view arcade-at-home hero photo (no faces/age
+    visible, teal/coral/amber TV bias lighting, 3D tabletop game on TV).
+  - `yuno-3d.jpg` — Studio macro linen-textured playing cards on wool felt
+    matching YayPlay's color-blind shapes.
+  - `art/avatars-flat/*.svg` (49 files, exact ID match) — Approved smooth flat
+    `currentColor` avatars replacing jagged auto-traced SVGs and 245 static
+    PNGs via dynamic CSS `mask-image` tinting (keeps all 49 v4 DB IDs).
+  - `default-tabletop-v2.svg` — Approved charcoal wool-felt & brass inlay
+    fallback replacing `public/game-art/default.svg`.
+  - `yayplay-app-icon-v2.svg` — Proposed dedicated PWA/iOS brand icon
+    replacing reused `yuno.png` in `manifest.webmanifest` and `index.html`.
+  - Quiz Show tactile brass/coral buzzer photo and remaining upcoming game
+    banners are planned in the same 3D studio-photo style during Phase 2
+    (deferred from initial image batch due to temporary HTTP 503 capacity).
+- **Planned phased build (same PR sequence):**
+  - 🟡 **Phase 0 — Quick-win bug fixes & cleanup (built locally):** fixed
+    undefined `--primary` and `--border-control` tokens in
+    `src/platform/index.css`; fixed `h1{margin:0 0:.5rem}` typo in `proxy.ts`;
+    removed duplicate `ThemeControl` on live `/display` via
+    `showThemeControl={false}` in `PublicBoard.tsx`; kept compact `roomCode`
+    pill and `YunoGuide` visible during active play in `HostView.tsx`; added
+    color-blind shape symbols (`● ◆ ■ ▲`) and Cancel button to opening /
+    draw-choice wild pickers in `src/games/yuno/PhoneView.tsx`; wired
+    `ArrowLeft`/`ArrowRight` card cycling (`CardHandPad.tsx`) and `1`–`4` wild
+    picker keys (`CardHandPad.tsx`, `PhoneView.tsx`); removed dead hero/display
+    CSS; raised TV/host-stage micro-text floors; collapsed the 49-icon avatar
+    picker into a `<dialog>` drawer behind a live preview badge in
+    `PlayerDetails.tsx` (and updated `tests/app.e2e.spec.ts` accordingly).
+  - 🟡 **Phase 1 — Theme tokens, anti-slop pass & physical `CardFace 3D` (built locally):**
+    1. **Semantic CSS tokens (`src/platform/index.css`, `index.html`, `proxy.ts`):**
+       replace all hardcoded dark hex colors (`#0e1219`, `#090d15`, `#111b2b`,
+       `#46173d`, etc.) and the ~70-line `:root[data-theme="light"]` override
+       block with clean semantic tokens for **Walnut Dark** (`#13161B` canvas,
+       `#1E282B` felt, `#5A3A24` wood, `#1B1F27` surface, `#242A34` surface-2,
+       `#0FA695` teal, `#D9A441` brass, `#D4474D` coral) and **Sunlit Light**
+       (`#EFE9DC` canvas, `#2F5D4E` felt, `#A8764A` wood, `#FAF6EE` surface,
+       `#EAE1D0` surface-2, `#0B7F71` teal, `#C28A20` brass, `#C83E44` coral).
+       Match `proxy.ts` beta gate styling to the same Walnut Dark / Sunlit Light
+       palette and update `meta[name="theme-color"]` / `manifest.webmanifest`
+       colors consistently.
+    2. **Remove AI-slop chrome (`src/platform/App.tsx`, `HostPage.tsx`,
+       `DisplayPage.tsx`, `JoinPage.tsx`, `LeaderboardPage.tsx`,
+       `LegalPage.tsx`, `src/platform/index.css`):** strip ambient radial
+       background glow blobs and diagonal white sheen gradients on cards;
+       remove redundant wide-tracked uppercase eyebrows above every heading;
+       convert hero/section titles to warm sentence case without trailing
+       periods.
+    3. **Tactile physical controls (`src/platform/index.css`):** add subtle
+       beveled dome gradient, top inset highlight, and physical bottom
+       press-lip shadow to primary, secondary, and coral buttons (active
+       `translateY(3px)` press feedback, strictly disabled under
+       `prefers-reduced-motion`).
+    4. **Physical linen `CardFace 3D` (`src/games/yuno/CardFace.tsx`,
+       `src/games/yuno/cardArt.ts`, `src/platform/index.css`):** replace the
+       yellow spiky starburst and `#211426` dark-purple corner badges with
+       thick cream-bordered (`#F3ECE0`) cardstock, subtle linen-weave
+       micro-texture, layered paper-edge shadows, matte pigments matching
+       `yuno-3d.jpg` (crimson `#A92D32`, cobalt `#1F5796`, forest-teal
+       `#1E6D61`, ochre `#D5A32B`, charcoal Wild `#232830`), bold Fredoka
+       numerals/symbols, and preserved non-color labels/shapes (`● ◆ ■ ▲`) in
+       both DOM and Three.js `drawCardFace()` canvas textures.
+    5. **Tests & contrast check:** verify WCAG contrast (`≥ 4.5:1` body,
+       `≥ 3:1` large/controls) in both Walnut Dark and Sunlit Light, update
+       affected snapshots/assertions in `src/tests/hostView.test.tsx`,
+       `src/tests/phoneView.test.tsx`, and `src/tests/theme.test.ts`, then run
+       `npm test` and `npm run build` before advancing to Phase 2.
+  - 🟡 **Phase 2 — Artwork rollout (built locally):** promoted
+    `game-night-3d.jpg` into `src/platform/game-night.jpg`,
+    `yuno-3d.jpg` into `public/game-art/yuno.jpg` (wired in `GamePicker.tsx`),
+    `default-tabletop-v2.svg` into `public/game-art/default.svg`,
+    `yayplay-app-icon-v2.svg` into `public/app-icon.svg` (wired in
+    `index.html` and `public/manifest.webmanifest`), and all **49 smooth flat
+    `currentColor` SVGs** into `public/avatars/svg/` (rendered dynamically via
+    CSS `mask-image` in `PlayerAvatar.tsx` and `PlayerDetails.tsx`, keeping
+    all 49 canonical v4 DB IDs unchanged). Remaining upcoming game studio photos
+    (Quiz Show + others) remain queued for a later image-model capacity window.
+  - 🟡 **Phase 3 — Core screens & PBR Three.js v2 (built locally):**
+    upgraded `TableScene.tsx` with procedural wool-felt `bumpMap`, walnut wood
+    outer rim, brass inlay ring, physical stacked draw deck, crooked discard
+    pile, raised player tokens, warm tungsten key + rim lights, and
+    `PCFSoftShadowMap`; upgraded `HostView.tsx` WebGL fallback to a physical
+    CSS-3D felt/walnut tabletop; moved **Host/Join** above **Show dashboard**
+    on phones while keeping **Show dashboard** first on landscape TVs; added
+    `:focus-visible` focus rings on launcher tiles; added a visual mini top
+    `CardFace` for players in `PhoneView.tsx`; tightened desktop `.game-tile`
+    minimum height from `510px` to `310px`.
+  - ⬜ **Phase 4 — Verification:** run `npm test`, `npm run build`, and
+    Playwright captures at phone (`390×844`), laptop (`1280×720`), and TV
+    (`1920×1080`) in both **Walnut Dark** and **Sunlit Light** modes; confirm
+    WCAG contrast, keyboard/D-pad focus, reduced motion, and color-blind
+    legibility.
+
 ## Public platform readiness update (2026-12-29)
 
 On branch `feature/public-platform`, the owner approved preparing YayPlay for
@@ -110,6 +212,13 @@ public web launch (yUno-first, guest-only) with the following slices:
 - **Slice 8 (production gates):** separate live Supabase Free project, real
   Cloudflare Turnstile CAPTCHA, optional read-only keep-alive workflow, and
   explicit release approval before deploying `main`.
+- **Planned yUno match formats (2026-12-29, doc only):** add a host-selected
+  **Match format** setting (**Classic 500**, **Quick game** 1-round, and
+  continuous **Full podium** elimination with `N - rank` position scoring).
+  See [GAME_DESIGNS_CARD.md](GAME_DESIGNS_CARD.md#planned-match-formats-2026-12-29).
+  Implementation requires updating `gameSettings`, `yuno/logic.ts`,
+  `PhoneView`/`HostView` finished-player badges, and a new reviewed
+  settlement migration relaxing the `>= 500` check for non-Classic formats.
 
 ## Approved direction update (2026-12-27)
 

@@ -59,21 +59,31 @@ challenge.
 
 ### TV scene
 
-- A circular tabletop frames a spinning discard pile; keep the top card
-  readable. yUno's arcade artwork appears on the 3D discard; a glow ring and
-  a label/symbol show the active color.
+- **Target v2 (approved plan, not yet built):** Upgrade the circular Three.js
+  tabletop to PBR walnut wood rim + procedural wool-felt
+  `bumpMap`/`roughnessMap`, brass inlay ring, soft `PCFSoftShadowMap` shadows,
+  warm tungsten key + rim lights, a **physical stacked draw deck**, and a
+  **crooked discard pile** where tossed cards land with spring physics. Match
+  the tactile linen cardstock aesthetic of `yuno-3d.jpg`.
+- **Current build:** A circular tabletop frames a spinning discard pile; keep
+  the top card readable. yUno's artwork appears on the 3D discard; a ring and
+  label/symbol show the active color.
 - Card faces use the familiar red, yellow, blue and green colors, with black
   Wild cards. Player hands and the public card use the same palette in both
-  3D and 2D; labels and symbols remain available independently of color.
-- Use one 16:9 table stage. Put the previous, current and next eligible
+  3D and fallback views; labels and symbols (`● ◆ ■ ▲`) remain available
+  independently of color.
+- Use one 16:9 table stage with TV-safe typography (no sub-22px effective
+  labels at `1920×1080`). Put the previous, current and next eligible
   players around the board, with the current name as the focal point. Names
   replace player-number labels. Show the previous player's latest confirmed
   card as a small visual beside that player; keep the completed-action text
   under the center card with the card name styled distinctly.
+- Keep a compact top-bar `Join CODE` pill (expandable QR) and `Rules` control
+  visible during play, and render only one `ThemeControl`.
 - Show connection state with connected, disconnected and left/Disqualified
   icons that retain accessible labels. Compact roster chips show name, public
-  card count and score, using the player's selected owner avatar. Never show
-  hidden card faces.
+  card count and score, using the player's selected owner avatar inside a
+  raised tactile token. Never show hidden card faces.
 - Use a short card-deal/play entrance animation when the round or public
   discard changes. The animation does not imply an action before authoritative
   snapshots confirm it, and reduced motion removes it.
@@ -85,22 +95,31 @@ challenge.
 - Use short particle bursts and restrained camera shake for Draw Two, Wild
   Draw Four, Reverse and a win. Reduced-motion mode removes camera shake and
   limits animation.
-- If WebGL fails, show a warning and a usable 2D board. Turn, catch/challenge
-  windows, disconnection and round standings remain readable without motion
-  or 3D.
+- If WebGL fails (or on constrained smart TVs), show a warning and a usable
+  **physical CSS-3D tabletop fallback** (perspective-tilted felt mat, wooden
+  rim, layered cardstock) rather than flat unstyled text. Turn,
+  catch/challenge windows, disconnection and round standings remain readable
+  without motion or WebGL.
 
 ### Phone CardHandPad
 
-- Use a portrait, scrollable fanned hand with large, individually labeled card
-  controls. A separate local Three.js scene renders the hand, with usable 2D
-  cards if loading or WebGL fails. Mark playable cards and dim unplayable
-  cards without hiding their labels.
+- **Target v2 (approved plan, not yet built):** Use a zero-scroll `100dvh`
+  portrait controller layout during active play: slim top bar (`Key` drawer
+  for recovery code, `Menu` drawer for rules/standings/sound/theme/sync/leave),
+  visual **3D top discard card** in the center, and thumb-zone tilted fanned
+  hand above pinned `Draw` / `Call!` / `Catch!` controls.
+- Use a fanned hand with large, individually labeled card controls backed by a
+  local Three.js scene, with usable tactile CSS-3D cards if loading or WebGL
+  fails. Mark playable cards clearly and dim unplayable cards without hiding
+  their labels.
 - Show whose turn it is, pending actions and errors. Draw presents a separate
   play-or-keep choice when the drawn card is playable. Show turn and Wild Draw
   Four decision time remaining on the phone before the controls.
-- A Wild opens a color-picker modal with named and symbol-marked options.
-  Opening Wilds and draw-choice Wilds use the same accessible color choices.
-  Show explicit accept/challenge, call/catch, DQ and recovery states.
+- A Wild opens a color-picker modal with named and symbol-marked options
+  (`● ◆ ■ ▲`) and a Cancel control. Opening Wilds and draw-choice Wilds use
+  the same accessible color choices. On laptops (`≥ 900px`), wire
+  `ArrowLeft`/`ArrowRight`, `Enter`/`Space`, `D`, `C`, and `1`–`4` wild picker
+  shortcuts. Show explicit accept/challenge, call/catch, DQ and recovery states.
 - On disconnect or stale state, disable actions and explain reconnect status.
   Reveal the latest hand only to its owner. Accessibility and target sizes
   follow [UI_UX_DESIGN.md](UI_UX_DESIGN.md). Keep Catch available to eligible
@@ -182,3 +201,37 @@ rule. The in-app guide distinguishes it from the standard rules. The host
 still owns the live game; a private challenge reveal is an explicit, limited
 exception to ordinary hand privacy and cannot prevent the challenger from
 retaining information they have seen.
+
+### Planned match formats (2026-12-29)
+
+Currently yUno implements **Classic 500** only (both in `yuno/logic.ts` and
+in the `yay_settle_match_v3` SQL check). A planned host-selected **Match
+format** setting alongside the turn timer will support three ways to finish:
+
+| Match format | How a game finishes | Scoring |
+| --- | --- | --- |
+| **Classic 500** *(current)* | Multi-round; round winner scores opponents' remaining cards (0–9 face value, Skip/Reverse/Draw Two = 20, Wild/Wild Draw Four = 50). First to **500 points** wins. | Cumulative card points |
+| **Quick game** *(planned)* | Single round; the first player to empty their hand wins immediately. | 1st place wins; remaining players ranked by cards/points left |
+| **Full podium** *(planned)* | One continuous round (no re-deal between finishes) until only **1 player** still holds cards, so everyone earns a rank (`1st` to `Last`). | Position points (`N - rank`, e.g. 5 players: `4, 3, 2, 1, 0`) |
+
+**Full podium rules:**
+- **Continuous turn order (no re-deal):** Example with `A → B → C → D → E`:
+  when **C** empties their hand, **C** locks in as **1st** and is skipped for
+  the rest of the round; play continues directly from **D**. When **A**
+  finishes next, **A** locks in as **2nd** and play continues directly from
+  **B** (skipping both **C** and **A**). When only one player still holds
+  cards, they automatically take **Last place** (`5th`) and the match ends.
+- **Last-card effects:** If the outgoing player's last card is **Skip**,
+  **Draw Two**, or **Wild Draw Four**, resolve the effect against the next
+  active (unfinished) player. If it is **Reverse**, flip direction before
+  selecting the next active player.
+- **Finished-player view:** Players who have already finished remain in the
+  match as spectators of the remaining battle, seeing a clear status badge
+  (e.g., *"You finished 1st!"*) and the live podium-so-far.
+- **Disconnect / leave / DQ:** A player who is disqualified or leaves
+  permanently is assigned the lowest open rank (marked DQ) so the remaining
+  active players can still complete the podium.
+- **Room win & settlement:** 1st place earns the room win (`+1`). Implementing
+  **Quick game** and **Full podium** requires a new reviewed settlement
+  migration so `yay_settle_match_v3`'s `points >= 500` check applies only to
+  **Classic 500** matches.

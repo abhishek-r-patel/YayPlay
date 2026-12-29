@@ -1,21 +1,59 @@
 # UI and UX design
 
-**Status:** “Arcade at Night” is the approved visual baseline. The shared
-screens and catalogue use it while retaining the app's
-bundled Fredoka and Nunito fonts. The local browser preview was checked at
-desktop and phone widths; automated browser checks cover narrow layouts. A
-real TV and assistive-technology walkthrough remain open. The P02 launcher,
-filters, P06 host controls, P07 display client and P08 room standings are
-deployed to beta. Host/player flows passed a hosted round; separate display,
-physical-TV and broader authorization checks remain open. The Hall of Fame
-remains a data-free preview; see
-[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the phase boundary and
-verification. The compact launcher and the initial live dashboard now
-follow the sections below. The v2 migration is applied to the disposable test
-database and one hosted host/player round passed; separate display and
-physical-TV checks remain open.
+**Status:** The current beta build uses the earlier “Arcade at Night” visual baseline. On **2026-12-29**, the owner approved the **UI/UX v2 — 3D Tactile Tabletop Realism** direction (Walnut Dark + Sunlit Light themes, arcade-at-home rear-view hero art, upgraded PBR Three.js scenes with physical CSS-3D fallback, zero-scroll phone controller, 49-icon avatar drawer, and anti-AI-slop rules). See the approved visual reference pack in [docs/proposals/uiux-v2/index.html](proposals/uiux-v2/index.html). **These v2 changes are planned in docs only — not yet built or deployed.** The bundled Fredoka, Nunito, and Chakra Petch fonts remain locked. The local browser preview for the current build was checked at desktop and phone widths; automated browser checks cover narrow layouts. A real TV and assistive-technology walkthrough remain open. The P02 launcher, filters, P06 host controls, P07 display client and P08 room standings are deployed to beta. Host/player flows passed a hosted round; separate display, physical-TV and broader authorization checks remain open. The Hall of Fame remains a data-free preview; see [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the phase boundary and verification.
 
-## Theme and accessibility
+## UI/UX v2 — 3D tactile tabletop & anti-AI-slop direction (approved plan)
+
+The core foundation of YayPlay is **3D & realistic physical tabletop gaming with cozy evening arcade-at-home energy** — inspired by *Clubhouse Games*, *Mario Party*, *Apple Arcade*, and real designer board-game studio photography (walnut/oak wood, wool felt, linen-weave thick cardstock, brass trim, warm tungsten lighting, and physical cast shadows).
+
+### Approved v2 theme tokens (Dark-first + Warm Daylight Light)
+
+Follow the device's `prefers-color-scheme` until the player chooses Light or Dark; save the choice in browser storage. Use **semantic CSS variables only** (`--bg`, `--surface`, `--surface-2`, `--felt`, `--wood`, `--brass`, `--teal`, `--coral`, `--line`, `--line-strong`, `--ink`, `--ink-muted`) — do **not** scatter hardcoded dark hex values across component rules or reference undefined variables (`--primary`, `--border-control`).
+
+| Token | Walnut Dark (default) | Sunlit Light | Use |
+| --- | --- | --- | --- |
+| `--bg` | `#13161B` | `#EFE9DC` | Page canvas |
+| `--felt` | `#1E282B` | `#2F5D4E` | Tabletop wool-felt mat |
+| `--wood` | `#5A3A24` | `#A8764A` | Table rim / wood accents |
+| `--surface` | `#1B1F27` | `#FAF6EE` | Main elevated panels |
+| `--surface-2` | `#242A34` | `#EAE1D0` | Secondary surfaces & pills |
+| `--line` / `--line-strong` | `#323946` / `#4A5364` | `#D4C8B4` / `#B3A286` | Subtle structural borders |
+| `--ink` / `--ink-muted` | `#F5F2EB` / `#B4B0A6` | `#221E19` / `#5F584D` | Primary & secondary text |
+| `--teal` / `--teal-deep` | `#0FA695` / `#096C61` | `#0B7F71` / `#06574E` | Primary actions & active turn |
+| `--brass` | `#D9A441` | `#C28A20` | Active trim, podium & accents |
+| `--coral` | `#D4474D` | `#C83E44` | Urgent calls, buzzers & alerts |
+
+### Anti-AI-slop & craft guardrails
+
+- **No eyebrow inflation:** Do not place wide-tracked uppercase eyebrow labels above every heading or section. Let hierarchy, weight, and spacing speak.
+- **No ambient glow soup or diagonal card sheen:** No stacked purple/cyan radial-gradient background blobs or unmotivated white sheen overlays. Use physical materiality (subtle felt/linen texture, soft warm tungsten key light, tactile bevel lips, real cast shadows).
+- **Real rear-view hero & studio 3D game art:** Keep hero people strictly **seen from behind** (no visible faces, eyes, or identifiable age). Approved style references live in `docs/proposals/uiux-v2/art/` (`game-night-3d.jpg` arcade-at-home rear-view hero; `yuno-3d.jpg` macro linen cards on wool felt). Generate Quiz Show and upcoming game art in the same tactile 3D studio-photo style.
+- **Physical `CardFace 3D`:** Thick cream-bordered cardstock stack edges, subtle linen-weave micro-texture, embossed matte color pigments matching `yuno-3d.jpg`, bold Fredoka numerals, subtle tilt/lift feedback, and preserved non-color labels/shapes (`● ◆ ■ ▲`) on **every** card and wild picker (including opening & draw-choice wild dialogs).
+- **Approved flat color-shifting avatars (v2 plan):** Replace the jagged auto-traced `public/avatars/svg/` files and 245 pre-baked PNGs with the **49 approved smooth flat `currentColor` SVGs** in `docs/proposals/uiux-v2/art/avatars-flat/`. Render via CSS `mask-image` + `background-color: var(--avatar-color)` (or inline SVG) so player color swatches update instantly without downloading duplicate files, while keeping all 49 canonical v4 DB avatar IDs unchanged.
+- **No giant gray filler grids:** Spotlight playable games (`yUno`) prominently; show the 25 upcoming games in a compact, scannable roadmap strip on `/` and hide them behind a toggle in the live `/host` lobby so hosts reach **Start** immediately.
+- **No micro-text on TVs:** Enforce readable minimums — no text smaller than `14px` on mobile/laptop and no sub-22px effective labels on `1920×1080` TVs (replacing current `0.48rem`–`0.72rem` host-stage tags).
+- **Natural copy:** Write short, warm, sentence-case headings without trailing slogan periods.
+- **Tactile controls:** Give primary and secondary actions a physical beveled bottom press-lip and subtle active press-down translation (honoring `prefers-reduced-motion`).
+
+### Responsive v2 screen rules (approved target)
+
+- **`/` Home (Q4 host-on-phone → TV flow):**
+  - Landscape/TV (`≥ 1024px`): **Show dashboard** leads as the primary D-pad-focused tile alongside **Host a game** and **Join a game**, paired with `game-night-3d.jpg`.
+  - Phone/portrait (`< 768px`): Prioritize **Host a game** and **Join a game** in the thumb zone, with **Show dashboard** directly below as a compact third choice.
+  - Show `:focus-visible` outlines cleanly for keyboard/D-pad without forcing a loud stuck border on first mouse/touch load.
+- **`/host` Setup & TV Lobby:**
+  - Two-column desktop/TV lobby: oversized `Chakra Petch` room code + white-framed QR + copy link on left; tactile raised avatar tokens grouped **Players** / **Watching** on right.
+  - Playable-only game selector upfront; sticky bottom bar with player count, turn-timer segmented pill (`Off / 30s / 60s / 90s`), and `Start`. Keep tab-open warning as a compact inline pill during live play and tuck `End room` away from primary taps.
+- **`/host` & `/display` Live 3D Tabletop Stage:**
+  - Upgrade Three.js (`TableScene`, `PlayerHandScene`) to PBR walnut wood rim + procedural wool-felt `bumpMap`/`roughnessMap`, brass inlay ring, physical stacked draw deck, crooked discard pile with spring-physics toss/land animations, warm tungsten key + rim light, and `PCFSoftShadowMap`.
+  - Provide a **photorealistic CSS-3D tabletop fallback** (perspective-tilted felt mat, wooden rim, layered cardstock) when WebGL is unavailable or on constrained smart TVs.
+  - Keep a single **compact top-bar `Join CODE` pill** (expandable QR) and **Rules** button visible during play, and render **one** `ThemeControl` (remove the duplicate control on live `/display`).
+- **`/join` & `/join/:code` Phone & Laptop:**
+  - **Join form:** Display one live **avatar token preview + color swatches** beside a **Change** button that opens the 49-icon picker inside a bottom sheet/modal drawer so the entire join form fits on one phone screen without scrolling.
+  - **Phone live play (`100dvh` zero-scroll):** Slim top bar (avatar, connection dot, `Key` drawer for recovery code, `Menu` drawer for rules/standings/sound/theme/sync/leave), visual **3D top discard card** in the center, and thumb-zone tilted **fanned 3D hand** with pinned `Draw` / `Call!` / `Catch!` buttons.
+  - **Laptop hybrid (`≥ 900px`):** Two-zone felt workspace with fixed `--teal`/`--line-strong` tokens, visual top card, turn rail, and fully wired keyboard shortcuts (`ArrowLeft`/`ArrowRight`, `Enter`/`Space`, `D`, `C`, `1`–`4` wild picker).
+
+## Theme and accessibility (current beta baseline)
 
 Use “Arcade at Night” as the default dark theme and provide a readable light
 version. Follow the device's `prefers-color-scheme` setting until the player
