@@ -9,28 +9,35 @@ const COLOR = /^#[0-9a-f]{6}$/i
 export type PreferenceRead = { value: GuestPreferences | null; error: string | null }
 
 export function readGuestPreferences(): PreferenceRead {
+  let raw: string | null
   try {
-    const raw = localStorage.getItem(KEY)
-    if (raw === null) return { value: null, error: null }
-    const value: unknown = JSON.parse(raw)
-    if (typeof value !== 'object' || value === null || Array.isArray(value) ||
-        !('name' in value) || typeof value.name !== 'string' || value.name.trim() !== value.name ||
-        [...value.name].length < 1 || [...value.name].length > 24 ||
-        !('color' in value) || typeof value.color !== 'string' || !COLOR.test(value.color) ||
-        ('avatarId' in value && !isAvatarId(value.avatarId))) {
-      localStorage.removeItem(KEY)
-      return { value: null, error: 'Saved guest details were invalid and have been cleared.' }
-    }
-    return {
-      value: {
-        name: value.name,
-        color: value.color,
-        avatarId: 'avatarId' in value && isAvatarId(value.avatarId) ? value.avatarId : DEFAULT_AVATAR_ID,
-      },
-      error: null,
-    }
+    raw = localStorage.getItem(KEY)
   } catch {
     return { value: null, error: 'Browser preferences are unavailable. You can still enter your details below.' }
+  }
+  if (raw === null) return { value: null, error: null }
+  let value: unknown
+  try {
+    value = JSON.parse(raw)
+  } catch {
+    try { localStorage.removeItem(KEY) } catch { /* ignore cleanup failure */ }
+    return { value: null, error: 'Saved guest details were invalid and have been cleared.' }
+  }
+  if (typeof value !== 'object' || value === null || Array.isArray(value) ||
+      !('name' in value) || typeof value.name !== 'string' || value.name.trim() !== value.name ||
+      [...value.name].length < 1 || [...value.name].length > 24 ||
+      !('color' in value) || typeof value.color !== 'string' || !COLOR.test(value.color) ||
+      ('avatarId' in value && !isAvatarId(value.avatarId))) {
+    try { localStorage.removeItem(KEY) } catch { /* ignore cleanup failure */ }
+    return { value: null, error: 'Saved guest details were invalid and have been cleared.' }
+  }
+  return {
+    value: {
+      name: value.name,
+      color: value.color,
+      avatarId: 'avatarId' in value && isAvatarId(value.avatarId) ? value.avatarId : DEFAULT_AVATAR_ID,
+    },
+    error: null,
   }
 }
 

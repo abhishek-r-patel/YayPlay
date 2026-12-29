@@ -1,4 +1,5 @@
 import { getProfileSupabase, isSchemaUnavailableError } from './profileAuth'
+import { DEFAULT_AVATAR_ID, isAvatarId } from './avatars'
 import type { AvatarId } from './avatars'
 
 export type PersonalHistoryEntry = {
@@ -106,7 +107,9 @@ export async function fetchHallOfFame(): Promise<HallOfFameSnapshot> {
     const matches = new Set(rows.map((row) => String(row.match_key)))
     const leaderMap = new Map<string, PublicLeaderEntry>()
     for (const row of rows) {
-      const key = `${row.game_id}:${row.alias}:${row.color}:${row.avatar_id}`
+      const avatarId = isAvatarId(row.avatar_id) ? row.avatar_id : DEFAULT_AVATAR_ID
+      const color = String(row.color ?? '#18d9c4')
+      const key = JSON.stringify([String(row.game_id), String(row.alias), color, avatarId])
       const existing = leaderMap.get(key)
       if (existing) {
         existing.gamesPlayed += 1
@@ -116,8 +119,8 @@ export async function fetchHallOfFame(): Promise<HallOfFameSnapshot> {
           id: key,
           gameId: String(row.game_id),
           alias: String(row.alias),
-          color: String(row.color ?? '#18d9c4'),
-          avatarId: (row.avatar_id as AvatarId) ?? '08-star',
+          color,
+          avatarId,
           wins: row.is_winner ? 1 : 0,
           gamesPlayed: 1,
         })
@@ -132,7 +135,7 @@ export async function fetchHallOfFame(): Promise<HallOfFameSnapshot> {
       gameId: String(row.game_id),
       alias: String(row.alias),
       color: String(row.color ?? '#18d9c4'),
-      avatarId: (row.avatar_id as AvatarId) ?? '08-star',
+      avatarId: isAvatarId(row.avatar_id) ? row.avatar_id : DEFAULT_AVATAR_ID,
       rank: Number(row.rank),
       completedAt: String(row.completed_at),
     }))

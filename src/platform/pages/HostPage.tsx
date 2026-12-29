@@ -334,6 +334,7 @@ export function HostPage() {
     if (!recoveryCandidate || busy) return
     setBusy(true)
     setError(null)
+    let active: HostSession | null = null
     try {
       const generation = await claimHostGeneration(recoveryCandidate.roomId)
       const recovered: RoomInfo = {
@@ -341,19 +342,28 @@ export function HostPage() {
         code: recoveryCandidate.roomCode,
         contractVersion: 4,
       }
-      const active = new HostSession(recovered, {
+      active = new HostSession(recovered, {
         onUpdate: (value) => { if (mounted.current) setStatus(value) },
         onError: (reason) => { if (mounted.current) setError(reason) },
       })
       session.current = active
       await active.connect()
-      if (!mounted.current) return
+      if (!mounted.current) {
+        await active.disconnect(false).catch(() => undefined)
+        if (session.current === active) session.current = null
+        return
+      }
       active.restore(recoveryCandidate.payload, generation)
       setPairNotice(`Resumed room ${recovered.code} (host generation ${generation}).`)
       setRecoveryCandidate(null)
       setRoom(recovered)
     } catch (reason) {
-      if (mounted.current) setError(errorText(reason))
+      let text = errorText(reason)
+      if (active) {
+        try { await active.disconnect(false) } catch (cleanup) { text += ` Cleanup failed: ${errorText(cleanup)}` }
+        if (session.current === active) session.current = null
+      }
+      if (mounted.current) setError(text)
     } finally {
       if (mounted.current) setBusy(false)
     }

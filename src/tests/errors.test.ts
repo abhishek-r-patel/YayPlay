@@ -26,6 +26,19 @@ describe('classifyServiceError', () => {
     expect(result.message).toMatch(/connection lost/i)
   })
 
+  it('classifies captcha/turnstile errors as auth', () => {
+    const result = classifyServiceError(new Error('Complete the Turnstile captcha first'))
+    expect(result.kind).toBe('auth')
+    expect(result.message).toContain('Turnstile')
+  })
+
+  it('classifies raw string errors including offline and status 544', () => {
+    expect(classifyServiceError('status 544 database unavailable').kind).toBe('paused')
+    expect(classifyServiceError('NetworkError: offline').kind).toBe('network')
+    expect(classifyServiceError('over_limit reached').kind).toBe('capacity')
+    expect(classifyServiceError('too many requests').kind).toBe('rate_limit')
+  })
+
   it('preserves generic error messages', () => {
     const result = classifyServiceError(new Error('Room code not found.'))
     expect(result.kind).toBe('generic')

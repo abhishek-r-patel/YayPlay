@@ -38,6 +38,26 @@ describe('incoming game messages', () => {
     expect(() => parseActionResult(result, roomId, crypto.randomUUID())).toThrow('Invalid')
   })
 
+  it('rejects negative, non-integer, and oversized action envelopes', () => {
+    const roomId = crypto.randomUUID()
+    const base = { v: 1, roomId, event: 'game:action', gameId: crypto.randomUUID(), actionId: crypto.randomUUID() }
+    expect(() => parseActionEnvelope({ ...base, expectedVersion: -1, action: { type: 'DRAW_CARD' } }, roomId)).toThrow('Invalid')
+    expect(() => parseActionEnvelope({ ...base, expectedVersion: 1.5, action: { type: 'DRAW_CARD' } }, roomId)).toThrow('Invalid')
+    expect(() => parseActionEnvelope({ ...base, expectedVersion: 1, action: { type: 'PLAY_CARD', cardId: 'not-a-uuid' } }, roomId)).toThrow('Invalid')
+    expect(() => parseActionEnvelope({ ...base, expectedVersion: 1, action: { type: 'CHOOSE_COLOR', color: 'purple' } }, roomId)).toThrow('Invalid')
+  })
+
+  it('rejects rejected action results missing a reason or exceeding length', () => {
+    const roomId = crypto.randomUUID()
+    const gameId = crypto.randomUUID()
+    const actionId = crypto.randomUUID()
+    const base = { v: 1, roomId, event: 'room:action_result', gameId, actionId, status: 'rejected', version: 2 }
+    expect(() => parseActionResult({ ...base, reason: '' }, roomId, gameId)).toThrow('Invalid')
+    expect(() => parseActionResult({ ...base, reason: null }, roomId, gameId)).toThrow('Invalid')
+    expect(() => parseActionResult({ ...base, reason: 'x'.repeat(201) }, roomId, gameId)).toThrow('Invalid')
+    expect(parseActionResult({ ...base, reason: 'Out of turn' }, roomId, gameId).reason).toBe('Out of turn')
+  })
+
   it('round-trips challenge, draw-choice and catch actions', () => {
     const roomId = crypto.randomUUID()
     const gameId = crypto.randomUUID()
