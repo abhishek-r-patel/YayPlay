@@ -104,24 +104,27 @@ function loginPage(request: Request, message = ''): Response {
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'">
   <title>YayPlay beta access</title>
   <style>
-    *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:1rem;background:#08090b;color:#fdffff;font:16px/1.5 system-ui,sans-serif}
-    main{width:min(100%,28rem);border:1px solid #343c55;border-radius:1rem;background:#141922;padding:clamp(1.5rem,5vw,3rem);box-shadow:0 24px 80px #0008}
-    h1{margin:0 0:.5rem;font-size:2rem;line-height:1.1}p{color:#d1d8e8}label{display:grid;gap:.4rem;font-weight:700}
-    input,button{min-height:48px;border-radius:.7rem;font:inherit}input{border:1px solid #657084;background:#08090b;color:#fff;padding:.75rem 1rem}
-    button{width:100%;margin-top:1rem;border:0;background:#00a492;color:#061411;font-weight:900;cursor:pointer}
-    .error{color:#ffaaaa}.brand{color:#4de0cc;font-size:.8rem;font-weight:900;letter-spacing:.12em}
+    *{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;padding:1rem;background:#13161B;color:#F5F2EB;font:16px/1.5 system-ui,sans-serif}
+    main{width:min(100%,28rem);border:1px solid #323946;border-radius:1.15rem;background:#1B1F27;padding:clamp(1.5rem,5vw,2.75rem);box-shadow:0 18px 48px #0008,inset 0 1px 0 #ffffff0d}
+    .head{display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem}h1{margin:0 0 .5rem;font-size:1.9rem;line-height:1.12}p{color:#B4B0A6;margin:.35rem 0 1.25rem}label{display:grid;gap:.45rem;font-weight:700}
+    input,button{min-height:48px;border-radius:.75rem;font:inherit}input{border:1px solid #4A5364;background:#13161B;color:#F5F2EB;padding:.75rem 1rem}
+    button{width:100%;margin-top:1rem;border:1px solid #096C61;background:linear-gradient(180deg,#16C2AE 0%,#0FA695 100%);color:#041815;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #096C61,inset 0 1px 0 #ffffff55}
+    button:active{transform:translateY(2px);box-shadow:0 2px 0 #096C61}
+    .error{color:#FFABA8;margin:.5rem 0 1rem;font-weight:700}.badge{display:inline-flex;align-items:center;padding:.18rem .5rem;border-radius:999px;background:#1C3533;color:#6FE3D5;font-size:.72rem;font-weight:800;letter-spacing:.06em}
     @media(prefers-color-scheme:light){
-      body{background:#f5f7fb;color:#172033}
-      main{border-color:#ccd4e1;background:#fff;box-shadow:0 24px 80px #23304629}
-      p{color:#536176}input{border-color:#8995a6;background:#fff;color:#172033}
-      button{background:#007f70;color:#fff}.error{color:#bd2935}.brand{color:#007365}
+      body{background:#EFE9DC;color:#221E19}
+      main{border-color:#D4C8B4;background:#FAF6EE;box-shadow:0 18px 44px #48361e1f,inset 0 1px 0 #fff}
+      p{color:#5F584D}input{border-color:#B3A286;background:#FFFDF8;color:#221E19}
+      button{border-color:#06574E;background:linear-gradient(180deg,#119988 0%,#0B7F71 100%);color:#fff;box-shadow:0 4px 0 #06574E,inset 0 1px 0 #ffffff40}
+      button:active{box-shadow:0 2px 0 #06574E}
+      .error{color:#992226}.badge{background:#D9EFEA;color:#075B51}
     }
   </style>
 </head>
 <body>
   <main>
-    <span class="brand">YAYPLAY BETA</span>
-    <h1>Welcome to game night.</h1>
+    <div class="head"><span class="badge">Beta</span></div>
+    <h1>Welcome to game night</h1>
     <p>Enter the shared beta password to continue.</p>
     ${reason}
     <form method="post" action="${action}">

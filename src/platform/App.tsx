@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { ArrowLeft, Gamepad2, LogIn, Monitor, Sparkles, Tv } from 'lucide-react'
-import gameNight from './game-night.png'
+import { ArrowLeft, Gamepad2, LogIn, Monitor, Tv } from 'lucide-react'
+import gameNight from './game-night.jpg'
 import { FullscreenButton } from './components/FullscreenButton'
 import { ThemeControl } from './components/ThemeControl'
 import { Brand } from './components/Brand'
@@ -56,8 +56,7 @@ function Landing() {
     </header>
     <section className="arcade-launcher" aria-labelledby="launcher-title">
       <div className="launcher-copy">
-        <span className="eyebrow launcher-eyebrow"><Sparkles aria-hidden="true" /> GAME NIGHT, YOUR WAY</span>
-        <h1 id="launcher-title">Bring everyone<br />to the game.</h1>
+        <h1 id="launcher-title">Bring everyone<br />to the game</h1>
         <p>Play online party games together. Host from your device, then invite friends by code or QR. yUno is playable now; more games are coming.</p>
         <div className="launcher-choices" ref={choices} onKeyDown={moveFocus} aria-label="Choose how to play">
           <a ref={dashboard} className="launcher-choice launcher-choice-primary" href="/display">
@@ -80,7 +79,7 @@ function Landing() {
     <GamePicker />
     <section className="how-section" id="how-it-works" aria-labelledby="how-heading">
       <div className="section-heading">
-        <div><span className="eyebrow">THREE STEPS. ZERO FUSS.</span><h2 id="how-heading">Everyone’s in, just like that.</h2></div>
+        <div><h2 id="how-heading">Everyone’s in, just like that</h2></div>
         <p>Works for the couch crew and friends joining from somewhere else.</p>
       </div>
       <div className="steps-grid">
@@ -105,7 +104,6 @@ function NotFound() {
   return <main className="page">
     <header className="masthead"><Brand /><ThemeControl /></header>
     <section className="unavailable">
-      <span className="eyebrow">COMING TOGETHER</span>
       <h1>Page not found</h1>
       <p>That page does not exist.</p>
       <a className="button button-secondary" href="/"><ArrowLeft aria-hidden="true" />Back to home</a>

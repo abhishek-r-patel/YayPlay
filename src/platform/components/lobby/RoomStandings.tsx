@@ -11,7 +11,7 @@ export function RoomStandings({ standings }: { standings: RoomStanding[] }) {
   let rank = 0
   return <section className="room-standings" aria-labelledby="room-standings-title">
     <div className="section-heading">
-      <div><span className="eyebrow">THIS ROOM</span><h2 id="room-standings-title">Room wins</h2></div>
+      <div><h2 id="room-standings-title">Room wins</h2></div>
       <p>Guests and duplicate names stay distinct. Closing the room clears this list.</p>
     </div>
     <ol>

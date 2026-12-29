@@ -5,7 +5,7 @@ import { PlayerAvatar } from './lobby/PlayerAvatar'
 
 const HostView = lazy(() => import('../../games/yuno/HostView'))
 
-export function PublicBoard({ state }: { state: ClientState }) {
+export function PublicBoard({ state, roomCode }: { state: ClientState; roomCode?: string }) {
   const game = state.game
   if (!game) return <section className="public-board lobby-board">
     <span className="eyebrow">WAITING IN THE LOBBY</span>
@@ -34,7 +34,7 @@ export function PublicBoard({ state }: { state: ClientState }) {
         : winner ? `${winner.name} reaches 500 points!` : 'The game ended without a winner'}</h1>
       <RoomStandings standings={state.standings} />
     </> : <Suspense fallback={<p role="status">Loading the public board…</p>}>
-      <HostView game={game} showControls={false} onEnd={() => {}} onBackToLobby={() => {}} />
+      <HostView game={game} showControls={false} showThemeControl={false} roomCode={roomCode} onEnd={() => {}} onBackToLobby={() => {}} />
     </Suspense>}
   </section>
 }

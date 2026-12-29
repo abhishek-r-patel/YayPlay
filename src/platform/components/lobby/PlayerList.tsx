@@ -1,7 +1,18 @@
+import { UserX } from 'lucide-react'
 import type { Member } from '../../types/room'
 import { PlayerAvatar } from './PlayerAvatar'
 
-export function PlayerList({ members }: { members: Member[] }) {
+export function PlayerList({
+  members,
+  hostUserId,
+  disabled,
+  onKick,
+}: {
+  members: Member[]
+  hostUserId?: string
+  disabled?: boolean
+  onKick?: (member: Member) => void
+}) {
   const players = members.filter((member) => member.role === 'player')
   const watching = members.filter((member) => member.role === 'spectator')
   const group = (entries: Member[], title: string, empty: string) => <section className="member-group" aria-label={title}>
@@ -12,13 +23,26 @@ export function PlayerList({ members }: { members: Member[] }) {
       <PlayerAvatar avatarId={member.avatarId} color={member.color} name={member.name} />
       <span className="player-details">
         <strong>{member.name}</strong>
-        <small>{member.role === 'spectator'
-          ? member.requestedRole === 'player' ? 'Waiting for a seat' : 'Spectator'
-          : 'Player'}</small>
+        <small>{member.displayOnly
+          ? 'Shared display'
+          : member.role === 'spectator'
+            ? member.requestedRole === 'player' ? 'Waiting for a seat' : 'Spectator'
+            : 'Player'}</small>
       </span>
       <span className={`presence ${member.connected ? 'presence-online' : 'presence-offline'}`}>
         {member.connected ? 'Connected' : 'Disconnected'}
       </span>
+      {onKick && member.id !== hostUserId && (
+        <button
+          type="button"
+          className="button button-quiet player-kick-btn"
+          disabled={disabled}
+          aria-label={`Remove ${member.name}`}
+          onClick={() => onKick(member)}
+        >
+          <UserX aria-hidden="true" />
+        </button>
+      )}
       </li>)}
     </ul>}
   </section>

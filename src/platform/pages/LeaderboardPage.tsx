@@ -10,7 +10,6 @@ export function LeaderboardPage() {
     </header>
     <section className="leaderboard-empty" aria-labelledby="leaderboard-title">
       <span className="leaderboard-trophy"><Trophy aria-hidden="true" /></span>
-      <span className="eyebrow">THE GOOD GAMES GO DOWN IN HISTORY</span>
       <h1 id="leaderboard-title">Hall of Fame</h1>
       <p>Saved results are coming soon. Opted-in games will appear here.</p>
       <div className="actions">

@@ -70,6 +70,32 @@ export function CardHandPad(props: Props) {
     else props.onPlay(card.id)
   }
 
+  const moveCardFocus = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    const buttons = [...(scroll.current?.querySelectorAll<HTMLButtonElement>('.hand-card:not(:disabled)') ?? [])]
+    if (buttons.length === 0) return
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
+    const step = event.key === 'ArrowRight' ? 1 : -1
+    const next = index < 0 ? 0 : (index + step + buttons.length) % buttons.length
+    buttons[next]?.focus()
+    event.preventDefault()
+  }
+
+  useEffect(() => {
+    if (!wild || !canAct) return
+    const onWildKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return
+      const idx = ['1', '2', '3', '4'].indexOf(event.key)
+      const picked = idx >= 0 ? COLORS[idx] : undefined
+      if (!picked) return
+      event.preventDefault()
+      props.onPlay(wild.id, picked)
+      setWild(null)
+    }
+    window.addEventListener('keydown', onWildKey)
+    return () => window.removeEventListener('keydown', onWildKey)
+  }, [wild, canAct, props.onPlay])
+
   return <section className="hand-pad" aria-label="Your cards">
     <p className="turn-banner" role="status">
       {!props.connected ? 'Reconnecting…' : props.pending ? 'Waiting for confirmation…' :
@@ -78,7 +104,7 @@ export function CardHandPad(props: Props) {
     {sceneStatus === 'failed' && <p className="notice" role="status">3D cards are unavailable. Showing accessible 2D cards instead.</p>}
     <div className={`hand-stage${sceneStatus === 'ready' && renderedCards === props.cards ? ' hand-3d-ready' : ''}`}>
       <div className="hand-scene" ref={stage} aria-hidden="true" />
-      <div className="hand-scroll" ref={scroll} aria-label="Card hand">
+      <div className="hand-scroll" ref={scroll} aria-label="Card hand" onKeyDown={moveCardFocus}>
         {props.cards.map((card) => <button
           key={card.id}
           type="button"
@@ -104,10 +130,10 @@ export function CardHandPad(props: Props) {
       onCancel={() => setWild(null)} onClose={() => setWild(null)}>
       <h2 id="card-color-dialog-title">Choose the next color</h2>
       <div className="color-options">
-        {COLORS.map((color) => <button type="button" key={color} className={`color-choice card-${color}`} onClick={() => {
+        {COLORS.map((color, index) => <button type="button" key={color} className={`color-choice card-${color}`} onClick={() => {
           if (wild && canAct) props.onPlay(wild.id, color)
           setWild(null)
-        }}>{colorSymbols[color]} {colorNames[color]}</button>)}
+        }}>{colorSymbols[color]} {colorNames[color]} <span className="shortcut-hint" aria-hidden="true">({index + 1})</span></button>)}
       </div>
       <button type="button" className="button button-secondary" onClick={() => setWild(null)}><X aria-hidden="true" />Cancel</button>
     </dialog>

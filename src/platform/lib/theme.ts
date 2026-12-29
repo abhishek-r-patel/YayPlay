@@ -32,7 +32,7 @@ export function applyTheme(theme: Theme): void {
   document.documentElement.style.colorScheme = theme
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute(
     'content',
-    theme === 'light' ? '#f5f7fb' : '#08090b',
+    theme === 'light' ? '#EFE9DC' : '#13161B',
   )
 }
 

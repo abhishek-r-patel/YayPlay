@@ -1,5 +1,5 @@
-import { COLORS } from '../../games/yuno/types'
-import type { Card, ChallengeReveal, Color, Player, PublicGame } from '../../games/yuno/types'
+import { COLORS, MATCH_FORMATS } from '../../games/yuno/types'
+import type { Card, ChallengeReveal, Color, MatchFormat, Player, PublicGame } from '../../games/yuno/types'
 import { decodeHand } from '../../games/yuno/wire'
 import type { Member, PrivateHand, RoomStanding } from '../types/room'
 import { parseMembers } from './hostRoom'
@@ -8,7 +8,7 @@ import { DEFAULT_AVATAR_ID, isAvatarId } from './avatars'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const GAME_KEYS = [
-  'gameId', 'version', 'round', 'dealer', 'players', 'eligiblePlayerIds', 'scores', 'dqPlayerIds',
+  'gameId', 'version', 'round', 'dealer', 'matchFormat', 'finishedOrder', 'players', 'eligiblePlayerIds', 'scores', 'dqPlayerIds',
   'activeColor', 'direction', 'current', 'phase', 'lastCardPlayerId', 'roundWinnerId',
   'roundPoints', 'winnerId', 'walkover', 'turnDurationMs', 'turnDeadline', 'disconnectDeadline',
   'counts', 'topCard', 'drawCount', 'challengePlayerId', 'challengeDeadline', 'drawnCardPlayable',
@@ -77,6 +77,9 @@ function parsePlayers(value: unknown): Player[] {
 
 export function parsePublicGame(value: unknown): PublicGame {
   if (!record(value) || !exact(value, GAME_KEYS) || !id(value.gameId) ||
+      !MATCH_FORMATS.includes(value.matchFormat as MatchFormat) ||
+      !Array.isArray(value.finishedOrder) ||
+      !value.finishedOrder.every((entry): entry is string => typeof entry === 'string' && id(entry)) ||
       !count(value.version, Number.MAX_SAFE_INTEGER) || !color(value.activeColor) ||
       (value.direction !== 1 && value.direction !== -1) ||
       !['opening', 'turn', 'draw-choice', 'challenge', 'round-ended', 'finished'].includes(String(value.phase)) ||
@@ -124,6 +127,7 @@ export function parsePublicGame(value: unknown): PublicGame {
   const phase = value.phase as PublicGame['phase']
   return {
     gameId: value.gameId, version: value.version, round: value.round, dealer: value.dealer,
+    matchFormat: value.matchFormat as MatchFormat, finishedOrder: value.finishedOrder,
     players, eligiblePlayerIds, dqPlayerIds, scores, activeColor: value.activeColor,
     direction: value.direction, current: value.current, phase,
     lastCardPlayerId: value.lastCardPlayerId, roundWinnerId: value.roundWinnerId,

@@ -6,11 +6,12 @@ import { parseRoomQr } from '../../lib/roomCode'
 type Props = {
   disabled: boolean
   onScan: (code: string) => void
+  parse?: typeof parseRoomQr
 }
 
 type Phase = 'idle' | 'starting' | 'scanning' | 'error'
 
-export function QrScanner({ disabled, onScan }: Props) {
+export function QrScanner({ disabled, onScan, parse = parseRoomQr }: Props) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [message, setMessage] = useState('')
   const video = useRef<HTMLVideoElement>(null)
@@ -97,7 +98,7 @@ export function QrScanner({ disabled, onScan }: Props) {
       const scanner = await reader.decodeFromStream(camera, video.current, (result, error, callbackControls) => {
         if (attempt.current !== currentAttempt) return
         if (result) {
-          const parsed = parseRoomQr(result.getText(), window.location.origin)
+          const parsed = parse(result.getText(), window.location.origin)
           if ('error' in parsed) {
             setMessage(parsed.error === 'different-origin'
               ? 'This QR code uses a different app address. Open the same address as the host or enter the code.'

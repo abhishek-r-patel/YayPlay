@@ -140,6 +140,18 @@ export class PlayerSession {
         if (this.state.gameId !== game.gameId || !this.synchronized()) await this.sync()
       })
     })
+    this.publicChannel.on('broadcast', { event: 'room:member_removed' }, ({ payload }) => {
+      this.schedule(async () => {
+        if (typeof payload === 'object' && payload !== null &&
+            'roomId' in payload && payload.roomId === this.join.room.id &&
+            'memberId' in payload && payload.memberId === this.join.participant.playerId) {
+          this.expired = true
+          this.listeners.onError('You were removed from the room by the host.')
+          this.update()
+          await this.disconnect()
+        }
+      })
+    })
     this.publicChannel.on('broadcast', { event: 'room:standings' }, ({ payload }) => {
       this.schedule(async () => {
         const standings = parseStandingsSnapshot(payload, this.join.room.id)

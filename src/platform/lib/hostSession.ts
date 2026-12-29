@@ -3,11 +3,18 @@ import { GameAuthority } from '../../games/yuno/authority'
 import {
   challengeRevealFor, finalPlacements, playableCardIds, publicGame, startGame, startNextRound,
 } from '../../games/yuno/logic'
-import type { GameAction, PublicGame } from '../../games/yuno/types'
+import type { GameAction, GameState, PublicGame } from '../../games/yuno/types'
 import { findGame } from '../../games/registry'
 import type { GameSettings } from '../../games/registry'
 import { encodeHand } from '../../games/yuno/wire'
 import type { Member, PrivateHand, RoomInfo, RoomStanding } from '../types/room'
+import {
+  clearHostCheckpoint,
+  rebuildDeadline,
+  remainingMsFromDeadline,
+  saveHostCheckpoint,
+} from './hostCheckpoint'
+import type { HostCheckpointPayload } from './hostCheckpoint'
 import {
   closeRoom, disqualifyPlayer, fetchMembers, fetchRoomStandings, heartbeat,
   returnToLobby, setPresence, settleMatch, startRoomGame,
@@ -61,6 +68,8 @@ export class HostSession {
   private participantByUserId = new Map<string, string>()
   private readonly settledMatches = new Set<string>()
   private readonly settlingMatches = new Set<string>()
+  private hostGeneration = 1
+  private lastSavedVersion = -1
 
   constructor(private readonly room: RoomInfo, private readonly listeners: Listeners) {
     this.publicChannel = channel(roomTopic(room))
@@ -351,6 +360,21 @@ export class HostSession {
       v: 1, roomId: this.room.id, event: 'room:standings',
       revision: this.revision, standings: this.standings,
     })
+    if (state && mode === 'all' && state.phase !== 'finished' && state.version > this.lastSavedVersion) {
+      const payload: HostCheckpointPayload = {
+        schemaVersion: 1,
+        gameId: state.gameId,
+        round: state.round,
+        phase: state.phase,
+        turnRemainingMs: remainingMsFromDeadline(state.turnDeadline),
+        challengeRemainingMs: remainingMsFromDeadline(state.challenge?.deadline),
+        snapshot: state as unknown as Record<string, unknown>,
+      }
+      this.lastSavedVersion = state.version
+      void saveHostCheckpoint(this.room.id, this.hostGeneration, state.version, payload).catch(() => {
+        // Checkpoint persistence is optional until v6 migration is applied.
+      })
+    }
     this.update()
   }
 
@@ -390,7 +414,7 @@ export class HostSession {
     this.update()
     try {
       await settleMatch(
-        this.room.id, state.gameId, winnerParticipantId, placements, fingerprint, state.walkover,
+        this.room.id, state.gameId, winnerParticipantId, placements, fingerprint, state.walkover, state.matchFormat,
       )
       this.standings = await fetchRoomStandings(this.room)
       this.settledMatches.add(state.gameId)
@@ -429,6 +453,9 @@ export class HostSession {
         if (timer !== null && timer !== 30 && timer !== 60 && timer !== 90) {
           throw new Error('The selected turn timer is invalid.')
         }
+        const matchFormat = settings.matchFormat === 'quick-game' || settings.matchFormat === 'full-podium'
+          ? settings.matchFormat
+          : 'classic-500'
 
         const expectedPlayers = new Set(players.map((player) => player.id))
         if (match.roster.length !== expectedPlayers.size ||
@@ -436,7 +463,7 @@ export class HostSession {
           throw new Error('The frozen match roster does not match the lobby.')
         }
         this.participantByUserId = new Map(match.roster.map((entry) => [entry.userId, entry.participantId]))
-        const state = startGame(players, { turnSeconds: timer })
+        const state = startGame(players, { turnSeconds: timer, matchFormat })
         state.gameId = match.gameId
         this.authority = new GameAuthority(state)
         await this.openHands()
@@ -498,6 +525,38 @@ export class HostSession {
     })
   }
 
+  notifyMemberRemoved(memberId: string): void {
+    this.schedule(async () => {
+      await broadcast(this.publicChannel, 'room:member_removed', {
+        v: 1, roomId: this.room.id, event: 'room:member_removed', memberId,
+      })
+      await this.refreshMembers()
+      await this.publish()
+    })
+  }
+
+  restore(checkpoint: HostCheckpointPayload, hostGeneration: number): void {
+    const raw = structuredClone(checkpoint.snapshot) as unknown as GameState
+    const now = Date.now()
+    if (checkpoint.turnRemainingMs !== null) {
+      raw.turnDeadline = rebuildDeadline(checkpoint.turnRemainingMs, now)
+    }
+    if (raw.challenge && checkpoint.challengeRemainingMs !== null) {
+      raw.challenge = {
+        ...raw.challenge,
+        deadline: rebuildDeadline(checkpoint.challengeRemainingMs, now) ?? raw.challenge.deadline,
+      }
+    }
+    this.hostGeneration = hostGeneration
+    this.lastSavedVersion = raw.version
+    this.authority = new GameAuthority(raw)
+    this.update()
+    this.schedule(async () => {
+      await this.refreshMembers()
+      await this.publish()
+    })
+  }
+
   requestSync(): void {
     this.schedule(async () => {
       await this.refreshMembers()
@@ -529,6 +588,8 @@ export class HostSession {
     this.schedule(async () => {
       try {
         await returnToLobby(this.room.id)
+        await clearHostCheckpoint(this.room.id).catch(() => undefined)
+        this.lastSavedVersion = -1
         this.authority = null
         this.participantByUserId = new Map()
         this.resultStatus = 'idle'
