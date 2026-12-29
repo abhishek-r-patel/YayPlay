@@ -252,17 +252,17 @@ public web launch (yUno-first, guest-only) with the following slices:
   `PhoneView`/`HostView` finished-player badges, and a new reviewed
   settlement migration relaxing the `>= 500` check for non-Classic formats.
 
-## Planned next 4 games (locked `/grill-me`, 2026-12-29 — planning only)
+## Planned next 5 games (locked `/grill-me`, 2026-12-29)
 
-No code or migration is started; owner will choose when to build. Planned
+Building on branch `feature/multi-game-adapter-and-5-games`. Planned
 sequence by increasing complexity:
-**Noughts & Crosses → Four in a Row → Snakes & Ladders → Make 21**.
+**Noughts & Crosses → Four in a Row → Snakes & Ladders → Make 21 → Ludo Blitz**.
 
 - **Shared platform architecture:** Generalize `src/platform/lib/protocol.ts`
   and room wiring into a **generic game-module adapter** so each game owns its
   own action parser, snapshot serializer, `HostView`, and `PhoneView`.
 - **Visual rendering:** Target **Three.js 3D tabletop scenes** matching the
-  Walnut Dark / Sunlit Light theme for all 4 games, always paired with a usable
+  Walnut Dark / Sunlit Light theme for all 5 games, always paired with a usable
   physical CSS-3D fallback for WebGL failure or constrained smart TVs.
 - **Game specs:**
   1. **Noughts & Crosses (`noughts-and-crosses`):** 2 humans; Best of 1

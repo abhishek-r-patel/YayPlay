@@ -36,6 +36,18 @@ state and each player's private state stay separate.
 - Spectators can see public game information but cannot submit player actions
   or appear in player standings. A player's private controls and data must not
   appear on a shared public display.
+- **Shared turn-order strip (Previous → Current → Next):** Every turn-based
+  game uses the shared platform `<TurnStrip />` component on TV/host views so
+  players always see the previous player (and last action), current active
+  player, and next player up in the same format as yUno.
+- **3D tabletop & animation standard (all existing and future games):** Every
+  playable game (including yUno, the 5 newly built titles, and all future
+  Coming Soon titles) must deliver a **real-life Three.js 3D tabletop scene**
+  (Walnut Dark / Sunlit Light, procedural textures, soft shadows) with smooth
+  **gameplay animations** (piece drops, hops, tumbling dice, card deals/flips,
+  winning highlights) on the TV/host view, paired with tactile **3D-feel
+  animations** on phone controllers and an accessible CSS-3D fallback when
+  WebGL is unavailable. Honor `prefers-reduced-motion` everywhere.
 - Use the approved premium-arcade card direction for yUno and future card
   games: bold original artwork, a fanned player hand and a matching public
   card. Future games remain unbuilt and may adapt the artwork to their rules.
@@ -62,7 +74,7 @@ detailed specification.
 | `battleships` | [Battleships](GAME_DESIGNS_BOARD.md#battleships) | Board | 2–6 | 10 min | Coming Soon |
 | `dots-and-boxes` | [Dots and Boxes](GAME_DESIGNS_BOARD.md#dots-and-boxes) | Board | 2–4 | 10 min | Coming Soon |
 | `four-in-a-row` | [Four in a Row](GAME_DESIGNS_BOARD.md#four-in-a-row) | Board | 2 | 5–10 min | Coming Soon |
-| `ludo-blitz` | Ludo Blitz | Board | Not specified in original design | — | Coming Soon |
+| `ludo-blitz` | [Ludo Blitz](GAME_DESIGNS_BOARD.md#ludo-blitz) | Board | 2–4 | 10–20 min | Coming Soon |
 | `noughts-and-crosses` | [Noughts and Crosses](GAME_DESIGNS_BOARD.md#noughts-and-crosses) | Board | 2 | 5 min | Coming Soon |
 | `snakes-and-ladders` | [Snakes and Ladders](GAME_DESIGNS_BOARD.md#snakes-and-ladders) | Board | 2–6 | 15 min | Coming Soon |
 | `bluff-cheat` | Bluff / Cheat | Card | Not specified in original design | — | Coming Soon |
@@ -96,7 +108,6 @@ design.
 
 | Game | Category | Original description |
 | --- | --- | --- |
-| Ludo Blitz | Board | A fresh spin on game night. |
 | Bluff / Cheat | Card | Keep a straight face. |
 | Cabo | Card | A little memory goes a long way. |
 | 3D Pictionary | Creative | Make a masterpiece together. |

@@ -42,6 +42,16 @@ products.
   greater than the dealer's without busting, score the player's total.
   Otherwise (including a tie), score `0`.
 - **End and edge cases:** Settle the hand once after the dealer's turn.
+- **Locked build plan (2026-12-29, planning only — real-life Blackjack, no real money):**
+  2–6 players using **virtual play-money chips** only (no real-money gambling).
+  Full core casino rules: standard 52-card deck(s), 2 cards each plus dealer
+  up-card and hidden hole card, **Natural Blackjack (3:2)**, **Hit**,
+  **Stand**, **Double Down**, **Split** (pairs), **dealer stands on all 17s**
+  (including soft 17), **no Insurance**, and push returns bet. Keep player
+  cards private on phones during play and reveal on showdown; keep dealer hole
+  card hidden until dealer turn. Render with a **Three.js 3D tabletop scene**
+  plus a physical CSS-3D fallback. Record completed matches in room standings
+  / Hall of Fame via a new reviewed settlement migration.
 
 ## yUno
 

@@ -17,6 +17,13 @@ Every board title is currently Coming Soon.
 - **End and edge cases:** Finish after a line or a full board. A future
   single-player mode may use a bot that chooses a valid column; bot behavior
   is not implemented.
+- **Locked build plan (2026-12-29, planning only):** Strictly 2 human players.
+  Host lobby settings: **Match series** (`Best of 1` default, `Best of 3`,
+  `Best of 5`) and **Turn timer** (`Off` default, `30s`, `60s`). Render with a
+  **Three.js 3D tabletop scene** (Walnut Dark / Sunlit Light) plus a physical
+  CSS-3D fallback if WebGL fails. Use a generic game-module adapter and record
+  completed matches in room standings / Hall of Fame via a new reviewed
+  settlement migration.
 
 ## Dots and Boxes
 
@@ -40,6 +47,13 @@ Every board title is currently Coming Soon.
 - **Scoring:** Win: `1`; draw: `1` for each player; loss: `0`.
 - **End and edge cases:** Finish when a player makes three in a row or the
   board is full.
+- **Locked build plan (2026-12-29, planning only):** Strictly 2 human players.
+  Host lobby settings: **Match series** (`Best of 1` default, `Best of 3`,
+  `Best of 5`) and **Turn timer** (`Off` default, `30s`, `60s`). Render with a
+  **Three.js 3D tabletop scene** (Walnut Dark / Sunlit Light) plus a physical
+  CSS-3D fallback if WebGL fails. Use a generic game-module adapter and record
+  completed matches in room standings / Hall of Fame via a new reviewed
+  settlement migration.
 
 ## Snakes and Ladders
 
@@ -51,6 +65,13 @@ Every board title is currently Coming Soon.
   turn it is; the player view offers a Roll control on that player's turn.
 - **Scoring:** Winner: `1`; all other players: `0`.
 - **End and edge cases:** Finish when the first player lands exactly on 100.
+- **Locked build plan (2026-12-29, planning only):** 2–6 players. Host lobby
+  settings: **Board preset** (curated **Classic 10×10** default plus additional
+  preset boards — no loops or overlapping endpoints) and **Turn timer** (`Off`
+  default, `30s`, `60s`). Exact-100 finish (overshooting rolls stay put).
+  Render with a **Three.js 3D tabletop scene** (Walnut Dark / Sunlit Light) plus
+  a physical CSS-3D fallback if WebGL fails. Record completed matches in room
+  standings / Hall of Fame via a new reviewed settlement migration.
 
 ## Battleships
 
@@ -70,3 +91,33 @@ Every board title is currently Coming Soon.
   not specified here; decide them before implementation.
 - **End and edge cases:** Finish when one fleet remains. Reject repeated
   shots and out-of-turn actions.
+
+## Ludo Blitz
+
+- **Objective:** Move all of your tokens around the board and into the home
+  triangle before your opponents.
+- **Setup and play:** 2–4 players take turns rolling a single die. Roll a **6**
+  to move a token out of the yard. Gain an extra turn on rolling a **6**,
+  capturing an opponent's token, or bringing a token home. **Three consecutive
+  6s** forfeit the turn. Star tiles and home-colored columns are **safe** (no
+  captures). Same-color tokens **cannot form blocking towers**. Entering home
+  requires an **exact roll**.
+- **Screens:** The shared display shows the cross-shaped board, safe tiles,
+  all tokens with color-blind shapes/symbols, the last die result and whose
+  turn it is. Player phones offer a **Roll** button and clear per-token move
+  choices when more than one legal move exists.
+- **Scoring:** In **First to finish** mode, 1st player to bring all tokens
+  home wins (`1`; others `0`). In **Full podium** mode, play continues until
+  one player remains and assigns position points (`N - rank`).
+- **End and edge cases:** Reject out-of-turn rolls, invalid token picks and
+  overshooting home moves. If no token has a legal move, auto-pass the turn.
+  On timeout or disconnect, auto-skip the turn while preserving the seat; a
+  voluntary leave is treated as DQ and assigned the lowest open rank.
+- **Locked build plan (2026-12-29, planning only):** Host lobby settings:
+  **Mode** (`Blitz — 2 tokens` default, `Classic — 4 tokens`), **Finish**
+  (`First to finish` default, `Full podium`), and **Turn timer** (`Off`
+  default, `30s`, `60s`). Render with a **Three.js 3D tabletop scene** (Walnut
+  Dark / Sunlit Light, color-blind shapes/symbols) plus a physical CSS-3D
+  fallback if WebGL fails. Use the generic game-module adapter and include
+  completed matches in room standings / Hall of Fame via the planned reviewed
+  settlement migration.
