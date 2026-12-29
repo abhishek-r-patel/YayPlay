@@ -3,8 +3,10 @@
 ## Status and boundaries
 
 This is the canonical catalogue and index for game designs.
-[yUno](GAME_DESIGNS_CARD.md#yuno) is the only playable game. The catalogue has
-25 Coming Soon entries. Detailed gameplay lives in category documents:
+[yUno](GAME_DESIGNS_CARD.md#yuno) is deployed on `beta`. On branch
+`feature/multi-game-adapter-and-5-games`, 5 more games are built locally and
+unit/QA-verified (`6` playable total, `20` Coming Soon). Detailed gameplay
+lives in category documents:
 
 - [Card games](GAME_DESIGNS_CARD.md)
 - [Board games](GAME_DESIGNS_BOARD.md)
@@ -73,13 +75,13 @@ detailed specification.
 | --- | --- | --- | --- | --- | --- |
 | `battleships` | [Battleships](GAME_DESIGNS_BOARD.md#battleships) | Board | 2–6 | 10 min | Coming Soon |
 | `dots-and-boxes` | [Dots and Boxes](GAME_DESIGNS_BOARD.md#dots-and-boxes) | Board | 2–4 | 10 min | Coming Soon |
-| `four-in-a-row` | [Four in a Row](GAME_DESIGNS_BOARD.md#four-in-a-row) | Board | 2 | 5–10 min | Coming Soon |
-| `ludo-blitz` | [Ludo Blitz](GAME_DESIGNS_BOARD.md#ludo-blitz) | Board | 2–4 | 10–20 min | Coming Soon |
-| `noughts-and-crosses` | [Noughts and Crosses](GAME_DESIGNS_BOARD.md#noughts-and-crosses) | Board | 2 | 5 min | Coming Soon |
-| `snakes-and-ladders` | [Snakes and Ladders](GAME_DESIGNS_BOARD.md#snakes-and-ladders) | Board | 2–6 | 15 min | Coming Soon |
+| `four-in-a-row` | [Four in a Row](GAME_DESIGNS_BOARD.md#four-in-a-row) | Board | 2 | 5–10 min | Playable (branch) |
+| `ludo-blitz` | [Ludo Blitz](GAME_DESIGNS_BOARD.md#ludo-blitz) | Board | 2–4 | 10–20 min | Playable (branch) |
+| `noughts-and-crosses` | [Noughts and Crosses](GAME_DESIGNS_BOARD.md#noughts-and-crosses) | Board | 2 | 5 min | Playable (branch) |
+| `snakes-and-ladders` | [Snakes and Ladders](GAME_DESIGNS_BOARD.md#snakes-and-ladders) | Board | 2–6 | 15 min | Playable (branch) |
 | `bluff-cheat` | Bluff / Cheat | Card | Not specified in original design | — | Coming Soon |
 | `cabo` | Cabo | Card | Not specified in original design | — | Coming Soon |
-| `make-21` | [Make 21](GAME_DESIGNS_CARD.md#make-21) | Card | 2–6 | 10 min | Coming Soon |
+| `make-21` | [Make 21](GAME_DESIGNS_CARD.md#make-21) | Card | 2–6 | 10 min | Playable (branch) |
 | `snap` | [Snap!](GAME_DESIGNS_CARD.md#snap) | Card | 2–8 | 5 min | Coming Soon |
 | `yuno` | [yUno](GAME_DESIGNS_CARD.md#yuno) | Card | 2–10 | — | Playable |
 | `3d-pictionary` | 3D Pictionary | Creative | Not specified in original design | — | Coming Soon |
