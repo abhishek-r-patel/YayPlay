@@ -286,6 +286,7 @@ test('yUno guide and lost-session recovery are accessible from entry screens', a
   await expect(page.getByRole('group', { name: 'Join as' })).toHaveCount(0)
   await expect(page.getByText('Anyone who gets this code may take the seat.', { exact: false })).toBeVisible()
   await page.goto('/host')
+  await page.goto('/')
   await page.getByRole('button', { name: 'How to play yUno' }).click()
   await expect(page.getByRole('dialog', { name: 'How to play yUno' })).toBeVisible()
   await expect(page.getByText('After a correct challenge, the challenger takes the turn.', { exact: false })).not.toBeVisible()

@@ -7,6 +7,7 @@ import { useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { categories, games } from '../../../games/registry'
 import type { GameEntry, GameIcon } from '../../../games/registry'
+import { GameGuide } from './GameGuide'
 
 const icons: Record<GameIcon, LucideIcon> = {
   lightbulb: Lightbulb,
@@ -98,34 +99,49 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
       )}
     </div>
     <p className="filter-result" role="status">{visible.length} {visible.length === 1 ? 'game' : 'games'} shown.</p>
-    {categoryOrder.map((categoryName) => <div className="category" key={categoryName}>
-      <h3>{categoryName}<span>{visible.filter((game) => game.category === categoryName).length}</span></h3>
-      <div className="game-grid">
-        {visible.filter((game) => game.category === categoryName).map((game) => {
-          return <article className={`game-tile ${game.status === 'playable' ? 'game-tile-featured' : 'game-tile-coming-soon'}`}
-            data-accent={game.accent} key={game.id}>
-            <GameArtwork game={game} />
-            <div className="tile-top">
-              <GameIconTile game={game} />
-              <span className={`badge ${game.status === 'playable' ? 'badge-ready' : ''}`}>
-                {game.status === 'playable' ? 'PLAYABLE NOW' : 'COMING SOON'}
-              </span>
+    {(() => {
+      const renderCard = (game: GameEntry) => (
+        <article className={`game-tile ${game.status === 'playable' ? 'game-tile-featured' : 'game-tile-coming-soon'}`}
+          data-accent={game.accent} key={game.id}>
+          <GameArtwork game={game} />
+          <div className="tile-top">
+            <GameIconTile game={game} />
+            <span className={`badge ${game.status === 'playable' ? 'badge-ready' : ''}`}>
+              {game.status === 'playable' ? 'PLAYABLE NOW' : 'COMING SOON'}
+            </span>
+          </div>
+          <span className="game-category">{game.category}</span>
+          <h4>{game.name}</h4>
+          <p>{game.description}</p>
+          <div className="tile-footer">
+            <span><Users aria-hidden="true" />{game.players} players</span>
+            {game.duration && <span><Clock3 aria-hidden="true" />{game.duration}</span>}
+          </div>
+          {game.status === 'playable' && (
+            <div className="tile-actions">
+              {onSelect && <button type="button" className="button button-secondary game-select"
+                disabled={disabled} aria-pressed={selectedId === game.id} onClick={() => onSelect(game.id)}>
+                {selectedId === game.id ? <Check aria-hidden="true" /> : <Gamepad2 aria-hidden="true" />}
+                {selectedId === game.id ? 'Selected' : 'Select game'}
+              </button>}
+              <GameGuide gameId={game.id} />
             </div>
-            <span className="game-category">{game.category}</span>
-            <h4>{game.name}</h4>
-            <p>{game.description}</p>
-            <div className="tile-footer">
-              <span><Users aria-hidden="true" />{game.players} players</span>
-              {game.duration && <span><Clock3 aria-hidden="true" />{game.duration}</span>}
-            </div>
-            {game.status === 'playable' && onSelect && <button type="button" className="button button-secondary game-select"
-              disabled={disabled} aria-pressed={selectedId === game.id} onClick={() => onSelect(game.id)}>
-              {selectedId === game.id ? <Check aria-hidden="true" /> : <Gamepad2 aria-hidden="true" />}
-              {selectedId === game.id ? 'Selected' : 'Select game'}
-            </button>}
-          </article>
-        })}
-      </div>
-    </div>)}
+          )}
+        </article>
+      )
+      const playableVisible = visible.filter((game) => game.status === 'playable')
+      const upcomingVisible = visible.filter((game) => game.status !== 'playable')
+      const upcomingCategories = categoryOrder.filter((name) => upcomingVisible.some((game) => game.category === name))
+      return <>
+        {playableVisible.length > 0 && <div className="category" key="playable-now">
+          <h3>Playable now<span>{playableVisible.length}</span></h3>
+          <div className="game-grid">{playableVisible.map(renderCard)}</div>
+        </div>}
+        {upcomingCategories.map((categoryName) => <div className="category" key={categoryName}>
+          <h3>{categoryName}<span>{upcomingVisible.filter((game) => game.category === categoryName).length}</span></h3>
+          <div className="game-grid">{upcomingVisible.filter((game) => game.category === categoryName).map(renderCard)}</div>
+        </div>)}
+      </>
+    })()}
   </section>
 }
