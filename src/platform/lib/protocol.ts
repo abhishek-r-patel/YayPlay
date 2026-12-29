@@ -1,13 +1,15 @@
 import { COLORS } from '../../games/yuno/types'
 import type { Color, GameAction } from '../../games/yuno/types'
 import type { ActionResult } from '../../games/yuno/authority'
+import type { GenericActionEnvelope } from '../../games/adapter'
+import { isGenericActionEnvelope } from '../../games/adapter'
 import { validatePayloadSize } from './realtime'
 
 export type InboundAction = {
   actionId: string
   gameId: string
   expectedVersion: number
-  action: GameAction
+  action: GameAction | GenericActionEnvelope
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -33,30 +35,39 @@ export function parseActionEnvelope(value: unknown, roomId: string): InboundActi
       typeof value.expectedVersion !== 'number' || !Number.isSafeInteger(value.expectedVersion) || value.expectedVersion < 0 ||
       !isRecord(value.action)) throw new Error('Invalid game action.')
   const action = value.action
-  let parsed: GameAction
-  if ((action.type === 'DRAW_CARD' || action.type === 'CALL_LAST_CARD' || action.type === 'CATCH_LAST_CARD' ||
-      action.type === 'KEEP_DRAWN' || action.type === 'ACCEPT_DRAW_FOUR' ||
-      action.type === 'CHALLENGE_DRAW_FOUR' || action.type === 'DISMISS_CHALLENGE' ||
-      action.type === 'LEAVE_MATCH') &&
-      keysOnly(action, ['type'])) {
+  let parsed: GameAction | GenericActionEnvelope
+  if (isGenericActionEnvelope(action) && keysOnly(action as unknown as Record<string, unknown>, ['type', 'gameKey', 'payload'])) {
+    return {
+      actionId: value.actionId,
+      gameId: value.gameId,
+      expectedVersion: value.expectedVersion,
+      action: { type: 'GAME_ACTION', gameKey: action.gameKey, payload: action.payload },
+    }
+  }
+  const yunoAction = action as Record<string, unknown>
+  if ((yunoAction.type === 'DRAW_CARD' || yunoAction.type === 'CALL_LAST_CARD' || yunoAction.type === 'CATCH_LAST_CARD' ||
+      yunoAction.type === 'KEEP_DRAWN' || yunoAction.type === 'ACCEPT_DRAW_FOUR' ||
+      yunoAction.type === 'CHALLENGE_DRAW_FOUR' || yunoAction.type === 'DISMISS_CHALLENGE' ||
+      yunoAction.type === 'LEAVE_MATCH') &&
+      keysOnly(yunoAction, ['type'])) {
     const type = {
       DRAW_CARD: 'draw', CALL_LAST_CARD: 'call', CATCH_LAST_CARD: 'catch', KEEP_DRAWN: 'keep-drawn',
       ACCEPT_DRAW_FOUR: 'accept-draw-four', CHALLENGE_DRAW_FOUR: 'challenge-draw-four',
       DISMISS_CHALLENGE: 'dismiss-challenge', LEAVE_MATCH: 'leave-match',
     } as const
-    parsed = { type: type[action.type] }
-  } else if (action.type === 'PLAY_CARD' && keysOnly(action, ['type', 'cardId', 'color']) &&
-      typeof action.cardId === 'string' && UUID.test(action.cardId) &&
-      (action.color === undefined || isColor(action.color))) {
-    parsed = action.color === undefined
-      ? { type: 'play', cardId: action.cardId }
-      : { type: 'play', cardId: action.cardId, color: action.color }
-  } else if ((action.type === 'CHOOSE_COLOR' || action.type === 'PLAY_DRAWN') &&
-      keysOnly(action, ['type', 'color']) &&
-      (action.type === 'CHOOSE_COLOR' ? isColor(action.color) : action.color === undefined || isColor(action.color))) {
-    parsed = action.type === 'CHOOSE_COLOR'
-      ? { type: 'choose-color', color: action.color as Color }
-      : { type: 'play-drawn', ...(action.color === undefined ? {} : { color: action.color as Color }) }
+    parsed = { type: type[yunoAction.type] }
+  } else if (yunoAction.type === 'PLAY_CARD' && keysOnly(yunoAction, ['type', 'cardId', 'color']) &&
+      typeof yunoAction.cardId === 'string' && UUID.test(yunoAction.cardId) &&
+      (yunoAction.color === undefined || isColor(yunoAction.color))) {
+    parsed = yunoAction.color === undefined
+      ? { type: 'play', cardId: yunoAction.cardId }
+      : { type: 'play', cardId: yunoAction.cardId, color: yunoAction.color }
+  } else if ((yunoAction.type === 'CHOOSE_COLOR' || yunoAction.type === 'PLAY_DRAWN') &&
+      keysOnly(yunoAction, ['type', 'color']) &&
+      (yunoAction.type === 'CHOOSE_COLOR' ? isColor(yunoAction.color) : yunoAction.color === undefined || isColor(yunoAction.color))) {
+    parsed = yunoAction.type === 'CHOOSE_COLOR'
+      ? { type: 'choose-color', color: yunoAction.color as Color }
+      : { type: 'play-drawn', ...(yunoAction.color === undefined ? {} : { color: yunoAction.color as Color }) }
   } else {
     throw new Error('Invalid game action.')
   }
@@ -69,8 +80,10 @@ export function isSyncRequest(value: unknown, roomId: string): boolean {
     value.v === 1 && value.roomId === roomId && value.event === 'room:sync_request'
 }
 
-export function actionPayload(roomId: string, gameId: string, actionId: string, expectedVersion: number, action: GameAction) {
-  const wireAction = action.type === 'play'
+export function actionPayload(roomId: string, gameId: string, actionId: string, expectedVersion: number, action: GameAction | GenericActionEnvelope) {
+  const wireAction = action.type === 'GAME_ACTION'
+    ? action
+    : action.type === 'play'
     ? { type: 'PLAY_CARD', cardId: action.cardId, ...(action.color === undefined ? {} : { color: action.color }) }
     : action.type === 'choose-color'
       ? { type: 'CHOOSE_COLOR', color: action.color }

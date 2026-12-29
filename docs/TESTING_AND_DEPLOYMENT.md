@@ -1,5 +1,19 @@
 # Testing and deployment
 
+**Branch update (`feature/multi-game-adapter-and-5-games`, 2026-12-30):** Built
+the generic `GameModule` adapter, shared `TabletopFrame.tsx` / `TurnStrip.tsx` /
+`ConfettiBurst.tsx`, and 5 playable games (`noughts-and-crosses`,
+`four-in-a-row`, `snakes-and-ladders`, `make-21`, `ludo-blitz`) with real-life
+Three.js 3D boards, animations, CSS-3D fallbacks, and draft `v9` settlement
+migration (`supabase/migrations/20270101000000_yayplay_v9_multigame_settlement.sql`,
+not yet applied). Completed a 4-worker QA swarm audit (`board-qa`, `race-qa`,
+`blackjack-qa`, `platform-qa`) and fixed all critical, high, medium, and
+low-priority findings. Latest verified local results: `npm run build` passed,
+`npm test` passed **`35/35` files (`181/181` tests)**, `test:migration-target`
+**`10/10`**, `test:release-path` **`3/3`**, and isolated Playwright E2E
+**`53/53`** (run prior to final QA-fix edits). Live-beta multi-device UAT for
+the 5 new games and `v9` migration application remain open.
+
 **Status:** `beta` (`20d5f8f`, PR #17) is deployed to `beta-yayplay` with P01A,
 P02–P08, UI/UX v2, and P10–P14. Migrations `v1`–`v8` are applied to the
 approved disposable `yayplay-testdb` project (`Migrate beta testdb` run

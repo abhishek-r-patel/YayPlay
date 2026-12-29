@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YayPlay Multi-Game Preview — TV & Phone Views</title>
+  <style>
+    @font-face { font-family: Fredoka; src: url("../../../src/platform/fonts/Fredoka.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
+    @font-face { font-family: Nunito; src: url("../../../src/platform/fonts/Nunito.ttf") format("truetype"); font-weight: 200 1000; font-display: swap; }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #13161B;
+      --felt: #1E282B;
+      --felt-hi: #29363A;
+      --wood: #5A3A24;
+      --wood-dark: #321E12;
+      --surface: #1B1F27;
+      --surface-2: #242A34;
+      --line: #323946;
+      --ink: #F5F2EB;
+      --ink-muted: #B4B0A6;
+      --teal: #0FA695;
+      --teal-deep: #096C61;
+      --brass: #D9A441;
+      --coral: #D4474D;
+      --gold: #E2B13C;
+      --cobalt: #1F5796;
+      --cream: #F3ECE0;
+      --shadow: 0 24px 52px rgba(0, 0, 0, 0.5);
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #EFE9DC;
+      --felt: #2F5D4E;
+      --felt-hi: #3B7361;
+      --wood: #A8764A;
+      --wood-dark: #6D4829;
+      --surface: #FAF6EE;
+      --surface-2: #EAE1D0;
+      --line: #D4C8B4;
+      --ink: #221E19;
+      --ink-muted: #5F584D;
+      --teal: #0B7F71;
+      --teal-deep: #06574E;
+      --brass: #C28A20;
+      --coral: #C83E44;
+      --gold: #D5A32B;
+      --cobalt: #1F5796;
+      --cream: #FAF6EE;
+      --shadow: 0 20px 44px rgba(68, 48, 22, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Nunito, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.85rem 1.5rem;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 0.7rem; }
+    .brand h1 { margin: 0; font-family: Fredoka, sans-serif; font-size: 1.35rem; }
+    .brand span { font-size: 0.85rem; color: var(--ink-muted); }
+    .nav { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .pill, .theme-btn {
+      font: inherit; font-size: 0.85rem; font-weight: 700;
+      padding: 0.4rem 0.75rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+      text-decoration: none; cursor: pointer;
+    }
+    .pill:hover, .theme-btn:hover { border-color: var(--teal); }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 2rem 1.25rem 4rem; display: grid; gap: 3rem; }
+    .intro h2 { font-family: Fredoka, sans-serif; margin: 0 0 0.35rem; font-size: 2rem; }
+    .intro p { margin: 0; color: var(--ink-muted); max-width: 72ch; }
+
+    .game-section {
+      display: grid; gap: 1rem;
+      padding: 1.5rem; border-radius: 22px;
+      background: var(--surface); border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
+    .sec-head h3 { margin: 0; font-family: Fredoka, sans-serif; font-size: 1.6rem; }
+    .sec-meta { color: var(--ink-muted); font-weight: 700; font-size: 0.92rem; }
+
+    .pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(270px, 320px);
+      gap: 1.4rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+
+    .device-label { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 0.45rem; }
+
+    .tv-frame {
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      padding: 12px;
+      background: linear-gradient(160deg, var(--wood), var(--wood-dark));
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.18);
+      display: grid;
+    }
+    .tv-felt {
+      border-radius: 12px;
+      border: 2px solid color-mix(in srgb, var(--brass) 55%, transparent);
+      background:
+        radial-gradient(ellipse at 35% 18%, rgba(255, 232, 194, 0.12), transparent 55%),
+        linear-gradient(180deg, var(--felt-hi), var(--felt));
+      padding: 0.9rem 1.1rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden;
+      color: #F5F2EB;
+    }
+    .tv-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+    .tv-title { font-family: Fredoka, sans-serif; font-size: 1.2rem; }
+    .tv-badge { background: rgba(0,0,0,0.32); padding: 0.25rem 0.65rem; border-radius: 999px; font-weight: 700; }
+    .tv-scores { display: flex; flex-wrap: wrap; gap: 0.45rem; font-size: 0.82rem; }
+    .score-chip {
+      padding: 0.25rem 0.6rem; border-radius: 10px;
+      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.14);
+      font-weight: 700;
+    }
+    .score-chip.active { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15,166,149,0.35); }
+
+    .phone-frame {
+      border-radius: 28px;
+      padding: 10px;
+      background: #14171D;
+      border: 2px solid #3A404D;
+      box-shadow: var(--shadow);
+    }
+    .phone-screen {
+      border-radius: 20px;
+      background: var(--surface-2);
+      padding: 0.9rem;
+      min-height: 400px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 0.7rem;
+    }
+    .phone-head { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 800; }
+    .phone-notice { font-size: 0.82rem; color: var(--ink-muted); background: var(--surface); padding: 0.45rem 0.65rem; border-radius: 10px; margin: 0; }
+    .btn {
+      font: inherit; font-weight: 800; cursor: pointer;
+      border: none; border-radius: 12px; padding: 0.65rem 0.9rem;
+      background: linear-gradient(180deg, var(--teal), var(--teal-deep));
+      color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,0.28);
+    }
+    .btn:active { transform: translateY(2px); }
+    .btn-sec {
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--line); box-shadow: 0 3px 0 rgba(0,0,0,0.18);
+    }
+    .btn-reset { font-size: 0.76rem; padding: 0.3rem 0.6rem; }
+
+    /* Noughts and Crosses */
+    .ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; width: min(210px, 55%); margin: 0.4rem auto; }
+    .ttt-tile {
+      aspect-ratio: 1; border-radius: 12px; background: var(--cream);
+      display: grid; place-items: center; font-family: Fredoka, sans-serif;
+      font-size: 2rem; font-weight: 700; color: #222;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.28);
+    }
+    .ttt-tile.X { color: var(--coral); }
+    .ttt-tile.O { color: var(--teal); }
+    .ttt-tile.win { outline: 3px solid var(--brass); background: #fff5d6; }
+    .ttt-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; }
+    .ttt-btn {
+      aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); font-family: Fredoka, sans-serif;
+      font-size: 1.5rem; font-weight: 700; cursor: pointer;
+    }
+    .ttt-btn.X { color: var(--coral); }
+    .ttt-btn.O { color: var(--teal); }
+
+    /* Four in a Row */
+    .c4-rack {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+      padding: 8px; border-radius: 12px; background: #1F5796;
+      width: min(300px, 68%); margin: 0 auto;
+      box-shadow: 0 8px 0 #143A66;
+    }
+    .c4-slot { aspect-ratio: 1; border-radius: 999px; background: #111821; box-shadow: inset 0 2px 4px rgba(0,0,0,0.6); }
+    .c4-slot.p0 { background: var(--coral); box-shadow: inset 0 -2px 3px rgba(0,0,0,0.25); }
+    .c4-slot.p1 { background: var(--gold); box-shadow: inset 0 -2px 3px rgba(0,0,0,0.25); }
+    .c4-cols { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .c4-col {
+      padding: 0.55rem 0; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); font-weight: 800; cursor: pointer;
+    }
+
+    /* Snakes and Ladders — real board with SVG ladders & curved snakes */
+    .snl-wrap {
+      position: relative;
+      width: min(268px, 56%);
+      aspect-ratio: 1;
+      margin: 0 auto;
+      border-radius: 8px;
+      border: 3px solid #6D4829;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      overflow: hidden;
+      background: #F4EAD3;
+    }
+    .snl-board {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 0;
+      width: 100%; height: 100%;
+    }
+    .snl-sq {
+      border: 0.5px solid rgba(90, 58, 36, 0.22);
+      color: #3a2a1c; font-size: 0.52rem; font-weight: 800;
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 1.5px 2px;
+      position: relative;
+    }
+    .snl-sq.alt-a { background: #FBF4E2; }
+    .snl-sq.alt-b { background: #E9D9B8; }
+    .snl-sq.alt-c { background: #D7E6DF; }
+    .snl-sq.goal { background: #F0C451; color: #1b1f27; }
+    .snl-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .snl-pawn-layer { position: absolute; inset: 0; pointer-events: none; }
+    .snl-pawn {
+      position: absolute; width: 12px; height: 12px; border-radius: 999px;
+      border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+      transform: translate(-50%, -50%); transition: left 0.25s, top 0.25s;
+    }
+    .die-box {
+      width: 64px; height: 64px; margin: 0 auto; border-radius: 14px;
+      background: var(--cream); color: #1B1F27; font-family: Fredoka, sans-serif;
+      font-size: 2rem; font-weight: 700; display: grid; place-items: center;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.28);
+    }
+
+    /* Make 21 — real semi-circular casino Blackjack table */
+    .bj-table {
+      position: relative;
+      flex: 1;
+      border-radius: 0 0 180px 180px;
+      border: 3px solid rgba(217, 164, 65, 0.55);
+      border-top: none;
+      background: radial-gradient(ellipse at 50% 15%, #226652 0%, #144438 68%, #0E2F27 100%);
+      box-shadow: inset 0 10px 28px rgba(0,0,0,0.4);
+      padding: 0.5rem 0.9rem 0.85rem;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      overflow: hidden;
+    }
+    .bj-shoe {
+      position: absolute; top: 8px; right: 16px;
+      width: 34px; height: 46px; border-radius: 5px;
+      background: linear-gradient(135deg, #2a2e38, #14171d);
+      border: 1px solid rgba(217,164,65,0.6);
+      box-shadow: -3px 4px 0 #1F5796, -5px 6px 10px rgba(0,0,0,0.5);
+      font-size: 0.55rem; color: #D9A441; display: grid; place-items: center; font-weight: 800;
+    }
+    .bj-row { display: flex; justify-content: center; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+    .card {
+      width: 40px; height: 58px; border-radius: 6px;
+      background: #FAF6EE; color: #1B1F27;
+      font-family: Fredoka, sans-serif; font-weight: 700; font-size: 0.92rem;
+      display: grid; place-items: center;
+      border: 1px solid rgba(0,0,0,0.12);
+      box-shadow: 0 3px 0 rgba(0,0,0,0.32), 0 6px 10px rgba(0,0,0,0.28);
+    }
+    .card.mini { width: 26px; height: 38px; font-size: 0.6rem; border-radius: 4px; }
+    .card.red { color: #C22C34; }
+    .card.back {
+      background: repeating-linear-gradient(45deg, #1A4B84 0 4px, #245FA3 4px 8px);
+      border: 2px solid #FAF6EE; color: #FAF6EE;
+    }
+    .bj-arc-text {
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(245, 224, 168, 0.85); text-align: center;
+      border-top: 1px solid rgba(217,164,65,0.45); border-bottom: 1px solid rgba(217,164,65,0.45);
+      padding: 0.18rem 0.9rem; border-radius: 999px;
+    }
+    .bj-seats { display: flex; justify-content: center; gap: 1.6rem; align-items: flex-end; width: 100%; }
+    .bj-seat { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; font-size: 0.7rem; }
+    .bj-seat.mid { transform: translateY(8px); }
+    .bj-bet-ring {
+      width: 34px; height: 34px; border-radius: 999px;
+      border: 2px dashed rgba(217,164,65,0.85);
+      display: grid; place-items: center; position: relative;
+      background: rgba(0,0,0,0.2);
+    }
+    .bj-chip {
+      width: 22px; height: 22px; border-radius: 999px;
+      background: radial-gradient(circle, #D4474D 55%, #FAF6EE 56% 72%, #A92D32 73%);
+      border: 1px solid #fff; font-size: 0.5rem; font-weight: 900; color: #fff;
+      display: grid; place-items: center; box-shadow: 0 2px 0 #5f181c, 0 4px 6px rgba(0,0,0,0.4);
+    }
+    .bj-chip.gold { background: radial-gradient(circle, #D9A441 55%, #FAF6EE 56% 72%, #8F6820 73%); box-shadow: 0 2px 0 #5a4212; }
+    .bj-chip.blue { background: radial-gradient(circle, #1F5796 55%, #FAF6EE 56% 72%, #13365e 73%); box-shadow: 0 2px 0 #0d2440; }
+    .bj-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.45rem; }
+
+    /* Ludo Blitz — authentic 15×15 cross-shaped classic Ludo board */
+    .ludo-board-wrap {
+      width: min(262px, 54%);
+      aspect-ratio: 1;
+      margin: 0 auto;
+      border-radius: 10px;
+      border: 4px solid #6D4829;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.5);
+      overflow: hidden;
+      background: #FAF6EE;
+    }
+    .ludo-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      width: 100%; height: 100%;
+    }
+    .ludo-cell {
+      border: 0.5px solid rgba(0,0,0,0.22);
+      display: grid; place-items: center;
+      font-size: 0.55rem; font-weight: 900; color: #3a2a1c;
+      position: relative;
+    }
+    .ludo-cell.r { background: #D4474D; color: #fff; }
+    .ludo-cell.b { background: #1F5796; color: #fff; }
+    .ludo-cell.g { background: #1E6D61; color: #fff; }
+    .ludo-cell.y { background: #E2B13C; color: #1B1F27; }
+    .ludo-cell.w { background: #FAF6EE; }
+    .ludo-yard {
+      display: grid; place-items: center; padding: 14%;
+    }
+    .ludo-yard-inner {
+      width: 100%; height: 100%; background: #FAF6EE; border-radius: 10px;
+      display: grid; grid-template-columns: 1fr 1fr; place-items: center; gap: 10%; padding: 14%;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .ludo-pad {
+      width: 82%; aspect-ratio: 1; border-radius: 999px;
+      display: grid; place-items: center; font-size: 0.55rem; color: #fff; font-weight: 900;
+      box-shadow: 0 2px 3px rgba(0,0,0,0.3);
+    }
+    .ludo-home-svg { width: 100%; height: 100%; display: block; }
+    .ludo-tok-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; }
+    /* 3D Tabletop perspective tilt toggle + ConfettiBurst + action animations */
+    .tv-stage { perspective: 1100px; }
+    body.tilt-3d .tv-frame {
+      transform: rotateX(12deg) scale(0.96);
+      transform-origin: center bottom;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tv-frame { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); position: relative; }
+    .tv-felt { position: relative; }
+    @keyframes mv-confetti-fall {
+      0% { opacity: 1; transform: translate3d(0, -10px, 0) rotate(0deg); }
+      85% { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(var(--dx, 30px), 290px, 0) rotate(var(--rot, 360deg)); }
+    }
+    @keyframes mv-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes mv-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes mv-die { 0% { transform: perspective(220px) rotateX(0) rotateY(0); } 50% { transform: perspective(220px) rotateX(180deg) rotateY(140deg) scale(1.12); } 100% { transform: perspective(220px) rotateX(360deg) rotateY(360deg); } }
+    @keyframes mv-deal { 0% { opacity: 0; transform: perspective(360px) translateY(-16px) rotateY(-60deg); } 100% { opacity: 1; transform: perspective(360px) translateY(0) rotateY(0); } }
+    .mv-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 10; }
+    .mv-piece { position: absolute; top: 0; border-radius: 2px; animation: mv-confetti-fall 1.7s cubic-bezier(0.22,0.61,0.36,1) forwards; }
+    .is-shake { animation: mv-shake 0.4s ease-out; }
+    .anim-pop { animation: mv-pop 0.28s cubic-bezier(0.22,1,0.36,1); }
+    .anim-die { animation: mv-die 0.55s cubic-bezier(0.22,1,0.36,1); }
+    .anim-deal { animation: mv-deal 0.36s cubic-bezier(0.22,1,0.36,1); }
+    /* yUno card table + fanned phone hand */
+    .yuno-center { display: flex; justify-content: center; align-items: center; gap: 1.5rem; margin: 0.4rem 0; }
+    .yuno-deck, .yuno-top {
+      width: 66px; height: 96px; border-radius: 10px;
+      border: 4px solid #F3ECE0;
+      display: grid; place-items: center; font-family: Fredoka, sans-serif; font-weight: 800; font-size: 1.7rem;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.34), 0 12px 18px rgba(0,0,0,0.35);
+    }
+    .yuno-deck {
+      background: linear-gradient(155deg, #232830, #12151B); color: #D9A441; font-size: 1rem;
+      box-shadow: -3px 3px 0 #F3ECE0, -6px 6px 0 #1B1F27, 0 10px 18px rgba(0,0,0,0.45);
+    }
+    .yuno-top { transform: rotate(-6deg); color: #fff; }
+    .yuno-top.red { background: #A92D32; }
+    .yuno-top.blue { background: #1F5796; }
+    .yuno-top.green { background: #1E6D61; }
+    .yuno-top.yellow { background: #D5A32B; color: #1b1f27; }
+    .yuno-top.wild { background: #232830; color: #F5F2EB; }
+    .yuno-fan { display: flex; justify-content: center; align-items: flex-end; gap: 0; padding: 0.6rem 0 0.2rem; }
+    .yuno-hand-card {
+      width: 48px; height: 72px; border-radius: 8px; border: 3px solid #F3ECE0;
+      font-family: Fredoka, sans-serif; font-weight: 800; font-size: 1.05rem;
+      display: grid; place-items: center; cursor: pointer; margin: 0 -8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35); transition: transform 0.18s; color: #fff;
+    }
+    .yuno-hand-card:hover { transform: translateY(-10px) scale(1.06); z-index: 5; }
+    .yuno-hand-card.red { background: #A92D32; }
+    .yuno-hand-card.blue { background: #1F5796; }
+    .yuno-hand-card.green { background: #1E6D61; }
+    .yuno-hand-card.yellow { background: #D5A32B; color: #1b1f27; }
+    .yuno-hand-card.wild { background: #232830; color: #F5F2EB; }
+    .btn-win { background: linear-gradient(180deg, var(--brass), #8F6820); color: #1b1f27; font-size: 0.72rem; padding: 0.24rem 0.55rem; border-radius: 999px; border: none; font-weight: 800; cursor: pointer; }
+    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>YayPlay Multi-Game Preview</h1>
+      <span>TV + Phone layouts for the 5 newly built games</span>
+    </div>
+    <nav class="nav">
+      <a class="pill" href="#yuno">yUno</a>
+      <a class="pill" href="#ttt">Noughts & Crosses</a>
+      <a class="pill" href="#c4">Four in a Row</a>
+      <a class="pill" href="#snl">Snakes & Ladders</a>
+      <a class="pill" href="#bj">Make 21</a>
+      <a class="pill" href="#ludo">Ludo Blitz</a>
+      <button class="theme-btn" id="tiltBtn" type="button">3D Tilt: ON</button>
+      <button class="theme-btn" id="themeBtn" type="button">Sunlit Light</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h2>All 5 new games — interactive TV & Phone views</h2>
+      <p>The live React app renders real <strong>Three.js WebGL 3D tabletops</strong> with 60fps animations (and yUno already has 3D TV + 3D phone hand). This HTML preview simulates those scenes with 3D perspective tilt, action animations (die tumbles, card deals, shakes), and <strong>ConfettiBurst</strong> win celebrations — click any <strong>🎉 Test Win</strong> button to try it.</p>
+    </section>
+
+    <!-- 0. yUno (existing flagship) -->
+    <section class="game-section" id="yuno">
+      <div class="sec-head">
+        <h3>0. yUno (existing flagship · playable)</h3>
+        <div class="meta-row">
+          <span class="sec-meta">2–10 players · Classic 500 / Quick / Full podium · 3D TV + 3D phone hand</span>
+          <button class="btn-win" onclick="celebrate('yuno', 'win')">🎉 Test Win</button>
+          <button class="btn-win" style="background:var(--coral);color:#fff" onclick="shakeTv('yuno')">⚡ Test +4</button>
+        </div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (PBR felt, stacked deck, crooked discard & particle bursts)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">yUno · Classic 500</strong><span class="tv-badge" id="yunoBadge">Active: ● Red</span></div>
+            <div class="yuno-center">
+              <div class="yuno-deck">yUno</div>
+              <div class="yuno-top red" id="yunoTop">7●</div>
+            </div>
+            <div class="tv-scores">
+              <span class="score-chip active">Alice — 4 cards · 180 pts</span>
+              <span class="score-chip">Bob — 2 cards · 240 pts</span>
+              <span class="score-chip">Cara — 6 cards · 95 pts</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller (3D fanned hand + Draw / Call!)</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>Your fanned hand</span><span id="yunoCount">5 cards</span></div>
+            <div class="yuno-fan" id="yunoFan"></div>
+            <div class="bj-actions">
+              <button class="btn btn-sec" onclick="yunoDraw()">Draw card</button>
+              <button class="btn" onclick="celebrate('yuno', 'spark'); document.getElementById('yunoNote').textContent='Called Last Card!'">Call!</button>
+            </div>
+            <p class="phone-notice" id="yunoNote">Tap any card in your hand to toss it onto the TV discard pile.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Noughts and Crosses -->
+    <section class="game-section" id="ttt">
+      <div class="sec-head">
+        <h3>1. Noughts and Crosses</h3>
+        <div class="meta-row"><span class="sec-meta">2 players · Best of 1 / 3 / 5 · Turn timer Off / 30s / 60s</span><button class="btn-win" onclick="celebrate('ttt', 'win')">🎉 Test Win</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (Three.js 3D + CSS fallback)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Noughts and Crosses</strong><span class="tv-badge" id="tttStatus">Alice's turn (X)</span></div>
+            <div class="ttt-board" id="tttTv"></div>
+            <div class="tv-scores">
+              <span class="score-chip active">X · Alice — 0</span>
+              <span class="score-chip">O · Bob — 0</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>Tap a square</span><button class="btn btn-sec btn-reset" onclick="resetTtt()">Reset</button></div>
+            <div class="ttt-pad" id="tttPhone"></div>
+            <p class="phone-notice" id="tttNotice">Best of 1 · Exact turn validation on host.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Four in a Row -->
+    <section class="game-section" id="c4">
+      <div class="sec-head">
+        <h3>2. Four in a Row</h3>
+        <div class="meta-row"><span class="sec-meta">2 players · Best of 1 / 3 / 5 · Gravity + 4-in-a-row</span><button class="btn-win" onclick="celebrate('c4', 'win')">🎉 Test Win</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (3D vertical rack + CSS fallback)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Four in a Row</strong><span class="tv-badge" id="c4Status">Alice's turn (Coral)</span></div>
+            <div class="c4-rack" id="c4Tv"></div>
+            <div class="tv-scores">
+              <span class="score-chip active">● Alice (Coral) — 0</span>
+              <span class="score-chip">● Bob (Gold) — 0</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>Drop a disc</span><button class="btn btn-sec btn-reset" onclick="resetC4()">Reset</button></div>
+            <div class="c4-cols" id="c4Phone"></div>
+            <p class="phone-notice" id="c4Notice">Pick columns 1–7. Host drops disc to lowest open slot.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Snakes and Ladders -->
+    <section class="game-section" id="snl">
+      <div class="sec-head">
+        <h3>3. Snakes and Ladders</h3>
+        <div class="meta-row"><span class="sec-meta">2–6 players · 3 preset boards · Exact-100 finish</span><button class="btn-win" onclick="celebrate('snl', 'win')">🎉 Test Win</button><button class="btn-win" style="background:var(--coral);color:#fff" onclick="shakeTv('snl')">🐍 Test Snake</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (real 10×10 board with wooden ladders & curved snakes)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Snakes and Ladders · Classic</strong><span class="tv-badge" id="snlBadge">Alice's turn</span></div>
+            <div class="snl-wrap">
+              <div class="snl-board" id="snlTv"></div>
+              <svg class="snl-svg" id="snlSvg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+              <div class="snl-pawn-layer" id="snlPawns"></div>
+            </div>
+            <div class="tv-scores" id="snlScores"></div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span id="snlMe">Square 1 / 100</span><button class="btn btn-sec btn-reset" onclick="resetSnl()">Reset</button></div>
+            <div class="die-box" id="snlDie">–</div>
+            <button class="btn" onclick="rollSnl()">Roll die</button>
+            <p class="phone-notice" id="snlNotice">Ladders lift (teal), snakes drop (coral). Exact 100 wins.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Make 21 (Real-life Blackjack) -->
+    <section class="game-section" id="bj">
+      <div class="sec-head">
+        <h3>4. Make 21 (real-life Blackjack, play money)</h3>
+        <div class="meta-row"><span class="sec-meta">2–6 players · Natural 21 (3:2) · Hit / Stand / Double / Split · Dealer stands on all 17s</span><button class="btn-win" onclick="celebrate('bj', 'win')">🎉 Test Win</button><button class="btn-win" style="background:var(--coral);color:#fff" onclick="shakeTv('bj')">Test Bust</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (real casino felt, shoe, betting rings & stacked chips)</div>
+          <div class="tv-frame"><div class="tv-felt" style="padding:0.65rem 0.9rem 0.5rem;">
+            <div class="tv-top"><strong class="tv-title">Make 21 · Round 1 of 5</strong><span class="tv-badge" id="bjBadge">Alice's turn</span></div>
+            <div class="bj-table">
+              <div class="bj-shoe">SHOE</div>
+              <div>
+                <div style="text-align:center;font-size:0.68rem;font-weight:800;opacity:0.9;margin-bottom:0.2rem;">DEALER</div>
+                <div class="bj-row" id="bjDealer">
+                  <div class="card">10♠</div>
+                  <div class="card back" id="bjHole">?</div>
+                </div>
+              </div>
+              <div class="bj-arc-text">Blackjack pays 3 to 2 · Dealer stands on all 17s</div>
+              <div class="bj-seats">
+                <div class="bj-seat">
+                  <div class="bj-row"><div class="card mini back"></div><div class="card mini back"></div></div>
+                  <div class="bj-bet-ring"><div class="bj-chip">50</div></div>
+                  <strong>Alice</strong>
+                </div>
+                <div class="bj-seat mid">
+                  <div class="bj-row"><div class="card mini back"></div><div class="card mini back"></div></div>
+                  <div class="bj-bet-ring"><div class="bj-chip gold">100</div></div>
+                  <strong>Bob</strong>
+                </div>
+                <div class="bj-seat">
+                  <div class="bj-row"><div class="card mini back"></div><div class="card mini back"></div></div>
+                  <div class="bj-bet-ring"><div class="bj-chip blue">50</div></div>
+                  <strong>Cara</strong>
+                </div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller (private hand)</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>950 chips</span><span>Total: <strong id="bjTotal">16</strong></span></div>
+            <div class="bj-row" id="bjHand"></div>
+            <div class="bj-actions">
+              <button class="btn" onclick="bjHit()">Hit</button>
+              <button class="btn btn-sec" onclick="bjStand()">Stand</button>
+              <button class="btn btn-sec" onclick="bjNotice('Doubled bet to 100 chips!')">Double</button>
+              <button class="btn btn-sec" disabled>Split (pair only)</button>
+            </div>
+            <p class="phone-notice" id="bjNote">Private hand — hidden from TV until showdown.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Ludo Blitz -->
+    <section class="game-section" id="ludo">
+      <div class="sec-head">
+        <h3>5. Ludo Blitz</h3>
+        <div class="meta-row"><span class="sec-meta">2–4 players · Blitz (2 tokens) / Classic (4) · First to finish / Full podium</span><button class="btn-win" onclick="celebrate('ludo', 'win')">🎉 Test Win</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (real 15×15 classic cross-shaped Ludo board)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Ludo Blitz · Blitz (2 tokens)</strong><span class="tv-badge" id="ludoBadge">● Alice's turn</span></div>
+            <div class="ludo-board-wrap">
+              <div class="ludo-grid" id="ludoBoard"></div>
+            </div>
+            <div class="tv-scores">
+              <span class="score-chip active">● Alice — 0/2 Home</span>
+              <span class="score-chip">◆ Bob — 0/2 Home</span>
+              <span class="score-chip">■ Cara — 1/2 Home</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>● Your tokens</span><span id="ludoState">Roll a 6 to exit</span></div>
+            <div class="die-box" id="ludoDie">6</div>
+            <button class="btn" onclick="rollLudo()">Roll die</button>
+            <div class="ludo-tok-grid">
+              <button class="btn btn-sec" onclick="moveLudo(1)">Token 1<br/><small id="lt1">In yard</small></button>
+              <button class="btn btn-sec" onclick="moveLudo(2)">Token 2<br/><small id="lt2">Step 12/50</small></button>
+            </div>
+            <p class="phone-notice" id="ludoNotice">3 consecutive 6s forfeit turn. Safe star tiles block captures.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.body.classList.add('tilt-3d');
+    const tiltBtn = document.getElementById('tiltBtn');
+    tiltBtn.onclick = () => {
+      document.body.classList.toggle('tilt-3d');
+      tiltBtn.textContent = document.body.classList.contains('tilt-3d') ? '3D Tilt: ON' : '3D Tilt: OFF';
+    };
+
+    function celebrate(sectionId, kind = 'win') {
+      const felt = document.querySelector(`#${sectionId} .tv-felt`);
+      if (!felt) return;
+      felt.querySelector('.mv-confetti')?.remove();
+      const layer = document.createElement('div');
+      layer.className = 'mv-confetti';
+      const colors = ['#0fa695', '#d9a441', '#d4474d', '#f3ece0', '#1f5796', '#e2b13c'];
+      const n = kind === 'win' ? 40 : 18;
+      for (let i = 0; i < n; i++) {
+        const p = document.createElement('span');
+        p.className = 'mv-piece';
+        const sz = kind === 'win' ? 7 + Math.random() * 6 : 6 + Math.random() * 4;
+        p.style.cssText = `left:${8 + Math.random() * 84}%;width:${sz}px;height:${sz * 0.65}px;background:${colors[i % colors.length]};animation-delay:${Math.random() * 0.35}s;--dx:${(Math.random() - 0.5) * 140}px;--rot:${180 + Math.random() * 520}deg`;
+        layer.appendChild(p);
+      }
+      felt.appendChild(layer);
+      setTimeout(() => layer.remove(), 2200);
+    }
+
+    function shakeTv(sectionId) {
+      const felt = document.querySelector(`#${sectionId} .tv-felt`);
+      if (!felt) return;
+      felt.classList.remove('is-shake');
+      void felt.offsetWidth;
+      felt.classList.add('is-shake');
+    }
+
+    function replayAnim(el, cls) {
+      if (!el) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.onclick = () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      themeBtn.textContent = next === 'dark' ? 'Sunlit Light' : 'Walnut Dark';
+    };
+
+    // 0. yUno demo
+    const yunoCards = [
+      { label: '7●', cls: 'red', color: '● Red' },
+      { label: '+2', cls: 'blue', color: '◆ Blue' },
+      { label: '⇄', cls: 'green', color: '■ Green' },
+      { label: '⊘', cls: 'yellow', color: '▲ Yellow' },
+      { label: 'W', cls: 'wild', color: 'Wild' },
+    ];
+    let yunoHand = [...yunoCards];
+    function drawYuno() {
+      const fan = document.getElementById('yunoFan');
+      fan.innerHTML = '';
+      yunoHand.forEach((c, i) => {
+        const b = document.createElement('button');
+        b.className = `yuno-hand-card ${c.cls}`;
+        b.style.transform = `rotate(${(i - (yunoHand.length - 1) / 2) * 7}deg)`;
+        b.textContent = c.label;
+        b.onclick = () => {
+          const top = document.getElementById('yunoTop');
+          top.className = `yuno-top ${c.cls}`;
+          top.textContent = c.label;
+          replayAnim(top, 'anim-deal');
+          document.getElementById('yunoBadge').textContent = `Active: ${c.color}`;
+          if (c.cls === 'wild') shakeTv('yuno');
+          else celebrate('yuno', 'spark');
+          document.getElementById('yunoNote').textContent = `Played ${c.color} ${c.label}!`;
+        };
+        fan.appendChild(b);
+      });
+      document.getElementById('yunoCount').textContent = `${yunoHand.length} cards`;
+    }
+    function yunoDraw() {
+      const extra = yunoCards[yunoHand.length % yunoCards.length];
+      yunoHand.push(extra);
+      drawYuno();
+      replayAnim(document.getElementById('yunoFan').lastElementChild, 'anim-deal');
+      document.getElementById('yunoNote').textContent = 'Drew 1 card into your hand.';
+    }
+    drawYuno();
+
+    // 1. Noughts & Crosses
+    let ttt = ['X', null, 'O', null, 'X', null, null, null, null], tttTurn = 'X';
+    function drawTtt() {
+      const tv = document.getElementById('tttTv'), ph = document.getElementById('tttPhone');
+      tv.innerHTML = ''; ph.innerHTML = '';
+      ttt.forEach((v, i) => {
+        const d = document.createElement('div'); d.className = 'ttt-tile ' + (v || ''); d.textContent = v || ''; tv.appendChild(d);
+        const b = document.createElement('button'); b.className = 'ttt-btn ' + (v || ''); b.textContent = v || '';
+        b.disabled = !!v;
+        b.onclick = () => { ttt[i] = tttTurn; tttTurn = tttTurn === 'X' ? 'O' : 'X'; document.getElementById('tttStatus').textContent = (tttTurn === 'X' ? "Alice's" : "Bob's") + ` turn (${tttTurn})`; drawTtt(); };
+        ph.appendChild(b);
+      });
+    }
+    function resetTtt() { ttt = Array(9).fill(null); tttTurn = 'X'; document.getElementById('tttStatus').textContent = "Alice's turn (X)"; drawTtt(); }
+    drawTtt();
+
+    // 2. Four in a Row
+    let c4 = Array(42).fill(null), c4Turn = 0;
+    function drawC4() {
+      const tv = document.getElementById('c4Tv'), ph = document.getElementById('c4Phone');
+      tv.innerHTML = ''; ph.innerHTML = '';
+      c4.forEach((v) => { const s = document.createElement('div'); s.className = 'c4-slot' + (v !== null ? ' p' + v : ''); tv.appendChild(s); });
+      for (let c = 0; c < 7; c++) {
+        const b = document.createElement('button'); b.className = 'c4-col'; b.textContent = '↓ ' + (c + 1);
+        b.onclick = () => {
+          for (let r = 5; r >= 0; r--) if (c4[r * 7 + c] === null) { c4[r * 7 + c] = c4Turn; c4Turn = 1 - c4Turn; break; }
+          document.getElementById('c4Status').textContent = c4Turn === 0 ? "Alice's turn (Coral)" : "Bob's turn (Gold)";
+          drawC4();
+        };
+        ph.appendChild(b);
+      }
+    }
+    function resetC4() { c4 = Array(42).fill(null); c4Turn = 0; drawC4(); }
+    c4[41] = 0; c4[40] = 1; c4[34] = 0; drawC4();
+
+    // 3. Snakes & Ladders — authentic SVG wooden ladders + curved snakes + pawns
+    const lads = { 4: 14, 9: 31, 28: 84, 51: 67, 71: 91 }, snks = { 17: 7, 54: 34, 62: 19, 87: 24, 99: 78 };
+    let snlPos = [1, 14], snlTurn = 0;
+    function sqCenter(sq) {
+      const z = sq - 1, rB = Math.floor(z / 10), cRaw = z % 10;
+      const col = rB % 2 === 0 ? cRaw : 9 - cRaw;
+      return [col * 10 + 5, (9 - rB) * 10 + 5];
+    }
+    function renderSnlGraphics() {
+      const svg = document.getElementById('snlSvg');
+      let out = '';
+      // Wooden ladders (2 rails + perpendicular rungs)
+      Object.entries(lads).forEach(([f, t]) => {
+        const [x1, y1] = sqCenter(+f), [x2, y2] = sqCenter(t);
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+        const nx = (-dy / len) * 1.9, ny = (dx / len) * 1.9;
+        out += `<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="#6B3F1D" stroke-width="1.2" stroke-linecap="round"/>`;
+        out += `<line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke="#8B5A2B" stroke-width="1.2" stroke-linecap="round"/>`;
+        const steps = Math.max(3, Math.floor(len / 6));
+        for (let i = 1; i < steps; i++) {
+          const p = i / steps, rx = x1 + dx * p, ry = y1 + dy * p;
+          out += `<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#C28A42" stroke-width="1"/>`;
+        }
+      });
+      // Winding snakes (shadow, body, spots, head, eyes, tongue)
+      Object.entries(snks).forEach(([f, t], idx) => {
+        const [x1, y1] = sqCenter(+f), [x2, y2] = sqCenter(t);
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const bend = idx % 2 === 0 ? 11 : -11;
+        const d = `M ${x1} ${y1} Q ${mx + bend} ${my - 8} ${mx} ${my} T ${x2} ${y2}`;
+        const col = idx % 2 === 0 ? '#B63237' : '#2C6E49';
+        out += `<path d="${d}" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="3.6" stroke-linecap="round"/>`;
+        out += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`;
+        out += `<path d="${d}" fill="none" stroke="#F4D35E" stroke-width="0.9" stroke-dasharray="1.8 3.2" stroke-linecap="round"/>`;
+        out += `<circle cx="${x1}" cy="${y1}" r="2.7" fill="${col}" stroke="#1b1f27" stroke-width="0.4"/>`;
+        out += `<circle cx="${x1-0.9}" cy="${y1-0.8}" r="0.6" fill="#fff"/><circle cx="${x1+0.9}" cy="${y1-0.8}" r="0.6" fill="#fff"/>`;
+        out += `<circle cx="${x1-0.9}" cy="${y1-0.8}" r="0.28" fill="#111"/><circle cx="${x1+0.9}" cy="${y1-0.8}" r="0.28" fill="#111"/>`;
+      });
+      svg.innerHTML = out;
+    }
+    function drawSnl() {
+      const tv = document.getElementById('snlTv'); tv.innerHTML = '';
+      for (let r = 9; r >= 0; r--) for (let c = 0; c < 10; c++) {
+        const sq = r * 10 + (r % 2 === 0 ? c + 1 : 10 - c);
+        const el = document.createElement('div');
+        el.className = 'snl-sq ' + (sq === 100 ? 'goal' : (sq % 3 === 0 ? 'alt-c' : sq % 2 === 0 ? 'alt-a' : 'alt-b'));
+        el.textContent = sq;
+        tv.appendChild(el);
+      }
+      renderSnlGraphics();
+      const [x0, y0] = sqCenter(snlPos[0]), [x1, y1] = sqCenter(snlPos[1]);
+      document.getElementById('snlPawns').innerHTML =
+        `<div class="snl-pawn" style="left:${x0 - 1.5}%;top:${y0}%;background:#D4474D"></div>` +
+        `<div class="snl-pawn" style="left:${x1 + 1.5}%;top:${y1}%;background:#0FA695"></div>`;
+      document.getElementById('snlScores').innerHTML =
+        `<span class="score-chip ${snlTurn===0?'active':''}">● Alice — ${snlPos[0]}/100</span><span class="score-chip ${snlTurn===1?'active':''}">● Bob — ${snlPos[1]}/100</span>`;
+      document.getElementById('snlMe').textContent = `Square ${snlPos[snlTurn]} / 100`;
+    }
+    function rollSnl() {
+      const d = Math.floor(Math.random() * 6) + 1;
+      const dieEl = document.getElementById('snlDie');
+      dieEl.textContent = d;
+      replayAnim(dieEl, 'anim-die');
+      let next = snlPos[snlTurn] + d;
+      let msg = `Rolled ${d}`;
+      if (next > 100) { next = snlPos[snlTurn]; msg += ' — overshoot, stay put!'; }
+      else if (lads[next]) { msg += ` → ladder to ${lads[next]}!`; next = lads[next]; celebrate('snl', 'spark'); }
+      else if (snks[next]) { msg += ` → snake to ${snks[next]}!`; next = snks[next]; shakeTv('snl'); }
+      if (next === 100) celebrate('snl', 'win');
+      snlPos[snlTurn] = next;
+      document.getElementById('snlNotice').textContent = (snlTurn === 0 ? 'Alice: ' : 'Bob: ') + msg;
+      snlTurn = 1 - snlTurn;
+      document.getElementById('snlBadge').textContent = (snlTurn === 0 ? "Alice's" : "Bob's") + ' turn';
+      drawSnl();
+    }
+    function resetSnl() { snlPos = [1, 1]; snlTurn = 0; document.getElementById('snlDie').textContent = '–'; drawSnl(); }
+    drawSnl();
+
+    // 4. Make 21
+    let bjCards = [{ l: '9♥', v: 9, r: true }, { l: '7♣', v: 7, r: false }];
+    function drawBj() {
+      const el = document.getElementById('bjHand'); el.innerHTML = '';
+      let t = 0;
+      bjCards.forEach((c) => { t += c.v; const d = document.createElement('div'); d.className = 'card' + (c.r ? ' red' : ''); d.textContent = c.l; el.appendChild(d); });
+      document.getElementById('bjTotal').textContent = t;
+    }
+    function bjHit() {
+      const pool = [{ l: '4♦', v: 4, r: true }, { l: '5♠', v: 5, r: false }, { l: 'K♥', v: 10, r: true }];
+      bjCards.push(pool[bjCards.length % pool.length]);
+      drawBj();
+      const hand = document.getElementById('bjHand');
+      replayAnim(hand.lastElementChild, 'anim-deal');
+      bjNotice('Card dealt to your private hand.');
+    }
+    function bjStand() {
+      const h = document.getElementById('bjHole'); h.className = 'card'; h.textContent = '8♦';
+      bjNotice('Dealer flips hole card: 18 total — stands on all 17s!');
+    }
+    function bjNotice(msg) { document.getElementById('bjNote').textContent = msg; }
+    drawBj();
+
+    // 5. Ludo Blitz — authentic 15×15 classic cross-shaped Ludo board
+    function buildClassicLudo() {
+      const grid = document.getElementById('ludoBoard');
+      const stars = new Set(['6,1','2,6','1,8','6,12','8,13','12,8','13,6','8,2']);
+      const mkYard = (rStart, cStart, cls, sym, count) => {
+        const y = document.createElement('div');
+        y.className = `ludo-yard ludo-cell ${cls}`;
+        y.style.gridArea = `${rStart} / ${cStart} / span 6 / span 6`;
+        let pads = '';
+        for (let i = 0; i < 4; i++) {
+          const has = i < count;
+          pads += `<div class="ludo-pad" style="background:${has ? (cls==='r'?'#D4474D':cls==='b'?'#1F5796':cls==='g'?'#1E6D61':'#D5A32B') : 'rgba(0,0,0,0.1)'}">${has ? sym : ''}</div>`;
+        }
+        y.innerHTML = `<div class="ludo-yard-inner">${pads}</div>`;
+        grid.appendChild(y);
+      };
+      mkYard(1, 1, 'r', '●', 1);
+      mkYard(1, 10, 'b', '◆', 2);
+      mkYard(10, 10, 'g', '■', 1);
+      mkYard(10, 1, 'y', '▲', 2);
+
+      const center = document.createElement('div');
+      center.style.gridArea = '7 / 7 / span 3 / span 3';
+      center.innerHTML = `<svg class="ludo-home-svg" viewBox="0 0 100 100">
+        <polygon points="0,0 50,50 0,100" fill="#D4474D"/>
+        <polygon points="0,0 100,0 50,50" fill="#1F5796"/>
+        <polygon points="100,0 100,100 50,50" fill="#1E6D61"/>
+        <polygon points="0,100 100,100 50,50" fill="#E2B13C"/>
+      </svg>`;
+      grid.appendChild(center);
+
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const inYard = (r < 6 && c < 6) || (r < 6 && c >= 9) || (r >= 9 && c >= 9) || (r >= 9 && c < 6);
+          const inCenter = r >= 6 && r < 9 && c >= 6 && c < 9;
+          if (inYard || inCenter) continue;
+          const cell = document.createElement('div');
+          let cls = 'w';
+          if (r === 7 && c >= 1 && c <= 5) cls = 'r';
+          else if (c === 7 && r >= 1 && r <= 5) cls = 'b';
+          else if (r === 7 && c >= 9 && c <= 13) cls = 'g';
+          else if (c === 7 && r >= 9 && r <= 13) cls = 'y';
+          else if (r === 6 && c === 1) cls = 'r';
+          else if (r === 1 && c === 8) cls = 'b';
+          else if (r === 8 && c === 13) cls = 'g';
+          else if (r === 13 && c === 6) cls = 'y';
+          cell.className = `ludo-cell ${cls}`;
+          cell.style.gridArea = `${r + 1} / ${c + 1}`;
+          if (stars.has(`${r},${c}`)) cell.textContent = '★';
+          grid.appendChild(cell);
+        }
+      }
+    }
+    buildClassicLudo();
+
+    let lt1 = -1, lt2 = 12, lRoll = 6;
+    function rollLudo() {
+      lRoll = Math.floor(Math.random() * 6) + 1;
+      const dieEl = document.getElementById('ludoDie');
+      dieEl.textContent = lRoll;
+      replayAnim(dieEl, 'anim-die');
+      document.getElementById('ludoState').textContent = `Rolled ${lRoll} — pick a token`;
+    }
+    function moveLudo(n) {
+      if (n === 1) {
+        if (lt1 === -1 && lRoll !== 6) return;
+        lt1 = lt1 === -1 ? 0 : Math.min(56, lt1 + lRoll);
+        document.getElementById('lt1').textContent = `Step ${lt1}/50`;
+      } else {
+        lt2 = Math.min(56, lt2 + lRoll);
+        document.getElementById('lt2').textContent = `Step ${lt2}/50`;
+      }
+      document.getElementById('ludoNotice').textContent = `Moved Token ${n} with roll ${lRoll}!` + (lRoll === 6 ? ' Bonus turn!' : '');
+    }
+  </script>
+</body>
+</html>

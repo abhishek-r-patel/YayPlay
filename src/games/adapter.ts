@@ -1,0 +1,116 @@
+import type { GameSettings } from './registry'
+
+export type GamePlayer = {
+  id: string
+  name: string
+  color: string
+  avatarId: string
+  connected: boolean
+}
+
+export type GamePlacement = {
+  playerId: string
+  placement: number
+  disqualified: boolean
+  points: number
+}
+
+export type GenericPublicState = {
+  gameKey: string
+  gameId: string
+  version: number
+  phase: 'playing' | 'finished'
+  players: GamePlayer[]
+  winnerId: string | null
+  walkover: boolean
+  turnDeadline: number | null
+  data: Record<string, unknown>
+}
+
+export type GenericPrivateState = {
+  gameKey: string
+  gameId: string
+  version: number
+  data: Record<string, unknown>
+}
+
+export type GenericActionEnvelope = {
+  type: 'GAME_ACTION'
+  gameKey: string
+  payload: unknown
+}
+
+export type DispatchOutcome<TState = unknown> = {
+  state: TState
+  status: 'accepted' | 'rejected'
+  reason: string | null
+}
+
+export interface GameModule<TState = unknown> {
+  readonly id: string
+  readonly name: string
+  readonly minPlayers: number
+  readonly maxPlayers: number
+  readonly hasPrivateState: boolean
+  createState(gameId: string, players: GamePlayer[], settings: GameSettings, now: number): TState
+  dispatch(state: TState, actorId: string, rawAction: unknown, now: number): DispatchOutcome<TState>
+  advanceClock(state: TState, now: number): { state: TState; changed: boolean }
+  setConnection(state: TState, playerId: string, connected: boolean, now: number): TState
+  rebindPlayer(state: TState, previousId: string, nextId: string): TState
+  getVersion(state: TState): number
+  getGameId(state: TState): string
+  getPhase(state: TState): 'playing' | 'finished'
+  getPlayers(state: TState): GamePlayer[]
+  getWinnerId(state: TState): string | null
+  isWalkover(state: TState): boolean
+  getTurnDeadline(state: TState): number | null
+  getPlacements(state: TState): GamePlacement[]
+  publicSnapshot(state: TState): GenericPublicState
+  privateSnapshot(state: TState, playerId: string): GenericPrivateState | null
+  parsePublicState(raw: unknown): GenericPublicState
+  parsePrivateState(raw: unknown): GenericPrivateState | null
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function parseTurnMs(settings: GameSettings): number | null {
+  const raw = settings.turnSeconds
+  if (raw === undefined || raw === 'off') return null
+  const num = Number(raw)
+  if (num === 30 || num === 60 || num === 90) return num * 1000
+  return null
+}
+
+export function parseBestOf(settings: GameSettings): 1 | 3 | 5 {
+  const raw = settings.bestOf
+  if (raw === '3' || raw === 3) return 3
+  if (raw === '5' || raw === 5) return 5
+  return 1
+}
+
+export function isGenericPublicState(value: unknown): value is GenericPublicState {
+  return isRecord(value) && typeof value.gameKey === 'string' && value.gameKey.length > 0 &&
+    typeof value.gameId === 'string' && value.gameId.length > 0 &&
+    typeof value.version === 'number' && Number.isSafeInteger(value.version) && value.version >= 0 &&
+    (value.phase === 'playing' || value.phase === 'finished') &&
+    Array.isArray(value.players) &&
+    value.players.every((p) => isRecord(p) && typeof p.id === 'string' && typeof p.name === 'string') &&
+    (value.winnerId === null || typeof value.winnerId === 'string') &&
+    typeof value.walkover === 'boolean' &&
+    (value.turnDeadline === null || typeof value.turnDeadline === 'number') &&
+    isRecord(value.data)
+}
+
+export function isGenericPrivateState(value: unknown): value is GenericPrivateState {
+  return isRecord(value) && typeof value.gameKey === 'string' && value.gameKey.length > 0 &&
+    typeof value.gameId === 'string' && value.gameId.length > 0 &&
+    typeof value.version === 'number' && Number.isSafeInteger(value.version) && value.version >= 0 &&
+    isRecord(value.data)
+}
+
+export function isGenericActionEnvelope(value: unknown): value is GenericActionEnvelope {
+  return isRecord(value) && value.type === 'GAME_ACTION' &&
+    typeof value.gameKey === 'string' && 'payload' in value
+}

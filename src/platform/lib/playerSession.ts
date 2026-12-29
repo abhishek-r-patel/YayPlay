@@ -1,12 +1,16 @@
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { GameAction } from '../../games/yuno/types'
+import { isGenericPrivateState, isGenericPublicState } from '../../games/adapter'
+import type { GenericActionEnvelope } from '../../games/adapter'
 import type { JoinResult } from './clientRoom'
 import { requestSeat, roomAvailable } from './clientRoom'
-import { applyGame, applyHand, applyLobby, applyStandings, initialClientState } from './clientState'
+import {
+  applyGame, applyGenericGame, applyGenericPrivate, applyHand, applyLobby, applyStandings, initialClientState,
+} from './clientState'
 import type { ClientState } from './clientState'
 import { actionPayload, parseActionResult } from './protocol'
 import { broadcast, channel, ingressTopic, privateTopic, roomTopic, subscribe } from './realtime'
-import { parseGameSnapshot, parseLobbySnapshot, parsePrivateHand, parseStandingsSnapshot } from './snapshots'
+import { parseAnyGameSnapshot, parseAnyPrivateState, parseLobbySnapshot, parseStandingsSnapshot } from './snapshots'
 import { getSupabase } from './supabase'
 
 export type PlayerStatus = {
@@ -61,8 +65,9 @@ export class PlayerSession {
   }
 
   private synchronized(): boolean {
-    const { game, hand } = this.state
+    const { game, genericGame, hand } = this.state
     const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
+    if (genericGame) return true
     if (game && member?.role === 'spectator') return true
     return !!game && !!hand && game.gameId === hand.gameId && game.version === hand.version
   }
@@ -133,11 +138,13 @@ export class PlayerSession {
     })
     this.publicChannel.on('broadcast', { event: 'game:public_state' }, ({ payload }) => {
       this.schedule(async () => {
-        const game = parseGameSnapshot(payload, this.join.room.id)
+        const game = parseAnyGameSnapshot(payload, this.join.room.id)
         this.lastSnapshot = Date.now()
-        this.state = applyGame(this.state, game)
+        this.state = isGenericPublicState(game)
+          ? applyGenericGame(this.state, game)
+          : applyGame(this.state, game)
         this.update()
-        if (this.state.gameId !== game.gameId || !this.synchronized()) await this.sync()
+        if (!isGenericPublicState(game) && (this.state.gameId !== game.gameId || !this.synchronized())) await this.sync()
       })
     })
     this.publicChannel.on('broadcast', { event: 'room:member_removed' }, ({ payload }) => {
@@ -212,10 +219,12 @@ export class PlayerSession {
     this.outputGameId = gameId
     output.on('broadcast', { event: 'game:private_hand' }, ({ payload }) => {
       this.schedule(async () => {
-        const hand = parsePrivateHand(payload, this.join.room.id, this.join.participant.playerId)
-        this.state = applyHand(this.state, hand)
+        const hand = parseAnyPrivateState(payload, this.join.room.id, this.join.participant.playerId)
+        this.state = isGenericPrivateState(hand)
+          ? applyGenericPrivate(this.state, hand)
+          : applyHand(this.state, hand)
         this.update()
-        if (!this.synchronized()) await this.sync()
+        if (!isGenericPrivateState(hand) && !this.synchronized()) await this.sync()
       })
     })
     output.on('broadcast', { event: 'room:action_result' }, ({ payload }) => {
@@ -272,6 +281,17 @@ export class PlayerSession {
     }
     pending.timer = window.setTimeout(() => this.schedule(() => this.sendPending()), 2000)
     this.update()
+  }
+
+  dispatchGeneric(payload: unknown): void {
+    const game = this.state.genericGame
+    const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
+    if (!game || this.expired || this.down.size > 0 || member?.role !== 'player') return
+    const action: GenericActionEnvelope = { type: 'GAME_ACTION', gameKey: game.gameKey, payload }
+    this.schedule(async () => {
+      const id = crypto.randomUUID()
+      await broadcast(this.input, 'game:action', actionPayload(this.join.room.id, game.gameId, id, game.version, action))
+    })
   }
 
   dispatch(action: GameAction): void {

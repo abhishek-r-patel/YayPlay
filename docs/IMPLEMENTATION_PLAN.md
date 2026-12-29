@@ -252,18 +252,37 @@ public web launch (yUno-first, guest-only) with the following slices:
   `PhoneView`/`HostView` finished-player badges, and a new reviewed
   settlement migration relaxing the `>= 500` check for non-Classic formats.
 
-## Planned next 4 games (locked `/grill-me`, 2026-12-29 — planning only)
+## Built next 5 games (branch `feature/multi-game-adapter-and-5-games`, 2026-12-29/30)
 
-No code or migration is started; owner will choose when to build. Planned
-sequence by increasing complexity:
-**Noughts & Crosses → Four in a Row → Snakes & Ladders → Make 21**.
+🟡 **Built & QA-verified locally** on `feature/multi-game-adapter-and-5-games`
+(commits `513e080`, `5043919`, `ff120f0`, plus pending QA-fix commit). Live-beta
+multi-device UAT and `v9` migration application remain open.
+Sequence built:
+**Noughts & Crosses → Four in a Row → Snakes & Ladders → Make 21 → Ludo Blitz**.
 
-- **Shared platform architecture:** Generalize `src/platform/lib/protocol.ts`
-  and room wiring into a **generic game-module adapter** so each game owns its
-  own action parser, snapshot serializer, `HostView`, and `PhoneView`.
-- **Visual rendering:** Target **Three.js 3D tabletop scenes** matching the
-  Walnut Dark / Sunlit Light theme for all 4 games, always paired with a usable
-  physical CSS-3D fallback for WebGL failure or constrained smart TVs.
+- **Shared platform architecture:** Generic `GameModule` adapter
+  (`src/games/adapter.ts`, `adapters.ts`, `adapterViews.tsx`) wired into
+  `protocol.ts`, `snapshots.ts`, `clientState.ts`, `hostSession.ts`,
+  `playerSession.ts`, `displaySession.ts`, `HostPage.tsx`, `JoinPage.tsx`, and
+  `PublicBoard.tsx`, keeping yUno's contract untouched. Added shared
+  `TabletopFrame.tsx` (60fps `onTick` + reduced-motion render + GPU disposal),
+  `TurnStrip.tsx` (**Previous → Current → Next**), and `ConfettiBurst.tsx`.
+- **Visual rendering:** Real-life **Three.js 3D tabletop scenes** (canvas
+  textures, sculpted pawns, ladders/snakes, semi-circular Blackjack felt & shoe,
+  15×15 cross Ludo board, tumbling dice, drop/hop/deal animations) plus CSS-3D
+  fallbacks and phone tactile animations. Interactive preview at
+  `docs/proposals/multigame-v1/index.html` (yUno + all 5 new games).
+- **Verification (2026-12-30):** 4-worker QA swarm (`board-qa`, `race-qa`,
+  `blackjack-qa`, `platform-qa`) completed; all critical, high, medium, and
+  low-priority bugs fixed (settlement hook, recovery rebind, presence updates,
+  `minPlayers`/`maxPlayers` checks, spectator action block, `actionId`
+  deduplication, Ludo 2D fallback/DQ/capture guards, `_testRoll` test gate,
+  Make 21 chip clamp/0-chip sit-out/tied placements, stricter snapshot guards,
+  GPU disposal). `npm run build` passed, `npm test` passed **`35/35` files
+  (`181/181`)**, `test:migration-target` **`10/10`**, `test:release-path`
+  **`3/3`**, and Playwright E2E **`53/53`** (prior to final QA-fix edits).
+- **Draft `v9` migration (not applied):**
+  `supabase/migrations/20270101000000_yayplay_v9_multigame_settlement.sql`.
 - **Game specs:**
   1. **Noughts & Crosses (`noughts-and-crosses`):** 2 humans; Best of 1
      (default) / 3 / 5; optional turn timer (`Off` / `30s` / `60s`).
