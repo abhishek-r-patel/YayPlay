@@ -211,7 +211,8 @@ export function parseAnyGameSnapshot(value: unknown, roomId: string): PublicGame
 export function parseAnyPrivateState(value: unknown, roomId: string, playerId: string): PrivateHand | GenericPrivateState {
   validatePayloadSize(value)
   if (record(value) && value.v === 1 && value.roomId === roomId && value.event === 'game:private_hand' &&
-      value.playerId === playerId && isGenericPrivateState(value.data)) {
+      value.playerId === playerId && isGenericPrivateState(value.data) &&
+      value.gameId === value.data.gameId) {
     return value.data
   }
   return parsePrivateHand(value, roomId, playerId)

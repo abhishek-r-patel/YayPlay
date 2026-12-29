@@ -44,12 +44,12 @@ export function TurnStrip({
         <strong>{prev?.name ?? '—'}</strong>
         {lastAction ? <small>{lastAction}</small> : null}
       </div>
-      <div className="yp-turn-arrow" aria-hidden="true">→</div>
+      <div className="yp-turn-arrow" aria-hidden="true">{direction === -1 ? '←' : '→'}</div>
       <div className="yp-turn-slot is-current">
         <span className="yp-turn-label">Current turn</span>
         <strong>{current.name}</strong>
       </div>
-      <div className="yp-turn-arrow" aria-hidden="true">→</div>
+      <div className="yp-turn-arrow" aria-hidden="true">{direction === -1 ? '←' : '→'}</div>
       <div className="yp-turn-slot is-next">
         <span className="yp-turn-label">Next up</span>
         <strong>{next?.name ?? '—'}</strong>

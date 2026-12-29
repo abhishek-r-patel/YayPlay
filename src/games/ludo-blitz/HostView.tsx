@@ -250,7 +250,19 @@ export default function LudoHostView({ game }: { game: GenericPublicState }) {
         })}
       </div>
       {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {fallback ? null : (
+      {fallback ? (
+        <div className="generic-scoreboard" role="list" aria-label="Ludo Blitz positions fallback">
+          {game.players.map((p, idx) => {
+            const pTokens = data.tokens[p.id] ?? []
+            return (
+              <div key={p.id} className="generic-score-chip" role="listitem">
+                <strong>{SEAT_SHAPES[idx % 4]} {p.name}</strong>
+                <span>{pTokens.map((v, t) => `T${t + 1}: ${v === -1 ? 'Yard' : v === HOME_PROGRESS ? 'Home' : v}`).join(' · ')}</span>
+              </div>
+            )
+          })}
+        </div>
+      ) : (
         <TabletopFrame
           className="generic-table-scene"
           ariaLabel="3D Ludo Blitz classic cross board"

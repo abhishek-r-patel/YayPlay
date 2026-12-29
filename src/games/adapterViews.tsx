@@ -48,7 +48,7 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
       <ConfettiBurst
         active={isWin || isSpark}
         kind={isWin ? 'win' : 'spark'}
-        burstKey={`${game.gameId}-${game.version}-${isWin ? 'w' : 's'}`}
+        burstKey={isWin ? `${game.gameId}-win` : `${game.gameId}-${note}`}
       />
       <TurnStrip
         players={game.players}

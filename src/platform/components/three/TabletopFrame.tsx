@@ -70,6 +70,7 @@ export function TabletopFrame({
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null)
   const ctxRef = useRef<SceneContext | null>(null)
+  const renderNowRef = useRef<(() => void) | null>(null)
   const onReadyRef = useRef(onReady)
   const onUpdateRef = useRef(onUpdate)
   const onTickRef = useRef(onTick)
@@ -166,6 +167,7 @@ export function TabletopFrame({
         raf = window.requestAnimationFrame(render)
       }
     }
+    renderNowRef.current = () => renderer.render(scene, camera)
     render(last)
 
     const observer = new ResizeObserver(() => {
@@ -183,6 +185,7 @@ export function TabletopFrame({
       observer.disconnect()
       bump.dispose()
       renderer.dispose()
+      renderNowRef.current = null
       ctxRef.current = null
     }
   }, [tableRadius, cameraPos[0], cameraPos[1], cameraPos[2]])
@@ -190,7 +193,18 @@ export function TabletopFrame({
   useEffect(() => {
     const ctx = ctxRef.current
     if (!ctx) return
+    ctx.content.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        obj.geometry?.dispose()
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
+        for (const mat of mats) {
+          if (mat && 'map' in mat && mat.map instanceof THREE.Texture) mat.map.dispose()
+          mat?.dispose()
+        }
+      }
+    })
     onUpdateRef.current?.(ctx)
+    renderNowRef.current?.()
   }, [updateKey])
 
   return <div ref={hostRef} className={className} role="img" aria-label={ariaLabel} />

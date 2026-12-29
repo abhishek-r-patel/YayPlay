@@ -91,17 +91,23 @@ export function parseBestOf(settings: GameSettings): 1 | 3 | 5 {
 }
 
 export function isGenericPublicState(value: unknown): value is GenericPublicState {
-  return isRecord(value) && typeof value.gameKey === 'string' && typeof value.gameId === 'string' &&
-    typeof value.version === 'number' && (value.phase === 'playing' || value.phase === 'finished') &&
-    Array.isArray(value.players) && (value.winnerId === null || typeof value.winnerId === 'string') &&
+  return isRecord(value) && typeof value.gameKey === 'string' && value.gameKey.length > 0 &&
+    typeof value.gameId === 'string' && value.gameId.length > 0 &&
+    typeof value.version === 'number' && Number.isSafeInteger(value.version) && value.version >= 0 &&
+    (value.phase === 'playing' || value.phase === 'finished') &&
+    Array.isArray(value.players) &&
+    value.players.every((p) => isRecord(p) && typeof p.id === 'string' && typeof p.name === 'string') &&
+    (value.winnerId === null || typeof value.winnerId === 'string') &&
     typeof value.walkover === 'boolean' &&
     (value.turnDeadline === null || typeof value.turnDeadline === 'number') &&
     isRecord(value.data)
 }
 
 export function isGenericPrivateState(value: unknown): value is GenericPrivateState {
-  return isRecord(value) && typeof value.gameKey === 'string' && typeof value.gameId === 'string' &&
-    typeof value.version === 'number' && isRecord(value.data)
+  return isRecord(value) && typeof value.gameKey === 'string' && value.gameKey.length > 0 &&
+    typeof value.gameId === 'string' && value.gameId.length > 0 &&
+    typeof value.version === 'number' && Number.isSafeInteger(value.version) && value.version >= 0 &&
+    isRecord(value.data)
 }
 
 export function isGenericActionEnvelope(value: unknown): value is GenericActionEnvelope {

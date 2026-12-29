@@ -105,7 +105,8 @@ export const snakesModule: GameModule<SnakesState> = {
     if (!active || active.id !== actorId) {
       return { state, status: 'rejected', reason: 'It is not your turn.' }
     }
-    const overrideRoll = typeof rawAction._testRoll === 'number' && rawAction._testRoll >= 1 && rawAction._testRoll <= 6
+    const isTest = typeof process !== 'undefined' && process.env?.VITEST === 'true'
+    const overrideRoll = isTest && typeof rawAction._testRoll === 'number' && rawAction._testRoll >= 1 && rawAction._testRoll <= 6
       ? rawAction._testRoll
       : null
     const roll = overrideRoll ?? rollDie()

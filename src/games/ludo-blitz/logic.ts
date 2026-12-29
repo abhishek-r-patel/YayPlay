@@ -131,7 +131,13 @@ export const ludoBlitzModule: GameModule<LudoState> = {
       if (!state.players.some((p) => p.id === actorId)) {
         return { state, status: 'rejected', reason: 'You are not in this match.' }
       }
-      const dqPlayerIds = state.dqPlayerIds.includes(actorId) ? state.dqPlayerIds : [...state.dqPlayerIds, actorId]
+      if (state.finishedOrder.includes(actorId)) {
+        return { state, status: 'rejected', reason: 'You have already finished this match.' }
+      }
+      if (state.dqPlayerIds.includes(actorId)) {
+        return { state, status: 'rejected', reason: 'You have already left this match.' }
+      }
+      const dqPlayerIds = [...state.dqPlayerIds, actorId]
       const draft: LudoState = { ...state, version: state.version + 1, dqPlayerIds }
       const remaining = activeRemainingIds(draft)
       if (remaining.length <= 1) {
@@ -167,7 +173,8 @@ export const ludoBlitzModule: GameModule<LudoState> = {
       if (state.awaitingMove) {
         return { state, status: 'rejected', reason: 'Choose a token to move first.' }
       }
-      const overrideRoll = typeof rawAction._testRoll === 'number' && rawAction._testRoll >= 1 && rawAction._testRoll <= 6
+      const isTest = typeof process !== 'undefined' && process.env?.VITEST === 'true'
+      const overrideRoll = isTest && typeof rawAction._testRoll === 'number' && rawAction._testRoll >= 1 && rawAction._testRoll <= 6
         ? rawAction._testRoll
         : null
       const roll = overrideRoll ?? rollDie()
@@ -251,6 +258,7 @@ export const ludoBlitzModule: GameModule<LudoState> = {
         for (let otherIdx = 0; otherIdx < state.players.length; otherIdx++) {
           if (otherIdx === state.current) continue
           const other = state.players[otherIdx]!
+          if (state.dqPlayerIds.includes(other.id) || state.finishedOrder.includes(other.id)) continue
           const otherTokens = [...(tokens[other.id] ?? [])]
           let hit = false
           for (let t = 0; t < otherTokens.length; t++) {

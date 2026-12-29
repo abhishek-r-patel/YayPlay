@@ -54,26 +54,45 @@ export default function Make21PhoneView({
       {data.stage === 'betting' ? (
         alreadyBet ? (
           <p className="generic-status">Bet locked in. Waiting for the other players…</p>
-        ) : (
+        ) : pData.chips <= 0 ? (
           <div className="bj-bet-controls">
-            <label htmlFor="bj-bet-range">Your bet: <strong>{bet}</strong> chips</label>
-            <input
-              id="bj-bet-range"
-              type="range"
-              min={10}
-              max={Math.max(10, Math.min(200, pData.chips))}
-              step={10}
-              value={Math.min(bet, Math.max(10, pData.chips))}
-              onChange={(e) => setBet(Number(e.target.value))}
-            />
+            <p className="generic-status">Out of play-money chips — sitting out this round.</p>
             <button
               type="button"
-              className="btn-primary generic-big-action"
+              className="btn-secondary generic-big-action"
               disabled={disabled}
-              onClick={() => onAction({ type: 'bet', amount: bet })}
+              onClick={() => onAction({ type: 'bet', amount: 0 })}
             >
-              Deal ({bet} chips)
+              Ready (0 chips)
             </button>
+          </div>
+        ) : (
+          <div className="bj-bet-controls">
+            {(() => {
+              const maxBet = Math.min(200, pData.chips)
+              const minBet = Math.min(10, maxBet)
+              const effectiveBet = Math.max(minBet, Math.min(maxBet, bet))
+              return <>
+                <label htmlFor="bj-bet-range">Your bet: <strong>{effectiveBet}</strong> chips</label>
+                <input
+                  id="bj-bet-range"
+                  type="range"
+                  min={minBet}
+                  max={maxBet}
+                  step={maxBet < 10 ? 1 : 10}
+                  value={effectiveBet}
+                  onChange={(e) => setBet(Number(e.target.value))}
+                />
+                <button
+                  type="button"
+                  className="btn-primary generic-big-action"
+                  disabled={disabled}
+                  onClick={() => onAction({ type: 'bet', amount: effectiveBet })}
+                >
+                  Deal ({effectiveBet} chips)
+                </button>
+              </>
+            })()}
           </div>
         )
       ) : (

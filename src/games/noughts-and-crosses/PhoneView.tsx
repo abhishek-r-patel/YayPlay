@@ -17,14 +17,14 @@ export default function NoughtsPhoneView({
     board: Cell[]; current: number; winningLine: number[] | null; notice: string | null
   }
   const myIndex = game.players.findIndex((p) => p.id === playerId)
-  const myMark = myIndex === 0 ? 'X' : 'O'
+  const myMark = myIndex === 0 ? 'X' : myIndex === 1 ? 'O' : 'Watching'
   const isMyTurn = game.phase === 'playing' && myIndex === data.current
   const winner = game.players.find((p) => p.id === game.winnerId)
 
   return (
     <section className="generic-phone-pad" aria-label="Noughts and Crosses controls">
       <div className="generic-phone-head">
-        <strong>You are {myMark}</strong>
+        <strong>{myIndex === -1 ? 'Watching' : `You are ${myMark}`}</strong>
         <span>
           {game.phase === 'finished'
             ? winner ? `${winner.name} wins!` : 'Draw!'

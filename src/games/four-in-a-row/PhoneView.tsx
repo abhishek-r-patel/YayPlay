@@ -23,7 +23,7 @@ export default function FourPhoneView({
   return (
     <section className="generic-phone-pad" aria-label="Four in a Row controls">
       <div className="generic-phone-head">
-        <strong><i className={`disc-dot disc-${myIndex}`} /> {myIndex === 0 ? 'Coral disc' : 'Gold disc'}</strong>
+        <strong>{myIndex === -1 ? 'Watching' : <><i className={`disc-dot disc-${myIndex}`} /> {myIndex === 0 ? 'Coral disc' : 'Gold disc'}</>}</strong>
         <span>
           {game.phase === 'finished'
             ? winner ? `${winner.name} wins!` : 'Draw!'

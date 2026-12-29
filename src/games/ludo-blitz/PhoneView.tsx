@@ -23,17 +23,20 @@ export default function LudoPhoneView({
     ? legalTokenIndices(myTokens, data.lastRoll)
     : []
   const finishedRank = data.finishedOrder.indexOf(playerId)
+  const winner = game.players.find((p) => p.id === game.winnerId)
 
   return (
     <section className="generic-phone-pad" aria-label="Ludo Blitz controls">
       <div className="generic-phone-head">
         <strong>{SEAT_SHAPES[Math.max(0, myIndex) % 4]} Your tokens</strong>
         <span>
-          {finishedRank >= 0
-            ? `Finished #${finishedRank + 1}`
-            : isMyTurn
-              ? data.awaitingMove ? 'Pick a token to move' : 'Roll the die'
-              : `Waiting for ${game.players[data.current]?.name ?? 'player'}`}
+          {game.phase === 'finished'
+            ? winner?.id === playerId ? 'You win!' : `${winner?.name ?? 'Player'} won`
+            : finishedRank >= 0
+              ? `Finished #${finishedRank + 1}`
+              : isMyTurn
+                ? data.awaitingMove ? 'Pick a token to move' : 'Roll the die'
+                : `Waiting for ${game.players[data.current]?.name ?? 'player'}`}
         </span>
       </div>
       {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}

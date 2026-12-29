@@ -65,8 +65,9 @@ export class PlayerSession {
   }
 
   private synchronized(): boolean {
-    const { game, hand } = this.state
+    const { game, genericGame, hand } = this.state
     const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
+    if (genericGame) return true
     if (game && member?.role === 'spectator') return true
     return !!game && !!hand && game.gameId === hand.gameId && game.version === hand.version
   }
@@ -284,7 +285,8 @@ export class PlayerSession {
 
   dispatchGeneric(payload: unknown): void {
     const game = this.state.genericGame
-    if (!game || this.expired || this.down.size > 0) return
+    const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
+    if (!game || this.expired || this.down.size > 0 || member?.role !== 'player') return
     const action: GenericActionEnvelope = { type: 'GAME_ACTION', gameKey: game.gameKey, payload }
     this.schedule(async () => {
       const id = crypto.randomUUID()

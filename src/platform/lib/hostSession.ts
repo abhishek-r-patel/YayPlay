@@ -60,6 +60,7 @@ export class HostSession {
   private authority: GameAuthority | null = null
   private adapter: GameModule<any> | null = null
   private adapterState: unknown = null
+  private readonly seenAdapterActions = new Set<string>()
   private revision = 0
   private serial: Promise<void> = Promise.resolve()
   private timers: number[] = []
@@ -235,19 +236,23 @@ export class HostSession {
     this.members = activeMembers
     if (changed) this.revision++
     for (const member of activeMembers) {
-      if (!this.authority) continue
+      if (!this.authority && !(this.adapter && this.adapterState !== null)) continue
       const candidates = [...(member.recoveryLineage ?? []), member.recoveredFrom].filter(
         (id): id is string => typeof id === 'string',
       )
-      const previous = candidates.find((id) =>
-        this.authority!.snapshot().players.some((player) => player.id === id))
+      const previous = this.authority
+        ? candidates.find((id) => this.authority!.snapshot().players.some((player) => player.id === id))
+        : candidates.find((id) => this.adapter!.getPlayers(this.adapterState!).some((player) => player.id === id))
       if (!previous) continue
       const participantId = this.participantByUserId.get(previous)
       if (participantId) {
         this.participantByUserId.delete(previous)
         this.participantByUserId.set(member.id, participantId)
       }
-      this.authority.rebindPlayer(previous, member.id)
+      if (this.authority) this.authority.rebindPlayer(previous, member.id)
+      else if (this.adapter && this.adapterState !== null) {
+        this.adapterState = this.adapter.rebindPlayer(this.adapterState, previous, member.id)
+      }
     }
     for (const member of members) {
       if (member.disqualified) continue
@@ -267,6 +272,9 @@ export class HostSession {
           await this.refreshMembers()
           if (this.authority?.snapshot().players.some((player) => player.id === member.id)) {
             this.authority.setConnection(member.id, present, Date.now())
+          } else if (this.adapter && this.adapterState !== null &&
+              this.adapter.getPlayers(this.adapterState).some((player) => player.id === member.id)) {
+            this.adapterState = this.adapter.setConnection(this.adapterState, member.id, present, Date.now())
           }
           await this.publish()
         })
@@ -300,9 +308,13 @@ export class HostSession {
               await this.refreshMembers()
               const current = this.members.find((entry) => entry.id === member.id)
               if (!current || !this.adapter || this.adapterState === null) return
+              if (current.role !== 'player') return
               if (this.adapter.id !== genericAction.gameKey ||
                   this.adapter.getGameId(this.adapterState) !== action.gameId) return
+              const dedupeKey = `${current.id}:${action.actionId}`
+              if (this.seenAdapterActions.has(dedupeKey)) return
               const outcome = this.adapter.dispatch(this.adapterState, current.id, genericAction.payload, Date.now())
+              this.seenAdapterActions.add(dedupeKey)
               this.adapterState = outcome.state
               const output = this.outbound.get(current.id)
               if (output) await broadcast(output, 'room:action_result', {
@@ -382,6 +394,7 @@ export class HostSession {
     if (this.adapter && this.adapterState !== null) {
       await this.openHands()
       const pub = this.adapter.publicSnapshot(this.adapterState)
+      if (pub.phase === 'finished') await this.settleFinishedGeneric(pub)
       const broadcasts: Array<Promise<void>> = [
         broadcast(this.publicChannel, 'room:lobby_state', {
           v: 1, roomId: this.room.id, event: 'room:lobby_state', revision: this.revision,
@@ -477,6 +490,58 @@ export class HostSession {
     this.update()
   }
 
+  private async settleFinishedGeneric(pub: GenericPublicState): Promise<void> {
+    if (!this.adapter || this.adapterState === null) return
+    if (this.settledMatches.has(pub.gameId) || this.settlingMatches.has(pub.gameId)) return
+    if (pub.winnerId === null) {
+      this.resultStatus = 'saved'
+      this.resultError = null
+      this.settledMatches.add(pub.gameId)
+      this.update()
+      return
+    }
+    const winnerParticipantId = this.participantByUserId.get(pub.winnerId)
+    if (!winnerParticipantId) return
+    const placements = this.adapter.getPlacements(this.adapterState).map((placement) => {
+      const participantId = this.participantByUserId.get(placement.playerId)
+      if (!participantId) throw new Error('The finished roster does not match the room roster.')
+      return {
+        participantId,
+        placement: placement.disqualified ? null : placement.placement,
+        disqualified: placement.disqualified,
+        points: placement.points,
+      }
+    })
+    const fingerprintBytes = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(JSON.stringify({
+        gameKey: pub.gameKey, gameId: pub.gameId, winnerId: pub.winnerId, placements, walkover: pub.walkover,
+      })),
+    )
+    const fingerprint = [...new Uint8Array(fingerprintBytes)]
+      .map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    this.settlingMatches.add(pub.gameId)
+    this.resultStatus = 'saving'
+    this.resultError = null
+    this.update()
+    try {
+      await settleMatch(
+        this.room.id, pub.gameId, winnerParticipantId, placements, fingerprint, pub.walkover, 'quick-game',
+      )
+      this.standings = await fetchRoomStandings(this.room)
+      this.settledMatches.add(pub.gameId)
+      this.revision++
+      this.resultStatus = 'saved'
+      this.update()
+    } catch (error) {
+      this.resultStatus = 'failed'
+      this.resultError = message(error)
+      this.update()
+    } finally {
+      this.settlingMatches.delete(pub.gameId)
+    }
+  }
+
   private async settleFinished(state: ReturnType<GameAuthority['snapshot']>): Promise<void> {
     if (this.settledMatches.has(state.gameId) || this.settlingMatches.has(state.gameId)) return
     if (state.winnerId === null) {
@@ -548,12 +613,16 @@ export class HostSession {
           .map(({ id, name, color, avatarId, connected }) => ({ id, name, color, avatarId, connected }))
         const adapter = findGameAdapter(game.id)
         if (adapter) {
+          if (players.length < adapter.minPlayers || players.length > adapter.maxPlayers) {
+            throw new Error(`${adapter.name} requires ${adapter.minPlayers}–${adapter.maxPlayers} players.`)
+          }
           const expectedPlayers = new Set(players.map((player) => player.id))
           if (match.roster.length !== expectedPlayers.size ||
               match.roster.some((entry) => !expectedPlayers.delete(entry.userId))) {
             throw new Error('The frozen match roster does not match the lobby.')
           }
           this.participantByUserId = new Map(match.roster.map((entry) => [entry.userId, entry.participantId]))
+          this.seenAdapterActions.clear()
           this.adapter = adapter
           this.adapterState = adapter.createState(match.gameId, players, settings, Date.now())
           await this.openHands()
@@ -587,6 +656,7 @@ export class HostSession {
         this.authority = null
         this.adapter = null
         this.adapterState = null
+        this.seenAdapterActions.clear()
         this.participantByUserId = new Map()
         let cleanupError: unknown = null
         try {
@@ -730,6 +800,7 @@ export class HostSession {
         this.authority = null
         this.adapter = null
         this.adapterState = null
+        this.seenAdapterActions.clear()
         this.participantByUserId = new Map()
         this.resultStatus = 'idle'
         this.resultError = null

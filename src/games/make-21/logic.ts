@@ -69,13 +69,14 @@ export function isNaturalBlackjack(cards: PlayingCard[]): boolean {
 
 export function canSplitHand(hand: PlayerHand, chips: number): boolean {
   return hand.status === 'playing' &&
+    hand.bet > 0 &&
     hand.cards.length === 2 &&
     rankValue(hand.cards[0]!.rank) === rankValue(hand.cards[1]!.rank) &&
     chips >= hand.bet
 }
 
 export function canDoubleDown(hand: PlayerHand, chips: number): boolean {
-  return hand.status === 'playing' && hand.cards.length === 2 && chips >= hand.bet
+  return hand.status === 'playing' && hand.bet > 0 && hand.cards.length === 2 && chips >= hand.bet
 }
 
 function shuffledShoe(): PlayingCard[] {
@@ -242,6 +243,9 @@ export const make21Module: GameModule<Make21State> = {
     }
 
     if (rawAction.type === 'next-round') {
+      if (!state.players.some((p) => p.id === actorId)) {
+        return { state, status: 'rejected', reason: 'You are not in this match.' }
+      }
       if (state.stage !== 'round-ended') {
         return { state, status: 'rejected', reason: 'The current round is not finished yet.' }
       }
@@ -277,7 +281,7 @@ export const make21Module: GameModule<Make21State> = {
       const requested = typeof rawAction.amount === 'number' && Number.isInteger(rawAction.amount)
         ? rawAction.amount
         : 50
-      const bet = stack > 0 ? Math.max(10, Math.min(200, Math.min(stack, requested))) : 0
+      const bet = stack > 0 ? Math.min(stack, Math.max(10, Math.min(200, requested))) : 0
       const chips = { ...state.chips, [actorId]: stack - bet }
       const betsPlaced = { ...state.betsPlaced, [actorId]: true }
       const hands = {
@@ -430,7 +434,7 @@ export const make21Module: GameModule<Make21State> = {
   rebindPlayer(state, previousId, nextId) {
     const renameKey = <T,>(rec: Record<string, T>) => {
       const copy = { ...rec }
-      if (previousId in copy) {
+      if (previousId !== nextId && previousId in copy) {
         copy[nextId] = copy[previousId]!
         delete copy[previousId]
       }
@@ -456,12 +460,16 @@ export const make21Module: GameModule<Make21State> = {
 
   getPlacements(state: Make21State): GamePlacement[] {
     const sorted = [...state.players].sort((a, b) => (state.chips[b.id] ?? 0) - (state.chips[a.id] ?? 0))
-    return sorted.map((p, idx) => ({
-      playerId: p.id,
-      placement: idx + 1,
-      disqualified: false,
-      points: state.chips[p.id] ?? 0,
-    }))
+    return sorted.map((p) => {
+      const myChips = state.chips[p.id] ?? 0
+      const rank = 1 + sorted.filter((other) => (state.chips[other.id] ?? 0) > myChips).length
+      return {
+        playerId: p.id,
+        placement: rank,
+        disqualified: false,
+        points: myChips,
+      }
+    })
   },
 
   publicSnapshot(state: Make21State): GenericPublicState {
