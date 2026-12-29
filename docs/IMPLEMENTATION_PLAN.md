@@ -44,6 +44,13 @@ retain the detailed scope, file paths, alternatives and release conditions.
 - **Homepage:** the [arcade launcher](#arcade-launcher-and-dashboard-preview)
   is implemented locally with a platform-wide hero and Dashboard first and
   initially focused. Physical TV and hosted dashboard verification remain open.
+- **Next core-platform build planned:** the owner selected the
+  [website-review improvements](#website-review-improvements), including
+  clearer entry copy, accessible controls and room-invite copying. The scope
+  and behavior are agreed; implementation and verification are still pending.
+  Complete this slice and its local acceptance checks before starting
+  implementation of any new playable game. A first-time-user walkthrough
+  follows the build and does not block it.
 - **Visual refinements:** use red, yellow, blue and green yUno cards and black
   Wilds in both renderers; use five equal homepage catalogue cards per wide
   row and no test-build text on the dashboard button. The homepage now uses
@@ -666,6 +673,12 @@ the combined result. The earlier Phase 1 visual baseline is already built;
 it is not P01. No new game is included. The letters match the existing
 [estimates](#platform-work-and-estimates) and [acceptance checks](TESTING_AND_DEPLOYMENT.md#platform-plan-acceptance).
 
+**Next core-platform slice:** build and locally verify
+[website-review improvements](#website-review-improvements) before starting
+any new playable game. This is a prerequisite for new-game implementation,
+not for independent platform work or the non-blocking user walkthrough. Its
+effort is not included in the tracker totals below.
+
 | Phase | Scope | Earlier work item | Subphases | 6h blocks | Status |
 | --- | --- | --- | ---: | ---: | --- |
 | [P01](#p01) | Platform and upgraded yUno verification | A | 4 | 1.25 | 🟠 **On Beta/TestDB** — One hosted round passed; physical/full-match cases pending |
@@ -1231,6 +1244,121 @@ another rule preemptively.
 playable title hidden and choices too small. A launcher with a preview makes
 each destination clear without requiring new service permissions. A live
 board (several days plus database and device review) belongs in C.
+
+### Website-review improvements
+
+**Status: planned, not built or verified.** This is the next core-platform
+build and a prerequisite for starting implementation of any new playable
+game: complete the build scope and the local acceptance and verification
+checks below first. The follow-up user walkthrough does not block this
+build; existing hosted and device release gates remain unchanged. The owner
+selected the scope and wording below after a review informed by the
+[wondelai skills](https://github.com/wondelai/skills). This is a separate
+small platform UI slice; its effort is not included in the P01-P14 estimates,
+and it does not claim that the
+external skills were installed. A request to build is separate from permission
+to commit, push, deploy or change a hosted service.
+
+**Keep:** Arcade at Night, the approved fonts and artwork, Dashboard first
+and initially focused, existing launcher navigation and keyboard behavior,
+the room and recovery contracts, and the current beta access gate. Do not add
+a dependency, migration, analytics, new service, native sharing flow or game.
+
+#### Build scope
+
+1. **Theme controls:** make each Light and Dark button's actual clickable
+   rectangle at least 44 by 44 CSS pixels on every route, including at 320px.
+   Keep accessible names, pressed state, keyboard focus and the existing
+   storage-error announcement. The header must not overflow or cover controls.
+2. **Recovery-code copy:** after a successful clipboard write, show and
+   announce `Recovery code copied.` beside the private recovery code. On an
+   unavailable clipboard or failed write, show `Could not copy the recovery
+   code. Select and save it manually.` Never show success before the write
+   completes. Keep copy feedback separate from unrelated errors; clear or
+   replace stale feedback on another attempt and when leaving the room or
+   changing seats. Do not log, transmit or add the private code to a URL.
+3. **Scanner wording:** while scanning, say `Point your camera at the room QR
+   code.` Preserve the camera-permission flow, same-origin validation,
+   cancellation, camera release, manual entry and existing error handling.
+4. **Browser titles:** set a descriptive title for each route: home
+   `YayPlay | game night, anywhere`, host `Host a game | YayPlay`, both join
+   routes `Join a game | YayPlay`, display `Show dashboard | YayPlay`,
+   leaderboard `Hall of Fame | YayPlay`, and unknown paths
+   `Page not found | YayPlay`. Never put room or recovery codes, names or
+   other participant data in the title. Preserve direct entry, hashes, Back
+   and current routing.
+5. **Homepage clarity:** keep the existing headline and replace its supporting
+   paragraph with `Play online party games together. Host from your device,
+   then invite friends by code or QR. yUno is playable now; more games are
+   coming.` Replace the Dashboard choice's small text with `Connect an
+   existing room`. Keep the three choices, their destinations and order,
+   initial focus and the facts about joining, accounts and internet access.
+6. **Phone instructions:** below the launcher facts, show a `How to play`
+   link at widths of 760px and below. Link to the existing `#how-it-works`
+   section; do not create a page or change desktop navigation. Keep the link
+   keyboard-accessible, visibly focused and at least 44 by 44 CSS pixels.
+7. **Game-card feedback:** remove card-level hover movement and hover border
+   changes from non-clickable game articles, including the playable card.
+   Preserve the host shelf's actual Select game button, its states and
+   feedback, category filters and availability labels.
+8. **Host invitation:** while a host room exists, place a `Copy invite link`
+   button in the room banner. Construct the same current-origin
+   `/join/<room code>` URL already encoded in the room QR. Explain next to
+   the action: `Anyone with this link can request to join this room.` Copy
+   only after a deliberate button press. After the clipboard write succeeds,
+   announce `Invite link copied.` If the clipboard is unavailable or rejects
+   the write, show `Could not copy the invite link. Select and copy it
+   manually.` and expose the current link as selectable text. Keep this
+   feedback separate from room and connection errors; replace stale feedback
+   on retry and remove it when the room closes or changes. Do not copy or
+   expose a private recovery code, player identity, hand or beta password.
+   Keep the existing room code and QR available; the invite neither joins
+   automatically nor bypasses the beta gate or server admission checks.
+
+**Implementation paths:** read and update `src/platform/App.tsx`,
+`src/platform/index.css`, `src/platform/components/ThemeControl.tsx` if
+needed, `src/platform/components/lobby/GamePicker.tsx`,
+`src/platform/components/lobby/QrScanner.tsx`,
+`src/platform/pages/HostPage.tsx` and `src/platform/pages/JoinPage.tsx`.
+Add focused coverage to existing tests, including `tests/app.e2e.spec.ts`,
+using synthetic room and recovery codes and mocked clipboard/room behavior.
+Do not connect tests to a hosted project. Update this plan,
+`docs/PRD.md`, `docs/UI_UX_DESIGN.md` and
+`docs/TESTING_AND_DEPLOYMENT.md` to reflect the actual built behavior and
+checks; update other existing documents only if their statements are affected.
+
+#### Acceptance and verification
+
+- Check each theme button's bounding rectangle at 320px and desktop widths
+  on home, host, join, display and Hall of Fame. Check 200% text enlargement,
+  visible focus, both themes, no overlap and no horizontal page overflow.
+- Test successful, rejected and unavailable clipboard writes for both copy
+  actions; repeat attempts, unrelated errors, and room/seat changes. A
+  rejected or unavailable write must never produce a success message. The
+  invite fallback must be selectable and contain the same synthetic URL as
+  the room QR, without private data. Check keyboard operation and status
+  announcements. Keep manual recovery-code selection available on failure.
+- Test each direct route title, including a prefilled join URL and unknown
+  route; titles must not include the synthetic room code. Check scanner text,
+  camera denial and cancellation, and the existing QR scan behavior.
+- At 320px, 390px, 1280x720 and 1920x1080, check launcher choices, focus,
+  normal hash navigation, the phone-only shortcut, text wrapping and
+  keyboard/remote-style navigation. The three choices must remain visible
+  without scrolling at the previously specified landscape TV sizes. Check
+  home and host shelves: non-interactive articles do not suggest a hover
+  action, while the actual host selection button still works.
+- Run focused tests first, then `npm test`, `npm run build`, and
+  `$env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e`. Record exact
+  results and any failures; do not claim device, hosted or deployment
+  verification from isolated tests. No hosted test or deployment is approved
+  by this plan.
+- **After the build, not a build gate:** observe first-time participants
+  choosing Host, Join and Dashboard and locating the instructions, without
+  leading them. Record the device, task, unaided result and points of
+  confusion without storing names, room codes or private data. A small
+  walkthrough identifies possible problems, not statistical proof. Bring any
+  further design changes back for owner approval; physical-TV, screen-reader
+  and hosted-display checks remain separate open release gates.
 
 ### U. Shared screens and library
 
