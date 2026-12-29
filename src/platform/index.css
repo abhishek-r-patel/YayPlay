@@ -541,6 +541,7 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
   user-select: text;
 }
 .confirm-dialog {
+  margin: auto;
   max-width: min(92vw, 440px);
   border: 1px solid var(--border);
   border-radius: 1rem;
@@ -645,6 +646,7 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
 .avatar-preview-badge img { width: 100%; height: 100%; object-fit: contain; }
 .avatar-preview-label { display: block; color: var(--muted); font-size: .78rem; font-weight: 800; }
 .avatar-drawer {
+  margin: auto;
   width: min(94vw, 620px);
   max-height: min(84vh, 720px);
   overflow: auto;
@@ -798,7 +800,7 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
 .phone-identity { display: flex; align-items: center; gap: .85rem; }
 .phone-identity-avatar { width: 4rem; height: 4rem; display: grid; flex: none; place-items: center; border: 2px solid rgb(255 255 255 / .18); border-radius: 1.15rem; }
 .yuno-guide-button { margin-bottom: 1rem; justify-self: start; }
-.yuno-guide { max-width: min(92vw, 760px); max-height: min(88vh, 900px); overflow: auto; border: 1px solid #657084; border-radius: 1rem; background: var(--surface-raised); color: var(--text); padding: clamp(1.25rem, 4vw, 2.5rem); }
+.yuno-guide { margin: auto; max-width: min(92vw, 760px); max-height: min(88vh, 900px); overflow: auto; border: 1px solid #657084; border-radius: 1rem; background: var(--surface-raised); color: var(--text); padding: clamp(1.25rem, 4vw, 2.5rem); }
 .yuno-guide::backdrop { background: rgb(0 0 0 / .8); }
 .yuno-guide h2 { margin: .5rem 2rem .8rem 0; font-size: clamp(2rem, 5vw, 3.5rem); }
 .yuno-guide ol { display: grid; gap: 1rem; padding-left: 1.25rem; }
@@ -929,7 +931,7 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
 .game-timer { font-family: Fredoka, system-ui, sans-serif; font-weight: 700; }
 .hand-actions button, .color-choice { cursor: pointer; touch-action: manipulation; }
 .hand-actions button:disabled { cursor: not-allowed; opacity: .65; }
-.color-dialog { max-width: min(90vw, 480px); border: 1px solid #59617a; border-radius: 1rem; background: var(--surface-raised); color: white; padding: 1.5rem; }
+.color-dialog { margin: auto; max-width: min(90vw, 480px); border: 1px solid #59617a; border-radius: 1rem; background: var(--surface-raised); color: white; padding: 1.5rem; }
 .color-dialog::backdrop { background: rgb(0 0 0 / .75); }
 .color-options { margin: 1.5rem 0; }
 .color-choice { min-height: 48px; min-width: 120px; border: 1px solid currentColor; border-radius: .5rem; padding: .75rem; font-weight: 800; }
@@ -1430,6 +1432,7 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
 .phone-compact-tools { display: flex; gap: .4rem; flex: none; }
 .phone-tool-btn { min-height: 40px; padding: .35rem .65rem; font-size: .84rem; }
 .phone-drawer-dialog {
+  margin: auto;
   width: min(94vw, 520px);
   max-height: min(86vh, 720px);
   overflow: auto;
