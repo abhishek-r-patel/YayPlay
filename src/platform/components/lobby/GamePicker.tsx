@@ -77,7 +77,9 @@ type Props = {
 
 export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomingDefault = false }: Props) {
   const [category, setCategory] = useState('All')
-  const [showUpcoming, setShowUpcoming] = useState(!hideUpcomingDefault)
+  const [statusFilter, setStatusFilter] = useState<'all' | 'playable' | 'coming-soon'>(
+    hideUpcomingDefault ? 'playable' : 'all',
+  )
   const ordered = [...games].sort((left, right) => {
     const statusDiff = (left.status === 'playable' ? 0 : 1) - (right.status === 'playable' ? 0 : 1)
     if (statusDiff !== 0) return statusDiff
@@ -88,8 +90,13 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
     return left.name.localeCompare(right.name)
   })
   const filtered = category === 'All' ? ordered : ordered.filter((game) => game.category === category)
-  const visible = showUpcoming ? filtered : filtered.filter((game) => game.status === 'playable')
-  const upcomingCount = filtered.filter((game) => game.status !== 'playable').length
+  const visible = statusFilter === 'all'
+    ? filtered
+    : statusFilter === 'playable'
+      ? filtered.filter((game) => game.status === 'playable')
+      : filtered.filter((game) => game.status !== 'playable')
+  const categoryPlayableCount = filtered.filter((game) => game.status === 'playable').length
+  const categoryUpcomingCount = filtered.filter((game) => game.status !== 'playable').length
   const categoryOrder = (category === 'All'
     ? [...categories].sort((left, right) => {
         const leftHas = visible.some((g) => g.category === left && g.status === 'playable') ? 0 : 1
@@ -100,21 +107,31 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
     : [category]
   ).filter((categoryName) => visible.some((game) => game.category === categoryName))
   const playableCount = games.filter((game) => game.status === 'playable').length
+  const toggleStatus = (next: 'playable' | 'coming-soon') =>
+    setStatusFilter((current) => (current === next ? 'all' : next))
   return <section className="game-picker" id="games" aria-labelledby="games-heading">
     <div className="section-heading">
       <div><h2 id="games-heading">The game shelf</h2></div>
       <p>{playableCount === 1 ? 'One game is' : `${playableCount} games are`} ready to play. The rest are on their way.</p>
     </div>
-    <div className="game-filters" aria-label="Filter games">
-      {['All', ...categories].map((name) => <button type="button" key={name}
-        className={`filter-pill ${category === name ? 'filter-active' : ''}`}
-        disabled={disabled} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
-      {hideUpcomingDefault && upcomingCount > 0 && (
-        <button type="button" className={`filter-pill ${showUpcoming ? 'filter-active' : ''}`}
-          disabled={disabled} aria-pressed={showUpcoming} onClick={() => setShowUpcoming((value) => !value)}>
-          {showUpcoming ? 'Hide upcoming' : `Show ${upcomingCount} coming soon`}
+    <div className="game-filters-bar" aria-label="Filter games">
+      <div className="game-filters" role="group" aria-label="Filter by category">
+        {['All', ...categories].map((name) => <button type="button" key={name}
+          className={`filter-pill ${category === name ? 'filter-active' : ''}`}
+          disabled={disabled} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
+      </div>
+      <div className="status-filter-group" role="group" aria-label="Filter by availability">
+        <button type="button"
+          className={`status-filter-btn is-ready ${statusFilter === 'playable' ? 'is-active' : ''}`}
+          disabled={disabled} aria-pressed={statusFilter === 'playable'} onClick={() => toggleStatus('playable')}>
+          <Check aria-hidden="true" />Playable now ({categoryPlayableCount})
         </button>
-      )}
+        <button type="button"
+          className={`status-filter-btn is-soon ${statusFilter === 'coming-soon' ? 'is-active' : ''}`}
+          disabled={disabled} aria-pressed={statusFilter === 'coming-soon'} onClick={() => toggleStatus('coming-soon')}>
+          {statusFilter === 'coming-soon' && <Check aria-hidden="true" />}Coming soon ({categoryUpcomingCount})
+        </button>
+      </div>
     </div>
     <p className="filter-result" role="status">{visible.length} {visible.length === 1 ? 'game' : 'games'} shown.</p>
     {(() => {
