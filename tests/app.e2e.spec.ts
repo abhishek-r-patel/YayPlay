@@ -62,6 +62,7 @@ async function mountYunoHand(page: Page, spectator = false) {
     const game = {
       gameId: 'game', version: 1, round: 1, dealer: 0, phase: 'turn', current: 0, direction: 1, activeColor: 'red',
       players: [{ id: 'player', name: 'Alex', color: '#b71c1c', connected: true }],
+      eligiblePlayerIds: ['player'], dqPlayerIds: [],
       scores: { player: 0 }, topCard: { id: 'top', color: 'red', kind: 'number', value: 4 },
       lastCardPlayerId: null,
     }
@@ -1269,4 +1270,343 @@ test('host invite link copy and accessible End room dialog work cleanly', async 
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'End room' }).click()
   await expect(page.getByRole('heading', { name: 'Host game night' })).toBeVisible()
+})
+
+test('routes include profile, privacy, terms and unknown routes with safe titles and back links', async ({ page }) => {
+  const expected: Array<[string, string]> = [
+    ['/profile', 'Profile | YayPlay'],
+    ['/privacy', 'Privacy Policy | YayPlay'],
+    ['/terms', 'Terms of Use | YayPlay'],
+    ['/unknown-route', 'Page not found | YayPlay'],
+    ['/join/a/b/c', 'Page not found | YayPlay'],
+  ]
+  for (const [path, title] of expected) {
+    await page.goto(path)
+    await expect(page).toHaveTitle(title)
+    await expect(page.getByRole('group', { name: 'Appearance' })).toBeVisible()
+  }
+
+  await page.goto('/unknown-route')
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await expect(page.getByText('That page does not exist.')).toBeVisible()
+  await page.getByRole('link', { name: 'Back to home' }).click()
+  await expect(page).toHaveURL(/\/$/)
+
+  const footer = page.getByRole('navigation', { name: 'Footer' })
+  await expect(footer.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
+  await expect(footer.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy')
+  await expect(footer.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
+})
+
+test('privacy policy switches between English and Hindi and terms omits language toggle', async ({ page }) => {
+  await page.goto('/privacy')
+  const en = page.getByRole('button', { name: 'EN', exact: true })
+  const hi = page.getByRole('button', { name: 'हिन्दी', exact: true })
+  await expect(en).toHaveAttribute('aria-pressed', 'true')
+  await expect(hi).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible()
+  await expect(page.getByText('India DPDP Act, 2023 notice & your rights')).toBeVisible()
+  await expect(page.getByText('Data Protection Board of India (DPBI)')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
+
+  await hi.click()
+  await expect(hi).toHaveAttribute('aria-pressed', 'true')
+  await expect(en).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('heading', { name: 'गोपनीयता नीति (संक्षिप्त)' })).toBeVisible()
+  await expect(page.getByText('भारत के DPDP अधिनियम 2023 के तहत')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile')
+
+  await en.click()
+  await expect(page.getByRole('heading', { name: 'Privacy Policy' })).toBeVisible()
+
+  await page.goto('/terms')
+  await expect(page.getByRole('heading', { name: 'Terms of Use' })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Language' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Back to YayPlay' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('secondary pages fit narrow phone widths without horizontal scrolling', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const path of ['/display', '/profile', '/privacy', '/terms', '/unknown-route']) {
+      await page.goto(path)
+      const fits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+      expect(fits, `${path} should fit within ${width}px`).toBe(true)
+    }
+    await page.goto('/privacy')
+    await page.getByRole('button', { name: 'हिन्दी', exact: true }).click()
+    const hiFits = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    expect(hiFits, `/privacy (Hindi) should fit within ${width}px`).toBe(true)
+  }
+})
+
+test('profile page enforces DPDP 18+ consent gate before sign-in actions', async ({ page }) => {
+  await page.goto('/profile')
+  await expect(page.getByRole('heading', { name: 'Optional profile' })).toBeVisible()
+  const consent = page.getByRole('checkbox')
+  const google = page.getByRole('button', { name: 'Continue with Google' })
+  const sendCode = page.getByRole('button', { name: 'Send verification code' })
+
+  await expect(consent).not.toBeChecked()
+  await expect(google).toBeDisabled()
+  await expect(sendCode).toBeDisabled()
+
+  await consent.check()
+  await expect(google).toBeEnabled()
+  await expect(sendCode).toBeEnabled()
+
+  await consent.uncheck()
+  await expect(google).toBeDisabled()
+  await expect(sendCode).toBeDisabled()
+
+  await page.getByRole('link', { name: 'Privacy Policy' }).click()
+  await expect(page).toHaveURL(/\/privacy$/)
+})
+
+test('display page normalizes room codes, disables invalid connect and explains missing config', async ({ page }) => {
+  await page.goto('/display')
+  const code = page.getByLabel('Room code')
+  const connect = page.getByRole('button', { name: 'Connect dashboard' })
+  const pair = page.getByRole('button', { name: 'Show pairing QR' })
+
+  await expect(connect).toBeDisabled()
+  await expect(pair).toBeDisabled()
+  await expect(page.getByRole('alert')).toContainText('Supabase is not configured')
+  await code.fill('ab-c2!34')
+  await expect(code).toHaveValue('ABC234')
+  await expect(connect).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Mute sound effects' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible()
+  await page.getByRole('link', { name: 'Back to YayPlay' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('join form validates invalid room code and empty name before joining', async ({ page }) => {
+  await page.route('**/src/platform/components/lobby/useIdentity.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export function useIdentity() {
+        return {
+          state: { phase: 'ready', userId: 'player-1' },
+          token: null,
+          resetKey: 0,
+          setToken() {},
+          async establish() { return 'player-1' },
+        }
+      }
+    `,
+  }))
+  await page.route('**/src/platform/lib/clientRoom.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export function readParticipant() { return null }
+      export function forgetParticipant() {}
+      export function createRecoveryCode() { return 'RECOV234' }
+      export async function requestSeat() {}
+      export async function roomAvailable() { return true }
+      export async function joinRoom({ roomCode, name }) {
+        if (!roomCode || roomCode.length !== 6) throw new Error('Enter the 6-character room code.')
+        if (!name || !name.trim()) throw new Error('Enter your player name.')
+        throw new Error('Unexpected join call.')
+      }
+      export async function recoverRoom({ roomCode, recoveryCode }) {
+        if (!roomCode || roomCode.length !== 6) throw new Error('Enter the 6-character room code.')
+        if (!recoveryCode || recoveryCode.length !== 8) throw new Error('Enter the 8-character recovery code.')
+        throw new Error('Unexpected recover call.')
+      }
+    `,
+  }))
+
+  await page.goto('/join')
+  await page.getByLabel('Room code').fill('ABC')
+  await page.getByLabel('Player name').fill('Alex')
+  await page.getByRole('button', { name: 'Join room' }).click()
+  await expect(page.getByRole('alert')).toContainText('Enter the 6-character room code.')
+
+  await page.getByLabel('Room code').fill('ABC234')
+  await page.getByLabel('Player name').fill('   ')
+  await page.getByRole('button', { name: 'Join room' }).click()
+  await expect(page.getByRole('alert')).toContainText('Enter your player name.')
+
+  await page.getByRole('button', { name: 'Recover seat' }).click()
+  await page.getByLabel('Private recovery code').fill('ABCD')
+  await page.locator('form button[type="submit"]').click()
+  await expect(page.getByRole('alert')).toContainText('Enter the 8-character recovery code.')
+})
+
+test('Hall of Fame renders ready standings and empty state honestly', async ({ page }) => {
+  await page.route('**/src/platform/lib/profileHistory.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export async function fetchPersonalHistory() { return { entries: [] } }
+      export async function deletePersonalHistoryEntry() {}
+      export async function fetchHallOfFame() {
+        return {
+          status: 'ready',
+          totalPublishedGames: 4,
+          leaders: [
+            { id: '1', alias: 'Maya', avatarId: '09-fox', color: '#00A492', gameId: 'yuno', wins: 3 },
+            { id: '2', alias: 'Rohan', avatarId: '01-cat', color: '#D97706', gameId: 'yuno', wins: 1 },
+          ],
+        }
+      }
+    `,
+  }))
+  await page.goto('/leaderboard')
+  await expect(page.getByRole('heading', { name: 'Hall of Fame' })).toBeVisible()
+  await expect(page.getByText('Published games')).toBeVisible()
+  await expect(page.locator('.hof-list li')).toHaveCount(2)
+  await expect(page.getByText('3 wins')).toBeVisible()
+  await expect(page.getByText('1 win')).toBeVisible()
+
+  await page.unroute('**/src/platform/lib/profileHistory.ts')
+  await page.route('**/src/platform/lib/profileHistory.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export async function fetchPersonalHistory() { return { entries: [] } }
+      export async function deletePersonalHistoryEntry() {}
+      export async function fetchHallOfFame() { return { status: 'empty' } }
+    `,
+  }))
+  await page.reload()
+  await expect(page.getByText('Saved results are coming soon. Opted-in games will appear here.')).toBeVisible()
+  await expect(page.locator('.hof-list')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Optional profile' }).click()
+  await expect(page).toHaveURL(/\/profile$/)
+})
+
+test('theme toggle switches light and dark modes and persists across all routes', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.getByRole('button', { name: 'Use dark mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(await page.evaluate(() => localStorage.getItem('yayplay.theme'))).toBe('dark')
+
+  await page.getByRole('button', { name: 'Use light mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  expect(await page.evaluate(() => localStorage.getItem('yayplay.theme'))).toBe('light')
+
+  for (const path of ['/host', '/join', '/display', '/leaderboard', '/profile', '/privacy', '/terms']) {
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await expect(page.getByRole('button', { name: 'Use light mode' })).toHaveAttribute('aria-pressed', 'true')
+  }
+})
+
+test('phone live game shell uses 100dvh layout and opens Key and Menu drawers cleanly', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/src/platform/components/lobby/useIdentity.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export function useIdentity() {
+        return {
+          state: { phase: 'ready', userId: 'player-1' },
+          token: null,
+          resetKey: 0,
+          setToken() {},
+          async establish() { return 'player-1' },
+        }
+      }
+    `,
+  }))
+  await page.route('**/src/platform/lib/clientRoom.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export function readParticipant() { return null }
+      export function forgetParticipant() {}
+      export function createRecoveryCode() { return 'RECOV234' }
+      export async function requestSeat() {}
+      export async function roomAvailable() { return true }
+      export async function joinRoom() {
+        return {
+          room: { id: '11111111-1111-4111-8111-111111111111', code: 'ABC234' },
+          participant: {
+            roomCode: 'ABC234',
+            playerId: 'player-1',
+            name: 'Alex',
+            color: '#00a492',
+            avatarId: '01-cat',
+            recoveryCode: 'RECOV234',
+          },
+        }
+      }
+      export async function recoverRoom() { return joinRoom() }
+    `,
+  }))
+  await page.route('**/src/platform/lib/playerSession.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export class PlayerSession {
+        constructor(_result, callbacks) { this.callbacks = callbacks }
+        async connect() {
+          this.callbacks.onUpdate({
+            connected: true,
+            expired: false,
+            pending: false,
+            canRetry: false,
+            state: {
+              members: [{ id: 'player-1', name: 'Alex', role: 'player', requestedRole: 'player', connected: true }],
+              standings: [],
+              game: {
+                gameId: 'game-1', version: 1, round: 1, dealer: 0, phase: 'turn', current: 0, direction: 1,
+                activeColor: 'red',
+                players: [{ id: 'player-1', name: 'Alex', color: '#00a492', connected: true }],
+                eligiblePlayerIds: ['player-1'], dqPlayerIds: [],
+                scores: { 'player-1': 0 }, counts: { 'player-1': 2 },
+                topCard: { id: 'top-1', color: 'red', kind: 'number', value: 4 },
+                drawCount: 90, challengePlayerId: null, challengeDeadline: null,
+                drawnCardPlayable: false, lastCardPlayerId: null,
+                roundWinnerId: null, roundPoints: 0, winnerId: null, walkover: false,
+                turnDurationMs: null, turnDeadline: null, disconnectDeadline: null,
+              },
+              hand: {
+                gameId: 'game-1', version: 1,
+                cards: [
+                  { id: 'c1', color: 'red', kind: 'number', value: 1 },
+                  { id: 'c2', color: 'blue', kind: 'number', value: 2 },
+                ],
+                playableCardIds: ['c1'],
+              },
+            },
+          })
+        }
+        async disconnect() {}
+        async leaveMatch() {}
+        requestSync() {}
+        notifyMemberRemoved() {}
+        restore() {}
+        retry() {}
+        dispatch() {}
+        seat() {}
+      }
+    `,
+  }))
+
+  await page.goto('/join/ABC234')
+  await page.getByLabel('Player name').fill('Alex')
+  await page.getByRole('button', { name: 'Join room' }).click()
+
+  const shell = page.locator('.phone-live-shell')
+  await expect(shell).toBeVisible()
+  const minHeight = await shell.evaluate((el) => parseFloat(getComputedStyle(el).minHeight))
+  expect(minHeight).toBeGreaterThanOrEqual(700)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+  await page.getByRole('button', { name: 'Key' }).click()
+  const keyDialog = page.getByRole('dialog', { name: 'Private seat key' })
+  await expect(keyDialog).toBeVisible()
+  await expect(keyDialog.getByText('RECOV234')).toBeVisible()
+  await keyDialog.getByRole('button', { name: 'Done' }).click()
+  await expect(keyDialog).toBeHidden()
+
+  await page.getByRole('button', { name: 'Menu' }).click()
+  const menuDialog = page.getByRole('dialog', { name: 'Room menu · ABC234' })
+  await expect(menuDialog).toBeVisible()
+  await expect(menuDialog.getByRole('link', { name: 'Optional profile' })).toHaveAttribute('href', '/profile')
+  await expect(menuDialog.getByRole('button', { name: 'Sync room' })).toBeVisible()
+  await expect(menuDialog.getByRole('button', { name: 'Leave room' })).toBeVisible()
+  await menuDialog.getByRole('button', { name: 'Close' }).click()
+  await expect(menuDialog).toBeHidden()
 })

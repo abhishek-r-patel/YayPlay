@@ -12,9 +12,17 @@ and `100dvh` phone drawers), and P10–P14 (isolated `/profile` auth, personal
 match history, live Hall of Fame `/leaderboard`, host publish toggle, India
 DPDP 18+ consent/erasure, English/Hindi `/privacy` notice, and
 `docs/P13_RELEASE_CHECKLIST.md`). Migrations `v1`–`v8` are applied to the
-approved disposable `yayplay-testdb` project. Live beta `/profile` smoke
-testing, Grievance Officer email, real-device acceptance, and `main`/live
-production promotion remain open. Read the relevant documents:
+approved disposable `yayplay-testdb` project. Local/isolated UAT plus a local
+Docker Supabase 17.12 verification sweep on `docs/sync-beta-v8-status`
+(`2026-12-29`) fixed 14 bugs across yUno and shared platform (including
+`PhoneView` `Wild Wild` label, `playerSession` `retry()` immediate UI clear,
+and `hostSession` parallel `publish()` broadcasts), verified live
+`/leaderboard`, `/profile` Email OTP/save/reload/DPDP erasure via Mailpit, and
+`pg_cron` cleanup, and passed `173/173` unit tests, `10/10` migration-target,
+`3/3` release-path, `npm run build`, and `53/53` Playwright E2E tests. Live
+beta `/profile` smoke testing (Google OAuth + Brevo OTP), Grievance Officer
+email, real-device acceptance, and `main`/live production promotion remain
+open. Read the relevant documents:
 
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md): decisions, status and
   pending verification; update it when planning the next build.

@@ -8,10 +8,18 @@ retain the detailed scope, file paths, alternatives and release conditions.
 
 - **Build status: beta deployed (`20d5f8f`); P01A, P02–P08, UI/UX v2, and P10–P14
   implemented.** Migrations `v1`–`v8` are applied to the approved disposable
-  `yayplay-testdb` project (run `52528054897` applied `v8`). Live beta
-  `/profile` smoke testing, Grievance Officer email, real-device acceptance,
-  and any `main`/live production promotion require separate verification and
-  project-specific approval.
+  `yayplay-testdb` project (run `52528054897` applied `v8`). Local/isolated UAT
+  and a local Docker Supabase 17.12 verification sweep on
+  `docs/sync-beta-v8-status` (`2026-12-29`) fixed 14 bugs (6 in
+  `src/games/yuno/*`, 8 in `src/platform/*` including `PhoneView` duplicate
+  `Wild` label, `playerSession` `retry()` UI clear, and `hostSession` parallel
+  `publish()` broadcasts), verified live `/leaderboard`, `/profile` Email OTP
+  via Mailpit (save, reload persistence, sign out, DPDP erasure), and `pg_cron`
+  cleanup, and passed `npm test` (`34/34` files, `173/173`),
+  `test:migration-target` (`10/10`), `test:release-path` (`3/3`),
+  `npm run build`, and Playwright E2E (`53/53`). Live beta `/profile` smoke
+  testing (Google OAuth + Brevo OTP), Grievance Officer email, real-device
+  acceptance, and any `main`/live production promotion remain open.
 - This file is the ongoing source of the implementation plan. Update it when
   planning a subsequent build, recording decisions, changed scope, open
   questions and the current status. Keep proposed, approved, implemented and
@@ -243,6 +251,41 @@ public web launch (yUno-first, guest-only) with the following slices:
   Implementation requires updating `gameSettings`, `yuno/logic.ts`,
   `PhoneView`/`HostView` finished-player badges, and a new reviewed
   settlement migration relaxing the `>= 500` check for non-Classic formats.
+
+## Planned next 4 games (locked `/grill-me`, 2026-12-29 — planning only)
+
+No code or migration is started; owner will choose when to build. Planned
+sequence by increasing complexity:
+**Noughts & Crosses → Four in a Row → Snakes & Ladders → Make 21**.
+
+- **Shared platform architecture:** Generalize `src/platform/lib/protocol.ts`
+  and room wiring into a **generic game-module adapter** so each game owns its
+  own action parser, snapshot serializer, `HostView`, and `PhoneView`.
+- **Visual rendering:** Target **Three.js 3D tabletop scenes** matching the
+  Walnut Dark / Sunlit Light theme for all 4 games, always paired with a usable
+  physical CSS-3D fallback for WebGL failure or constrained smart TVs.
+- **Game specs:**
+  1. **Noughts & Crosses (`noughts-and-crosses`):** 2 humans; Best of 1
+     (default) / 3 / 5; optional turn timer (`Off` / `30s` / `60s`).
+  2. **Four in a Row (`four-in-a-row`):** 2 humans; Best of 1 (default) / 3 / 5;
+     optional turn timer (`Off` / `30s` / `60s`).
+  3. **Snakes & Ladders (`snakes-and-ladders`):** 2–6 players; **multiple
+     preset boards** (Classic 10×10 default); exact-100 finish (overshoot stays
+     put); optional turn timer (`Off` / `30s` / `60s`).
+  4. **Make 21 (`make-21`):** 2–6 players; **real-life Blackjack (no real
+     money)** with virtual play-money chips, **Natural 21 (3:2)**, **Hit**,
+     **Stand**, **Double Down**, **Split**, **dealer stands on all 17s**, no
+     Insurance; private hands + hidden dealer hole card until reveal.
+  5. **Ludo Blitz (`ludo-blitz`):** 2–4 players; host picks **Mode** (`Blitz —
+     2 tokens` default / `Classic — 4 tokens`), **Finish** (`First to finish`
+     default / `Full podium`), and **Turn timer** (`Off` / `30s` / `60s`); roll
+     6 to exit, extra turn on 6 / capture / home, 3 consecutive 6s forfeits
+     turn, safe star tiles, no blocking towers, exact roll to enter home,
+     auto-skip on timeout/disconnect, DQ on voluntary leave.
+- **Standings & Hall of Fame:** Plan a new reviewed settlement migration so all
+  5 games record completed matches in room standings and the Hall of Fame,
+  preserving each game's own scoring scale (never silently normalizing scores
+  across games).
 
 ## Approved direction update (2026-12-27)
 
