@@ -998,7 +998,19 @@ test('theme buttons meet 44x44 target size without overlap or overflow across ro
       expect(darkBox!.width).toBeGreaterThanOrEqual(44)
       expect(darkBox!.height).toBeGreaterThanOrEqual(44)
       expect(lightBox!.x + lightBox!.width).toBeLessThanOrEqual(darkBox!.x + 0.5)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      const overflow = await page.evaluate(() => {
+        const vw = window.innerWidth
+        const sw = document.documentElement.scrollWidth
+        const offenders = [...document.querySelectorAll('*')]
+          .map((el) => {
+            const r = el.getBoundingClientRect()
+            return { tag: el.tagName, cls: el.className, right: Math.round(r.right), width: Math.round(r.width) }
+          })
+          .filter((item) => item.right > vw + 1)
+          .slice(0, 5)
+        return { sw, vw, offenders }
+      })
+      expect(overflow.sw <= overflow.vw, `${path} @ ${viewport.width}: ${JSON.stringify(overflow)}`).toBe(true)
 
       await dark.focus()
       await expect(dark).toBeFocused()
