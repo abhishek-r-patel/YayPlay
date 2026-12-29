@@ -765,12 +765,12 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
 .display-page { min-height: 100svh; }
 .display-icon { width: 5rem; height: 5rem; display: grid; place-items: center; border: 1px solid rgb(0 164 146 / .5); border-radius: 1.25rem; background: rgb(0 164 146 / .1); color: var(--teal); }
 .display-icon svg { width: 2.3rem; height: 2.3rem; }
-.display-connect { min-height: calc(100svh - 100px); display: grid; justify-items: center; align-content: center; gap: 1rem; padding: 4vh 0; text-align: center; }
-.display-connect h1 { font-size: clamp(2.8rem, 7vw, 6rem); letter-spacing: -.04em; }
+.display-connect { min-height: calc(100svh - 100px); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 1rem; padding: 4vh 0; text-align: center; }
+.display-connect h1 { max-width: 100%; font-size: clamp(2.4rem, 7vw, 6rem); letter-spacing: -.04em; }
 .display-connect > p { max-width: 46rem; color: var(--muted); font-size: clamp(1rem, 1.8vw, 1.35rem); line-height: 1.6; }
-.display-connect form { width: min(100%, 32rem); display: grid; gap: .65rem; margin: .5rem 0; text-align: left; }
+.display-connect form { width: min(100%, 32rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; margin: .5rem 0; text-align: left; }
 .display-connect form label { font-weight: 900; }
-.display-connect form input { min-height: 52px; border: 1px solid #657084; border-radius: .75rem; background: #0e1219; color: var(--text); font: 700 1.4rem "Chakra Petch", ui-monospace, monospace; letter-spacing: .22em; padding: .65rem; text-align: center; text-transform: uppercase; }
+.display-connect form input { width: 100%; min-width: 0; min-height: 52px; border: 1px solid #657084; border-radius: .75rem; background: #0e1219; color: var(--text); font: 700 1.4rem "Chakra Petch", ui-monospace, monospace; letter-spacing: .22em; padding: .65rem; text-align: center; text-transform: uppercase; }
 .display-connect form button { width: 100%; }
 .live-display { min-height: calc(100svh - 100px); display: grid; gap: 1rem; padding-bottom: 3rem; }
 .display-statusbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border); padding: .75rem 0; }
