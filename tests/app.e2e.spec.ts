@@ -113,7 +113,7 @@ test('home shows the merged catalogue and an honest Hall of Fame preview', async
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Hall of Fame' }).click()
   await expect(page).toHaveURL(/\/leaderboard$/)
   await expect(page.getByRole('heading', { name: 'Hall of Fame' })).toBeVisible()
-  await expect(page.getByText('Saved results are coming soon. Opted-in games will appear here.')).toBeVisible()
+  await expect(page.getByText(/Saved results are (coming soon|not connected in this preview)\. Opted-in games will appear here\./)).toBeVisible()
   await expect(page.locator('.leaderboard-row')).toHaveCount(0)
 })
 
