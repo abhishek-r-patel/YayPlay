@@ -36,6 +36,12 @@ const promotedJpgArtwork = new Set([
   'make-21',
   'noughts-and-crosses',
   'snakes-and-ladders',
+  'colour-clash',
+  'simon-says',
+  'quiz-show',
+  'fib-finder',
+  'bomb-pass',
+  'hot-potato-meteor',
 ])
 
 function GameArtwork({ game }: { game: GameEntry }) {
