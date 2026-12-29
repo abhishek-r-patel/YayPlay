@@ -104,7 +104,8 @@ test('local fonts load and app pages have no em dashes', async ({ page }) => {
 test('home shows the merged catalogue and an honest Hall of Fame preview', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.game-tile')).toHaveCount(26)
-  await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(25)
+  await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(20)
+  await expect(page.locator('.badge').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(6)
   const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'yUno', exact: true }) })
   await expect(yuno).toHaveCount(1)
   await expect(yuno).toContainText('PLAYABLE NOW')
@@ -358,7 +359,7 @@ test('homepage uses a platform-wide hero and keeps availability clear', async ({
   await expect(image).toHaveAttribute('alt', '')
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).not.toContainText('Test build')
-  await expect(page.locator('.game-tile').filter({ hasText: 'COMING SOON' })).toHaveCount(25)
+  await expect(page.locator('.game-tile').filter({ hasText: 'COMING SOON' })).toHaveCount(20)
 })
 
 test('homepage header and footer use the approved credit layout on phone and desktop', async ({ page }) => {

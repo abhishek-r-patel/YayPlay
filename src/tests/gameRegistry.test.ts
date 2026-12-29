@@ -42,11 +42,18 @@ describe('shared game catalogue', () => {
     ]))
   })
 
-  it('keeps only yUno playable under its own ID and groups every entry', () => {
-    expect(games.filter((game) => game.status === 'playable'))
-      .toMatchObject([{ id: 'yuno', name: 'yUno' }])
+  it('keeps the 6 built games playable under their own IDs and groups every entry', () => {
+    expect(games.filter((game) => game.status === 'playable').map((game) => game.id))
+      .toEqual([
+        'four-in-a-row',
+        'ludo-blitz',
+        'noughts-and-crosses',
+        'snakes-and-ladders',
+        'make-21',
+        'yuno',
+      ])
     expect(new Set(games.map((game) => game.id)).size).toBe(games.length)
-    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(25)
+    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(20)
     expect(games.every((game) => categories.includes(game.category))).toBe(true)
     expect(games.every((game) => game.players.length > 0)).toBe(true)
     expect(games.find((game) => game.id === 'yuno')?.settings.map((setting) => setting.key)).toEqual(['matchFormat', 'turnSeconds'])
