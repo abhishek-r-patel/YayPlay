@@ -81,6 +81,18 @@ export class DisplaySession {
         this.update()
       })
     })
+    this.publicChannel.on('broadcast', { event: 'room:member_removed' }, ({ payload }) => {
+      this.schedule(async () => {
+        if (typeof payload === 'object' && payload !== null &&
+            'roomId' in payload && payload.roomId === this.join.room.id &&
+            'memberId' in payload && payload.memberId === this.join.participant.playerId) {
+          this.expired = true
+          this.listeners.onError('This display was removed from the room by the host.')
+          this.update()
+          await this.disconnect()
+        }
+      })
+    })
     this.publicChannel.on('broadcast', { event: 'room:standings' }, ({ payload }) => {
       this.schedule(async () => {
         const snapshot = parseStandingsSnapshot(payload, this.join.room.id)
@@ -90,10 +102,14 @@ export class DisplaySession {
       })
     })
     await subscribe(this.publicChannel, (connected, error) => this.status('public', connected, error))
+    if (this.closed) throw new Error('The room was closed.')
     await subscribe(this.joinChannel, (connected, error) => this.status('join', connected, error))
+    if (this.closed) throw new Error('The room was closed.')
     await subscribe(this.displayChannel, (connected, error) => this.status('display', connected, error))
+    if (this.closed) throw new Error('The room was closed.')
     const tracked = await this.displayChannel.track({})
     if (tracked !== 'ok') throw new Error('Could not announce the dashboard to the host.')
+    if (this.closed) throw new Error('The room was closed.')
     this.started = true
     this.update()
     await this.sync()

@@ -6,9 +6,20 @@ retain the detailed scope, file paths, alternatives and release conditions.
 
 ## Status and instructions
 
-- **Build status: beta deployed; P01A and P02-P08 implemented.** The owner approved
-  beta/testdb deployment. Further hosted changes and live deployment require
-  separate project-specific approval.
+- **Build status: beta deployed (`20d5f8f`); P01A, P02–P08, UI/UX v2, and P10–P14
+  implemented.** Migrations `v1`–`v8` are applied to the approved disposable
+  `yayplay-testdb` project (run `52528054897` applied `v8`). Local/isolated UAT
+  and a local Docker Supabase 17.12 verification sweep on
+  `docs/sync-beta-v8-status` (`2026-12-29`) fixed 14 bugs (6 in
+  `src/games/yuno/*`, 8 in `src/platform/*` including `PhoneView` duplicate
+  `Wild` label, `playerSession` `retry()` UI clear, and `hostSession` parallel
+  `publish()` broadcasts), verified live `/leaderboard`, `/profile` Email OTP
+  via Mailpit (save, reload persistence, sign out, DPDP erasure), and `pg_cron`
+  cleanup, and passed `npm test` (`34/34` files, `173/173`),
+  `test:migration-target` (`10/10`), `test:release-path` (`3/3`),
+  `npm run build`, and Playwright E2E (`53/53`). Live beta `/profile` smoke
+  testing (Google OAuth + Brevo OTP), Grievance Officer email, real-device
+  acceptance, and any `main`/live production promotion remain open.
 - This file is the ongoing source of the implementation plan. Update it when
   planning a subsequent build, recording decisions, changed scope, open
   questions and the current status. Keep proposed, approved, implemented and
@@ -37,8 +48,8 @@ retain the detailed scope, file paths, alternatives and release conditions.
   separate physical-device, display, recovery and full-match cases.
 - **Production launch:** no main/Vercel production or live Supabase promotion
   is approved by beta readiness. Verify a separate live project, real
-  CAPTCHA/privacy/RLS settings, exact production migration order (v2, v3,
-  v4), compatible rollback and owner acceptance. Apply the reviewed live
+  CAPTCHA/privacy/RLS settings, exact production migration order (`v1`–`v8`),
+  compatible rollback and owner acceptance. Apply the reviewed live
   schema before promoting the beta frontend. Then run host, two-phone,
   spectator/avatar, recovery, privacy, display and completion smoke checks.
 - **Homepage:** the [arcade launcher](#arcade-launcher-and-dashboard-preview)
@@ -53,18 +64,13 @@ retain the detailed scope, file paths, alternatives and release conditions.
   and the 3 new tests passed after fixing test-mock exports and 200% zoom
   header wrapping at 320px). Hosted/device checks and the post-build
   first-time-user walkthrough remain open.
-- **Visual refinements:** use red, yellow, blue and green yUno cards and black
-  Wilds in both renderers; use five equal homepage catalogue cards per wide
-  row and no test-build text on the dashboard button. The homepage now uses
-  the owner-supplied game-night image, revised responsive type sizes, a
-  tagline beneath the header brand and the approved three-part footer. A
-  whole-app Light/Dark selector follows the device until a player chooses and
-  preserves the choice locally; the beta password screen follows the device
-  independently. Privacy Policy remains omitted until reviewed. Playable
-  catalogue cards are colorful; Coming Soon artwork, icon, category, badge,
-  title and metadata are muted. The latest visual changes are local and await
-  release; physical-device
-  verification remains open.
+- **Visual & legal status (merged to `beta`):** UI/UX v2 (**3D Tactile
+  Tabletop Realism**, Walnut Dark + Sunlit Light, rear-view arcade-at-home
+  hero, 49 flat tintable SVGs, 6 category defaults, 5 promoted 3D game-art
+  photos, 2-col Host Lobby, and `100dvh` phone drawers) and P14 legal baseline
+  (`/privacy` with English/Hindi toggle and `/terms`, India DPDP Act aligned)
+  are deployed on `beta-yayplay`. Dedicated Grievance Officer email and formal
+  counsel review remain open before open public launch.
 - **Closed beta access:** Vercel Routing Middleware has a server-only password
   gate and signed seven-day cookie. It is deployed to beta; the disposable
   test project's CAPTCHA is disabled and beta builds omit the Turnstile UI.
@@ -110,17 +116,24 @@ retain the detailed scope, file paths, alternatives and release conditions.
   checklist alongside local multi-device Playwright smoke checks so physical
   TV/phone/mobile-data verification runs once before open public launch.
 - **P14 (Launch scope & legal):** free hobby project (no ads or paid tiers),
-  optional Buy Me a Coffee link, general family audience (**13+** for optional
-  profile accounts; guests welcome with no persistent personal data).
+  optional Buy Me a Coffee link, **18+ (or verifiable parental consent)** for
+  optional profile accounts under India DPDP Act Sec. 9 (guests welcome with no
+  persistent personal data), explicit unchecked consent checkbox on `/profile`,
+  one-click `Withdraw consent & delete profile data`, English/Hindi toggle on
+  `/privacy`, and Grievance Officer Abhishek Patel (dedicated email to be
+  added before open public launch).
 
-## UI/UX v2 — 3D Tactile Tabletop redesign (approved docs, awaiting build)
+## UI/UX v2 — 3D Tactile Tabletop redesign (merged to `beta` and deployed)
 
 On **2026-12-29**, the owner reviewed and approved the proposal pack in
 [docs/proposals/uiux-v2/index.html](proposals/uiux-v2/index.html) and locked
 the **3D Tactile Tabletop Realism** direction (see
 [UI_UX_DESIGN.md](UI_UX_DESIGN.md#uiux-v2--3d-tactile-tabletop--anti-ai-slop-direction-approved-plan)).
-**No source code or `public/` assets have been changed yet; build starts only
-after explicit owner approval.**
+**UI/UX v2 phases (tokens, `CardFace 3D`, PBR `TableScene`, 49 flat tintable
+SVGs, 6 category defaults, 5 promoted 3D game-art photos, compact roadmap
+strip, 2-col Host Lobby, and `100dvh` phone drawers) were merged to `beta` and
+deployed to `beta-yayplay`.** 21 upcoming game-art studio photos remain queued
+for later generation when image quota allows.
 
 - **Approved art proposals (`docs/proposals/uiux-v2/art/`):**
   - `game-night-3d.jpg` — Rear-view arcade-at-home hero photo (no faces/age
@@ -238,6 +251,41 @@ public web launch (yUno-first, guest-only) with the following slices:
   Implementation requires updating `gameSettings`, `yuno/logic.ts`,
   `PhoneView`/`HostView` finished-player badges, and a new reviewed
   settlement migration relaxing the `>= 500` check for non-Classic formats.
+
+## Planned next 4 games (locked `/grill-me`, 2026-12-29 — planning only)
+
+No code or migration is started; owner will choose when to build. Planned
+sequence by increasing complexity:
+**Noughts & Crosses → Four in a Row → Snakes & Ladders → Make 21**.
+
+- **Shared platform architecture:** Generalize `src/platform/lib/protocol.ts`
+  and room wiring into a **generic game-module adapter** so each game owns its
+  own action parser, snapshot serializer, `HostView`, and `PhoneView`.
+- **Visual rendering:** Target **Three.js 3D tabletop scenes** matching the
+  Walnut Dark / Sunlit Light theme for all 4 games, always paired with a usable
+  physical CSS-3D fallback for WebGL failure or constrained smart TVs.
+- **Game specs:**
+  1. **Noughts & Crosses (`noughts-and-crosses`):** 2 humans; Best of 1
+     (default) / 3 / 5; optional turn timer (`Off` / `30s` / `60s`).
+  2. **Four in a Row (`four-in-a-row`):** 2 humans; Best of 1 (default) / 3 / 5;
+     optional turn timer (`Off` / `30s` / `60s`).
+  3. **Snakes & Ladders (`snakes-and-ladders`):** 2–6 players; **multiple
+     preset boards** (Classic 10×10 default); exact-100 finish (overshoot stays
+     put); optional turn timer (`Off` / `30s` / `60s`).
+  4. **Make 21 (`make-21`):** 2–6 players; **real-life Blackjack (no real
+     money)** with virtual play-money chips, **Natural 21 (3:2)**, **Hit**,
+     **Stand**, **Double Down**, **Split**, **dealer stands on all 17s**, no
+     Insurance; private hands + hidden dealer hole card until reveal.
+  5. **Ludo Blitz (`ludo-blitz`):** 2–4 players; host picks **Mode** (`Blitz —
+     2 tokens` default / `Classic — 4 tokens`), **Finish** (`First to finish`
+     default / `Full podium`), and **Turn timer** (`Off` / `30s` / `60s`); roll
+     6 to exit, extra turn on 6 / capture / home, 3 consecutive 6s forfeits
+     turn, safe star tiles, no blocking towers, exact roll to enter home,
+     auto-skip on timeout/disconnect, DQ on voluntary leave.
+- **Standings & Hall of Fame:** Plan a new reviewed settlement migration so all
+  5 games record completed matches in room standings and the Hall of Fame,
+  preserving each game's own scoring scale (never silently normalizing scores
+  across games).
 
 ## Approved direction update (2026-12-27)
 

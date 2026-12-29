@@ -24,6 +24,41 @@ describe('guest preferences', () => {
     expect(readGuestPreferences().value).toBeNull()
   })
 
+  it('clears corrupt JSON and invalid preference shapes instead of leaving them stuck', () => {
+    localStorage.setItem('yayplay.guest-preferences', '{not valid json')
+    expect(readGuestPreferences()).toEqual({
+      value: null,
+      error: 'Saved guest details were invalid and have been cleared.',
+    })
+    expect(localStorage.getItem('yayplay.guest-preferences')).toBeNull()
+
+    localStorage.setItem('yayplay.guest-preferences', JSON.stringify({
+      name: '  padded  ', color: '#ff8d9c', avatarId: '08-star',
+    }))
+    expect(readGuestPreferences().error).toContain('invalid and have been cleared')
+    expect(localStorage.getItem('yayplay.guest-preferences')).toBeNull()
+
+    localStorage.setItem('yayplay.guest-preferences', JSON.stringify({
+      name: 'Alex', color: '#ff8d9c', avatarId: '99-unknown',
+    }))
+    expect(readGuestPreferences().error).toContain('invalid and have been cleared')
+    expect(localStorage.getItem('yayplay.guest-preferences')).toBeNull()
+  })
+
+  it('accepts unicode nicknames up to 24 code points and rejects 25', () => {
+    const emoji24 = '🎉'.repeat(24)
+    expect(saveGuestPreferences({ name: emoji24, color: '#18d9c4', avatarId: '08-star' })).toBeNull()
+    expect(readGuestPreferences()).toEqual({
+      value: { name: emoji24, color: '#18d9c4', avatarId: '08-star' },
+      error: null,
+    })
+
+    localStorage.setItem('yayplay.guest-preferences', JSON.stringify({
+      name: '🎉'.repeat(25), color: '#18d9c4', avatarId: '08-star',
+    }))
+    expect(readGuestPreferences().error).toContain('invalid and have been cleared')
+  })
+
   it('fails explicitly when storage is unavailable', () => {
     vi.stubGlobal('localStorage', {
       getItem: () => { throw new Error('blocked') },

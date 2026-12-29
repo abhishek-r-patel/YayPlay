@@ -4,7 +4,7 @@ import { CardHandPad } from '../../platform/components/controllers/CardHandPad'
 import { playSound, triggerHaptic } from '../../platform/lib/sound'
 import type { PrivateHand } from '../../platform/types/room'
 import { CardFace } from './CardFace'
-import { colorNames, colorSymbols } from './cardArt'
+import { cardName, colorNames, colorSymbols } from './cardArt'
 import { COLORS } from './types'
 import type { Color, GameAction, PublicGame } from './types'
 import { YunoGuide } from './YunoGuide'
@@ -34,8 +34,6 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
   const winner = game.players.find((entry) => entry.id === game.winnerId)
   const roundWinner = game.players.find((entry) => entry.id === game.roundWinnerId)
   const synchronized = hand?.gameId === game.gameId && hand.version === game.version
-  const top = game.topCard.kind === 'number' ? String(game.topCard.value) :
-    ({ skip: 'Skip', reverse: 'Reverse', draw2: 'Draw two', wild: 'Wild', wild4: 'Wild draw four' }[game.topCard.kind])
   const drawn = hand?.cards.find((card) => card.id === hand.drawnCardId) ?? null
   const canAct = connected && !pending && !!player?.connected && (
     game.phase === 'challenge'
@@ -49,8 +47,16 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
   const canCatch = game.lastCardPlayerId !== null && game.lastCardPlayerId !== playerId && connected && !pending
   const isMyTurn = Boolean(player && canAct && (game.phase === 'turn' || game.phase === 'opening' || game.phase === 'challenge' || game.phase === 'draw-choice'))
   const wasMyTurn = useRef(false)
-  const prevPlayer = game.players[(game.current - game.direction + game.players.length) % game.players.length]
-  const nextPlayer = game.players[(game.current + game.direction + game.players.length) % game.players.length]
+  const eligibleNeighbor = (offset: -1 | 1) => {
+    for (let distance = 1; distance <= game.players.length; distance++) {
+      const index = (game.current + game.direction * offset * distance + game.players.length * 2) % game.players.length
+      const candidate = game.players[index]
+      if (candidate && game.eligiblePlayerIds.includes(candidate.id) && !game.dqPlayerIds.includes(candidate.id)) return candidate
+    }
+    return null
+  }
+  const prevPlayer = eligibleNeighbor(-1)
+  const nextPlayer = eligibleNeighbor(1)
 
   useEffect(() => {
     if (isMyTurn && !wasMyTurn.current) {
@@ -136,7 +142,7 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
         </p>
       )}
       <p>Round {game.round} · Active color: <strong>{game.activeColor}</strong> · Score: <strong>{game.scores[playerId] ?? 0}</strong></p>
-      <p>Top card: <strong>{game.topCard.color ?? 'Wild'} {top}</strong></p>
+      <p>Top card: <strong>{cardName(game.topCard)}</strong></p>
       {player && game.phase !== 'round-ended' && game.phase !== 'finished' && (
         <div className="phone-mini-topcard" aria-hidden="true"><CardFace card={game.topCard} /></div>
       )}

@@ -65,7 +65,30 @@ describe('host checkpoints (P09)', () => {
     expect(isValidCheckpointPayload(validPayload)).toBe(true)
     expect(isValidCheckpointPayload({ ...validPayload, schemaVersion: 2 })).toBe(false)
     expect(isValidCheckpointPayload({ ...validPayload, round: 0 })).toBe(false)
+    expect(isValidCheckpointPayload({ ...validPayload, round: 1.5 })).toBe(false)
+    expect(isValidCheckpointPayload({ ...validPayload, gameId: '' })).toBe(false)
+    expect(isValidCheckpointPayload({ ...validPayload, turnRemainingMs: -10 })).toBe(false)
+    expect(isValidCheckpointPayload({ ...validPayload, turnRemainingMs: Number.NaN })).toBe(false)
+    expect(isValidCheckpointPayload({ ...validPayload, challengeRemainingMs: Number.POSITIVE_INFINITY })).toBe(false)
     expect(isValidCheckpointPayload({ ...validPayload, snapshot: [] })).toBe(false)
+    expect(isValidCheckpointPayload(null)).toBe(false)
+  })
+
+  it('ignores corrupt or malformed host room hints in sessionStorage', () => {
+    sessionStorage.setItem('yayplay.hostRoom', '{corrupt')
+    expect(readHostRoomHint()).toBeNull()
+    sessionStorage.setItem('yayplay.hostRoom', JSON.stringify({ id: 'room-1', code: 'SHORT' }))
+    expect(readHostRoomHint()).toBeNull()
+    sessionStorage.setItem('yayplay.hostRoom', JSON.stringify({ id: 123, code: 'ABCDEF' }))
+    expect(readHostRoomHint()).toBeNull()
+  })
+
+  it('rejects invalid server responses for load and claim checkpoint RPCs', async () => {
+    rpc.mockResolvedValueOnce({ data: { status: 'found', roomId: 'r1', roomCode: 'ABCDEF', hostGeneration: 1, version: 1, updatedAt: 100, payload: { schemaVersion: 99 } }, error: null })
+    await expect(loadHostCheckpoint('r1')).rejects.toThrow(/invalid or incompatible/)
+
+    rpc.mockResolvedValueOnce({ data: { hostGeneration: 0 }, error: null })
+    await expect(claimHostGeneration('r1')).rejects.toThrow(/invalid host generation/)
   })
 
   it('calls v6 save, load, claim, and clear RPCs', async () => {

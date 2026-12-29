@@ -308,6 +308,7 @@ export class PlayerSession {
     this.schedule(async () => {
       if (!this.pending || this.pending.attempts < 3) return
       this.pending.attempts = 0
+      this.update()
       await this.sendPending()
     })
   }

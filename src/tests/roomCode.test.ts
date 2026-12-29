@@ -12,6 +12,8 @@ describe('room codes', () => {
 
   it('normalizes pasted codes', () => {
     expect(normalizeCode('ab0-i1l c-2d3e')).toBe('ABC2D3')
+    expect(normalizeCode('🎉oOiIlL01')).toBe('')
+    expect(normalizeCode('abcdefghj')).toBe('ABCDEF')
   })
 
   it('accepts a room QR only from the same app address', () => {

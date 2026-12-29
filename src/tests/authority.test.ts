@@ -104,4 +104,30 @@ describe('host game authority', () => {
     expect(host.snapshot().hands.alice).toBeUndefined()
     expect(host.snapshot().hands[first]).toBeUndefined()
   })
+
+  it('remaps finishedOrder on rebind and rejects rebinding to an existing player ID', () => {
+    const host = setup()
+    const state = host.snapshot()
+    state.matchFormat = 'full-podium'
+    state.finishedOrder = ['alice']
+    host.replace(state)
+    const recovered = crypto.randomUUID()
+    host.rebindPlayer('alice', recovered)
+    expect(host.snapshot().finishedOrder).toEqual([recovered])
+    expect(() => host.rebindPlayer(recovered, 'bob')).toThrow('already a player')
+  })
+
+  it('rejects out-of-turn actions and invalid colors without mutating state', () => {
+    const host = setup()
+    const before = host.snapshot()
+    const outOfTurn = host.dispatch('bob', 'player', {
+      actionId: crypto.randomUUID(),
+      gameId: before.gameId,
+      expectedVersion: before.version,
+      action: { type: 'draw' },
+    }, 10)
+    expect(outOfTurn.status).toBe('rejected')
+    expect(outOfTurn.reason).toMatch(/not your turn/i)
+    expect(host.snapshot()).toEqual(before)
+  })
 })

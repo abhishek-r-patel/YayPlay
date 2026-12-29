@@ -81,7 +81,24 @@ export default function HostView({
   const secondsLeft = typeof deadline === 'number' && Number.isFinite(deadline)
     ? Math.max(0, Math.ceil((deadline - now) / 1000))
     : null
+  const formatLabel = game.matchFormat === 'quick-game'
+    ? 'Quick game'
+    : game.matchFormat === 'full-podium'
+      ? 'Full podium'
+      : `First to ${TARGET_SCORE}`
   if (game.phase === 'round-ended' || game.phase === 'finished') {
+    const finishedTitle = !winner
+      ? 'The game ended without a winner'
+      : game.matchFormat === 'quick-game'
+        ? `${label(winner.id)} wins the match!`
+        : game.matchFormat === 'full-podium'
+          ? `${label(winner.id)} wins 1st place!`
+          : `${label(winner.id)} reaches ${TARGET_SCORE}!`
+    const finishedSubtitle = game.matchFormat === 'quick-game'
+      ? 'Single-round Quick Game complete.'
+      : game.matchFormat === 'full-podium'
+        ? 'Full podium standings are final.'
+        : `First to ${TARGET_SCORE} points wins the match.`
     return <section className="host-game">
       {showThemeControl && <div className="result-theme-control"><ThemeControl /></div>}
       <div className="podium">
@@ -89,13 +106,11 @@ export default function HostView({
         <span className="eyebrow">{game.phase === 'finished' ? 'FINAL STANDINGS' : `ROUND ${game.round} COMPLETE`}</span>
         <h1 className="podium-title">{game.walkover
           ? `${winner ? label(winner.id) : 'Player'} wins by walkover`
-          : !winner && game.phase === 'finished'
-            ? 'The game ended without a winner'
-            : game.phase === 'finished'
-            ? `${winner ? label(winner.id) : 'Player'} reaches ${TARGET_SCORE}!`
+          : game.phase === 'finished'
+            ? finishedTitle
             : `${roundWinner ? label(roundWinner.id) : 'Player'} wins the round!`}</h1>
         <p className="podium-subtitle">{game.phase === 'finished'
-          ? `First to ${TARGET_SCORE} points wins the match.`
+          ? finishedSubtitle
           : !game.walkover && roundWinner
             ? `${label(roundWinner.id)} earns ${game.roundPoints} points.`
             : 'The round has ended.'}</p>
@@ -126,7 +141,7 @@ export default function HostView({
         <strong>yUno</strong>
         {roomCode && <span className="stage-room-code" aria-label={`Room code ${roomCode}`}>{roomCode}</span>}
       </div>
-      <div className="game-round-label">Round {game.round}<strong>First to {TARGET_SCORE}</strong></div>
+      <div className="game-round-label">Round {game.round}<strong>{formatLabel}</strong></div>
       <div className="game-stage-tools">
       {secondsLeft !== null ? <div className={`turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}
         role="timer" aria-label={`${game.phase === 'challenge' ? 'Decision' : 'Turn'} time remaining`}>

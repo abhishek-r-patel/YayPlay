@@ -98,6 +98,7 @@ export class GameAuthority {
     delete next.scores[oldPlayerId]
     next.eligiblePlayerIds = next.eligiblePlayerIds.map((id) => id === oldPlayerId ? newPlayerId : id)
     next.dqPlayerIds = next.dqPlayerIds.map((id) => id === oldPlayerId ? newPlayerId : id)
+    next.finishedOrder = next.finishedOrder.map((id) => id === oldPlayerId ? newPlayerId : id)
     if (next.drawnChoice?.playerId === oldPlayerId) next.drawnChoice.playerId = newPlayerId
     if (next.lastCard?.playerId === oldPlayerId) next.lastCard.playerId = newPlayerId
     if (next.challenge) {

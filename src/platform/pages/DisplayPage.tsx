@@ -203,7 +203,7 @@ export function DisplayPage() {
       <form onSubmit={(event) => { event.preventDefault(); void connect() }}>
         <label htmlFor="display-code">Room code</label>
         <input id="display-code" value={code} onChange={(event) => setCode(normalizeCode(event.target.value))}
-          inputMode="text" autoCapitalize="characters" autoComplete="off" maxLength={6} required />
+          inputMode="text" autoCapitalize="characters" autoComplete="off" required />
         {identity.state.phase === 'loading' && <p role="status">Preparing a private connection…</p>}
         {identity.state.phase === 'error' && <p role="alert">{identity.state.message}</p>}
         {identity.state.phase === 'verify' && <HumanCheck siteKey={identity.state.siteKey}

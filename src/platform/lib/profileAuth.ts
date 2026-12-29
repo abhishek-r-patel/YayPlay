@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
-import { DEFAULT_AVATAR_ID } from './avatars'
+import { DEFAULT_AVATAR_ID, isAvatarId } from './avatars'
 import type { AvatarId } from './avatars'
 
 export const PROFILE_AUTH_STORAGE_KEY = 'yayplay.profile.auth'
@@ -108,14 +108,14 @@ export async function fetchOwnProfile(userId: string): Promise<PlayerProfile | n
     userId: String(data.user_id),
     alias: String(data.alias),
     color: String(data.color ?? '#18d9c4'),
-    avatarId: (data.avatar_id as AvatarId) ?? DEFAULT_AVATAR_ID,
+    avatarId: isAvatarId(data.avatar_id) ? data.avatar_id : DEFAULT_AVATAR_ID,
     leaderboardOptIn: Boolean(data.leaderboard_opt_in),
   }
 }
 
 export async function saveOwnProfile(profile: PlayerProfile): Promise<PlayerProfile> {
   const alias = profile.alias.trim()
-  if (!alias || alias.length > 24) throw new Error('Choose a display alias between 1 and 24 characters.')
+  if (!alias || [...alias].length > 24) throw new Error('Choose a display alias between 1 and 24 characters.')
   const supabase = getProfileSupabase()
   const { error } = await supabase.from('yay_profiles').upsert({
     user_id: profile.userId,

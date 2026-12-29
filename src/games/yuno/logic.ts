@@ -45,12 +45,14 @@ function nextEligibleIndex(state: Pick<GameState, 'players' | 'direction' | 'cur
 }
 
 function advance(state: GameState, steps = 1): void {
-  state.current = nextIndex(state, state.current, steps)
   const blocked = state.eligiblePlayerIds.length < state.players.length
-  if (blocked) {
-    for (let tries = 0; tries < state.players.length; tries++) {
-      if (state.eligiblePlayerIds.includes(state.players[state.current]!.id)) return
-      state.current = nextIndex(state)
+  for (let step = 0; step < steps; step++) {
+    state.current = nextIndex(state)
+    if (blocked) {
+      for (let tries = 0; tries < state.players.length; tries++) {
+        if (state.eligiblePlayerIds.includes(state.players[state.current]!.id)) break
+        state.current = nextIndex(state)
+      }
     }
   }
 }
@@ -433,8 +435,8 @@ export function applyAction(state: GameState, actorId: string, action: GameActio
     const drawn = pending.card
     const color = validateWildChoice(drawn, action.color)
     if (!isPlayable(drawn, next.discard.at(-1)!, next.activeColor)) throw new Error('The drawn card cannot be played.')
-    completePlay(next, actorId, drawn, color, now)
     closeLastCardOnMove(next)
+    completePlay(next, actorId, drawn, color, now)
     next.version++
     return next
   }

@@ -328,38 +328,43 @@ export class HostSession {
     const state = this.authority?.snapshot() ?? null
     if (state) await this.openHands()
     if (state?.phase === 'finished') await this.settleFinished(state)
-    await broadcast(this.publicChannel, 'room:lobby_state', {
-      v: 1, roomId: this.room.id, event: 'room:lobby_state', revision: this.revision,
-      gameId: state?.gameId ?? null,
-      members: this.members.map(({
-        recoveredFrom: _recoveredFrom,
-        recoveryLineage: _recoveryLineage,
-        disqualified: _disqualified,
-        ...member
-      }) => member),
-    })
+    const broadcasts: Array<Promise<void>> = [
+      broadcast(this.publicChannel, 'room:lobby_state', {
+        v: 1, roomId: this.room.id, event: 'room:lobby_state', revision: this.revision,
+        gameId: state?.gameId ?? null,
+        members: this.members.map(({
+          recoveredFrom: _recoveredFrom,
+          recoveryLineage: _recoveryLineage,
+          disqualified: _disqualified,
+          ...member
+        }) => member),
+      }),
+      broadcast(this.publicChannel, 'room:standings', {
+        v: 1, roomId: this.room.id, event: 'room:standings',
+        revision: this.revision, standings: this.standings,
+      }),
+    ]
     if (state && mode !== 'lobby') {
-      await broadcast(this.publicChannel, 'game:public_state', {
+      broadcasts.push(broadcast(this.publicChannel, 'game:public_state', {
         v: 1, roomId: this.room.id, event: 'game:public_state', state: publicGame(state),
-      })
-      if (mode === 'all') await Promise.all(state.players.map(async (player) => {
-        const member = this.members.find((entry) => entry.id === player.id && entry.role === 'player')
-        const output = this.outbound.get(player.id)
-        if (!member || !output) return
-        const reveal = challengeRevealFor(state, player.id)
-        await broadcast(output, 'game:private_hand', {
-          v: 1, roomId: this.room.id, event: 'game:private_hand', gameId: state.gameId,
-          playerId: player.id, version: state.version,
-          cards: encodeHand(state.hands[player.id]!, playableCardIds(state, player.id)),
-          drawnCardId: state.drawnChoice?.playerId === player.id ? state.drawnChoice.card.id : null,
-          challengeReveal: reveal ? { ...reveal, cards: encodeHand(reveal.cards, []) } : null,
-        })
       }))
+      if (mode === 'all') {
+        for (const player of state.players) {
+          const member = this.members.find((entry) => entry.id === player.id && entry.role === 'player')
+          const output = this.outbound.get(player.id)
+          if (!member || !output) continue
+          const reveal = challengeRevealFor(state, player.id)
+          broadcasts.push(broadcast(output, 'game:private_hand', {
+            v: 1, roomId: this.room.id, event: 'game:private_hand', gameId: state.gameId,
+            playerId: player.id, version: state.version,
+            cards: encodeHand(state.hands[player.id]!, playableCardIds(state, player.id)),
+            drawnCardId: state.drawnChoice?.playerId === player.id ? state.drawnChoice.card.id : null,
+            challengeReveal: reveal ? { ...reveal, cards: encodeHand(reveal.cards, []) } : null,
+          }))
+        }
+      }
     }
-    await broadcast(this.publicChannel, 'room:standings', {
-      v: 1, roomId: this.room.id, event: 'room:standings',
-      revision: this.revision, standings: this.standings,
-    })
+    await Promise.all(broadcasts)
     if (state && mode === 'all' && state.phase !== 'finished' && state.version > this.lastSavedVersion) {
       const payload: HostCheckpointPayload = {
         schemaVersion: 1,
