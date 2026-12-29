@@ -1263,8 +1263,10 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
   .site-header { flex-wrap: wrap; gap: .5rem; padding-block: .65rem; }
   .masthead { flex-wrap: wrap; }
   .header-utilities, .masthead-tools { max-width: 100%; flex-wrap: wrap; gap: .4rem; margin-left: auto; }
-  .site-header .fullscreen-control .button { width: 44px; padding: .6rem; }
-  .site-header .fullscreen-control .button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .site-header .fullscreen-control .button,
+  .masthead .fullscreen-control .button { width: 44px; padding: .6rem; }
+  .site-header .fullscreen-control .button span,
+  .masthead .fullscreen-control .button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .launcher-copy h1 { font-size: clamp(2.5rem, 10vw, 3rem); }
   .launcher-choice { min-height: 82px; }
   .game-settings > label { grid-template-columns: minmax(0, 1fr); }
