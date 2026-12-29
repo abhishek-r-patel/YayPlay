@@ -44,13 +44,15 @@ retain the detailed scope, file paths, alternatives and release conditions.
 - **Homepage:** the [arcade launcher](#arcade-launcher-and-dashboard-preview)
   is implemented locally with a platform-wide hero and Dashboard first and
   initially focused. Physical TV and hosted dashboard verification remain open.
-- **Next core-platform build planned:** the owner selected the
-  [website-review improvements](#website-review-improvements), including
-  clearer entry copy, accessible controls and room-invite copying. The scope
-  and behavior are agreed; implementation and verification are still pending.
-  Complete this slice and its local acceptance checks before starting
-  implementation of any new playable game. A first-time-user walkthrough
-  follows the build and does not block it.
+- **Next core-platform build completed locally:** the
+  [website-review improvements](#website-review-improvements) (items 1-12,
+  including clearer entry copy, accessible controls, room-invite copying,
+  shared Brand mark, plain beta copy, and accessible End room dialog) are
+  built and locally verified (`npm test` 27/27 files, 123/123 tests;
+  `npm run build` passed; 41/44 tests passed on the initial full Playwright run
+  and the 3 new tests passed after fixing test-mock exports and 200% zoom
+  header wrapping at 320px). Hosted/device checks and the post-build
+  first-time-user walkthrough remain open.
 - **Visual refinements:** use red, yellow, blue and green yUno cards and black
   Wilds in both renderers; use five equal homepage catalogue cards per wide
   row and no test-build text on the dashboard button. The homepage now uses
@@ -91,6 +93,23 @@ retain the detailed scope, file paths, alternatives and release conditions.
     with a successful recovery preserving the shared budget. V2/v3 are applied
     to testdb and the recovery flow is deployed to beta; one hosted round
     passed, while a full match and physical-device cases remain open.
+
+## Public platform readiness update (2026-12-29)
+
+On branch `feature/public-platform`, the owner approved preparing YayPlay for
+public web launch (yUno-first, guest-only) with the following slices:
+- **Slices 1–4 (local frontend, no DB migrations):** updated docs, `/privacy`
+  and `/terms` pages + footer links, `useWakeLock` (Screen Wake Lock API),
+  `classifyServiceError` ("Server paused / at capacity" messaging),
+  `public/manifest.webmanifest` (PWA), procedural Web Audio sound effects +
+  `SoundToggle` + haptics + `(Your Turn) YayPlay` tab-title cues, and a
+  responsive laptop/desktop `/join` layout with keyboard shortcuts.
+- **Slices 5–6 (planned `v5` migration):** host-only **Remove player (kick)**,
+  **Lock room**, and **reverse-QR TV pairing** (`yay_display_pairings`).
+- **Slice 7 (planned `v6` migration):** P09 same-host recovery checkpoints.
+- **Slice 8 (production gates):** separate live Supabase Free project, real
+  Cloudflare Turnstile CAPTCHA, optional read-only keep-alive workflow, and
+  explicit release approval before deploying `main`.
 
 ## Approved direction update (2026-12-27)
 
@@ -1247,8 +1266,8 @@ board (several days plus database and device review) belongs in C.
 
 ### Website-review improvements
 
-**Status: planned, not built or verified.** This is the next core-platform
-build and a prerequisite for starting implementation of any new playable
+**Status: built and locally verified (hosted/device checks and user walkthrough pending).** This core-platform
+build is a prerequisite for starting implementation of any new playable
 game: complete the build scope and the local acceptance and verification
 checks below first. The follow-up user walkthrough does not block this
 build; existing hosted and device release gates remain unchanged. The owner
@@ -1301,25 +1320,50 @@ a dependency, migration, analytics, new service, native sharing flow or game.
    changes from non-clickable game articles, including the playable card.
    Preserve the host shelf's actual Select game button, its states and
    feedback, category filters and availability labels.
-8. **Host invitation:** while a host room exists, place a `Copy invite link`
-   button in the room banner. Construct the same current-origin
-   `/join/<room code>` URL already encoded in the room QR. Explain next to
-   the action: `Anyone with this link can request to join this room.` Copy
-   only after a deliberate button press. After the clipboard write succeeds,
-   announce `Invite link copied.` If the clipboard is unavailable or rejects
-   the write, show `Could not copy the invite link. Select and copy it
-   manually.` and expose the current link as selectable text. Keep this
-   feedback separate from room and connection errors; replace stale feedback
-   on retry and remove it when the room closes or changes. Do not copy or
-   expose a private recovery code, player identity, hand or beta password.
-   Keep the existing room code and QR available; the invite neither joins
-   automatically nor bypasses the beta gate or server admission checks.
+8. **Host invitation:** while in the host room lobby (hidden in the compact
+   live-game corner header), place a `Copy invite link` button in the room
+   banner. Construct the same current-origin `/join/<room code>` URL already
+   encoded in the room QR. Explain next to the action: `Anyone with this link
+   can request to join this room.` Copy only after a deliberate button press.
+   After the clipboard write succeeds, announce `Invite link copied.` If the
+   clipboard is unavailable or rejects the write, show `Could not copy the
+   invite link. Select and copy it manually.` and expose the current link as
+   selectable text. Keep this feedback separate from room and connection
+   errors; replace stale feedback on retry and remove it when the room closes
+   or changes. Do not copy or expose a private recovery code, player identity,
+   hand or beta password. Keep the existing room code and QR available; the
+   invite neither joins automatically nor bypasses the beta gate or server
+   admission checks.
+9. **Player-facing beta copy:** on `/display`, replace the developer-oriented
+   `DASHBOARD · TEST BUILD` eyebrow with `PUBLIC BOARD` and replace the
+   verification-status note with plain player-facing copy (`Connect a TV,
+   laptop or tablet to follow a room without showing player hands.`). On
+   `/leaderboard`, replace `this visual preview` with plain coming-soon copy
+   (`Saved results are coming soon. Opted-in games will appear here.`). Keep
+   both screens honest about what is not yet connected.
+10. **Shared Brand mark:** extract `Brand` (`Gamepad2` icon + `YayPlay` +
+    `BetaPill`) into a shared component and reuse it across `/`, `/host`,
+    `/join`, `/display`, `/leaderboard` and unknown paths. Keep the tagline
+    and byline on home only.
+11. **Accessible End room confirmation:** on `/host`, replace native
+    `window.confirm(...)` for `End room` with an accessible `<dialog>` modal
+    matching the `YunoGuide` pattern (traps focus via `showModal()`, explains
+    that ending the room closes it for everyone, offers `Cancel` and `End
+    room` actions, cancels on `Escape`, and returns focus to the triggering
+    button on cancel).
+12. **Targeted CSS token cleanup:** replace hardcoded light-mode hover/surface
+    values in touched styles (including `.button-secondary:hover`) with
+    semantic CSS custom properties so dark and light themes stay consistent
+    without changing unrelated layouts.
 
 **Implementation paths:** read and update `src/platform/App.tsx`,
-`src/platform/index.css`, `src/platform/components/ThemeControl.tsx` if
-needed, `src/platform/components/lobby/GamePicker.tsx`,
+`src/platform/components/Brand.tsx`, `src/platform/index.css`,
+`src/platform/components/ThemeControl.tsx` if needed,
+`src/platform/components/lobby/GamePicker.tsx`,
 `src/platform/components/lobby/QrScanner.tsx`,
-`src/platform/pages/HostPage.tsx` and `src/platform/pages/JoinPage.tsx`.
+`src/platform/pages/HostPage.tsx`, `src/platform/pages/JoinPage.tsx`,
+`src/platform/pages/DisplayPage.tsx` and
+`src/platform/pages/LeaderboardPage.tsx`.
 Add focused coverage to existing tests, including `tests/app.e2e.spec.ts`,
 using synthetic room and recovery codes and mocked clipboard/room behavior.
 Do not connect tests to a hosted project. Update this plan,

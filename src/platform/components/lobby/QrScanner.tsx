@@ -145,7 +145,7 @@ export function QrScanner({ disabled, onScan }: Props) {
     </div>
     <video ref={video} className="qr-scanner-preview" aria-label="Camera preview" autoPlay muted playsInline hidden={!scanning} />
     {scanning && <>
-      <p role="status">{phase === 'starting' ? 'Starting camera…' : 'Point your camera at the room QR code on the TV.'}</p>
+      <p role="status">{phase === 'starting' ? 'Starting camera…' : 'Point your camera at the room QR code.'}</p>
       <button type="button" className="button button-secondary" onClick={cancel}><X aria-hidden="true" />Cancel scan</button>
     </>}
     {message && <p role="alert">{message}</p>}

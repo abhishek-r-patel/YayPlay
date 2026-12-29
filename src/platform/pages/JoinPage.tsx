@@ -9,18 +9,22 @@ import type { AvatarId } from '../lib/avatars'
 import { RoomStandings } from '../components/lobby/RoomStandings'
 import { PlayerAvatar } from '../components/lobby/PlayerAvatar'
 import { useIdentity } from '../components/lobby/useIdentity'
+import { SoundToggle } from '../components/SoundToggle'
 import { ThemeControl } from '../components/ThemeControl'
-import { BetaPill } from '../components/BetaPill'
+import { Brand } from '../components/Brand'
+import { classifyServiceError } from '../lib/errors'
 import { forgetParticipant, joinRoom, readParticipant, recoverRoom } from '../lib/clientRoom'
 import type { Participant } from '../lib/clientRoom'
 import { PlayerSession } from '../lib/playerSession'
 import type { PlayerStatus } from '../lib/playerSession'
 import { normalizeCode } from '../lib/roomCode'
+import { readSoundEnabled, saveSoundEnabled } from '../lib/sound'
+import { useWakeLock } from '../lib/useWakeLock'
 import type { Role } from '../types/room'
 import { forgetGuestPreferences, readGuestPreferences, saveGuestPreferences } from '../lib/guestPreferences'
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : 'Could not join the room.'
+  return classifyServiceError(error, 'Could not join the room.').message
 }
 
 export function JoinPage({ initialCode }: { initialCode: string }) {
@@ -44,6 +48,41 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   const [remembered, setRemembered] = useState(false)
   const [recovering, setRecovering] = useState(false)
   const [recoveryCode, setRecoveryCode] = useState('')
+  const [recoveryCopyState, setRecoveryCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const recoveryCopyAttempt = useRef(0)
+  const [soundEnabled, setSoundEnabled] = useState(() => readSoundEnabled())
+
+  useWakeLock(Boolean(participant))
+
+  const toggleSound = () => {
+    setSoundEnabled((current) => {
+      const next = !current
+      saveSoundEnabled(next)
+      return next
+    })
+  }
+
+  useEffect(() => {
+    recoveryCopyAttempt.current += 1
+    setRecoveryCopyState('idle')
+  }, [participant?.roomCode, participant?.playerId, participant?.recoveryCode])
+
+  const copyRecoveryCode = async () => {
+    const codeToCopy = participant?.recoveryCode
+    if (!codeToCopy) return
+    const attempt = ++recoveryCopyAttempt.current
+    setRecoveryCopyState('idle')
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      if (mounted.current && recoveryCopyAttempt.current === attempt) setRecoveryCopyState('failed')
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(codeToCopy)
+      if (mounted.current && recoveryCopyAttempt.current === attempt) setRecoveryCopyState('copied')
+    } catch {
+      if (mounted.current && recoveryCopyAttempt.current === attempt) setRecoveryCopyState('failed')
+    }
+  }
 
   useEffect(() => {
     mounted.current = true
@@ -158,6 +197,8 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
       await current.leaveMatch()
       await current.disconnect()
       forgetParticipant()
+      recoveryCopyAttempt.current += 1
+      setRecoveryCopyState('idle')
       setSaved(null)
       setParticipant(null)
       setStatus(null)
@@ -177,8 +218,8 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   }
   return <main className="page phone-page join-page">
     <header className="masthead">
-      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay<BetaPill /></a>
-      <div className="masthead-tools"><span className="soft-label">PHONE CONTROLLER</span><ThemeControl /></div>
+      <Brand />
+      <div className="masthead-tools"><span className="soft-label">CONTROLLER</span><SoundToggle enabled={soundEnabled} onToggle={toggleSound} /><ThemeControl /></div>
     </header>
     {error && <div className="notice" role="alert">
       <p>{error}</p>
@@ -264,13 +305,12 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
         </div>
         {participant.recoveryCode && <div className="recovery-code-panel">
           <KeyRound aria-hidden="true" />
-          <div><span>Private seat recovery code</span><strong>{participant.recoveryCode}</strong></div>
-          <button type="button" className="button button-secondary" onClick={() => {
-            void navigator.clipboard.writeText(participant.recoveryCode!).then(
-              () => setError(null),
-              () => setError('Could not copy the recovery code. Select and save it manually.'),
-            )
-          }}><Clipboard aria-hidden="true" />Copy</button>
+          <div><span>Private seat recovery code</span><strong className="selectable-code">{participant.recoveryCode}</strong></div>
+          <button type="button" className="button button-secondary" onClick={() => void copyRecoveryCode()}>
+            <Clipboard aria-hidden="true" />Copy
+          </button>
+          {recoveryCopyState === 'copied' && <p className="copy-feedback" role="status">Recovery code copied.</p>}
+          {recoveryCopyState === 'failed' && <p className="copy-feedback copy-feedback-error" role="alert">Could not copy the recovery code. Select and save it manually.</p>}
           <p>Save this privately. It expires with the room and can be used to take this seat after a lost tab session.</p>
         </div>}
         <p role="status">{status?.expired ? 'Room ended or seat expired' : status?.connected ? 'Connected to the room' : 'Host unreachable or reconnecting…'}</p>

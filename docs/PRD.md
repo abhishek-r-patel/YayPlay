@@ -13,7 +13,16 @@ verification.
 ## Approved shared-platform baseline
 
 - The home page introduces the device-independent host/player experience and
-  links to the game shelf, How to play, and the Hall of Fame.
+  links to the game shelf, How to play (including a phone-only shortcut below
+  the launcher facts at widths of 760px and below), and the Hall of Fame.
+  Every route sets a safe browser title without room, recovery or participant
+  data, and reuses the shared YayPlay icon mark.
+- Host rooms include a lobby-only **Copy invite link** button with a clear
+  admission note, separate copy status feedback, and a selectable manual
+  fallback URL when clipboard access fails. Private recovery-code copy on
+  `/join` similarly reports success or failure separately from unrelated
+  errors. Destructive room closure on `/host` uses an accessible confirmation
+  dialog.
 - Closed beta website access requires a shared beta password before the app
   loads. This is a test-site boundary, not production authentication and not
   a replacement for Supabase authorization. Public production launch must
@@ -103,7 +112,10 @@ The plan excludes implementing the 15 additional games.
   second phone is not required. A player's private controls must remain separate
   from the common dashboard.
 - A TV or laptop may be used as a central shared display, but the room must
-  still work when no separate display is available.
+  still work when no separate display is available. **Planned public platform
+  target:** add **reverse-QR TV pairing** so `/display` shows a short pairing
+  code and QR that the host scans or approves from `/host`, keeping manual
+  room-code entry as fallback.
 - The local `/host` route combines host authority and the shared screen, while
   Host & Play reveals a separate private controller only after explicit action.
   `/display` uses a distinct display-only topic. The supporting v2 migration
@@ -154,8 +166,10 @@ The plan excludes implementing the 15 additional games.
   game-player seats when returning to the lobby.
 - Show players, connection status, game selection and start eligibility. Only
   the host starts or ends a game; ending early returns to the lobby without a
-  winner. The host can close the room and create a new code. There is no kick
-  or ban feature.
+  winner. The host can close the room and create a new code. **Planned public
+  platform target:** add host-only **Remove player (kick)** and **Lock room**
+  controls (v5 migration) while retaining End room / new code for serious
+  disruptions.
 - yUno: colored number and action cards, Skip, Reverse, Draw Two,
   Wild and Wild Draw Four; call last card or take a penalty; display a winner
   podium. The canonical rules are in
@@ -189,7 +203,12 @@ The plan excludes implementing the 15 additional games.
   snapshots rather than assuming delivery or message order.
 - Use responsive, touch-friendly layouts across phones, tablets, laptops and
   TVs. Keep a readable 16:9 shared display with safe margins when one is used;
-  do not rely on color alone.
+  do not rely on color alone. **Public platform additions:** dedicated
+  responsive desktop/laptop player layout with keyboard shortcuts on `/join`,
+  Screen Wake Lock API while in an active room, optional procedural arcade
+  sound effects on `/host` and `/display` with a Mute toggle, optional phone
+  vibration haptics and "Your turn" tab-title/chime cues, PWA manifest for
+  Add to Home Screen, and clear "Server paused / at capacity" error states.
 - Require no login. Anonymous Supabase identity is created in the background;
   its session is stored per tab for reconnect. Free Cloudflare Turnstile may
   occasionally show a human-verification challenge.
@@ -217,7 +236,14 @@ unimplemented.
 
 - **Phase 1:** Rebuild the shared screens and catalogue using the approved
   Arcade at Night visual direction while preserving current room behavior.
-- **Later targets:** Add same-host recovery, optional profiles,
+- **Public launch target (decided 2026-12-29):** Launch yUno-first as
+  guest-only with real Cloudflare Turnstile CAPTCHA on a separate live
+  Supabase project, concise `/privacy` and `/terms` pages, Wake Lock,
+  audio/haptics, responsive laptop player layout, reverse-QR TV pairing,
+  host-only kick/lock room (v5 migration), and P09 same-host recovery
+  (v6 migration). Profiles, leaderboards (P10–P12), and extra games remain
+  deferred until after real-world playtests.
+- **Later targets:** Add optional profiles,
   private history and host-opt-in public results with separate lifetime ranking
   consent after authorization, privacy, retention, concurrency and cost review.
 - **Future:** Implement the 15 games specified in

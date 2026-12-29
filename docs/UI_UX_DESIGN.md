@@ -184,9 +184,8 @@ manual entry and inline error recovery throughout.
   **BETA** pill beside YayPlay in every header. Omit it from production builds;
   it identifies the deployed environment without changing navigation.
 - **Footer:** put the YayPlay brand and "by Abhishek Patel" on the left, a
-  small optional Buy Me a Coffee link in the center and Hall of Fame on the
-  right. Do not add a Privacy Policy link until its wording and destination
-  are approved.
+  small optional Buy Me a Coffee link in the center and Hall of Fame,
+  Privacy Policy (`/privacy`) and Terms (`/terms`) on the right.
 - **Host setup:** use one focused panel with a short explanation, verification
   and an obvious Create room action. Show a persistent warning that the host
   browser owns the live game and must stay open. For the Host & play option,
@@ -223,11 +222,14 @@ manual entry and inline error recovery throughout.
   the bundled `public/game-art/default.svg` artwork. Keep upcoming games
   visibly muted across artwork, icon, category, badge and metadata, including
   a softer title color. Keep the playable card colorful and prominent while
-  preserving readable text and a non-selectable card with hover feedback.
+  preserving readable text and a non-selectable card without card-level hover
+  movement or border changes.
 - Load decorative game icons from `public/game-icons/<game-id>.png`. If a game
   icon is missing or fails to load, use `default-<category>.png` from the same
   folder (lowercase category); if that also fails, use the built-in icon.
-  Keep the icon tile and muted treatment for upcoming games.
+  Keep the icon tile and muted treatment for upcoming games. Non-clickable
+  catalogue cards do not lift or change borders on hover; interactive hover
+  and focus feedback belong only to the host's `Select game` button.
 - On home and in the host lobby, use **All** plus Party, Word, Puzzle,
   Creative, Board and Card filters drawn from the registry. Each shelf
   starts on All, with yUno first. Do not add a library route.
@@ -254,6 +256,16 @@ counts, connectivity, timers, winner and standings. Show reconnecting or
 ended states clearly. No player hand, queue, turn or host controls. Leaving
 the display never ends the host's room. See the
 [implementation plan](IMPLEMENTATION_PLAN.md#yuno-playtest-and-device-roles).
+
+**Public platform polish (2026-12-29):** provide a Mute/Unmute sound toggle
+alongside `ThemeControl` on `/host`, `/display`, and `/join`, using procedural
+Web Audio API sound effects (unlocked on first gesture). Add Screen Wake Lock
+while connected, subtle phone vibration haptics and `(Your Turn) YayPlay`
+tab-title cues on players. At `900px+` widths, `/join` switches to a wide
+two-zone laptop layout with a visible public turn rail/top card and wider
+fanned hand, plus keyboard shortcuts (`ArrowLeft`/`ArrowRight`, `Enter`/`Space`,
+`D` draw, `C` call/catch, `1`–`4` wild color picker). Phones stay
+portrait-first.
 
 ## `/leaderboard` - Hall of Fame preview
 

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, LogOut, Monitor, RefreshCw } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { FullscreenButton } from '../components/FullscreenButton'
+import { SoundToggle } from '../components/SoundToggle'
 import { ThemeControl } from '../components/ThemeControl'
-import { BetaPill } from '../components/BetaPill'
+import { Brand } from '../components/Brand'
 import { HumanCheck } from '../components/lobby/HumanCheck'
 import { PublicBoard } from '../components/PublicBoard'
 import { useIdentity } from '../components/lobby/useIdentity'
@@ -11,10 +12,13 @@ import type { JoinResult } from '../lib/clientRoom'
 import { joinDisplay } from '../lib/clientDisplay'
 import { DisplaySession } from '../lib/displaySession'
 import type { DisplayStatus } from '../lib/displaySession'
+import { classifyServiceError } from '../lib/errors'
 import { normalizeCode } from '../lib/roomCode'
+import { playSound, readSoundEnabled, saveSoundEnabled } from '../lib/sound'
+import { useWakeLock } from '../lib/useWakeLock'
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : 'Could not connect the dashboard.'
+  return classifyServiceError(error, 'Could not connect the dashboard.').message
 }
 
 export function DisplayPage() {
@@ -26,6 +30,39 @@ export function DisplayPage() {
   const [status, setStatus] = useState<DisplayStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [soundEnabled, setSoundEnabled] = useState(() => readSoundEnabled())
+  const lastGameVersion = useRef<string | null>(null)
+
+  useWakeLock(Boolean(room))
+
+  useEffect(() => {
+    const game = status?.state.game
+    if (!game) {
+      lastGameVersion.current = null
+      return
+    }
+    const marker = `${game.gameId}:${game.version}:${game.phase}`
+    if (lastGameVersion.current === null) {
+      lastGameVersion.current = marker
+      return
+    }
+    if (lastGameVersion.current === marker) return
+    lastGameVersion.current = marker
+    if (game.phase === 'finished') playSound('winFanfare', soundEnabled)
+    else if (game.lastCardPlayerId) playSound('lastCardCall', soundEnabled)
+    else if (game.topCard.kind === 'skip') playSound('actionSkip', soundEnabled)
+    else if (game.topCard.kind === 'reverse') playSound('actionReverse', soundEnabled)
+    else if (game.topCard.kind === 'draw2' || game.topCard.kind === 'wild4') playSound('actionDrawBig', soundEnabled)
+    else playSound('cardPlay', soundEnabled)
+  }, [status?.state.game, soundEnabled])
+
+  const toggleSound = () => {
+    setSoundEnabled((current) => {
+      const next = !current
+      saveSoundEnabled(next)
+      return next
+    })
+  }
 
   useEffect(() => {
     mounted.current = true
@@ -84,15 +121,15 @@ export function DisplayPage() {
 
   return <main className="page display-page">
     <header className="masthead">
-      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay<BetaPill /></a>
-      <div className="masthead-tools"><FullscreenButton /><ThemeControl /></div>
+      <Brand />
+      <div className="masthead-tools"><SoundToggle enabled={soundEnabled} onToggle={toggleSound} /><FullscreenButton /><ThemeControl /></div>
     </header>
     {error && <div className="notice" role="alert">
       <p>{error}</p><button type="button" className="button button-secondary" onClick={() => setError(null)}>Dismiss error</button>
     </div>}
     {!room ? <section className="display-connect" aria-labelledby="display-title">
       <span className="display-icon"><Monitor aria-hidden="true" /></span>
-      <span className="eyebrow">DASHBOARD · TEST BUILD</span>
+      <span className="eyebrow">PUBLIC BOARD</span>
       <h1 id="display-title">The room, on the big screen.</h1>
       <p>Connect this separate screen to a room’s public lobby and board. Player hands and controls never appear here.</p>
       <form onSubmit={(event) => { event.preventDefault(); void connect() }}>
@@ -109,7 +146,7 @@ export function DisplayPage() {
           <Monitor aria-hidden="true" />{busy ? 'Connecting…' : 'Connect dashboard'}
         </button>
       </form>
-      <p className="field-help">Hosted authorization and real-TV verification are not complete yet.</p>
+      <p className="field-help">Connect a TV, laptop or tablet to follow a room without showing player hands.</p>
       <a className="button button-secondary" href="/"><ArrowLeft aria-hidden="true" />Back to YayPlay</a>
     </section> : <section className="live-display">
       <div className="display-statusbar">

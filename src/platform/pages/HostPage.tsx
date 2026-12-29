@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowLeft, Eye, EyeOff, Play, Plus, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
+import { ArrowLeft, Clipboard, Eye, EyeOff, Play, Plus, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { GAME_NAME, type PublicGame } from '../../games/yuno/types'
 import { findGame } from '../../games/registry'
@@ -14,11 +14,15 @@ import { HumanCheck } from '../components/lobby/HumanCheck'
 import { PlayerList } from '../components/lobby/PlayerList'
 import { RoomStandings } from '../components/lobby/RoomStandings'
 import { useIdentity } from '../components/lobby/useIdentity'
+import { SoundToggle } from '../components/SoundToggle'
 import { ThemeControl } from '../components/ThemeControl'
-import { BetaPill } from '../components/BetaPill'
+import { Brand } from '../components/Brand'
+import { classifyServiceError } from '../lib/errors'
 import { closeRoom, createHostRoom, createPlayingHostRoom, setHostSeat } from '../lib/hostRoom'
 import { HostSession } from '../lib/hostSession'
 import type { HostStatus } from '../lib/hostSession'
+import { playSound, readSoundEnabled, saveSoundEnabled } from '../lib/sound'
+import { useWakeLock } from '../lib/useWakeLock'
 import type { RoomInfo } from '../types/room'
 import { defaultGameSettings } from '../lib/gameSettings'
 import PhoneView from '../../games/yuno/PhoneView'
@@ -44,7 +48,7 @@ class TableBoundary extends Component<{ children: ReactNode; game: PublicGame; o
 }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : 'Could not open the room.'
+  return classifyServiceError(error, 'Could not open the room.').message
 }
 
 export function HostPage() {
@@ -63,6 +67,44 @@ export function HostPage() {
   const [revealHand, setRevealHand] = useState(false)
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null)
   const [gameSettings, setGameSettings] = useState<GameSettingsValue>({})
+  const [inviteCopyState, setInviteCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const inviteCopyAttempt = useRef(0)
+  const [soundEnabled, setSoundEnabled] = useState(() => readSoundEnabled())
+  const lastGameVersion = useRef<string | null>(null)
+  const endRoomDialog = useRef<HTMLDialogElement>(null)
+  const endRoomButton = useRef<HTMLButtonElement>(null)
+
+  useWakeLock(Boolean(room))
+
+  useEffect(() => {
+    const game = status?.game
+    if (!game) {
+      lastGameVersion.current = null
+      return
+    }
+    const marker = `${game.gameId}:${game.version}:${game.phase}`
+    if (lastGameVersion.current === null) {
+      lastGameVersion.current = marker
+      return
+    }
+    if (lastGameVersion.current === marker) return
+    lastGameVersion.current = marker
+    if (game.phase === 'finished') playSound('winFanfare', soundEnabled)
+    else if (game.lastCardPlayerId) playSound('lastCardCall', soundEnabled)
+    else if (game.topCard.kind === 'skip') playSound('actionSkip', soundEnabled)
+    else if (game.topCard.kind === 'reverse') playSound('actionReverse', soundEnabled)
+    else if (game.topCard.kind === 'draw2' || game.topCard.kind === 'wild4') playSound('actionDrawBig', soundEnabled)
+    else playSound('cardPlay', soundEnabled)
+  }, [status?.game, soundEnabled])
+
+  const toggleSound = () => {
+    setSoundEnabled((current) => {
+      const next = !current
+      saveSoundEnabled(next)
+      return next
+    })
+  }
+  const inviteUrl = room ? `${window.location.origin}/join/${room.code}` : ''
   const selectedGame = selectedGameId ? findGame(selectedGameId) : undefined
   const connectedPlayers = status?.members.filter((member) => member.role === 'player' && member.connected).length ?? 0
   const startReason = !selectedGame
@@ -96,6 +138,11 @@ export function HostPage() {
   useEffect(() => setRevealHand(false), [status?.game?.gameId])
 
   useEffect(() => {
+    inviteCopyAttempt.current += 1
+    setInviteCopyState('idle')
+  }, [room?.id, room?.code])
+
+  useEffect(() => {
     if (!room) return
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault()
@@ -104,6 +151,22 @@ export function HostPage() {
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [room])
+
+  const copyInviteLink = async () => {
+    if (!inviteUrl) return
+    const attempt = ++inviteCopyAttempt.current
+    setInviteCopyState('idle')
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      if (mounted.current && inviteCopyAttempt.current === attempt) setInviteCopyState('failed')
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(inviteUrl)
+      if (mounted.current && inviteCopyAttempt.current === attempt) setInviteCopyState('copied')
+    } catch {
+      if (mounted.current && inviteCopyAttempt.current === attempt) setInviteCopyState('failed')
+    }
+  }
 
   const create = async () => {
     if (busy || creating.current) return
@@ -146,11 +209,24 @@ export function HostPage() {
     }
   }
 
+  const requestEndRoom = () => {
+    if (!session.current || busy) return
+    endRoomDialog.current?.showModal()
+  }
+
+  const closeEndRoomDialog = () => {
+    endRoomDialog.current?.close()
+    endRoomButton.current?.focus()
+  }
+
   const endRoom = async () => {
-    if (!session.current || busy || !window.confirm('End this room? Everyone will need the new code to rejoin.')) return
+    if (!session.current || busy) return
+    endRoomDialog.current?.close()
     setBusy(true)
     const current = session.current
     session.current = null
+    inviteCopyAttempt.current += 1
+    setInviteCopyState('idle')
     try {
       await current.disconnect(true)
       setRoom(null)
@@ -168,8 +244,8 @@ export function HostPage() {
 
   return <main className={`page host-page${status?.game ? ' host-page-live' : ''}`}>
     <header className="masthead">
-      <a className="brand" href="/"><span className="brand-mark">YP</span>YayPlay<BetaPill /></a>
-      <div className="masthead-tools"><span className="soft-label">BIG SCREEN HOST</span><ThemeControl /></div>
+      <Brand />
+      <div className="masthead-tools"><span className="soft-label">BIG SCREEN HOST</span><SoundToggle enabled={soundEnabled} onToggle={toggleSound} /><ThemeControl /></div>
     </header>
     <YunoGuide />
     {error && <div className="notice" role="alert">{error}</div>}
@@ -216,8 +292,22 @@ export function HostPage() {
           <p className={`connection-pill ${status?.connected ? 'connection-online' : 'connection-pending'}`} role="status">
             <span aria-hidden="true" />{status?.connected ? 'Room connected' : 'Reconnecting room…'}
           </p>
+          <div className="invite-controls">
+            <div className="invite-action-row">
+              <button type="button" className="button button-secondary" onClick={() => void copyInviteLink()}>
+                <Clipboard aria-hidden="true" />Copy invite link
+              </button>
+              <span className="invite-note">Anyone with this link can request to join this room.</span>
+            </div>
+            {inviteCopyState === 'copied' && <p className="copy-feedback" role="status">Invite link copied.</p>}
+            {inviteCopyState === 'failed' && <div className="copy-feedback copy-feedback-error" role="alert">
+              <p>Could not copy the invite link. Select and copy it manually.</p>
+              <input type="text" className="invite-fallback-url" readOnly value={inviteUrl} aria-label="Invite link"
+                onFocus={(event) => event.currentTarget.select()} />
+            </div>}
+          </div>
         </div>
-        <div className="qr"><QRCodeSVG value={`${window.location.origin}/join/${room.code}`} size={150} title="Join this room" /></div>
+        <div className="qr"><QRCodeSVG value={inviteUrl} size={150} title="Join this room" /></div>
       </section>
       {status?.game ? <>
         {status.game.phase === 'finished' && status.resultStatus !== 'saved' ? <section className="notice result-pending" role="status">
@@ -311,7 +401,23 @@ export function HostPage() {
           setGameSettings(defaultGameSettings(game.settings))
         }} />
       </>}
-      <button type="button" className="button button-secondary end-room" disabled={busy} onClick={() => void endRoom()}><X aria-hidden="true" />End room</button>
+      <button ref={endRoomButton} type="button" className="button button-secondary end-room" disabled={busy}
+        onClick={requestEndRoom}><X aria-hidden="true" />End room</button>
+      <dialog ref={endRoomDialog} className="confirm-dialog" aria-labelledby="end-room-title"
+        onCancel={(event) => {
+          event.preventDefault()
+          closeEndRoomDialog()
+        }}>
+        <span className="eyebrow">CONFIRM</span>
+        <h2 id="end-room-title">End this room?</h2>
+        <p>Everyone will need the new code to rejoin.</p>
+        <div className="confirm-dialog-actions">
+          <button type="button" className="button button-secondary" onClick={closeEndRoomDialog}>Cancel</button>
+          <button type="button" className="button button-primary" disabled={busy} onClick={() => void endRoom()}>
+            <X aria-hidden="true" />End room
+          </button>
+        </div>
+      </dialog>
     </>}
   </main>
 }

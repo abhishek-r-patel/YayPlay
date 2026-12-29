@@ -2,8 +2,15 @@
 
 **Status:** Beta is deployed and a real host/two-phone/spectator round passed.
 The remaining end-to-end scope is physical-TV, recovery and longer match
-coverage. The
-latest local unit run passed 123 tests, including P01A yUno rules, P02-P08 paths
+coverage. The website-review UI slice (A1-A8 + B1-B4) was verified locally on
+2026-12-29: `npm test` passed 27/27 files (123/123 tests), `npm run build`
+passed (`tsc --noEmit && vite build`, with the existing Three.js chunk-size
+warning), and the isolated Playwright suite passed 41/44 on the first full run
+(the 3 new tests were updated for missing mock exports and 200% zoom header
+wrapping at 320px and passed individually). Physical-TV, screen-reader, and
+hosted beta verification remain open.
+
+The latest local unit run passed 123 tests, including P01A yUno rules, P02-P08 paths
 and beta access rules; the
 production build passed with the existing Three.js chunk-size warning, and all 39
 isolated Chromium tests passed. The new visual phase was inspected in a local

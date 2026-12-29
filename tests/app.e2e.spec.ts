@@ -113,11 +113,11 @@ test('home shows the merged catalogue and an honest Hall of Fame preview', async
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Hall of Fame' }).click()
   await expect(page).toHaveURL(/\/leaderboard$/)
   await expect(page.getByRole('heading', { name: 'Hall of Fame' })).toBeVisible()
-  await expect(page.getByText('Saved results are not connected in this visual preview yet.', { exact: false })).toBeVisible()
+  await expect(page.getByText('Saved results are coming soon. Opted-in games will appear here.')).toBeVisible()
   await expect(page.locator('.leaderboard-row')).toHaveCount(0)
 })
 
-test('game artwork falls back when missing and upcoming cards remain locked but hoverable', async ({ page }) => {
+test('game artwork falls back when missing and non-clickable cards have no hover lift or border change', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.route('**/game-art/battleships.webp', (route) => route.fulfill({ status: 404 }))
   await page.route('**/game-art/yuno.webp', (route) => route.fulfill({
@@ -146,9 +146,22 @@ test('game artwork falls back when missing and upcoming cards remain locked but 
   await expect(comingSoon.locator('h4')).toHaveCSS('color', 'rgb(190, 197, 210)')
   await expect(yuno.locator('.game-artwork-image')).toHaveCSS('filter', 'none')
   await expect(yuno.locator('.game-icon')).toHaveCSS('filter', 'none')
+  const beforeComingSoon = await comingSoon.evaluate((card) => ({
+    transform: getComputedStyle(card).transform,
+    borderColor: getComputedStyle(card).borderColor,
+  }))
   await comingSoon.hover()
-  await expect.poll(() => comingSoon.evaluate((card) => getComputedStyle(card).transform))
-    .not.toBe('none')
+  await expect(comingSoon).toHaveCSS('transform', beforeComingSoon.transform)
+  await expect(comingSoon).toHaveCSS('border-color', beforeComingSoon.borderColor)
+
+  await yuno.scrollIntoViewIfNeeded()
+  const beforeYuno = await yuno.evaluate((card) => ({
+    transform: getComputedStyle(card).transform,
+    borderColor: getComputedStyle(card).borderColor,
+  }))
+  await yuno.hover()
+  await expect(yuno).toHaveCSS('transform', beforeYuno.transform)
+  await expect(yuno).toHaveCSS('border-color', beforeYuno.borderColor)
 })
 
 test('game icons load and fall back to category or built-in icons', async ({ page }) => {
@@ -305,7 +318,8 @@ test('TV launcher keeps all three destinations visible and supports direct displ
   await expect(page).toHaveURL(/\/display$/)
   await expect(page.getByLabel('Room code')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'The room, on the big screen.' })).toBeVisible()
-  await expect(page.getByText('Hosted authorization and real-TV verification are not complete yet.')).toBeVisible()
+  await expect(page.getByText('PUBLIC BOARD')).toBeVisible()
+  await expect(page.getByText('Connect a TV, laptop or tablet to follow a room without showing player hands.')).toBeVisible()
 })
 
 test('homepage starts on dashboard and supports remote-style navigation', async ({ page }) => {
@@ -620,6 +634,7 @@ test('rejects a QR from another address and releases the camera on cancel', asyn
   await page.goto('/join')
   await installFakeCamera(page, 'https://other.example/join/ABC234')
   await page.getByRole('button', { name: 'Join via QR Code' }).click()
+  await expect(page.getByText('Point your camera at the room QR code.', { exact: true })).toBeVisible({ timeout: 15000 })
   await expect(page.getByText('This QR code uses a different app address.', { exact: false })).toBeVisible({ timeout: 15000 })
   await expect(page.getByLabel('Room code')).toHaveValue('')
   await page.getByRole('button', { name: 'Cancel scan' }).click()
@@ -656,6 +671,7 @@ test('stops scanning when the page is hidden', async ({ page }) => {
   await page.goto('/join')
   await installFakeCamera(page, 'https://other.example/join/ABC234')
   await page.getByRole('button', { name: 'Join via QR Code' }).click()
+  await expect(page.getByText('Point your camera at the room QR code.', { exact: true })).toBeVisible({ timeout: 15000 })
   await expect(page.getByText('This QR code uses a different app address.', { exact: false })).toBeVisible({ timeout: 15000 })
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true })
@@ -919,4 +935,318 @@ test('spectators do not load or see the private player hand', async ({ page }) =
   await expect(page.getByRole('region', { name: 'Your cards' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Red 1' })).toHaveCount(0)
   expect(handAssets).toEqual([])
+})
+
+test('routes set safe browser titles and share the same brand icon mark', async ({ page }) => {
+  const expected: Array<[string, string]> = [
+    ['/', 'YayPlay | game night, anywhere'],
+    ['/host', 'Host a game | YayPlay'],
+    ['/join', 'Join a game | YayPlay'],
+    ['/join/ABC234', 'Join a game | YayPlay'],
+    ['/display', 'Show dashboard | YayPlay'],
+    ['/leaderboard', 'Hall of Fame | YayPlay'],
+    ['/unknown-route', 'Page not found | YayPlay'],
+  ]
+  for (const [path, title] of expected) {
+    await page.goto(path)
+    await expect(page).toHaveTitle(title)
+    expect(await page.title()).not.toContain('ABC234')
+    const mark = page.locator('header .brand-mark').first()
+    await expect(mark.locator('svg[aria-hidden="true"]')).toBeVisible()
+    await expect(mark).not.toContainText('YP')
+  }
+})
+
+test('homepage shows agreed clarity copy and a phone-only How to play shortcut', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.getByText(
+    'Play online party games together. Host from your device, then invite friends by code or QR. yUno is playable now; more games are coming.',
+  )).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).toContainText('Connect an existing room')
+
+  const shortcut = page.locator('.launcher-how-link')
+  await expect(shortcut).toBeVisible()
+  await expect(shortcut).toHaveAttribute('href', '#how-it-works')
+  const box = await shortcut.boundingBox()
+  expect(box?.width).toBeGreaterThanOrEqual(44)
+  expect(box?.height).toBeGreaterThanOrEqual(44)
+  await shortcut.focus()
+  await expect(shortcut).toBeFocused()
+  await shortcut.click()
+  await expect(page).toHaveURL(/#how-it-works$/)
+
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  await expect(page.locator('.launcher-how-link')).toBeHidden()
+})
+
+test('theme buttons meet 44x44 target size without overlap or overflow across routes', async ({ page }) => {
+  for (const viewport of [{ width: 320, height: 800 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(viewport)
+    for (const path of ['/', '/host', '/join', '/display', '/leaderboard']) {
+      await page.goto(path)
+      const light = page.getByRole('button', { name: 'Use light mode' })
+      const dark = page.getByRole('button', { name: 'Use dark mode' })
+      const lightBox = await light.boundingBox()
+      const darkBox = await dark.boundingBox()
+      expect(lightBox, `${path} light button at ${viewport.width}`).not.toBeNull()
+      expect(darkBox, `${path} dark button at ${viewport.width}`).not.toBeNull()
+      expect(lightBox!.width).toBeGreaterThanOrEqual(44)
+      expect(lightBox!.height).toBeGreaterThanOrEqual(44)
+      expect(darkBox!.width).toBeGreaterThanOrEqual(44)
+      expect(darkBox!.height).toBeGreaterThanOrEqual(44)
+      expect(lightBox!.x + lightBox!.width).toBeLessThanOrEqual(darkBox!.x + 0.5)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+
+      await dark.focus()
+      await expect(dark).toBeFocused()
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/')
+  await page.addStyleTag({ content: 'html { font-size: 32px; }' })
+  const headerStats = await page.locator('.site-header').evaluate((header) => {
+    const bounds = header.getBoundingClientRect()
+    const light = header.querySelector<HTMLButtonElement>('button[aria-label="Use light mode"]')!.getBoundingClientRect()
+    const dark = header.querySelector<HTMLButtonElement>('button[aria-label="Use dark mode"]')!.getBoundingClientRect()
+    return {
+      scrollWidth: header.scrollWidth,
+      clientWidth: header.clientWidth,
+      headerRight: bounds.right,
+      light: { width: light.width, height: light.height, right: light.right },
+      dark: { width: dark.width, height: dark.height, left: dark.left, right: dark.right },
+    }
+  })
+  expect(headerStats.scrollWidth, JSON.stringify(headerStats)).toBeLessThanOrEqual(headerStats.clientWidth + 1)
+  expect(headerStats.light.width).toBeGreaterThanOrEqual(44)
+  expect(headerStats.light.height).toBeGreaterThanOrEqual(44)
+  expect(headerStats.dark.width).toBeGreaterThanOrEqual(44)
+  expect(headerStats.dark.height).toBeGreaterThanOrEqual(44)
+  expect(headerStats.light.right).toBeLessThanOrEqual(headerStats.dark.left + 0.5)
+  expect(headerStats.dark.right).toBeLessThanOrEqual(headerStats.headerRight + 1)
+})
+
+test('recovery code copy handles success, failure, and unavailable clipboard without clearing errors', async ({ page }) => {
+  await page.route('**/src/platform/components/lobby/useIdentity.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export function useIdentity() {
+        return {
+          state: { phase: 'ready', userId: 'player-1' },
+          token: null,
+          resetKey: 0,
+          setToken() {},
+          async establish() { return 'player-1' },
+        }
+      }
+    `,
+  }))
+  await page.route('**/src/platform/lib/clientRoom.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export function readParticipant() { return null }
+      export function forgetParticipant() {}
+      export function createRecoveryCode() { return 'RECOV234' }
+      export async function requestSeat() {}
+      export async function roomAvailable() { return true }
+      export async function joinRoom() {
+        return {
+          room: { id: 'room-1', code: 'ABC234' },
+          participant: {
+            roomCode: 'ABC234',
+            playerId: 'player-1',
+            name: 'Alex',
+            color: '#00a492',
+            avatarId: '01-cat',
+            recoveryCode: 'RECOV234',
+          },
+        }
+      }
+      export async function recoverRoom() { return joinRoom() }
+    `,
+  }))
+  await page.route('**/src/platform/lib/playerSession.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export class PlayerSession {
+        constructor(_result, callbacks) { this.callbacks = callbacks }
+        async connect() {
+          this.callbacks.onUpdate({
+            connected: true,
+            expired: false,
+            pending: false,
+            canRetry: false,
+            state: {
+              members: [{ id: 'player-1', name: 'Alex', role: 'player', requestedRole: 'player', connected: true }],
+              standings: [],
+              game: null,
+              hand: null,
+            },
+          })
+          this.callbacks.onError('Unrelated room warning')
+        }
+        async disconnect() {}
+        async leaveMatch() {}
+        requestSync() {}
+        retry() {}
+        dispatch() {}
+        seat() {}
+      }
+    `,
+  }))
+  await page.addInitScript(() => {
+    const state = { mode: 'ok' as 'ok' | 'fail' | 'missing', last: '' }
+    Reflect.set(window, 'testClipboard', state)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      get() {
+        if (state.mode === 'missing') return undefined
+        return {
+          writeText(text: string) {
+            if (state.mode === 'fail') return Promise.reject(new Error('denied'))
+            state.last = text
+            return Promise.resolve()
+          },
+        }
+      },
+    })
+  })
+
+  await page.goto('/join/ABC234')
+  await page.getByLabel('Player name').fill('Alex')
+  await page.getByRole('button', { name: 'Join room' }).click()
+  await expect(page.getByText('RECOV234')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Unrelated room warning' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Copy', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Recovery code copied.' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Unrelated room warning' })).toBeVisible()
+  expect(await page.evaluate(() => Reflect.get(window, 'testClipboard').last)).toBe('RECOV234')
+
+  await page.evaluate(() => { Reflect.get(window, 'testClipboard').mode = 'fail' })
+  await page.getByRole('button', { name: 'Copy', exact: true }).click()
+  await expect(page.getByText('Recovery code copied.')).toHaveCount(0)
+  await expect(page.getByRole('alert').filter({ hasText: 'Could not copy the recovery code. Select and save it manually.' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Unrelated room warning' })).toBeVisible()
+
+  await page.evaluate(() => { Reflect.get(window, 'testClipboard').mode = 'missing' })
+  await page.getByRole('button', { name: 'Copy', exact: true }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'Could not copy the recovery code. Select and save it manually.' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Leave room' }).click()
+  await expect(page.getByText('Could not copy the recovery code. Select and save it manually.')).toHaveCount(0)
+})
+
+test('host invite link copy and accessible End room dialog work cleanly', async ({ page }) => {
+  await page.route('**/src/platform/components/lobby/useIdentity.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export function useIdentity() {
+        return {
+          state: { phase: 'ready', userId: 'host-1' },
+          token: null,
+          resetKey: 0,
+          setToken() {},
+          async establish() { return 'host-1' },
+        }
+      }
+    `,
+  }))
+  await page.route('**/src/platform/lib/hostRoom.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export async function createHostRoom() { return { id: 'room-1', code: 'ABC234', hostUserId: 'host-1' } }
+      export async function createPlayingHostRoom() { return createHostRoom() }
+      export async function setHostSeat() {}
+      export async function closeRoom() {}
+      export function parseMembers(value) { return Array.isArray(value) ? value : [] }
+      export async function fetchMembers() { return [] }
+      export async function heartbeat() {}
+      export async function setPresence() {}
+      export async function startRoomGame() { return { gameId: 'game-1', roster: [] } }
+      export async function returnToLobby() {}
+      export async function fetchRoomStandings() { return [] }
+      export async function settleMatch() {}
+      export async function disqualifyPlayer() {}
+      export async function reserveRoomCode() { return createHostRoom() }
+    `,
+  }))
+  await page.route('**/src/platform/lib/hostSession.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export class HostSession {
+        constructor(_room, callbacks) { this.callbacks = callbacks }
+        async connect() {
+          this.callbacks.onUpdate({
+            connected: true,
+            members: [],
+            standings: [],
+            game: null,
+            localPlayerId: null,
+            localHand: null,
+            localPending: false,
+            starting: false,
+            transitioning: false,
+            resultStatus: 'idle',
+            resultError: null,
+          })
+          this.callbacks.onError('Unrelated connection note')
+        }
+        async disconnect() {}
+        requestSync() {}
+        lobby() {}
+        nextRound() {}
+        start() {}
+        dispatchLocal() {}
+      }
+    `,
+  }))
+  await page.addInitScript(() => {
+    const state = { mode: 'ok' as 'ok' | 'fail' | 'missing', last: '' }
+    Reflect.set(window, 'testClipboard', state)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      get() {
+        if (state.mode === 'missing') return undefined
+        return {
+          writeText(text: string) {
+            if (state.mode === 'fail') return Promise.reject(new Error('denied'))
+            state.last = text
+            return Promise.resolve()
+          },
+        }
+      },
+    })
+  })
+
+  await page.goto('/host')
+  await page.getByRole('button', { name: 'Create room' }).click()
+  const expectedUrl = `${new URL(page.url()).origin}/join/ABC234`
+  await expect(page.getByText('Anyone with this link can request to join this room.')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Unrelated connection note' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Copy invite link' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Invite link copied.' })).toBeVisible()
+  expect(await page.evaluate(() => Reflect.get(window, 'testClipboard').last)).toBe(expectedUrl)
+
+  await page.evaluate(() => { Reflect.get(window, 'testClipboard').mode = 'fail' })
+  await page.getByRole('button', { name: 'Copy invite link' }).click()
+  await expect(page.getByText('Invite link copied.')).toHaveCount(0)
+  await expect(page.getByRole('alert').filter({ hasText: 'Could not copy the invite link. Select and copy it manually.' })).toBeVisible()
+  await expect(page.getByLabel('Invite link')).toHaveValue(expectedUrl)
+  await expect(page.getByRole('alert').filter({ hasText: 'Unrelated connection note' })).toBeVisible()
+
+  const endButton = page.getByRole('button', { name: 'End room' })
+  await endButton.click()
+  const dialog = page.getByRole('dialog', { name: 'End this room?' })
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(endButton).toBeFocused()
+
+  await endButton.click()
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'End room' }).click()
+  await expect(page.getByRole('heading', { name: 'Host game night.' })).toBeVisible()
 })
