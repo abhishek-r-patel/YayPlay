@@ -62,7 +62,7 @@ function Landing() {
     </header>
     <section className="arcade-launcher" aria-labelledby="launcher-title">
       <div className="launcher-copy">
-        <h1 id="launcher-title">Skip the app downloads.<br />Start game night in your browser.</h1>
+        <h1 id="launcher-title">Your crew.<br />Your game night.</h1>
         <p>Play {playableCount} party, card, board, and word games with friends on the couch or in another city. Host from any phone, tablet, laptop, or TV, and everyone else joins with a 6-character code or QR.</p>
         <div className="launcher-choices" ref={choices} onKeyDown={moveFocus} aria-label="Choose how to play">
           <a ref={dashboard} className="launcher-choice launcher-choice-primary" href="/display">

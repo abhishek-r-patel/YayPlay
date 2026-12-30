@@ -12,7 +12,7 @@ const GUIDES: Record<string, GuideContent> = {
     title: 'How to play yUno',
     players: '2–10 players',
     steps: [
-      'Start with 7 cards each. Match the active color, number, or symbol — or play a Wild.',
+      'Start with 7 cards each. Match the active color, number, or symbol, or play a Wild.',
       'Action cards: Skip misses a turn, Reverse flips direction, Draw Two adds 2 cards.',
       'Wild Draw Four: A correct challenge makes the player who played it draw four; an incorrect challenge makes the challenger draw six.',
       'Call Last Card with 1 card left before the next player moves, or others can Catch you for +2.',
@@ -46,7 +46,7 @@ const GUIDES: Record<string, GuideContent> = {
       'Everyone starts on square 1 and takes turns rolling one die.',
       'Landing at the bottom of a ladder climbs straight up; a snake head slides down.',
       'Pick from 3 preset boards in the lobby: Classic 10×10, Turbo Climbers, or Snake Gauntlet.',
-      'You must roll the exact number to land on square 100 — overshooting leaves you in place.',
+      'You must roll the exact number to land on square 100; overshooting leaves you in place.',
     ],
   },
   'make-21': {
@@ -84,7 +84,7 @@ const GUIDES: Record<string, GuideContent> = {
     players: '2–8 players',
     steps: [
       'Watch the glowing pad pattern play on the TV (starts at 3 pads, grows +1 each round).',
-      'Your buttons unlock after playback ends — repeat the exact sequence and tap Submit.',
+      'Your buttons unlock after playback ends. Repeat the exact sequence and tap Submit.',
       'Score 10 points for every correct pad in your opening run.',
     ],
   },
