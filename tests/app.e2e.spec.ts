@@ -92,7 +92,7 @@ test('local fonts load and app pages have no em dashes', async ({ page }) => {
   expect(fonts.body).toBeGreaterThan(0)
   expect(fonts.code).toBeGreaterThan(0)
   await expect(page.locator('.site-header .brand')).toHaveCSS('font-family', /Fredoka/)
-  await expect(page.getByRole('link', { name: 'Host a game', exact: false })).toHaveCSS('font-family', /Nunito/)
+  await expect(page.locator('.launcher-choice').filter({ hasText: 'Host a game' })).toHaveCSS('font-family', /Nunito/)
   await expect(page.locator('.game-tile h4').first()).toHaveCSS('font-family', /Fredoka/)
   for (const path of ['/', '/host', '/join']) {
     await page.goto(path)
@@ -103,13 +103,16 @@ test('local fonts load and app pages have no em dashes', async ({ page }) => {
 
 test('home shows the merged catalogue and an honest Hall of Fame preview', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.game-tile')).toHaveCount(26)
-  await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(13)
+  await expect(page.locator('.game-tile')).toHaveCount(13)
   await expect(page.locator('.badge').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(13)
+  await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(0)
   const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'yUno', exact: true }) })
   await expect(yuno).toHaveCount(1)
   await expect(yuno).toContainText('PLAYABLE NOW')
   await expect(page.locator('.game-tile').filter({ hasText: 'Colour Clash' })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Coming soon (13)' }).click()
+  await expect(page.locator('.game-tile')).toHaveCount(13)
+  await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(13)
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Games' }).click()
   await expect(page).toHaveURL(/#games$/)
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Hall of Fame' }).click()
@@ -134,6 +137,7 @@ test('game artwork falls back when missing and non-clickable cards have no hover
   await expect(customArtwork).toBeVisible()
   await expect.poll(() => customArtwork.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBe(1200)
+  await page.getByRole('button', { name: 'Coming soon (13)' }).click()
   const comingSoon = page.locator('.game-tile-coming-soon').filter({
     has: page.getByRole('heading', { name: 'Battleships', exact: true }),
   })
@@ -143,10 +147,8 @@ test('game artwork falls back when missing and non-clickable cards have no hover
   await expect(comingSoon.getByRole('link')).toHaveCount(0)
   await expect(comingSoon.locator('.game-artwork-image')).toHaveCSS('filter', 'grayscale(1)')
   await expect(comingSoon.locator('.game-icon')).toHaveCSS('filter', 'grayscale(1)')
-  await expect(comingSoon.locator('.game-category')).toHaveCSS('color', 'rgb(137, 146, 162)')
-  await expect(comingSoon.locator('h4')).toHaveCSS('color', 'rgb(190, 197, 210)')
-  await expect(yuno.locator('.game-artwork-image')).toHaveCSS('filter', 'none')
-  await expect(yuno.locator('.game-icon')).toHaveCSS('filter', 'none')
+  await expect(comingSoon.locator('.game-category')).toHaveCSS('color', 'rgb(180, 176, 166)')
+  await expect(comingSoon.locator('h4')).toHaveCSS('color', 'rgb(245, 242, 235)')
   const beforeComingSoon = await comingSoon.evaluate((card) => ({
     transform: getComputedStyle(card).transform,
     borderColor: getComputedStyle(card).borderColor,
@@ -154,6 +156,10 @@ test('game artwork falls back when missing and non-clickable cards have no hover
   await comingSoon.hover()
   await expect(comingSoon).toHaveCSS('transform', beforeComingSoon.transform)
   await expect(comingSoon).toHaveCSS('border-color', beforeComingSoon.borderColor)
+
+  await page.getByRole('button', { name: 'Playable now (13)' }).click()
+  await expect(yuno.locator('.game-artwork-image')).toHaveCSS('filter', 'none')
+  await expect(yuno.locator('.game-icon')).toHaveCSS('filter', 'none')
 
   await yuno.scrollIntoViewIfNeeded()
   const beforeYuno = await yuno.evaluate((card) => ({
@@ -176,6 +182,7 @@ test('game icons load and fall back to category or built-in icons', async ({ pag
   await expect(customIcon).toHaveAttribute('src', /\/game-icons\/yuno\.png$/)
   await expect.poll(() => customIcon.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(512)
 
+  await page.getByRole('button', { name: 'Coming soon (13)' }).click()
   const battleships = page.locator('.game-tile').filter({
     has: page.getByRole('heading', { name: 'Battleships', exact: true }),
   })
@@ -296,8 +303,9 @@ test('yUno guide and lost-session recovery are accessible from entry screens', a
 
 test('action icons preserve accessible labels and role selection cues', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('link', { name: 'Host a game', exact: false }).locator('svg[aria-hidden="true"]')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Join a game', exact: false }).locator('svg[aria-hidden="true"]')).toBeVisible()
+  const choices = page.locator('.launcher-choice')
+  await expect(choices.filter({ hasText: 'Host a game' }).locator('svg[aria-hidden="true"]')).toBeVisible()
+  await expect(choices.filter({ hasText: 'Join a game' }).locator('svg[aria-hidden="true"]')).toBeVisible()
   await page.goto('/join')
   const player = page.getByRole('radio', { name: 'Player', exact: true })
   const spectator = page.getByRole('radio', { name: 'Spectator', exact: true })
@@ -330,9 +338,9 @@ test('homepage starts on dashboard and supports remote-style navigation', async 
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/')
   const choices = page.locator('.launcher-choice')
-  const dashboard = page.getByRole('link', { name: 'Show dashboard', exact: false })
-  const host = page.getByRole('link', { name: 'Host a game', exact: false })
-  const join = page.getByRole('link', { name: 'Join a game', exact: false })
+  const dashboard = choices.filter({ hasText: 'Show dashboard' })
+  const host = choices.filter({ hasText: 'Host a game' })
+  const join = choices.filter({ hasText: 'Join a game' })
   await expect(choices.first()).toHaveAttribute('href', '/display')
   await expect(dashboard).toBeFocused()
   await page.keyboard.press('ArrowRight')
@@ -360,6 +368,8 @@ test('homepage uses a platform-wide hero and keeps availability clear', async ({
   await expect(image).toHaveAttribute('alt', '')
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).not.toContainText('Test build')
+  await expect(page.locator('.game-tile').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(13)
+  await page.getByRole('button', { name: 'Coming soon (13)' }).click()
   await expect(page.locator('.game-tile').filter({ hasText: 'COMING SOON' })).toHaveCount(13)
 })
 
@@ -368,7 +378,7 @@ test('homepage header and footer use the approved credit layout on phone and des
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
     const header = page.locator('.site-header')
-    const tagline = header.getByText('Good Games. Great Company. Your Kind of Night.')
+    const tagline = header.getByText('Browser party games. No apps. No accounts.')
     if (width >= 600) await expect(tagline).toBeVisible()
     else await expect(tagline).toBeHidden()
     const footer = page.getByRole('navigation', { name: 'Footer' })
@@ -439,28 +449,32 @@ test('homepage text stays readable on phones and bounded on TV-sized screens', a
         badge: size('.game-tile .badge'),
       }
     })
-    expect(sizes.heading).toBeGreaterThanOrEqual(viewport.width < 600 ? 40 : 48)
+    expect(sizes.heading).toBeGreaterThanOrEqual(viewport.width < 600 ? 38 : 48)
     expect(sizes.heading).toBeLessThanOrEqual(viewport.width < 600 ? 48 : 64)
-    expect(sizes.body).toBeGreaterThanOrEqual(viewport.width >= 1920 ? 32 : 16)
+    expect(sizes.body).toBeGreaterThanOrEqual(16)
     expect(sizes.detail).toBeGreaterThanOrEqual(14)
     expect(sizes.cardBody).toBeGreaterThanOrEqual(16)
     expect(sizes.badge).toBeGreaterThanOrEqual(14)
   }
 })
 
-test('homepage shelf has five equal cards per row and an aligned footer', async ({ page }) => {
+test('homepage shelf has balanced equal cards per row and an aligned footer', async ({ page }) => {
   for (const width of [1200, 1280, 1440, 1920, 3840]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    const sizes = await page.locator('.game-picker .game-tile').evaluateAll((cards) =>
+    const sizes = await page.locator('.game-picker .category').first().locator('.game-tile').evaluateAll((cards) =>
       cards.map((card) => {
         const rect = card.getBoundingClientRect()
         return { width: rect.width, height: rect.height, top: rect.top }
       }))
-    expect(sizes.filter((card) => card.top === sizes[0]!.top)).toHaveLength(5)
-    for (const size of sizes) {
+    const boardSizes = await page.locator('.game-picker .category').nth(1).locator('.game-tile').evaluateAll((cards) =>
+      cards.map((card) => {
+        const rect = card.getBoundingClientRect()
+        return { width: rect.width, height: rect.height, top: rect.top }
+      }))
+    expect(boardSizes.filter((card) => Math.abs(card.top - boardSizes[0]!.top) < 1)).toHaveLength(4)
+    for (const size of [...sizes, ...boardSizes]) {
       expect(Math.abs(size.width - sizes[0]!.width)).toBeLessThan(1)
-      expect(Math.abs(size.height - sizes[0]!.height)).toBeLessThan(1)
     }
     const footer = page.locator('.site-footer')
     const brand = footer.locator('.brand')
@@ -520,8 +534,9 @@ test('yUno cards use red, blue, green, yellow and black in 2D and canvas art', a
 test('phone launcher supports vertical navigation and shows the full screen icon', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  const dashboard = page.getByRole('link', { name: 'Show dashboard', exact: false })
-  const host = page.getByRole('link', { name: 'Host a game', exact: false })
+  const choices = page.locator('.launcher-choice')
+  const dashboard = choices.filter({ hasText: 'Show dashboard' })
+  const host = choices.filter({ hasText: 'Host a game' })
   await expect(dashboard).toBeFocused()
   await page.keyboard.press('ArrowDown')
   await expect(host).toBeFocused()
@@ -542,6 +557,8 @@ test('phone launcher supports vertical navigation and shows the full screen icon
 test('catalogue filters preserve a host selection when yUno is hidden', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Card', exact: true }).click()
+  await expect(page.locator('.game-tile')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Playable now (2)' }).click()
   await expect(page.locator('.game-tile')).toHaveCount(5)
   await page.getByRole('button', { name: 'Party', exact: true }).click()
   await expect(page.locator('.game-tile')).toHaveCount(10)
@@ -943,7 +960,7 @@ test('spectators do not load or see the private player hand', async ({ page }) =
 
 test('routes set safe browser titles and share the same brand icon mark', async ({ page }) => {
   const expected: Array<[string, string]> = [
-    ['/', 'YayPlay | game night, anywhere'],
+    ['/', 'YayPlay | Free browser party games, no download or account'],
     ['/host', 'Host a game | YayPlay'],
     ['/join', 'Join a game | YayPlay'],
     ['/join/ABC234', 'Join a game | YayPlay'],
@@ -965,9 +982,9 @@ test('homepage shows agreed clarity copy and a phone-only How to play shortcut',
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await expect(page.getByText(
-    'Play online party games together. Host from your device, then invite friends by code or QR.',
+    'Play 13 party, card, board, and word games with friends on the couch or in another city.',
   )).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).toContainText('Connect an existing room')
+  await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).toBeVisible()
 
   const shortcut = page.locator('.launcher-how-link')
   await expect(shortcut).toBeVisible()

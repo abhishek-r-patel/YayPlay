@@ -26,6 +26,7 @@ export function DisplayPage() {
   const session = useRef<DisplaySession | null>(null)
   const mounted = useRef(false)
   const [code, setCode] = useState('')
+  const [showCodeEndCaret, setShowCodeEndCaret] = useState(false)
   const [room, setRoom] = useState<JoinResult | null>(null)
   const [status, setStatus] = useState<DisplayStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -188,6 +189,11 @@ export function DisplayPage() {
     }
   }
 
+  const updateCodeEndCaret = (input: HTMLInputElement) => {
+    setShowCodeEndCaret(normalizeCode(input.value).length === 6 &&
+      input.selectionStart === input.value.length && input.selectionEnd === input.value.length)
+  }
+
   return <main className="page display-page">
     <header className="masthead">
       <Brand />
@@ -201,9 +207,24 @@ export function DisplayPage() {
       <h1 id="display-title">The room, on the big screen</h1>
       <p>Connect this separate screen to a room’s public lobby and board. Player hands and controls never appear here.</p>
       <form onSubmit={(event) => { event.preventDefault(); void connect() }}>
-        <label htmlFor="display-code">Room code</label>
-        <input id="display-code" value={code} onChange={(event) => setCode(normalizeCode(event.target.value))}
-          inputMode="text" autoCapitalize="characters" autoComplete="off" required />
+        <div className="room-code-field">
+          <label htmlFor="display-code">Room code</label>
+          <div className="room-code-input">
+            <div className="room-code-slots" aria-hidden="true">
+              {Array.from({ length: 6 }, (_, index) => <span key={index} />)}
+            </div>
+            <input id="display-code" value={code} onChange={(event) => {
+              setCode(normalizeCode(event.target.value))
+              updateCodeEndCaret(event.target)
+            }} onFocus={(event) => updateCodeEndCaret(event.currentTarget)}
+              onSelect={(event) => updateCodeEndCaret(event.currentTarget)}
+              onBlur={() => setShowCodeEndCaret(false)}
+              aria-describedby="display-code-help" inputMode="text" autoCapitalize="characters"
+              autoComplete="off" spellCheck={false} required />
+            {showCodeEndCaret && <span className="room-code-end-caret" aria-hidden="true" />}
+          </div>
+          <p id="display-code-help" className="field-help">6 letters or numbers</p>
+        </div>
         {identity.state.phase === 'loading' && <p role="status">Preparing a private connection…</p>}
         {identity.state.phase === 'error' && <p role="alert">{identity.state.message}</p>}
         {identity.state.phase === 'verify' && <HumanCheck siteKey={identity.state.siteKey}
