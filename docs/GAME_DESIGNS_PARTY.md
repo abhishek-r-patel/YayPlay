@@ -92,3 +92,19 @@ Every party title is currently Coming Soon.
 - **Quiz Show:** 3 starter packs × 12 questions (36 total: General, Pop Culture
   & Tech, Science & Geography) with `kidSafe` flags; host picks pack or Mixed;
   5 rounds default, `20s`/question.
+
+## Pass the Poison
+
+- **Objective:** Outlast every other player by bluffing with covered cups and
+  avoiding the poisoned cup.
+- **Setup and play (locked 2026-12-30, planning only):** 2–8 players start with
+  **3 lives** each. Each round, the dealer/holder secretly knows which covered
+  cup contains the **poison** and chooses **Pass** or **Keep**; the target
+  player then chooses **Accept (drink)** or **Swap / Reject**. Whoever ends up
+  drinking the poison loses **1 life**. When a player hits 0 lives they are
+  eliminated.
+- **Screens:** Shared 3D tabletop shows the covered cups, players' remaining
+  lives, and reveal drama (shake + poison splash on hit, confetti on win).
+  Private phone view secretly reveals the cup contents only to the
+  dealer/holder during their turn.
+- **Scoring:** Last survivor wins (`1`; elimination order sets placements).

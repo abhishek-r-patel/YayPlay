@@ -75,6 +75,7 @@ export class HostSession {
   private participantByUserId = new Map<string, string>()
   private readonly settledMatches = new Set<string>()
   private readonly settlingMatches = new Set<string>()
+  private publishHallOfFame = true
   private hostGeneration = 1
   private lastSavedVersion = -1
 
@@ -526,7 +527,7 @@ export class HostSession {
     this.update()
     try {
       await settleMatch(
-        this.room.id, pub.gameId, winnerParticipantId, placements, fingerprint, pub.walkover, 'quick-game',
+        this.room.id, pub.gameId, winnerParticipantId, placements, fingerprint, pub.walkover, 'standard', pub.gameKey,
       )
       this.standings = await fetchRoomStandings(this.room)
       this.settledMatches.add(pub.gameId)
@@ -578,7 +579,7 @@ export class HostSession {
     this.update()
     try {
       await settleMatch(
-        this.room.id, state.gameId, winnerParticipantId, placements, fingerprint, state.walkover, state.matchFormat,
+        this.room.id, state.gameId, winnerParticipantId, placements, fingerprint, state.walkover, state.matchFormat, 'yuno',
       )
       this.standings = await fetchRoomStandings(this.room)
       this.settledMatches.add(state.gameId)
@@ -595,8 +596,9 @@ export class HostSession {
     }
   }
 
-  start(gameId: string, input: GameSettings): void {
+  start(gameId: string, input: GameSettings, publishHallOfFame = true): void {
     if (this.starting || this.authority || this.adapter) return
+    this.publishHallOfFame = publishHallOfFame
     this.starting = true
     this.resultStatus = 'idle'
     this.resultError = null

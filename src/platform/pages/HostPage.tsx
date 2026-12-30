@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, Clipboard, Eye, EyeOff, Lock, Play, Plus, Tv, Unlock, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { GAME_NAME, type PublicGame } from '../../games/yuno/types'
+import { type PublicGame } from '../../games/yuno/types'
 import { findGame } from '../../games/registry'
 import type { GameSettings as GameSettingsValue } from '../../games/registry'
 import { GameSettings } from '../components/lobby/GameSettings'
@@ -52,6 +52,18 @@ class TableBoundary extends Component<{ children: ReactNode; game: PublicGame; o
       <p>Active color: {game.activeColor}. Top card: {game.topCard.color ?? 'Wild'} {game.topCard.kind === 'number' ? game.topCard.value : game.topCard.kind}.</p>
       <p>{game.phase === 'finished' ? `${game.players.find((entry) => entry.id === game.winnerId)?.name ?? 'Player'} wins!` : `${player?.name ?? 'Player'}’s turn`}</p>
       <ul>{game.players.map((entry) => <li key={entry.id}>{entry.name}: {game.counts[entry.id]} cards</li>)}</ul>
+      <button type="button" className="button button-secondary" onClick={this.props.onEnd}><ArrowLeft aria-hidden="true" />Back to lobby</button>
+    </section>
+  }
+}
+
+class GenericTableBoundary extends Component<{ children: ReactNode; onEnd: () => void }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return <section className="notice" role="alert">
+      <p>The game table could not load. The room is still connected.</p>
       <button type="button" className="button button-secondary" onClick={this.props.onEnd}><ArrowLeft aria-hidden="true" />Back to lobby</button>
     </section>
   }
@@ -454,7 +466,9 @@ export function HostPage() {
               <ArrowLeft aria-hidden="true" />Back to lobby
             </button>
           </div>
-          <GenericHostView game={status.genericGame} />
+          <GenericTableBoundary onEnd={() => session.current?.lobby()}>
+            <GenericHostView game={status.genericGame} />
+          </GenericTableBoundary>
           {status.localPlayerId ? (
             <div className="host-local-controller">
               <GenericPhoneView
@@ -521,133 +535,160 @@ export function HostPage() {
             connected={status.connected} pending={status.localPending} onAction={(action) => session.current?.dispatchLocal(action)} />}
         </section>}
       </> : <>
-        <div className="host-lobby-grid">
-        <section className="room-banner">
-          <div><span className="eyebrow">JOIN AT {window.location.host}</span><h1 className="room-code">{room.code}</h1>
-            <p>Scan the QR code or enter this code on your phone.</p>
-            <p className={`connection-pill ${status?.connected ? 'connection-online' : 'connection-pending'}`} role="status">
-              <span aria-hidden="true" />{status?.connected ? 'Room connected' : 'Reconnecting room…'}
-            </p>
-            <div className="invite-controls">
-              <div className="invite-action-row">
-                <button type="button" className="button button-secondary" onClick={() => void copyInviteLink()}>
-                  <Clipboard aria-hidden="true" />Copy invite link
-                </button>
-                <span className="invite-note">Anyone with this link can request to join this room.</span>
+        <div className="host-lobby-two-box">
+          <div className="host-lobby-box host-lobby-room-box">
+            <section className="room-banner host-room-header">
+              <div><span className="eyebrow">JOIN AT {window.location.host}</span><h1 className="room-code">{room.code}</h1>
+                <p>Scan the QR code or enter this code on your phone.</p>
+                <p className={`connection-pill ${status?.connected ? 'connection-online' : 'connection-pending'}`} role="status">
+                  <span aria-hidden="true" />{status?.connected ? 'Room connected' : 'Reconnecting room…'}
+                </p>
+                <div className="invite-controls">
+                  <div className="invite-action-row">
+                    <button type="button" className="button button-secondary" onClick={() => void copyInviteLink()}>
+                      <Clipboard aria-hidden="true" />Copy invite link
+                    </button>
+                    <span className="invite-note">Anyone with this link can request to join this room.</span>
+                  </div>
+                  {inviteCopyState === 'copied' && <p className="copy-feedback" role="status">Invite link copied.</p>}
+                  {inviteCopyState === 'failed' && <div className="copy-feedback copy-feedback-error" role="alert">
+                    <p>Could not copy the invite link. Select and copy it manually.</p>
+                    <input type="text" className="invite-fallback-url" readOnly value={inviteUrl} aria-label="Invite link"
+                      onFocus={(event) => event.currentTarget.select()} />
+                  </div>}
+                </div>
               </div>
-              {inviteCopyState === 'copied' && <p className="copy-feedback" role="status">Invite link copied.</p>}
-              {inviteCopyState === 'failed' && <div className="copy-feedback copy-feedback-error" role="alert">
-                <p>Could not copy the invite link. Select and copy it manually.</p>
-                <input type="text" className="invite-fallback-url" readOnly value={inviteUrl} aria-label="Invite link"
-                  onFocus={(event) => event.currentTarget.select()} />
-              </div>}
+              <div className="qr"><QRCodeSVG value={inviteUrl} size={136} title="Join this room" /></div>
+            </section>
+            <section className="room-members">
+              <div className="section-heading">
+                <div><h2>Players and spectators</h2></div>
+                <div className="room-moderation-tools">
+                  <span className="soft-label">{status?.members.length ?? 0} joined</span>
+                  <button type="button" className="button button-secondary" disabled={busy}
+                    aria-pressed={roomLocked} onClick={() => void toggleLock()}>
+                    {roomLocked ? <Lock aria-hidden="true" /> : <Unlock aria-hidden="true" />}
+                    {roomLocked ? 'Room locked' : 'Lock room'}
+                  </button>
+                </div>
+              </div>
+              <PlayerList members={status?.members ?? []} hostUserId={room.hostUserId} disabled={busy}
+                onKick={(member) => requestKick({ id: member.id, name: member.name })} />
+              <details className="host-disclosure" open={Boolean(pairCodeInput || pairNotice)}>
+                <summary><Tv aria-hidden="true" />Connect a TV display</summary>
+                <div className="tv-pair-bar">
+                  <label htmlFor="host-pair-code">TV pairing code</label>
+                  <input id="host-pair-code" value={pairCodeInput}
+                    onChange={(event) => setPairCodeInput(event.target.value.toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '').slice(0, 6))}
+                    placeholder="6-char TV code" maxLength={6} autoComplete="off" />
+                  <button type="button" className="button button-secondary"
+                    disabled={busy || pairCodeInput.length !== 6} onClick={() => void pairTv()}>
+                    Pair TV
+                  </button>
+                  <QrScanner
+                    disabled={busy}
+                    buttonLabel="Scan TV QR Code"
+                    invalidMessage="This is not a valid TV pairing QR code. Try again or enter the 6-character code."
+                    onScan={(code) => setPairCodeInput(code)}
+                    parse={(text, origin) => {
+                      try {
+                        const url = new URL(text)
+                        if (url.origin !== origin) return { error: 'different-origin' }
+                        const code = (url.searchParams.get('pair') ?? '').toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '')
+                        if (url.pathname.replace(/\/+$/, '') === '/host' && code.length === 6) return { code }
+                        return { error: 'invalid' }
+                      } catch {
+                        return { error: 'invalid' }
+                      }
+                    }}
+                  />
+                  {pairNotice && <span className="copy-feedback" role="status">{pairNotice}</span>}
+                </div>
+              </details>
+              <div className="host-seat-controls">
+                {room.hostUserId && status?.members.some((member) => member.id === room.hostUserId) ? <>
+                  <button type="button" className="button button-secondary" disabled={busy}
+                    onClick={() => {
+                      void (async () => {
+                        setBusy(true)
+                        try {
+                          await setHostSeat(room, false, hostName, hostColor, hostAvatarId)
+                          session.current?.requestSync()
+                        } catch (reason) { setError(errorText(reason)) }
+                        finally { setBusy(false) }
+                      })()
+                    }}>
+                    <UserRoundMinus aria-hidden="true" />Leave player seat
+                  </button>
+                </> : (
+                  <details className="host-disclosure">
+                    <summary><UserRoundPlus aria-hidden="true" />Join as player</summary>
+                    <div className="host-player-details">
+                      <PlayerDetails name={hostName} color={hostColor} avatarId={hostAvatarId} onNameChange={setHostName}
+                        onColorChange={setHostColor} onAvatarChange={setHostAvatarId} nameLabel="Host nickname" />
+                      <button type="button" className="button button-secondary" disabled={busy || !hostName.trim()}
+                        onClick={() => {
+                          void (async () => {
+                            setBusy(true)
+                            try {
+                              await setHostSeat(room, true, hostName, hostColor, hostAvatarId)
+                              session.current?.requestSync()
+                            } catch (reason) { setError(errorText(reason)) }
+                            finally { setBusy(false) }
+                          })()
+                        }}>
+                        <UserRoundPlus aria-hidden="true" />Join as player
+                      </button>
+                    </div>
+                  </details>
+                )}
+              </div>
+            </section>
+            {(status?.standings?.length ?? 0) > 0 && <RoomStandings standings={status?.standings ?? []} />}
+            <div className="host-room-box-footer">
+              <button ref={endRoomButton} type="button" className="button button-danger end-room" disabled={busy}
+                onClick={requestEndRoom}><X aria-hidden="true" />End room</button>
             </div>
           </div>
-          <div className="qr"><QRCodeSVG value={inviteUrl} size={150} title="Join this room" /></div>
-        </section>
-        <section className="room-members">
-          <div className="section-heading">
-            <div><h2>Players and spectators</h2></div>
-            <div className="room-moderation-tools">
-              <span className="soft-label">{status?.members.length ?? 0} joined</span>
-              <button type="button" className="button button-secondary" disabled={busy}
-                aria-pressed={roomLocked} onClick={() => void toggleLock()}>
-                {roomLocked ? <Lock aria-hidden="true" /> : <Unlock aria-hidden="true" />}
-                {roomLocked ? 'Room locked' : 'Lock room'}
-              </button>
+
+          <div className="host-lobby-box host-lobby-game-box">
+            <section className="start-game">
+              <div className="host-start-head">
+                <div>
+                  <h2>{selectedGame ? selectedGame.name : 'Choose a game'}</h2>
+                  <p className="start-summary">{connectedPlayers} connected {connectedPlayers === 1 ? 'player' : 'players'}</p>
+                </div>
+                <button type="button" className="button button-primary" disabled={!selectedGame || !status?.connected ||
+                  connectedPlayers < 2 || status.starting}
+                  onClick={() => {
+                    if (selectedGame) session.current?.start(selectedGame.id, gameSettings, publishHallOfFame)
+                  }}>
+                  <Play aria-hidden="true" />{status?.starting ? 'Starting…' : selectedGame ? `Start ${selectedGame.name}` : 'Start game'}
+                </button>
+              </div>
+              <p className="host-start-reason" role="status">{startReason}</p>
+              <label className="setting-toggle" title="Guest names, room codes, and hands are never published">
+                <input type="checkbox" checked={publishHallOfFame} disabled={status?.starting}
+                  onChange={(event) => setPublishHallOfFame(event.target.checked)} />
+                Publish opted-in winners to Hall of Fame (guests omitted)
+              </label>
+              {selectedGame && <GameSettings game={selectedGame} value={gameSettings} onChange={setGameSettings} disabled={status?.starting} />}
+            </section>
+            <div className="host-game-picker-compact">
+              <GamePicker hideUpcomingDefault disabled={status?.starting} selectedId={selectedGameId ?? undefined} onSelect={(id) => {
+                const game = findGame(id)
+                if (!game) return
+                setSelectedGameId(id)
+                setGameSettings(defaultGameSettings(game.settings))
+              }} />
             </div>
           </div>
-          <PlayerList members={status?.members ?? []} hostUserId={room.hostUserId} disabled={busy}
-            onKick={(member) => requestKick({ id: member.id, name: member.name })} />
-          <div className="tv-pair-bar">
-            <label htmlFor="host-pair-code"><Tv aria-hidden="true" /> Connect a TV display</label>
-            <input id="host-pair-code" value={pairCodeInput}
-              onChange={(event) => setPairCodeInput(event.target.value.toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '').slice(0, 6))}
-              placeholder="6-char TV code" maxLength={6} autoComplete="off" />
-            <button type="button" className="button button-secondary"
-              disabled={busy || pairCodeInput.length !== 6} onClick={() => void pairTv()}>
-              Pair TV
-            </button>
-            <QrScanner
-              disabled={busy}
-              onScan={(code) => setPairCodeInput(code)}
-              parse={(text, origin) => {
-                try {
-                  const url = new URL(text)
-                  if (url.origin !== origin) return { error: 'different-origin' }
-                  const code = (url.searchParams.get('pair') ?? '').toUpperCase().replace(/[^ABCDEFGHJKMNPQRSTUVWXYZ23456789]/g, '')
-                  if (url.pathname.replace(/\/+$/, '') === '/host' && code.length === 6) return { code }
-                  return { error: 'invalid' }
-                } catch {
-                  return { error: 'invalid' }
-                }
-              }}
-            />
-            {pairNotice && <span className="copy-feedback" role="status">{pairNotice}</span>}
-          </div>
-          <div className="host-seat-controls">
-            {room.hostUserId && status?.members.some((member) => member.id === room.hostUserId) ? <>
-              <button type="button" className="button button-secondary" disabled={busy}
-                onClick={() => {
-                  void (async () => {
-                    setBusy(true)
-                    try {
-                      await setHostSeat(room, false, hostName, hostColor, hostAvatarId)
-                      session.current?.requestSync()
-                    } catch (reason) { setError(errorText(reason)) }
-                    finally { setBusy(false) }
-                  })()
-                }}>
-                <UserRoundMinus aria-hidden="true" />Leave player seat
-              </button>
-            </> : <>
-              <PlayerDetails name={hostName} color={hostColor} avatarId={hostAvatarId} onNameChange={setHostName}
-                onColorChange={setHostColor} onAvatarChange={setHostAvatarId} nameLabel="Host nickname" />
-              <button type="button" className="button button-secondary" disabled={busy || !hostName.trim()}
-                onClick={() => {
-                  void (async () => {
-                    setBusy(true)
-                    try {
-                      await setHostSeat(room, true, hostName, hostColor, hostAvatarId)
-                      session.current?.requestSync()
-                    } catch (reason) { setError(errorText(reason)) }
-                    finally { setBusy(false) }
-                  })()
-                }}>
-                <UserRoundPlus aria-hidden="true" />Join as player
-              </button>
-            </>}
-          </div>
-        </section>
         </div>
-        <RoomStandings standings={status?.standings ?? []} />
-        <section className="start-game start-game-sticky">
-          <h2>{selectedGame ? selectedGame.name : 'Choose a game'}</h2>
-          <p className="start-summary">{connectedPlayers} connected {connectedPlayers === 1 ? 'player' : 'players'}</p>
-          <label className="setting-toggle" title="Guest names, room codes, and hands are never published">
-            <input type="checkbox" checked={publishHallOfFame} disabled={status?.starting}
-              onChange={(event) => setPublishHallOfFame(event.target.checked)} />
-            Publish opted-in winners to Hall of Fame (guests omitted)
-          </label>
-          {selectedGame && <GameSettings game={selectedGame} value={gameSettings} onChange={setGameSettings} disabled={status?.starting} />}
-          <button type="button" className="button button-primary" disabled={!selectedGame || !status?.connected ||
-            connectedPlayers < 2 || status.starting}
-            onClick={() => {
-              if (selectedGame) session.current?.start(selectedGame.id, gameSettings)
-            }}>
-            <Play aria-hidden="true" />{status?.starting ? 'Starting…' : `Start ${selectedGame?.name ?? GAME_NAME}`}
-          </button>
-          <p role="status">{startReason}</p>
-        </section>
-        <GamePicker hideUpcomingDefault disabled={status?.starting} selectedId={selectedGameId ?? undefined} onSelect={(id) => {
-          const game = findGame(id)
-          if (!game) return
-          setSelectedGameId(id)
-          setGameSettings(defaultGameSettings(game.settings))
-        }} />
       </>}
-      <button ref={endRoomButton} type="button" className="button button-danger end-room" disabled={busy}
-        onClick={requestEndRoom}><X aria-hidden="true" />End room</button>
+      {Boolean(status?.game || status?.genericGame) && (
+        <button ref={endRoomButton} type="button" className="button button-danger end-room" disabled={busy}
+          onClick={requestEndRoom}><X aria-hidden="true" />End room</button>
+      )}
       <dialog ref={endRoomDialog} className="confirm-dialog" aria-labelledby="end-room-title"
         onCancel={(event) => {
           event.preventDefault()

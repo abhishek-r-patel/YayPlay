@@ -1,15 +1,22 @@
 import type { GameModule } from './adapter'
+import { battleshipsModule } from './battleships/logic'
+import { bluffCheatModule } from './bluff-cheat/logic'
 import { bombPassModule } from './bomb-pass/logic'
+import { categoryCrunchModule } from './category-crunch/logic'
 import { colourClashModule } from './colour-clash/logic'
+import { dotsAndBoxesModule } from './dots-and-boxes/logic'
 import { fibFinderModule } from './fib-finder/logic'
 import { fourInARowModule } from './four-in-a-row/logic'
 import { meteorModule } from './hot-potato-meteor/logic'
 import { ludoBlitzModule } from './ludo-blitz/logic'
 import { make21Module } from './make-21/logic'
+import { memoryMatchModule } from './memory-match/logic'
 import { noughtsModule } from './noughts-and-crosses/logic'
+import { passThePoisonModule } from './pass-the-poison/logic'
 import { quizShowModule } from './quiz-show/logic'
 import { simonSaysModule } from './simon-says/logic'
 import { snakesModule } from './snakes-and-ladders/logic'
+import { snapModule } from './snap/logic'
 import { wordRushModule } from './word-rush/logic'
 
 export const gameAdapters = new Map<string, GameModule<any>>([
@@ -25,6 +32,13 @@ export const gameAdapters = new Map<string, GameModule<any>>([
   [fibFinderModule.id, fibFinderModule],
   [bombPassModule.id, bombPassModule],
   [meteorModule.id, meteorModule],
+  [categoryCrunchModule.id, categoryCrunchModule],
+  [memoryMatchModule.id, memoryMatchModule],
+  [dotsAndBoxesModule.id, dotsAndBoxesModule],
+  [snapModule.id, snapModule],
+  [passThePoisonModule.id, passThePoisonModule],
+  [battleshipsModule.id, battleshipsModule],
+  [bluffCheatModule.id, bluffCheatModule],
 ])
 
 export function findGameAdapter(gameKey: string): GameModule<any> | undefined {

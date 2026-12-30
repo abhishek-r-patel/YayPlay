@@ -3,26 +3,26 @@
 ## Product and documents
 
 YayPlay is a free-tier hobby party-game platform. Any supported phone, tablet,
-laptop or TV can host. The `beta` branch (`20d5f8f`) is deployed to
-`beta-yayplay` with P01A yUno rules, P02–P08 shared platform, UI/UX v2
-**3D Tactile Tabletop Realism** (Walnut Dark + Sunlit Light, rear-view
-arcade-at-home hero, PBR Three.js + CSS-3D fallback, 49 flat tintable SVG
-avatars, 6 category defaults, 5 promoted 3D game-art photos, 2-col Host Lobby,
-and `100dvh` phone drawers), and P10–P14 (isolated `/profile` auth, personal
-match history, live Hall of Fame `/leaderboard`, host publish toggle, India
-DPDP 18+ consent/erasure, English/Hindi `/privacy` notice, and
-`docs/P13_RELEASE_CHECKLIST.md`). Migrations `v1`–`v8` are applied to the
-approved disposable `yayplay-testdb` project. Local/isolated UAT plus a local
-Docker Supabase 17.12 verification sweep on `docs/sync-beta-v8-status`
-(`2026-12-29`) fixed 14 bugs across yUno and shared platform (including
-`PhoneView` `Wild Wild` label, `playerSession` `retry()` immediate UI clear,
-and `hostSession` parallel `publish()` broadcasts), verified live
-`/leaderboard`, `/profile` Email OTP/save/reload/DPDP erasure via Mailpit, and
-`pg_cron` cleanup, and passed `173/173` unit tests, `10/10` migration-target,
-`3/3` release-path, `npm run build`, and `53/53` Playwright E2E tests. Live
-beta `/profile` smoke testing (Google OAuth + Brevo OTP), Grievance Officer
-email, real-device acceptance, and `main`/live production promotion remain
-open. Read the relevant documents:
+laptop or TV can host. The `beta` branch (`72d6cac`, PRs #20–#24) is deployed
+to `beta-yayplay` with **13 playable games** (yUno + 5 board/card titles +
+7 party/word titles), **13 Coming Soon**, generic `GameModule` adapter,
+shared `TabletopFrame` (Three.js 3D + 60fps animations + GPU disposal + CSS-3D
+fallback), `TurnStrip` (**Previous → Current → Next**), `ConfettiBurst`,
+per-game `Rules` modal on playable cards, dual-side category + availability
+filters, red `End room` controls, UI/UX v2 **3D Tactile Tabletop Realism**
+(Walnut Dark + Sunlit Light, 49 flat tintable SVG avatars, promoted 3D
+game-art photos), and P10–P14 (isolated `/profile` auth, personal match
+history, live Hall of Fame `/leaderboard`, host publish toggle, India DPDP
+18+ consent/erasure, English/Hindi `/privacy`, and
+`docs/P13_RELEASE_CHECKLIST.md`). Migrations `v1`–`v10` are applied to the
+approved disposable `yayplay-testdb` project (`v9` multi-game settlement,
+`v10` 13-game allow-list). Latest verification on `beta` `72d6cac`
+(`2026-12-30`): `npm run build` passed, `npm test` passed **`36/36` files
+(`189/189` tests)**, `test:migration-target` **`10/10`**, `test:release-path`
+**`3/3`**, and isolated Playwright E2E **`53/53`**. Live beta multi-device
+UAT across the 12 new games, live `/profile` smoke testing (Google OAuth +
+Brevo OTP), Grievance Officer email, real-device acceptance, and `main`/live
+production promotion remain open. Read the relevant documents:
 
 - [Implementation plan](docs/IMPLEMENTATION_PLAN.md): decisions, status and
   pending verification; update it when planning the next build.

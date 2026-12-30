@@ -30,11 +30,13 @@ export async function settleMatch(
   }>,
   fingerprint: string,
   walkover: boolean,
-  matchFormat: 'classic-500' | 'quick-game' | 'full-podium' = 'classic-500',
+  matchFormat: 'classic-500' | 'quick-game' | 'full-podium' | 'standard' = 'classic-500',
+  gameKey: string = 'yuno',
 ): Promise<void> {
-  const { error } = await getSupabase().rpc('yay_settle_match_v7', {
+  const { error } = await getSupabase().rpc('yay_settle_match_v9', {
     p_room_id: roomId,
     p_match_id: matchId,
+    p_game_key: gameKey,
     p_winner_participant_id: winnerParticipantId,
     p_placements: placements,
     p_fingerprint: fingerprint,

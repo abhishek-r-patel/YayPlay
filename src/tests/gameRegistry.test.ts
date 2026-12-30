@@ -42,56 +42,63 @@ describe('shared game catalogue', () => {
     ]))
   })
 
-  it('keeps the 13 built games playable under their own IDs and groups every entry', () => {
+  it('keeps the 20 built games playable under their own IDs and groups every entry', () => {
     expect(games.filter((game) => game.status === 'playable').map((game) => game.id))
       .toEqual([
+        'battleships',
+        'dots-and-boxes',
         'four-in-a-row',
         'ludo-blitz',
         'noughts-and-crosses',
         'snakes-and-ladders',
+        'bluff-cheat',
         'make-21',
+        'snap',
         'yuno',
         'bomb-pass',
         'colour-clash',
         'fib-finder',
         'hot-potato-meteor',
+        'pass-the-poison',
         'quiz-show',
         'simon-says',
+        'memory-match',
+        'category-crunch',
         'word-rush',
       ])
     expect(new Set(games.map((game) => game.id)).size).toBe(games.length)
-    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(13)
+    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(6)
     expect(games.every((game) => categories.includes(game.category))).toBe(true)
     expect(games.every((game) => game.players.length > 0)).toBe(true)
     expect(games.find((game) => game.id === 'yuno')?.settings.map((setting) => setting.key)).toEqual(['matchFormat', 'turnSeconds'])
     expect(categories).toEqual(['Board', 'Card', 'Creative', 'Party', 'Puzzle', 'Word'])
     expect(games.map((game) => `${game.category}:${game.name}`)).toEqual([
+      'Board:Battleships',
+      'Board:Dots and Boxes',
       'Board:Four in a Row',
       'Board:Ludo Blitz',
       'Board:Noughts and Crosses',
       'Board:Snakes and Ladders',
+      'Card:Bluff / Cheat',
       'Card:Make 21',
+      'Card:Snap!',
       'Card:yUno',
       'Party:Bomb Pass',
       'Party:Colour Clash',
       'Party:Fib Finder',
       'Party:Hot Potato Meteor',
+      'Party:Pass the Poison',
       'Party:Quiz Show',
       'Party:Simon Says',
+      'Puzzle:Memory Match',
+      'Word:Category Crunch',
       'Word:Word Rush',
-      'Board:Battleships',
-      'Board:Dots and Boxes',
-      'Card:Bluff / Cheat',
       'Card:Cabo',
-      'Card:Snap!',
       'Creative:3D Pictionary',
       'Creative:Doodle Dash',
       'Party:Bomb Defuse',
       'Party:Bumper Blobs',
       'Party:Mini-Golf Showdown',
-      'Party:Pass the Poison',
-      'Puzzle:Memory Match',
-      'Word:Category Crunch',
     ])
   })
 })

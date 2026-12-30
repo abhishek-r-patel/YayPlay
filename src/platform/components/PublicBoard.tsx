@@ -16,7 +16,7 @@ export function PublicBoard({ state, roomCode }: { state: ClientState; roomCode?
   const game = state.game
   if (!game) return <section className="public-board lobby-board">
     <span className="eyebrow">WAITING IN THE LOBBY</span>
-    <h1>yUno room</h1>
+    <h1>YayPlay room</h1>
     <p>Players: {state.members.filter((member) => member.role === 'player').length} · Watching: {state.members.filter((member) => member.role === 'spectator').length}</p>
     <div className="public-roster">
       {state.members.filter((member) => !member.displayOnly).map((member) => <span key={member.id}>

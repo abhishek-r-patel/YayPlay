@@ -42,6 +42,12 @@ const promotedJpgArtwork = new Set([
   'fib-finder',
   'bomb-pass',
   'hot-potato-meteor',
+  'snap',
+  'pass-the-poison',
+  'bluff-cheat',
+  'memory-match',
+  'dots-and-boxes',
+  'category-crunch',
 ])
 
 function GameArtwork({ game }: { game: GameEntry }) {
@@ -111,8 +117,8 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
     setStatusFilter((current) => (current === next ? 'all' : next))
   return <section className="game-picker" id="games" aria-labelledby="games-heading">
     <div className="section-heading">
-      <div><h2 id="games-heading">The game shelf</h2></div>
-      <p>{playableCount === 1 ? 'One game is' : `${playableCount} games are`} ready to play. The rest are on their way.</p>
+      <div><h2 id="games-heading">{playableCount === 1 ? 'One game ready to play' : `${playableCount} games ready to play right now`}</h2></div>
+      <p>Filter by category, check the rules before you start, and host right from the room lobby.</p>
     </div>
     <div className="game-filters-bar" aria-label="Filter games">
       <div className="game-filters" role="group" aria-label="Filter by category">
@@ -124,7 +130,7 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
         <button type="button"
           className={`status-filter-btn is-ready ${statusFilter === 'playable' ? 'is-active' : ''}`}
           disabled={disabled} aria-pressed={statusFilter === 'playable'} onClick={() => toggleStatus('playable')}>
-          <Check aria-hidden="true" />Playable now ({categoryPlayableCount})
+          {statusFilter === 'playable' && <Check aria-hidden="true" />}Playable now ({categoryPlayableCount})
         </button>
         <button type="button"
           className={`status-filter-btn is-soon ${statusFilter === 'coming-soon' ? 'is-active' : ''}`}
@@ -166,15 +172,9 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
       )
       return categoryOrder.map((categoryName) => {
         const items = visible.filter((game) => game.category === categoryName)
-        const catPlayable = items.filter((g) => g.status === 'playable').length
-        const catSoon = items.length - catPlayable
         return <div className="category" key={categoryName}>
           <div className="category-header-row">
             <h3>{categoryName}<span>{items.length}</span></h3>
-            <div className="category-status-pills">
-              {catPlayable > 0 && <span className="cat-pill is-ready"><Check aria-hidden="true" />{catPlayable} Playable now</span>}
-              {catSoon > 0 && <span className="cat-pill is-soon">{catSoon} Coming soon</span>}
-            </div>
           </div>
           <div className="game-grid">{items.map(renderCard)}</div>
         </div>

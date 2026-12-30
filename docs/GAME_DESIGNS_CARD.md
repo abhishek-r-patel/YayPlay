@@ -28,6 +28,28 @@ products.
 - **End and edge cases:** End when the deck runs out or the configured round
   limit is reached. Resolve simultaneous claims atomically so only one player
   wins a pile.
+- **Locked build plan (2026-12-30, planning only):** Standard 52-card deck,
+  2–8 players, `2.2s` claim window on rank match, auto-deal speed selector
+  (`Fast 1.0s / Normal 1.5s / Relaxed 2.2s`), no false-snap penalty, first
+  valid claim wins pile size.
+
+## Bluff / Cheat
+
+- **Objective:** Be the first player to empty your hand by playing cards face
+  down and catching opponents who lie.
+- **Setup and play (locked 2026-12-30, planning only):** 2–8 players (3–8
+  standard, 2-player quick mode allowed). Standard 52-card deck dealt as evenly
+  as possible into private phone hands. The required declared rank rotates
+  `A → 2 → … → K`. On your turn, play `1–4` cards face down claiming they are
+  the current rank. Any other player has a **6-second window** to tap
+  **BLUFF!** — if any played card doesn't match, the liar picks up the entire
+  center pile; if all match, the caller picks up the pile.
+- **Screens:** Shared 3D tabletop shows the rotating rank, face-down center
+  pile count, player card counts, and `6s` BLUFF! countdown with dramatic flip
+  reveal. Phones show each player's private hand and a prominent **BLUFF!**
+  button during opponents' plays.
+- **Scoring:** First player to empty their hand (and survive any final bluff
+  call) wins (`1`; remaining players ranked by fewest cards left).
 
 ## Make 21
 

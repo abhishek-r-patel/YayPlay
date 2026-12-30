@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { ArrowLeft, Gamepad2, LogIn, Monitor, Tv } from 'lucide-react'
+import { ArrowLeft, Gamepad2, Lock, LogIn, Monitor, ShieldCheck, Trophy, Tv, UserCheck } from 'lucide-react'
 import gameNight from './game-night.jpg'
+import { games } from '../games/registry'
 import { FullscreenButton } from './components/FullscreenButton'
 import { ThemeControl } from './components/ThemeControl'
 import { Brand } from './components/Brand'
 import { GamePicker } from './components/lobby/GamePicker'
+import { QuickGameFinder } from './components/lobby/QuickGameFinder'
 import { DisplayPage } from './pages/DisplayPage'
 import { HostPage } from './pages/HostPage'
 import { JoinPage } from './pages/JoinPage'
@@ -13,7 +15,7 @@ import { LegalPage } from './pages/LegalPage'
 import { ProfilePage } from './pages/ProfilePage'
 
 const routeTitles = {
-  home: 'YayPlay | game night, anywhere',
+  home: 'YayPlay | Free browser party games, no download or account',
   host: 'Host a game | YayPlay',
   join: 'Join a game | YayPlay',
   display: 'Show dashboard | YayPlay',
@@ -27,6 +29,8 @@ const routeTitles = {
 function Landing() {
   const choices = useRef<HTMLDivElement>(null)
   const dashboard = useRef<HTMLAnchorElement>(null)
+  const playableCount = games.filter((game) => game.status === 'playable').length
+
   useEffect(() => {
     if (!window.location.hash && document.activeElement === document.body) {
       dashboard.current?.focus({ preventScroll: true })
@@ -45,10 +49,10 @@ function Landing() {
   }
   return <main className="page landing-page">
     <header className="site-header">
-      <Brand tagline="Good Games. Great Company. Your Kind of Night." />
+      <Brand tagline="Browser party games. No apps. No accounts." />
       <nav aria-label="Primary">
         <a className="nav-games" href="#games">Games</a>
-        <a className="nav-how" href="#how-it-works">How to play</a>
+        <a className="nav-how" href="#how-it-works">How it works</a>
         <a className="nav-hall" href="/leaderboard">Hall of Fame</a>
       </nav>
       <div className="header-utilities">
@@ -58,36 +62,56 @@ function Landing() {
     </header>
     <section className="arcade-launcher" aria-labelledby="launcher-title">
       <div className="launcher-copy">
-        <h1 id="launcher-title">Bring everyone<br />to the game</h1>
-        <p>Play online party games together. Host from your device, then invite friends by code or QR.</p>
+        <h1 id="launcher-title">Your crew.<br />Your game night.</h1>
+        <p>Play {playableCount} party, card, board, and word games with friends on the couch or in another city. Host from any phone, tablet, laptop, or TV, and everyone else joins with a 6-character code or QR.</p>
         <div className="launcher-choices" ref={choices} onKeyDown={moveFocus} aria-label="Choose how to play">
           <a ref={dashboard} className="launcher-choice launcher-choice-primary" href="/display">
-            <Monitor aria-hidden="true" /><span><strong>Show dashboard</strong><small>Connect an existing room</small></span>
+            <Monitor aria-hidden="true" /><span><strong>Show dashboard</strong><small>Connect a TV or screen</small></span>
           </a>
           <a className="launcher-choice" href="/host">
-            <Gamepad2 aria-hidden="true" /><span><strong>Host a game</strong><small>Create a room</small></span>
+            <Gamepad2 aria-hidden="true" /><span><strong>Host a game</strong><small>Create a room &amp; start</small></span>
           </a>
           <a className="launcher-choice" href="/join">
-            <LogIn aria-hidden="true" /><span><strong>Join a game</strong><small>Play or watch</small></span>
+            <LogIn aria-hidden="true" /><span><strong>Join a game</strong><small>Enter a code or scan QR</small></span>
           </a>
         </div>
         <div className="launcher-facts">
-          <span>Join by code or QR</span><span>No account needed</span><span>Internet required</span>
+          <span>Free to play</span>
+          <span>{playableCount} games ready now</span>
+          <span>2–10 players</span>
+          <span>No account needed</span>
         </div>
-        <a className="launcher-how-link" href="#how-it-works">How to play</a>
+        <a className="launcher-how-link" href="#how-it-works">How it works</a>
       </div>
       <img className="launcher-art" src={gameNight} alt="" width="1152" height="768" />
     </section>
-    <GamePicker />
+    <GamePicker hideUpcomingDefault />
+    <QuickGameFinder />
     <section className="how-section" id="how-it-works" aria-labelledby="how-heading">
       <div className="section-heading">
-        <div><h2 id="how-heading">Everyone’s in, just like that</h2></div>
-        <p>Works for the couch crew and friends joining from somewhere else.</p>
+        <div><h2 id="how-heading">No app store. No passwords. No extra console.</h2></div>
+        <p>Works for everyone in the living room, and the friend joining from miles away.</p>
       </div>
       <div className="steps-grid">
-        <article className="step-card"><span className="step-number">01</span><Tv aria-hidden="true" /><h3>Choose your host</h3><p>One person hosts from a phone, tablet, laptop or TV.</p></article>
-        <article className="step-card"><span className="step-number">02</span><LogIn aria-hidden="true" /><h3>Phones join the room</h3><p>Scan the QR code or enter the room code.</p></article>
-        <article className="step-card"><span className="step-number">03</span><Gamepad2 aria-hidden="true" /><h3>Let the games begin</h3><p>Choose an available game and start together, with no account to create.</p></article>
+        <article className="step-card"><span className="step-number">01</span><Tv aria-hidden="true" /><h3>Pick a screen to host</h3><p>Open a room from your phone, tablet, laptop, or TV. Want to join in too? Choose Host &amp; Play so you don’t need a second device.</p></article>
+        <article className="step-card"><span className="step-number">02</span><LogIn aria-hidden="true" /><h3>Share one code or QR</h3><p>Friends scan the QR code or type the 6-character room code. They join as players or spectators in their browser, with no account to create.</p></article>
+        <article className="step-card"><span className="step-number">03</span><Gamepad2 aria-hidden="true" /><h3>Play privately, share the table</h3><p>Each player gets their own controls and private hand on their phone. Keep the public board on the host device or put it on a separate TV dashboard.</p></article>
+      </div>
+    </section>
+    <section className="trust-section" aria-label="How YayPlay works for groups">
+      <div className="trust-grid">
+        <article className="trust-card"><Lock aria-hidden="true" /><h3>Private hands stay private</h3><p>Card hands and buzzers live on each player’s own phone.</p></article>
+        <article className="trust-card"><ShieldCheck aria-hidden="true" /><h3>Kid-friendly options</h3><p>Kids mode is built into Quiz Show, Colour Clash, Fib Finder, Word Rush, and Category Crunch.</p></article>
+        <article className="trust-card"><Trophy aria-hidden="true" /><h3>Keep score all night</h3><p>Room standings carry across rematches until the room closes.</p></article>
+        <article className="trust-card"><UserCheck aria-hidden="true" /><h3>Optional profiles</h3><p>Guests never need to sign up. Link a profile later only if you want match history or the Hall of Fame.</p></article>
+      </div>
+    </section>
+    <section className="closing-cta" aria-labelledby="closing-heading">
+      <h2 id="closing-heading">Everyone’s already holding a phone.</h2>
+      <p>Turn them into controllers, free in the browser.</p>
+      <div className="closing-cta-actions">
+        <a className="button button-primary" href="/host"><Gamepad2 aria-hidden="true" />Host a game</a>
+        <a className="button button-secondary" href="/join"><LogIn aria-hidden="true" />Join with a code</a>
       </div>
     </section>
     <footer className="site-footer">

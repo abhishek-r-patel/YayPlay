@@ -32,6 +32,7 @@ export function ProfilePage() {
   const [avatarId, setAvatarId] = useState<AvatarId>(DEFAULT_AVATAR_ID)
   const [leaderboardOptIn, setLeaderboardOptIn] = useState(false)
   const [consentGiven, setConsentGiven] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [history, setHistory] = useState<PersonalHistoryEntry[]>([])
   const [historyNote, setHistoryNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -153,10 +154,7 @@ export function ProfilePage() {
 
   const onDeleteAccountData = async () => {
     if (!userId) return
-    const confirmed = window.confirm(
-      'Delete your profile, all saved match history, and linked Hall of Fame wins? This cannot be undone.',
-    )
-    if (!confirmed) return
+    setConfirmDelete(false)
     setBusy(true); setError(null); setNotice(null)
     try {
       await deleteOwnProfileData()
@@ -269,10 +267,24 @@ export function ProfilePage() {
           <button type="submit" className="button button-primary" disabled={busy || !alias.trim()}>
             <Save aria-hidden="true" />Save profile
           </button>
-          <button type="button" className="button button-secondary" disabled={busy} onClick={() => void onDeleteAccountData()}>
+          <button type="button" className="button button-secondary" disabled={busy} onClick={() => setConfirmDelete(true)}>
             <Trash2 aria-hidden="true" />Withdraw consent &amp; delete profile data
           </button>
         </form>
+        {confirmDelete && (
+          <div className="notice" role="alertdialog" aria-labelledby="confirm-delete-title" aria-describedby="confirm-delete-desc">
+            <strong id="confirm-delete-title">Delete all profile data?</strong>
+            <p id="confirm-delete-desc">This permanently removes your profile, saved match history, and linked Hall of Fame wins. This cannot be undone.</p>
+            <div className="profile-actions">
+              <button type="button" className="button button-danger" disabled={busy} onClick={() => void onDeleteAccountData()}>
+                <Trash2 aria-hidden="true" />Yes, delete permanently
+              </button>
+              <button type="button" className="button button-secondary" disabled={busy} onClick={() => setConfirmDelete(false)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="profile-card" aria-labelledby="profile-history-title">

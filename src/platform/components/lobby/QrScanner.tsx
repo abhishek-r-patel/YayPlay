@@ -7,11 +7,19 @@ type Props = {
   disabled: boolean
   onScan: (code: string) => void
   parse?: typeof parseRoomQr
+  buttonLabel?: string
+  invalidMessage?: string
 }
 
 type Phase = 'idle' | 'starting' | 'scanning' | 'error'
 
-export function QrScanner({ disabled, onScan, parse = parseRoomQr }: Props) {
+export function QrScanner({
+  disabled,
+  onScan,
+  parse = parseRoomQr,
+  buttonLabel = 'Join via QR Code',
+  invalidMessage = 'This is not a valid room QR code. Try again or enter the code.',
+}: Props) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [message, setMessage] = useState('')
   const video = useRef<HTMLVideoElement>(null)
@@ -102,7 +110,7 @@ export function QrScanner({ disabled, onScan, parse = parseRoomQr }: Props) {
           if ('error' in parsed) {
             setMessage(parsed.error === 'different-origin'
               ? 'This QR code uses a different app address. Open the same address as the host or enter the code.'
-              : 'This is not a valid room QR code. Try again or enter the code.')
+              : invalidMessage)
             return
           }
           release(callbackControls)
@@ -141,7 +149,7 @@ export function QrScanner({ disabled, onScan, parse = parseRoomQr }: Props) {
     <div className="qr-scanner-choice">
       <span className="field-help">or</span>
       <button ref={scanButton} type="button" className="qr-scanner-link" disabled={disabled || scanning} onClick={() => void start()}>
-        Join via QR Code
+        {buttonLabel}
       </button>
     </div>
     <video ref={video} className="qr-scanner-preview" aria-label="Camera preview" autoPlay muted playsInline hidden={!scanning} />

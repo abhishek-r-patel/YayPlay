@@ -13,7 +13,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
       <Brand />
       <div className="masthead-tools"><ThemeControl /></div>
     </header>
-    <article className="legal-content" aria-labelledby="legal-title">
+    <article className="legal-content" aria-labelledby="legal-title" lang={isPrivacy && lang === 'hi' ? 'hi' : undefined}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '.75rem' }}>
         <span className="eyebrow">
           {isPrivacy ? <Shield aria-hidden="true" /> : <FileText aria-hidden="true" />}
@@ -70,7 +70,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         </section>
         <section>
           <h2>Hall of Fame &amp; trusted host</h2>
-          <p>When Hall of Fame publication is enabled on a room (default on unless turned off by the host before Start), opted-in profile placements appear publicly using only your chosen display alias, avatar, game, rank, and win count. Guest names, guest-only matches, room codes, card hands, and email addresses are never published. Deleting a match from your personal history removes its linked Hall of Fame win and prevents re-importing it from the same room. Note that the host browser coordinates the live game in memory — never share a room code publicly unless you want anyone with that code to request admission.</p>
+          <p>When Hall of Fame publication is enabled on a room (default on unless turned off by the host before Start), opted-in profile placements appear publicly using only your chosen display alias, avatar, game, rank, and win count. Guest names, guest-only matches, room codes, card hands, and email addresses are never published. Deleting a match from your personal history removes its linked Hall of Fame win and prevents re-importing it from the same room. Note that the host browser coordinates the live game in memory, so never share a room code publicly unless you want anyone with that code to request admission.</p>
         </section>
         <section>
           <h2>India DPDP Act, 2023 notice &amp; your rights</h2>

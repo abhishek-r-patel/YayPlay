@@ -406,13 +406,44 @@
     .yuno-hand-card.wild { background: #232830; color: #F5F2EB; }
     .btn-win { background: linear-gradient(180deg, var(--brass), #8F6820); color: #1b1f27; font-size: 0.72rem; padding: 0.24rem 0.55rem; border-radius: 999px; border: none; font-weight: 800; cursor: pointer; }
     .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    /* Batch-3 preview widgets */
+    .cc-prompt { display: flex; align-items: center; justify-content: center; gap: 0.9rem; margin: 0.5rem auto; }
+    .cc-letter { width: 54px; height: 54px; border-radius: 14px; background: var(--teal); color: #fff; font-family: Fredoka, sans-serif; font-size: 1.9rem; font-weight: 700; display: grid; place-items: center; box-shadow: 0 5px 0 rgba(0,0,0,0.3); }
+    .mm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: min(220px, 100%); margin: 0.35rem auto; }
+    .mm-card { aspect-ratio: 1; border-radius: 10px; border: 1px solid rgba(255,255,255,0.22); background: var(--surface); color: var(--ink); font-size: 1.25rem; font-weight: 800; cursor: pointer; display: grid; place-items: center; box-shadow: 0 3px 0 rgba(0,0,0,0.25); }
+    .mm-card.up { background: var(--cream); color: #1b1f27; }
+    .mm-card.done { background: #1e6d61; color: #fff; opacity: 0.75; }
+    .dab-grid { display: grid; grid-template-columns: repeat(3, 12px 44px) 12px; grid-template-rows: repeat(3, 12px 44px) 12px; justify-content: center; align-items: center; margin: 0.3rem auto; }
+    .dab-dot { width: 9px; height: 9px; border-radius: 999px; background: #FAF6EE; justify-self: center; }
+    .dab-eh { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 0; cursor: pointer; padding: 0; }
+    .dab-ev { width: 8px; height: 100%; border-radius: 999px; background: rgba(255,255,255,0.18); border: 0; cursor: pointer; padding: 0; justify-self: center; }
+    .dab-eh.p0, .dab-ev.p0 { background: var(--coral); }
+    .dab-eh.p1, .dab-ev.p1 { background: var(--teal); }
+    .dab-bx { width: 100%; height: 100%; display: grid; place-items: center; font-weight: 800; border-radius: 6px; font-size: 0.9rem; }
+    .dab-bx.p0 { background: rgba(212,71,77,0.35); color: #fff; }
+    .dab-bx.p1 { background: rgba(15,166,149,0.35); color: #fff; }
+    .snap-stage { display: flex; justify-content: center; align-items: center; gap: 1rem; margin: 0.45rem 0; }
+    .snap-big { width: 100%; padding: 0.9rem; font-size: 1.25rem; font-weight: 900; border-radius: 14px; border: 0; color: #fff; background: linear-gradient(180deg, #e04f55, #b63237); box-shadow: 0 5px 0 #701c1f; cursor: pointer; }
+    .snap-big.live { box-shadow: 0 0 0 4px rgba(226,177,60,0.65), 0 5px 0 #701c1f; }
+    .cups-row { display: flex; justify-content: center; gap: 2.2rem; margin: 0.5rem auto; }
+    .cup-icon { width: 58px; height: 68px; border-radius: 8px 8px 20px 20px; background: linear-gradient(180deg, #3c4654, #1e242c); border: 2px solid var(--brass); display: grid; place-items: center; font-size: 1.6rem; font-weight: 800; color: var(--brass); box-shadow: 0 8px 16px rgba(0,0,0,0.4); }
+    .bs-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; width: min(195px, 100%); margin: 0.3rem auto; }
+    .bs-cell { aspect-ratio: 1; border-radius: 5px; border: 1px solid rgba(255,255,255,0.22); background: rgba(31,87,150,0.45); color: #fff; font-weight: 800; cursor: pointer; display: grid; place-items: center; font-size: 0.78rem; padding: 0; }
+    .bs-cell.hit { background: var(--coral); }
+    .bs-cell.miss { background: rgba(255,255,255,0.22); color: #d5dce4; }
+    .bs-cell.ship { background: #64748b; }
+    .bluff-hand { display: flex; justify-content: center; gap: 0.35rem; flex-wrap: wrap; margin: 0.35rem 0; }
+    .bluff-c { width: 42px; height: 60px; border-radius: 7px; border: 2px solid #cbd5e1; background: #FAF6EE; color: #1b1f27; font-family: Fredoka, sans-serif; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+    .bluff-c.red { color: #C22C34; }
+    .bluff-c.sel { transform: translateY(-7px); border-color: var(--teal); box-shadow: 0 0 0 2px rgba(15,166,149,0.5); }
+    .text-in { width: 100%; font: inherit; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <h1>YayPlay Multi-Game Preview</h1>
-      <span>TV + Phone layouts for the 5 newly built games</span>
+      <span>TV + Phone layouts for yUno + built games (through batch-3)</span>
     </div>
     <nav class="nav">
       <a class="pill" href="#yuno">yUno</a>
@@ -421,6 +452,13 @@
       <a class="pill" href="#snl">Snakes & Ladders</a>
       <a class="pill" href="#bj">Make 21</a>
       <a class="pill" href="#ludo">Ludo Blitz</a>
+      <a class="pill" href="#cc">Category Crunch</a>
+      <a class="pill" href="#mm">Memory Match</a>
+      <a class="pill" href="#dab">Dots & Boxes</a>
+      <a class="pill" href="#snap">Snap!</a>
+      <a class="pill" href="#poison">Pass the Poison</a>
+      <a class="pill" href="#bs">Battleships</a>
+      <a class="pill" href="#bluff">Bluff / Cheat</a>
       <button class="theme-btn" id="tiltBtn" type="button">3D Tilt: ON</button>
       <button class="theme-btn" id="themeBtn" type="button">Sunlit Light</button>
     </nav>
@@ -428,7 +466,7 @@
 
   <main>
     <section class="intro">
-      <h2>All 5 new games — interactive TV & Phone views</h2>
+      <h2>TV &amp; Phone interactive previews (yUno + Board/Card + Batch-3 games)</h2>
       <p>The live React app renders real <strong>Three.js WebGL 3D tabletops</strong> with 60fps animations (and yUno already has 3D TV + 3D phone hand). This HTML preview simulates those scenes with 3D perspective tilt, action animations (die tumbles, card deals, shakes), and <strong>ConfettiBurst</strong> win celebrations — click any <strong>🎉 Test Win</strong> button to try it.</p>
     </section>
 
@@ -652,6 +690,215 @@
               <button class="btn btn-sec" onclick="moveLudo(2)">Token 2<br/><small id="lt2">Step 12/50</small></button>
             </div>
             <p class="phone-notice" id="ludoNotice">3 consecutive 6s forfeit turn. Safe star tiles block captures.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Category Crunch -->
+    <section class="game-section" id="cc">
+      <div class="sec-head">
+        <h3>6. Category Crunch (batch-3)</h3>
+        <div class="meta-row"><span class="sec-meta">Word · 2–8 players · Unique answers +10, duplicates cancel</span><button class="btn-win" onclick="celebrate('cc', 'win')">🎉 Test Win</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Category Crunch · Round 1/5</strong><span class="tv-badge" id="ccBadge">Answering</span></div>
+            <div class="cc-prompt"><div class="cc-letter" id="ccLetter">A</div><strong style="font-family:Fredoka,sans-serif;font-size:1.4rem;">Animals</strong></div>
+            <div class="tv-scores" id="ccScores">
+              <span class="score-chip active">Alice — 0 pts</span>
+              <span class="score-chip">Bob — 0 pts</span>
+              <span class="score-chip">Cara — 0 pts</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>Animals · Letter A</span><span>25s</span></div>
+            <input class="text-in" id="ccInput" placeholder="Type one word starting with A" />
+            <button class="btn" onclick="submitCc()">Lock Answer</button>
+            <p class="phone-notice" id="ccNote">Bob secretly typed “Ant”. Avoid duplicates to score +10!</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Memory Match -->
+    <section class="game-section" id="mm">
+      <div class="sec-head">
+        <h3>7. Memory Match (batch-3)</h3>
+        <div class="meta-row"><span class="sec-meta">Puzzle · 1–6 players · Private shuffled board per phone</span><button class="btn-win" onclick="celebrate('mm', 'win')">🎉 Test Win</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host progress board (layouts stay private)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Memory Match · Animals</strong><span class="tv-badge" id="mmBadge">4 pairs demo</span></div>
+            <div style="text-align:center;opacity:0.9;font-weight:700;">Players flip their own secret boards — only progress shows here.</div>
+            <div class="tv-scores">
+              <span class="score-chip active" id="mmMeScore">Alice — 0/4 pairs · 0 moves</span>
+              <span class="score-chip">Bob — 2/4 pairs · 5 moves</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller (private 4-pair demo)</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>Find the pairs</span><button class="btn btn-sec btn-reset" onclick="resetMm()">Reset</button></div>
+            <div class="mm-grid" id="mmGrid"></div>
+            <p class="phone-notice" id="mmNote">Tap two cards to flip them.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Dots and Boxes -->
+    <section class="game-section" id="dab">
+      <div class="sec-head">
+        <h3>8. Dots and Boxes (batch-3)</h3>
+        <div class="meta-row"><span class="sec-meta">Board · 2–4 players · 3×3 / 4×4 / 5×5 · Extra turn on box + timeout auto-draw</span><button class="btn-win" onclick="celebrate('dab', 'win')">🎉 Test Win</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (3×3 preview grid)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Dots and Boxes · 3×3</strong><span class="tv-badge" id="dabBadge">Alice's turn</span></div>
+            <div class="dab-grid" id="dabTv"></div>
+            <div class="tv-scores" id="dabScores">
+              <span class="score-chip active">● Alice — 0</span>
+              <span class="score-chip">● Bob — 0</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>Tap any open edge</span><button class="btn btn-sec btn-reset" onclick="resetDab()">Reset</button></div>
+            <div class="dab-grid" id="dabPhone"></div>
+            <p class="phone-notice" id="dabNote">Completing a box awards +1 and an immediate extra turn.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Snap! -->
+    <section class="game-section" id="snap">
+      <div class="sec-head">
+        <h3>9. Snap! (batch-3)</h3>
+        <div class="meta-row"><span class="sec-meta">Card · 2–8 players · 52-card auto-deal · 2.2s window · No penalty</span><button class="btn-win" onclick="celebrate('snap', 'win')">🎉 Test Win</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Snap! · Normal (1.5s)</strong><span class="tv-badge" id="snapBadge">Pile: 2 cards</span></div>
+            <div class="snap-stage">
+              <div class="card" id="snapPrev">7♠</div>
+              <div class="card red" id="snapTop">7♥</div>
+            </div>
+            <div class="tv-scores" id="snapScores">
+              <span class="score-chip active">Alice — 0 cards</span>
+              <span class="score-chip">Bob — 0 cards</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>Match ranks fast!</span><button class="btn btn-sec btn-reset" onclick="dealSnap()">Deal next</button></div>
+            <button class="snap-big live" id="snapBtn" onclick="hitSnap()">SNAP!</button>
+            <p class="phone-notice" id="snapNote">Top two cards match (7)! Hit SNAP! to claim the pile.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Pass the Poison -->
+    <section class="game-section" id="poison">
+      <div class="sec-head">
+        <h3>10. Pass the Poison (batch-3)</h3>
+        <div class="meta-row"><span class="sec-meta">Party · 2–8 players · 3 lives · Secret Pass/Keep + Accept/Swap</span><button class="btn-win" onclick="celebrate('poison', 'win')">🎉 Test Win</button><button class="btn-win" style="background:var(--coral);color:#fff" onclick="shakeTv('poison')">☠ Test Poison</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (secret choice hidden)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Pass the Poison · Round 1</strong><span class="tv-badge" id="poisonBadge">Alice offers a cup</span></div>
+            <div class="cups-row"><div class="cup-icon">?</div><div class="cup-icon">?</div></div>
+            <div class="tv-scores" id="poisonScores">
+              <span class="score-chip active">Alice — ♥♥♥</span>
+              <span class="score-chip">Bob — ♥♥♥</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span id="poisonRole">Alice (Holder)</span><button class="btn btn-sec btn-reset" onclick="resetPoison()">Reset</button></div>
+            <div class="bj-actions" id="poisonBtns"></div>
+            <p class="phone-notice" id="poisonNote">Secretly pick Pass or Keep, then Bob chooses Accept or Swap.</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Battleships -->
+    <section class="game-section" id="bs">
+      <div class="sec-head">
+        <h3>11. Battleships (batch-3)</h3>
+        <div class="meta-row"><span class="sec-meta">Board · 2–6 players · 7×7 (5×5 preview) · 4 fleet presets · Bonus shot on Hit</span><button class="btn-win" onclick="celebrate('bs', 'win')">🎉 Test Win</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (enemy hits/misses only)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Battleships · 4-ship Classic</strong><span class="tv-badge" id="bsBadge">Alice's turn</span></div>
+            <div class="bs-grid" id="bsTv"></div>
+            <div class="tv-scores">
+              <span class="score-chip active" id="bsLeft">Bob fleet — 4 cells left</span>
+              <span class="score-chip">Alice fleet — intact</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller (tap to fire)</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>Target: Bob</span><button class="btn btn-sec btn-reset" onclick="resetBs()">Reset</button></div>
+            <div class="bs-grid" id="bsPhone"></div>
+            <p class="phone-notice" id="bsNote">Every HIT grants an immediate bonus shot!</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Bluff / Cheat -->
+    <section class="game-section" id="bluff">
+      <div class="sec-head">
+        <h3>12. Bluff / Cheat (batch-3)</h3>
+        <div class="meta-row"><span class="sec-meta">Card · 2–8 players · Rotating rank A→K · 6s BLUFF! window</span><button class="btn-win" onclick="celebrate('bluff', 'win')">🎉 Test Win</button><button class="btn-win" style="background:var(--coral);color:#fff" onclick="shakeTv('bluff')">Test Caught!</button></div>
+      </div>
+      <div class="pair">
+        <div>
+          <div class="device-label">TV / Host tabletop (pile ranks stay hidden)</div>
+          <div class="tv-frame"><div class="tv-felt">
+            <div class="tv-top"><strong class="tv-title">Bluff / Cheat · Target: A</strong><span class="tv-badge" id="bluffBadge">Pile: 3 cards</span></div>
+            <div class="yuno-center"><div class="yuno-deck" id="bluffPile">3 cards</div></div>
+            <div class="tv-scores">
+              <span class="score-chip active">Alice — <span id="bluffCnt">5</span> cards</span>
+              <span class="score-chip">Bob — 6 cards</span>
+            </div>
+          </div></div>
+        </div>
+        <div>
+          <div class="device-label">Phone controller (private hand)</div>
+          <div class="phone-frame"><div class="phone-screen">
+            <div class="phone-head"><span>Declare: <strong>A</strong></span><button class="btn btn-sec btn-reset" onclick="callBluff()">BLUFF!</button></div>
+            <div class="bluff-hand" id="bluffHand"></div>
+            <button class="btn" onclick="playBluff()">Play selected as A</button>
+            <p class="phone-notice" id="bluffNote">Tap 1–4 cards to play face down, or call BLUFF! during the 6s window.</p>
           </div></div>
         </div>
       </div>
@@ -958,6 +1205,228 @@
       }
       document.getElementById('ludoNotice').textContent = `Moved Token ${n} with roll ${lRoll}!` + (lRoll === 6 ? ' Bonus turn!' : '');
     }
+
+    // 6. Category Crunch demo
+    function submitCc() {
+      const val = document.getElementById('ccInput').value.trim();
+      if (!val || val[0].toUpperCase() !== 'A') {
+        document.getElementById('ccNote').textContent = 'Word must start with A!';
+        return;
+      }
+      const dup = val.toLowerCase() === 'ant';
+      const pts = dup ? 0 : 10;
+      document.getElementById('ccBadge').textContent = 'Reveal';
+      const makeChip = (text, active) => {
+        const span = document.createElement('span');
+        span.className = active ? 'score-chip active' : 'score-chip';
+        span.textContent = text;
+        return span;
+      };
+      document.getElementById('ccScores').replaceChildren(
+        makeChip(`Alice — ${pts} pts (${val})`, true),
+        makeChip(`Bob — ${dup ? 0 : 10} pts (Ant)`, false),
+        makeChip('Cara — 10 pts (Ape)', false),
+      );
+      document.getElementById('ccNote').textContent = dup ? 'Duplicate “Ant” cancelled out! (0 pts)' : `Unique “${val}” scored +10!`;
+      if (dup) shakeTv('cc'); else celebrate('cc', 'spark');
+    }
+
+    // 7. Memory Match demo
+    const mmBase = ['🦊','🦉','🐱','🐶','🦊','🦉','🐱','🐶'];
+    let mmDeck = [...mmBase], mmUp = [], mmDone = [], mmMoves = 0;
+    function drawMm() {
+      const g = document.getElementById('mmGrid'); g.innerHTML = '';
+      mmDeck.forEach((sym, i) => {
+        const b = document.createElement('button');
+        const isDone = mmDone.includes(i), isUp = mmUp.includes(i);
+        b.className = 'mm-card' + (isDone ? ' done' : isUp ? ' up' : '');
+        b.textContent = (isDone || isUp) ? sym : '?';
+        b.disabled = isDone || isUp || mmUp.length === 2;
+        b.onclick = () => {
+          mmUp.push(i); drawMm();
+          if (mmUp.length === 2) {
+            mmMoves++;
+            const [a, c] = mmUp;
+            if (mmDeck[a] === mmDeck[c]) {
+              mmDone.push(a, c); mmUp = [];
+              document.getElementById('mmNote').textContent = 'Pair matched!';
+              if (mmDone.length === mmDeck.length) celebrate('mm', 'win');
+            } else {
+              document.getElementById('mmNote').textContent = 'No match — try again!';
+              setTimeout(() => { mmUp = []; drawMm(); }, 550);
+            }
+            document.getElementById('mmMeScore').textContent = `Alice — ${mmDone.length / 2}/4 pairs · ${mmMoves} moves`;
+            drawMm();
+          }
+        };
+        g.appendChild(b);
+      });
+    }
+    function resetMm() { mmUp = []; mmDone = []; mmMoves = 0; mmDeck = [...mmBase].sort(() => Math.random() - 0.5); document.getElementById('mmMeScore').textContent = 'Alice — 0/4 pairs · 0 moves'; drawMm(); }
+    drawMm();
+
+    // 8. Dots & Boxes demo (3×3)
+    let dabH = {}, dabV = {}, dabBox = {}, dabScore = [0, 0], dabTurn = 0;
+    function drawDabGrid(elId, clickable) {
+      const el = document.getElementById(elId); el.innerHTML = '';
+      for (let gr = 0; gr < 7; gr++) for (let gc = 0; gc < 7; gc++) {
+        const r = Math.floor(gr / 2), c = Math.floor(gc / 2);
+        if (gr % 2 === 0 && gc % 2 === 0) { const d = document.createElement('span'); d.className = 'dab-dot'; el.appendChild(d); }
+        else if (gr % 2 === 0) {
+          const b = document.createElement(clickable ? 'button' : 'span');
+          const own = dabH[`${r},${c}`];
+          b.className = 'dab-eh' + (own !== undefined ? ` p${own}` : '');
+          if (clickable) { b.disabled = own !== undefined; b.onclick = () => claimDab('h', r, c); }
+          el.appendChild(b);
+        } else if (gc % 2 === 0) {
+          const b = document.createElement(clickable ? 'button' : 'span');
+          const own = dabV[`${r},${c}`];
+          b.className = 'dab-ev' + (own !== undefined ? ` p${own}` : '');
+          if (clickable) { b.disabled = own !== undefined; b.onclick = () => claimDab('v', r, c); }
+          el.appendChild(b);
+        } else {
+          const bx = document.createElement('span');
+          const own = dabBox[`${r},${c}`];
+          bx.className = 'dab-bx' + (own !== undefined ? ` p${own}` : '');
+          bx.textContent = own !== undefined ? (own === 0 ? 'A' : 'B') : '';
+          el.appendChild(bx);
+        }
+      }
+    }
+    function claimDab(o, r, c) {
+      if (o === 'h') dabH[`${r},${c}`] = dabTurn; else dabV[`${r},${c}`] = dabTurn;
+      let gained = 0;
+      for (let br = 0; br < 3; br++) for (let bc = 0; bc < 3; bc++) {
+        const k = `${br},${bc}`;
+        if (dabBox[k] === undefined && dabH[k] !== undefined && dabH[`${br+1},${bc}`] !== undefined && dabV[k] !== undefined && dabV[`${br},${bc+1}`] !== undefined) {
+          dabBox[k] = dabTurn; gained++;
+        }
+      }
+      if (gained > 0) { dabScore[dabTurn] += gained; celebrate('dab', 'spark'); }
+      else dabTurn = 1 - dabTurn;
+      document.getElementById('dabBadge').textContent = dabTurn === 0 ? "Alice's turn" : "Bob's turn";
+      document.getElementById('dabScores').innerHTML = `<span class="score-chip ${dabTurn===0?'active':''}">● Alice — ${dabScore[0]}</span><span class="score-chip ${dabTurn===1?'active':''}">● Bob — ${dabScore[1]}</span>`;
+      drawDabGrid('dabTv', false); drawDabGrid('dabPhone', true);
+    }
+    function resetDab() { dabH = {}; dabV = {}; dabBox = {}; dabScore = [0, 0]; dabTurn = 0; drawDabGrid('dabTv', false); drawDabGrid('dabPhone', true); }
+    drawDabGrid('dabTv', false); drawDabGrid('dabPhone', true);
+
+    // 9. Snap! demo
+    const snapSeq = [['7♠',false,'7'],['7♥',true,'7'],['K♣',false,'K'],['4♦',true,'4'],['4♠',false,'4']];
+    let snapIdx = 1, snapPile = 2, snapScore = 0;
+    function dealSnap() {
+      snapIdx = (snapIdx + 1) % snapSeq.length;
+      const prev = snapSeq[(snapIdx - 1 + snapSeq.length) % snapSeq.length];
+      const cur = snapSeq[snapIdx];
+      snapPile++;
+      const pEl = document.getElementById('snapPrev'), tEl = document.getElementById('snapTop');
+      pEl.textContent = prev[0]; pEl.className = 'card' + (prev[1] ? ' red' : '');
+      tEl.textContent = cur[0]; tEl.className = 'card' + (cur[1] ? ' red' : '');
+      replayAnim(tEl, 'anim-deal');
+      const live = prev[2] === cur[2];
+      document.getElementById('snapBtn').classList.toggle('live', live);
+      document.getElementById('snapBadge').textContent = `Pile: ${snapPile} cards`;
+      document.getElementById('snapNote').textContent = live ? `MATCH on ${cur[2]}! Hit SNAP!` : 'Keep watching for a rank match…';
+    }
+    function hitSnap() {
+      const prev = snapSeq[(snapIdx - 1 + snapSeq.length) % snapSeq.length];
+      const cur = snapSeq[snapIdx];
+      if (prev[2] === cur[2]) {
+        snapScore += snapPile; snapPile = 0;
+        document.getElementById('snapScores').innerHTML = `<span class="score-chip active">Alice — ${snapScore} cards</span><span class="score-chip">Bob — 0 cards</span>`;
+        document.getElementById('snapNote').textContent = 'SNAPPED! Pile claimed!';
+        document.getElementById('snapBadge').textContent = 'Pile: 0 cards';
+        document.getElementById('snapBtn').classList.remove('live');
+        celebrate('snap', 'spark');
+      } else {
+        document.getElementById('snapNote').textContent = 'No match — no penalty!';
+      }
+    }
+
+    // 10. Pass the Poison demo
+    let pStage = 'pick', pChoice = 'pass', pLives = [3, 3];
+    function drawPoison() {
+      document.getElementById('poisonScores').innerHTML =
+        `<span class="score-chip ${pStage==='pick'?'active':''}">Alice — ${'♥'.repeat(pLives[0]) || 'OUT'}</span><span class="score-chip ${pStage==='resp'?'active':''}">Bob — ${'♥'.repeat(pLives[1]) || 'OUT'}</span>`;
+      const btns = document.getElementById('poisonBtns');
+      if (pStage === 'pick') {
+        document.getElementById('poisonRole').textContent = 'Alice (Holder)';
+        btns.innerHTML = `<button class="btn" onclick="pickPoison('pass')">Pass Poison</button><button class="btn btn-sec" onclick="pickPoison('keep')">Keep (Bluff)</button>`;
+      } else {
+        document.getElementById('poisonRole').textContent = 'Bob (Target)';
+        btns.innerHTML = `<button class="btn" onclick="respPoison('accept')">Accept & Drink</button><button class="btn btn-sec" onclick="respPoison('swap')">Swap / Reject</button>`;
+      }
+    }
+    function pickPoison(c) { pChoice = c; pStage = 'resp'; document.getElementById('poisonBadge').textContent = 'Bob chooses…'; document.getElementById('poisonNote').textContent = 'Secret cup offered to Bob.'; drawPoison(); }
+    function respPoison(d) {
+      const victim = (d === 'accept') ? (pChoice === 'pass' ? 1 : 0) : (pChoice === 'keep' ? 0 : 1);
+      pLives[victim] = Math.max(0, pLives[victim] - 1);
+      pStage = 'pick';
+      shakeTv('poison');
+      document.getElementById('poisonBadge').textContent = `${victim === 0 ? 'Alice' : 'Bob'} drank poison!`;
+      document.getElementById('poisonNote').textContent = `${victim === 0 ? 'Alice' : 'Bob'} loses 1 life!`;
+      if (pLives[victim] === 0) { pLives = [3, 3]; celebrate('poison', 'win'); }
+      drawPoison();
+    }
+    function resetPoison() { pStage = 'pick'; pLives = [3, 3]; drawPoison(); }
+    drawPoison();
+
+    // 11. Battleships demo (5×5)
+    const bsShips = new Set(['1,1','1,2','3,3','4,3']);
+    let bsHits = new Set(), bsMiss = new Set();
+    function drawBs() {
+      const tv = document.getElementById('bsTv'), ph = document.getElementById('bsPhone');
+      tv.innerHTML = ''; ph.innerHTML = '';
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+        const k = `${r},${c}`, h = bsHits.has(k), m = bsMiss.has(k);
+        const s = document.createElement('span'); s.className = 'bs-cell' + (h ? ' hit' : m ? ' miss' : ''); s.textContent = h ? '✕' : m ? '•' : ''; tv.appendChild(s);
+        const b = document.createElement('button'); b.className = 'bs-cell' + (h ? ' hit' : m ? ' miss' : ''); b.textContent = h ? '✕' : m ? '•' : '';
+        b.disabled = h || m;
+        b.onclick = () => {
+          if (bsShips.has(k)) { bsHits.add(k); celebrate('bs', 'spark'); document.getElementById('bsNote').textContent = 'HIT! Bonus shot!'; }
+          else { bsMiss.add(k); document.getElementById('bsNote').textContent = 'Miss — next captain.'; }
+          const left = bsShips.size - bsHits.size;
+          document.getElementById('bsLeft').textContent = `Bob fleet — ${left} cells left`;
+          if (left === 0) celebrate('bs', 'win');
+          drawBs();
+        };
+        ph.appendChild(b);
+      }
+    }
+    function resetBs() { bsHits = new Set(); bsMiss = new Set(); document.getElementById('bsLeft').textContent = 'Bob fleet — 4 cells left'; drawBs(); }
+    drawBs();
+
+    // 12. Bluff / Cheat demo
+    let bluffCards = [{l:'A♠',r:false},{l:'7♥',r:true},{l:'K♦',r:true},{l:'2♣',r:false},{l:'A♥',r:true}], bluffSel = new Set(), bluffPile = 3, bluffLastHonest = false;
+    function drawBluff() {
+      const h = document.getElementById('bluffHand'); h.innerHTML = '';
+      bluffCards.forEach((c, i) => {
+        const b = document.createElement('button');
+        b.className = 'bluff-c' + (c.r ? ' red' : '') + (bluffSel.has(i) ? ' sel' : '');
+        b.textContent = c.l;
+        b.onclick = () => { if (bluffSel.has(i)) bluffSel.delete(i); else if (bluffSel.size < 4) bluffSel.add(i); drawBluff(); };
+        h.appendChild(b);
+      });
+      document.getElementById('bluffCnt').textContent = bluffCards.length;
+      document.getElementById('bluffPile').textContent = `${bluffPile} cards`;
+      document.getElementById('bluffBadge').textContent = `Pile: ${bluffPile} cards`;
+    }
+    function playBluff() {
+      if (!bluffSel.size) return;
+      const picked = [...bluffSel].map((i) => bluffCards[i]);
+      bluffLastHonest = picked.every((c) => c.l[0] === 'A');
+      bluffCards = bluffCards.filter((_, i) => !bluffSel.has(i));
+      bluffPile += picked.length;
+      bluffSel.clear();
+      document.getElementById('bluffNote').textContent = `Played ${picked.length} card(s) face down as A. 6s BLUFF! window open.`;
+      drawBluff();
+    }
+    function callBluff() {
+      shakeTv('bluff');
+      document.getElementById('bluffNote').textContent = bluffLastHonest ? 'Caller was WRONG — caller takes the pile!' : 'CAUGHT BLUFFING! Liar takes the pile!';
+      bluffPile = 0; drawBluff();
+    }
+    drawBluff();
   </script>
 </body>
 </html>

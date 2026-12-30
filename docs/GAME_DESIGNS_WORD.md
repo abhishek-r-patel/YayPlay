@@ -33,3 +33,6 @@ Every word title is currently Coming Soon.
 - **Scoring:** A unique answer scores `10`; an answer shared with anyone scores
   `0` for all players who gave it.
 - **Content:** 32 category-and-letter prompts.
+- **Locked build plan (2026-12-30, planning only):** 5 rounds default
+  (`3 / 5 / 7 / 10`), `20s`/round (`15 / 20 / 30s`), 32 starter prompts with
+  `kidSafe` flags, 1 answer per player, unique `+10` / duplicate `0`.

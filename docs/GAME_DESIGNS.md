@@ -3,10 +3,12 @@
 ## Status and boundaries
 
 This is the canonical catalogue and index for game designs.
-[yUno](GAME_DESIGNS_CARD.md#yuno) and 5 board/card titles are deployed on `beta`.
-On branch `feature/party-word-7-games`, 7 party/word games are being built
-(`13` playable total, `13` Coming Soon). Detailed gameplay lives in category
-documents:
+All **13 previous playable games** are merged on `beta` (`72d6cac`, PRs #20–#24)
+with `v1`–`v10` applied on `yayplay-testdb`; the **7 batch-3 titles** are built
+and UAT-verified locally on `feature/ux-refresh-and-batch3-games` (**20
+playable**, **6 Coming Soon**) with a draft `v11` migration tested on local
+Docker Postgres 17 and pending approval for `yayplay-testdb`.
+Detailed gameplay lives in category documents:
 
 - [Card games](GAME_DESIGNS_CARD.md)
 - [Board games](GAME_DESIGNS_BOARD.md)
@@ -73,32 +75,32 @@ detailed specification.
 
 | ID | Game | Category | Players | Typical duration | Status |
 | --- | --- | --- | --- | --- | --- |
-| `battleships` | [Battleships](GAME_DESIGNS_BOARD.md#battleships) | Board | 2–6 | 10 min | Coming Soon |
-| `dots-and-boxes` | [Dots and Boxes](GAME_DESIGNS_BOARD.md#dots-and-boxes) | Board | 2–4 | 10 min | Coming Soon |
-| `four-in-a-row` | [Four in a Row](GAME_DESIGNS_BOARD.md#four-in-a-row) | Board | 2 | 5–10 min | Playable (branch) |
-| `ludo-blitz` | [Ludo Blitz](GAME_DESIGNS_BOARD.md#ludo-blitz) | Board | 2–4 | 10–20 min | Playable (branch) |
-| `noughts-and-crosses` | [Noughts and Crosses](GAME_DESIGNS_BOARD.md#noughts-and-crosses) | Board | 2 | 5 min | Playable (branch) |
-| `snakes-and-ladders` | [Snakes and Ladders](GAME_DESIGNS_BOARD.md#snakes-and-ladders) | Board | 2–6 | 15 min | Playable (branch) |
-| `bluff-cheat` | Bluff / Cheat | Card | Not specified in original design | — | Coming Soon |
+| `battleships` | [Battleships](GAME_DESIGNS_BOARD.md#battleships) | Board | 2–6 | 10 min | Playable (local batch-3) |
+| `dots-and-boxes` | [Dots and Boxes](GAME_DESIGNS_BOARD.md#dots-and-boxes) | Board | 2–4 | 10 min | Playable (local batch-3) |
+| `four-in-a-row` | [Four in a Row](GAME_DESIGNS_BOARD.md#four-in-a-row) | Board | 2 | 5–10 min | Playable |
+| `ludo-blitz` | [Ludo Blitz](GAME_DESIGNS_BOARD.md#ludo-blitz) | Board | 2–4 | 10–20 min | Playable |
+| `noughts-and-crosses` | [Noughts and Crosses](GAME_DESIGNS_BOARD.md#noughts-and-crosses) | Board | 2 | 5 min | Playable |
+| `snakes-and-ladders` | [Snakes and Ladders](GAME_DESIGNS_BOARD.md#snakes-and-ladders) | Board | 2–6 | 15 min | Playable |
+| `bluff-cheat` | [Bluff / Cheat](GAME_DESIGNS_CARD.md#bluff--cheat) | Card | 2–8 | 10–15 min | Playable (local batch-3) |
 | `cabo` | Cabo | Card | Not specified in original design | — | Coming Soon |
-| `make-21` | [Make 21](GAME_DESIGNS_CARD.md#make-21) | Card | 2–6 | 10 min | Playable (branch) |
-| `snap` | [Snap!](GAME_DESIGNS_CARD.md#snap) | Card | 2–8 | 5 min | Coming Soon |
+| `make-21` | [Make 21](GAME_DESIGNS_CARD.md#make-21) | Card | 2–6 | 10 min | Playable |
+| `snap` | [Snap!](GAME_DESIGNS_CARD.md#snap) | Card | 2–8 | 5 min | Playable (local batch-3) |
 | `yuno` | [yUno](GAME_DESIGNS_CARD.md#yuno) | Card | 2–10 | — | Playable |
 | `3d-pictionary` | 3D Pictionary | Creative | Not specified in original design | — | Coming Soon |
 | `doodle-dash` | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | Creative | 3–8 | 15 min | Coming Soon |
 | `bomb-defuse` | Bomb Defuse | Party | Not specified in original design | — | Coming Soon |
-| `bomb-pass` | [Bomb Pass](GAME_DESIGNS_PARTY.md#bomb-pass) | Party | 2–8 | 5 min | Playable (branch) |
+| `bomb-pass` | [Bomb Pass](GAME_DESIGNS_PARTY.md#bomb-pass) | Party | 2–8 | 5 min | Playable |
 | `bumper-blobs` | Bumper Blobs | Party | Not specified in original design | — | Coming Soon |
-| `colour-clash` | [Colour Clash](GAME_DESIGNS_PARTY.md#colour-clash) | Party | 2–8 | 5 min | Playable (branch) |
-| `fib-finder` | [Fib Finder](GAME_DESIGNS_PARTY.md#fib-finder) | Party | 2–8 | 5 min | Playable (branch) |
-| `hot-potato-meteor` | [Hot Potato Meteor](GAME_DESIGNS_PARTY.md#hot-potato-meteor) | Party | 2–8 | 5 min | Playable (branch) |
+| `colour-clash` | [Colour Clash](GAME_DESIGNS_PARTY.md#colour-clash) | Party | 2–8 | 5 min | Playable |
+| `fib-finder` | [Fib Finder](GAME_DESIGNS_PARTY.md#fib-finder) | Party | 2–8 | 5 min | Playable |
+| `hot-potato-meteor` | [Hot Potato Meteor](GAME_DESIGNS_PARTY.md#hot-potato-meteor) | Party | 2–8 | 5 min | Playable |
 | `mini-golf-showdown` | Mini-Golf Showdown | Party | Not specified in original design | — | Coming Soon |
-| `pass-the-poison` | Pass the Poison | Party | Not specified in original design | — | Coming Soon |
-| `quiz-show` | [Quiz Show](GAME_DESIGNS_PARTY.md#quiz-show) | Party | 2–8 | 10–20 min | Playable (branch) |
-| `simon-says` | [Simon Says](GAME_DESIGNS_PARTY.md#simon-says) | Party | 2–8 | 5 min | Playable (branch) |
-| `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Coming Soon |
-| `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Coming Soon |
-| `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable (branch) |
+| `pass-the-poison` | [Pass the Poison](GAME_DESIGNS_PARTY.md#pass-the-poison) | Party | 2–8 | 10 min | Playable (local batch-3) |
+| `quiz-show` | [Quiz Show](GAME_DESIGNS_PARTY.md#quiz-show) | Party | 2–8 | 10–20 min | Playable |
+| `simon-says` | [Simon Says](GAME_DESIGNS_PARTY.md#simon-says) | Party | 2–8 | 5 min | Playable |
+| `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable (local batch-3) |
+| `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable (local batch-3) |
+| `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
 
 ## Original app-design entries
 
