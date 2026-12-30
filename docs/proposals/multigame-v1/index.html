@@ -1216,8 +1216,17 @@
       const dup = val.toLowerCase() === 'ant';
       const pts = dup ? 0 : 10;
       document.getElementById('ccBadge').textContent = 'Reveal';
-      document.getElementById('ccScores').innerHTML =
-        `<span class="score-chip active">Alice — ${pts} pts (${val})</span><span class="score-chip">Bob — ${dup ? 0 : 10} pts (Ant)</span><span class="score-chip">Cara — 10 pts (Ape)</span>`;
+      const makeChip = (text, active) => {
+        const span = document.createElement('span');
+        span.className = active ? 'score-chip active' : 'score-chip';
+        span.textContent = text;
+        return span;
+      };
+      document.getElementById('ccScores').replaceChildren(
+        makeChip(`Alice — ${pts} pts (${val})`, true),
+        makeChip(`Bob — ${dup ? 0 : 10} pts (Ant)`, false),
+        makeChip('Cara — 10 pts (Ape)', false),
+      );
       document.getElementById('ccNote').textContent = dup ? 'Duplicate “Ant” cancelled out! (0 pts)' : `Unique “${val}” scored +10!`;
       if (dup) shakeTv('cc'); else celebrate('cc', 'spark');
     }
