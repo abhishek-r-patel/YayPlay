@@ -164,10 +164,18 @@ export const games: GameEntry[] = [
     description: 'Find answers in the same category without matching.',
     icon: 'list-checks',
     accent: 'green',
-    status: 'coming-soon',
+    status: 'playable',
     players: '2–8',
     duration: '6 min',
-    settings: [],
+    settings: [
+      { key: 'rounds', label: 'Rounds', kind: 'select', default: '5', options: [
+        { value: '3', label: '3 rounds' }, { value: '5', label: '5 rounds' }, { value: '7', label: '7 rounds' }, { value: '10', label: '10 rounds' },
+      ] },
+      { key: 'roundSeconds', label: 'Seconds per round', kind: 'select', default: '20', options: [
+        { value: '15', label: '15 seconds' }, { value: '20', label: '20 seconds' }, { value: '30', label: '30 seconds' },
+      ] },
+      { key: 'kidsMode', label: 'Kids mode', kind: 'boolean', enabledLabel: 'Kid-safe prompts only', default: false, hasSafeContent: true },
+    ],
   },
   {
     id: 'memory-match',
@@ -176,10 +184,20 @@ export const games: GameEntry[] = [
     description: 'Flip your own board and find the pairs.',
     icon: 'layout-grid',
     accent: 'green',
-    status: 'coming-soon',
+    status: 'playable',
     players: '1–6',
     duration: '5 min',
-    settings: [],
+    settings: [
+      { key: 'deck', label: 'Card deck', kind: 'select', default: 'animals', options: [
+        { value: 'animals', label: 'Animals' }, { value: 'shapes', label: 'Shapes & Icons' },
+      ] },
+      { key: 'boardSize', label: 'Board size', kind: 'select', default: '16', options: [
+        { value: '12', label: '12 cards (6 pairs)' }, { value: '16', label: '16 cards (8 pairs)' },
+      ] },
+      { key: 'roundSeconds', label: 'Time limit', kind: 'select', default: '120', options: [
+        { value: '60', label: '60 seconds' }, { value: '90', label: '90 seconds' }, { value: '120', label: '120 seconds' }, { value: '180', label: '180 seconds' },
+      ] },
+    ],
   },
   {
     id: 'doodle-dash',
@@ -235,10 +253,17 @@ export const games: GameEntry[] = [
     description: 'Connect the dots and claim the boxes.',
     icon: 'layout-grid',
     accent: 'teal',
-    status: 'coming-soon',
+    status: 'playable',
     players: '2–4',
     duration: '10 min',
-    settings: [],
+    settings: [
+      { key: 'gridSize', label: 'Grid size', kind: 'select', default: '4', options: [
+        { value: '3', label: '3×3 boxes' }, { value: '4', label: '4×4 boxes' }, { value: '5', label: '5×5 boxes' },
+      ] },
+      { key: 'turnSeconds', label: 'Turn timer', kind: 'select', default: 'off', options: [
+        { value: 'off', label: 'Off' }, { value: '30', label: '30 seconds' }, { value: '60', label: '60 seconds' },
+      ] },
+    ],
   },
   {
     id: 'noughts-and-crosses',
@@ -317,10 +342,20 @@ export const games: GameEntry[] = [
     description: 'Hide your fleet, then search the grid.',
     icon: 'target',
     accent: 'teal',
-    status: 'coming-soon',
+    status: 'playable',
     players: '2–6',
     duration: '10 min',
-    settings: [],
+    settings: [
+      { key: 'fleetPreset', label: 'Fleet preset', kind: 'select', default: 'classic', options: [
+        { value: 'fast', label: '3-ship Fast [3,2,2]' },
+        { value: 'classic', label: '4-ship Classic [4,3,2,2]' },
+        { value: 'heavy', label: '5-ship Heavy [4,3,3,2,2]' },
+        { value: 'asymmetric', label: '4-ship Asymmetric [5,3,2,1]' },
+      ] },
+      { key: 'turnSeconds', label: 'Turn timer', kind: 'select', default: 'off', options: [
+        { value: 'off', label: 'Off' }, { value: '30', label: '30 seconds' }, { value: '60', label: '60 seconds' },
+      ] },
+    ],
   },
   {
     id: 'yuno',
@@ -364,10 +399,16 @@ export const games: GameEntry[] = [
     description: 'Be first to claim the matching cards.',
     icon: 'layers',
     accent: 'amber',
-    status: 'coming-soon',
+    status: 'playable',
     players: '2–8',
     duration: '5 min',
-    settings: [],
+    settings: [
+      { key: 'dealSpeed', label: 'Deal speed', kind: 'select', default: 'normal', options: [
+        { value: 'fast', label: 'Fast (1.0s)' },
+        { value: 'normal', label: 'Normal (1.5s)' },
+        { value: 'relaxed', label: 'Relaxed (2.2s)' },
+      ] },
+    ],
   },
   {
     id: 'make-21',
@@ -412,8 +453,9 @@ export const games: GameEntry[] = [
     description: 'Keep a straight face.',
     icon: 'scale',
     accent: 'pink',
-    status: 'coming-soon',
-    players: 'TBD',
+    status: 'playable',
+    players: '2–8',
+    duration: '10 min',
     settings: [],
   },
   {
@@ -480,8 +522,9 @@ export const games: GameEntry[] = [
     description: 'Trust is part of the game.',
     icon: 'scale',
     accent: 'green',
-    status: 'coming-soon',
-    players: 'TBD',
+    status: 'playable',
+    players: '2–8',
+    duration: '8 min',
     settings: [],
   },
   {

@@ -10,7 +10,15 @@ retain the detailed scope, file paths, alternatives and release conditions.
   UI/UX v2, P10–P14, generic `GameModule` adapter, and 12 additional games
   merged (`13` playable total, `13` Coming Soon).** Migrations `v1`–`v10` are
   applied to the approved disposable `yayplay-testdb` project (`v9` multi-game
-  settlement, `v10` 13-game allow-list). Full verification on `beta` `72d6cac`
+  settlement, `v10` 13-game allow-list). A batch-3 expansion of **7 more
+  games** (`category-crunch`, `memory-match`, `dots-and-boxes`, `snap`,
+  `pass-the-poison`, `battleships`, `bluff-cheat`) is built, QA-audited, and
+  verified locally on `feature/batch3-7-games` (**20 playable**, **6 Coming
+  Soon**; `npm run build` passed, `npm test` **`38/38` files / `199/199`
+  tests**, `test:migration-target` **`10/10`**, `test:release-path` **`3/3`**,
+  Playwright E2E **`53/53`**) with a draft `v11` migration
+  (`20270103000000_yayplay_v11_batch3_game_keys.sql`) pending owner approval.
+  Full verification on `beta` `72d6cac`
   (`2026-12-30`): `npm run build` passed, `npm test` passed **`36/36` files
   (`189/189` tests)**, `test:migration-target` **`10/10`**, `test:release-path`
   **`3/3`**, and isolated Playwright E2E **`53/53`**. Live beta multi-device

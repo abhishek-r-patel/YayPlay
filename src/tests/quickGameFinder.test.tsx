@@ -15,10 +15,11 @@ describe('QuickGameFinder', () => {
   it('filters by player range, duration, and kids mode', () => {
     const twoPlayerQuick = playable.filter((game) => matchesGameFinder(game, '2', '5', false))
     expect(twoPlayerQuick.some((game) => game.id === 'noughts-and-crosses')).toBe(true)
-    expect(twoPlayerQuick.every((game) => game.players.startsWith('2'))).toBe(true)
+    expect(twoPlayerQuick.every((game) => game.players.startsWith('2') || game.players.startsWith('1'))).toBe(true)
 
     const kidsGames = playable.filter((game) => matchesGameFinder(game, 'any', 'any', true))
     expect(kidsGames.map((game) => game.id).sort()).toEqual([
+      'category-crunch',
       'colour-clash',
       'fib-finder',
       'quiz-show',

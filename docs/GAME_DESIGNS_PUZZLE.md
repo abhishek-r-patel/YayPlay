@@ -17,3 +17,8 @@ Every puzzle title is currently Coming Soon.
 - **Content:** Two symbol decks, each marked for kids-mode filtering.
 - **End and edge cases:** End when time expires or all players finish. Keep
   each player's latest progress; fewer moves increase the score.
+- **Locked build plan (2026-12-30, planning only):** 1 round, `120s` default
+  (`60 / 90 / 120 / 180s`), board size option `12 cards (6 pairs)` or
+  `16 cards (8 pairs, default)`, 2 symbol decks (`Animals`, `Shapes/Food`) with
+  `kidSafe` flags + Kids mode toggle. Score:
+  `100 × pairsFound + 500 clear bonus + max(0, 100 - movesTaken)`.

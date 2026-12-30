@@ -130,6 +130,67 @@ const GUIDES: Record<string, GuideContent> = {
       'Heat and spin speed escalate after every impact. Last survivor wins!',
     ],
   },
+  'category-crunch': {
+    title: 'How to play Category Crunch',
+    players: '2–8 players',
+    steps: [
+      'One category and starting letter appear. Submit a single unique word that starts with that letter.',
+      'Matching words cancel out (0 points). Every unique answer scores +10 points!',
+    ],
+  },
+  'memory-match': {
+    title: 'How to play Memory Match',
+    players: '1–6 players',
+    steps: [
+      'Everyone races on the same shuffled card layout from their own phone.',
+      'Flip two cards to match pairs. Score 100 per pair, +500 for clearing the board, plus a move efficiency bonus.',
+    ],
+  },
+  'dots-and-boxes': {
+    title: 'How to play Dots and Boxes',
+    players: '2–4 players',
+    steps: [
+      'Take turns drawing one line between adjacent dots on a 3×3, 4×4, or 5×5 box grid.',
+      'Completing a box claims it for 1 point and grants an extra turn immediately.',
+      'Optional turn timer auto-draws a random open edge if time expires. Most boxes wins!',
+    ],
+  },
+  snap: {
+    title: 'How to play Snap!',
+    players: '2–8 players',
+    steps: [
+      'Cards auto-deal from a 52-card deck onto the center pile.',
+      'When two consecutive cards share the same rank, hit SNAP! within 2.2 seconds to claim the whole pile.',
+      'No penalty for false snaps. Most claimed cards when the deck runs out wins!',
+    ],
+  },
+  'pass-the-poison': {
+    title: 'How to play Pass the Poison',
+    players: '2–8 players',
+    steps: [
+      'Everyone starts with 3 lives. The holder secretly chooses to Pass or Keep the poisoned cup.',
+      'The target player chooses to Accept (drink) or Swap/Reject back to the holder.',
+      'Whoever drinks poison loses 1 life. Last survivor standing wins!',
+    ],
+  },
+  battleships: {
+    title: 'How to play Battleships',
+    players: '2–6 players',
+    steps: [
+      'Each captain has a secret fleet placed on a 7×7 grid (choose a preset in the lobby).',
+      'Fire at opponent grids on your turn. Every HIT grants an immediate bonus shot!',
+      'Last fleet afloat wins 100 pts; non-winners score 10 pts per intact ship cell.',
+    ],
+  },
+  'bluff-cheat': {
+    title: 'How to play Bluff / Cheat',
+    players: '2–8 players',
+    steps: [
+      'Play 1–4 cards face down claiming the rotating target rank (A → 2 → … → K).',
+      'Opponents have 6 seconds to call BLUFF! If caught lying, the player takes the pile; if wrong, the caller takes it.',
+      'First player to empty their hand and survive the final bluff call wins!',
+    ],
+  },
 }
 
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {

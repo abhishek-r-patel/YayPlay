@@ -1,5 +1,22 @@
 # Testing and deployment
 
+**Local branch (`feature/batch3-7-games`, 2026-12-30):** Built and QA-audited
+the **7 batch-3 games** (`category-crunch`, `memory-match`, `dots-and-boxes`,
+`snap`, `pass-the-poison`, `battleships`, `bluff-cheat`), updated
+`docs/proposals/multigame-v1/index.html`, and drafted unapplied `v11` migration
+(`supabase/migrations/20270103000000_yayplay_v11_batch3_game_keys.sql`),
+bringing the local catalogue to **20 playable / 6 Coming Soon**. Three-agent
+QA audit fixes applied (critical `pass-the-poison` swap inversion and target
+validation, `category-crunch` `roundSeconds` + `kidsMode` + `lastPoints` rebind
++ input reset, `battleships` competition tie-ranking, `memory-match` mismatch
+re-tap + rules text, `bluff-cheat` `TurnStrip` call-window handling, `snap`
+rejected-version guard, `rebindPlayer`/`setConnection` version bumps, and
+expanded `ConfettiBurst` triggers). Verified locally: `npm run build` passed,
+`npm run test:migration-target` **`10/10`**, `npm run test:release-path`
+**`3/3`**, `npm test` **`38/38` files (`199/199` tests)**, and isolated
+Playwright E2E **`53/53`** (`2.0m`). No push, PR, merge, or hosted migration
+has been run yet.
+
 **Status (`beta` `72d6cac`, PRs #20–#24, 2026-12-30):** Merged and deployed to
 `beta-yayplay` with **13 playable games** (yUno + Noughts and Crosses, Four in
 a Row, Snakes and Ladders, Make 21, Ludo Blitz, Colour Clash, Simon Says, Quiz

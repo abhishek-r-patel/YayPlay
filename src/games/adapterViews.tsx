@@ -27,17 +27,34 @@ const BombHost = lazy(() => import('./bomb-pass/HostView'))
 const BombPhone = lazy(() => import('./bomb-pass/PhoneView'))
 const MeteorHost = lazy(() => import('./hot-potato-meteor/HostView'))
 const MeteorPhone = lazy(() => import('./hot-potato-meteor/PhoneView'))
+const CategoryCrunchHost = lazy(() => import('./category-crunch/HostView'))
+const CategoryCrunchPhone = lazy(() => import('./category-crunch/PhoneView'))
+const MemoryHost = lazy(() => import('./memory-match/HostView'))
+const MemoryPhone = lazy(() => import('./memory-match/PhoneView'))
+const DotsHost = lazy(() => import('./dots-and-boxes/HostView'))
+const DotsPhone = lazy(() => import('./dots-and-boxes/PhoneView'))
+const SnapHost = lazy(() => import('./snap/HostView'))
+const SnapPhone = lazy(() => import('./snap/PhoneView'))
+const PoisonHost = lazy(() => import('./pass-the-poison/HostView'))
+const PoisonPhone = lazy(() => import('./pass-the-poison/PhoneView'))
+const BattleshipsHost = lazy(() => import('./battleships/HostView'))
+const BattleshipsPhone = lazy(() => import('./battleships/PhoneView'))
+const BluffHost = lazy(() => import('./bluff-cheat/HostView'))
+const BluffPhone = lazy(() => import('./bluff-cheat/PhoneView'))
 
 export function GenericHostView({ game }: { game: GenericPublicState }) {
   const note = String(game.data.notice ?? game.data.lastMove ?? '').toLowerCase()
   const isWin = game.phase === 'finished' && game.winnerId !== null
-  const isSpark = !isWin && /ladder|captured|reached home|blackjack|doubles down|splits|unlocked/.test(note)
-  const isShake = /snake|bust|forfeited|boom|impact|wrong/.test(note)
-  const currentIndex = typeof game.data.current === 'number'
-    ? game.data.current
-    : typeof game.data.activePlayerIndex === 'number'
-      ? game.data.activePlayerIndex
-      : -1
+  const isSpark = !isWin && /ladder|captured|reached home|blackjack|doubles down|splits|unlocked|completed \d+ box|snapped!|hit & sunk/.test(note)
+  const isShake = /snake|bust|forfeited|boom|impact|wrong|eliminated|bluffing!|drank the poisoned|got the poison/.test(note)
+  const isBluffWindow = game.gameKey === 'bluff-cheat' && game.data.bluffOpen === true
+  const currentIndex = isBluffWindow
+    ? -1
+    : typeof game.data.current === 'number'
+      ? game.data.current
+      : typeof game.data.activePlayerIndex === 'number'
+        ? game.data.activePlayerIndex
+        : -1
   const direction = game.data.direction === -1 ? -1 : 1
   const lastAction = typeof game.data.lastRoll === 'number' ? `Rolled ${game.data.lastRoll}` : null
 
@@ -55,6 +72,13 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
       case 'fib-finder': return <FibHost game={game} />
       case 'bomb-pass': return <BombHost game={game} />
       case 'hot-potato-meteor': return <MeteorHost game={game} />
+      case 'category-crunch': return <CategoryCrunchHost game={game} />
+      case 'memory-match': return <MemoryHost game={game} />
+      case 'dots-and-boxes': return <DotsHost game={game} />
+      case 'snap': return <SnapHost game={game} />
+      case 'pass-the-poison': return <PoisonHost game={game} />
+      case 'battleships': return <BattleshipsHost game={game} />
+      case 'bluff-cheat': return <BluffHost game={game} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
@@ -63,7 +87,7 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
       <ConfettiBurst
         active={isWin || isSpark}
         kind={isWin ? 'win' : 'spark'}
-        burstKey={isWin ? `${game.gameId}-win` : `${game.gameId}-${note}`}
+        burstKey={isWin ? `${game.gameId}-win` : `${game.gameId}-v${game.version}`}
       />
       <TurnStrip
         players={game.players}
@@ -104,6 +128,13 @@ export function GenericPhoneView({
       case 'fib-finder': return <FibPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'bomb-pass': return <BombPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'hot-potato-meteor': return <MeteorPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'category-crunch': return <CategoryCrunchPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'memory-match': return <MemoryPhone game={game} privateState={privateState} disabled={disabled} onAction={onAction} />
+      case 'dots-and-boxes': return <DotsPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'snap': return <SnapPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'pass-the-poison': return <PoisonPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'battleships': return <BattleshipsPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'bluff-cheat': return <BluffPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()

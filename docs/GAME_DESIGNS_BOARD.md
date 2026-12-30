@@ -36,6 +36,10 @@ Every board title is currently Coming Soon.
   current turn; the player view accepts a line only on that player's turn.
 - **Scoring:** Final score is the number of boxes owned.
 - **End and edge cases:** Finish when no lines remain; settle the board once.
+- **Locked build plan (2026-12-30, planning only):** 2–4 players; grid size
+  `3×3`, `4×4 (default)`, or `5×5` boxes; Turn timer `Off (default) / 30s / 60s`
+  with timeout auto-drawing a random remaining edge; completing a box grants
+  another turn; final score = boxes owned.
 
 ## Noughts and Crosses
 
@@ -91,6 +95,12 @@ Every board title is currently Coming Soon.
   not specified here; decide them before implementation.
 - **End and edge cases:** Finish when one fleet remains. Reject repeated
   shots and out-of-turn actions.
+- **Locked build plan (2026-12-30, planning only):** 2–6 players on a **7×7
+  grid** with **4 preset fleets** (`3-ship Fast [3,2,2]`, `4-ship Classic
+  [4,3,2,2] (default)`, `5-ship Heavy [4,3,3,2,2]`, `4-ship Asymmetric
+  [5,3,2,1]`). Manual or random horizontal/vertical placement. **Extra shot
+  (bonus turn) on every Hit**. Winner receives `100`; non-winners score
+  `remaining intact ship cells × 10`. Turn timer `Off (default) / 30s / 60s`.
 
 ## Ludo Blitz
 
