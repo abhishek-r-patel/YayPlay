@@ -101,7 +101,7 @@ function Landing() {
     <section className="trust-section" aria-label="How YayPlay works for groups">
       <div className="trust-grid">
         <article className="trust-card"><Lock aria-hidden="true" /><h3>Private hands stay private</h3><p>Card hands and buzzers live on each player’s own phone.</p></article>
-        <article className="trust-card"><ShieldCheck aria-hidden="true" /><h3>Kid-friendly options</h3><p>Kids mode is built into Quiz Show, Colour Clash, Fib Finder, and Word Rush.</p></article>
+        <article className="trust-card"><ShieldCheck aria-hidden="true" /><h3>Kid-friendly options</h3><p>Kids mode is built into Quiz Show, Colour Clash, Fib Finder, Word Rush, and Category Crunch.</p></article>
         <article className="trust-card"><Trophy aria-hidden="true" /><h3>Keep score all night</h3><p>Room standings carry across rematches until the room closes.</p></article>
         <article className="trust-card"><UserCheck aria-hidden="true" /><h3>Optional profiles</h3><p>Guests never need to sign up. Link a profile later only if you want match history or the Hall of Fame.</p></article>
       </div>
