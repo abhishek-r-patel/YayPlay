@@ -57,6 +57,18 @@ class TableBoundary extends Component<{ children: ReactNode; game: PublicGame; o
   }
 }
 
+class GenericTableBoundary extends Component<{ children: ReactNode; onEnd: () => void }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return <section className="notice" role="alert">
+      <p>The game table could not load. The room is still connected.</p>
+      <button type="button" className="button button-secondary" onClick={this.props.onEnd}><ArrowLeft aria-hidden="true" />Back to lobby</button>
+    </section>
+  }
+}
+
 function errorText(error: unknown): string {
   return classifyServiceError(error, 'Could not open the room.').message
 }
@@ -454,7 +466,9 @@ export function HostPage() {
               <ArrowLeft aria-hidden="true" />Back to lobby
             </button>
           </div>
-          <GenericHostView game={status.genericGame} />
+          <GenericTableBoundary onEnd={() => session.current?.lobby()}>
+            <GenericHostView game={status.genericGame} />
+          </GenericTableBoundary>
           {status.localPlayerId ? (
             <div className="host-local-controller">
               <GenericPhoneView
@@ -573,6 +587,8 @@ export function HostPage() {
                   </button>
                   <QrScanner
                     disabled={busy}
+                    buttonLabel="Scan TV QR Code"
+                    invalidMessage="This is not a valid TV pairing QR code. Try again or enter the 6-character code."
                     onScan={(code) => setPairCodeInput(code)}
                     parse={(text, origin) => {
                       try {
@@ -645,7 +661,7 @@ export function HostPage() {
                 <button type="button" className="button button-primary" disabled={!selectedGame || !status?.connected ||
                   connectedPlayers < 2 || status.starting}
                   onClick={() => {
-                    if (selectedGame) session.current?.start(selectedGame.id, gameSettings)
+                    if (selectedGame) session.current?.start(selectedGame.id, gameSettings, publishHallOfFame)
                   }}>
                   <Play aria-hidden="true" />{status?.starting ? 'Starting…' : selectedGame ? `Start ${selectedGame.name}` : 'Start game'}
                 </button>

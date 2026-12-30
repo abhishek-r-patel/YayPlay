@@ -5,8 +5,9 @@
 This is the canonical catalogue and index for game designs.
 All **13 previous playable games** are merged on `beta` (`72d6cac`, PRs #20–#24)
 with `v1`–`v10` applied on `yayplay-testdb`; the **7 batch-3 titles** are built
-locally on `feature/batch3-7-games` (**20 playable**, **6 Coming Soon**) with a
-draft `v11` migration pending approval.
+and UAT-verified locally on `feature/ux-refresh-and-batch3-games` (**20
+playable**, **6 Coming Soon**) with a draft `v11` migration tested on local
+Docker Postgres 17 and pending approval for `yayplay-testdb`.
 Detailed gameplay lives in category documents:
 
 - [Card games](GAME_DESIGNS_CARD.md)

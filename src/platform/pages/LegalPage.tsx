@@ -13,7 +13,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
       <Brand />
       <div className="masthead-tools"><ThemeControl /></div>
     </header>
-    <article className="legal-content" aria-labelledby="legal-title">
+    <article className="legal-content" aria-labelledby="legal-title" lang={isPrivacy && lang === 'hi' ? 'hi' : undefined}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '.75rem' }}>
         <span className="eyebrow">
           {isPrivacy ? <Shield aria-hidden="true" /> : <FileText aria-hidden="true" />}

@@ -65,6 +65,7 @@ function shuffledLayout(deckId: MemoryDeckId, pairCount: 6 | 8): Array<{ id: str
 }
 
 export function scoreMemory(pairsFound: number, totalPairs: number, movesTaken: number): number {
+  if (pairsFound <= 0) return 0
   return 100 * pairsFound + (pairsFound === totalPairs ? 500 : 0) + Math.max(0, 100 - movesTaken)
 }
 
