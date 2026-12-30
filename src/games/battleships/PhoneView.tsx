@@ -31,8 +31,8 @@ export default function BattleshipsPhoneView({
 
   const isOut = data.eliminated.includes(playerId)
   return (
-    <section className="generic-game-phone" aria-label="Battleships controller">
-      <div className="generic-phone-header">
+    <section className="generic-phone-pad" aria-label="Battleships controller">
+      <div className="generic-phone-head">
         <h2>Battleships</h2>
         <p>
           {game.phase === 'finished'

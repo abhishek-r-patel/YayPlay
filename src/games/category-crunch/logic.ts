@@ -89,7 +89,19 @@ export function scoreCrunch(answers: Record<string, string>): Record<string, num
   return delta
 }
 
-function settleCrunch(state: CrunchState): CrunchState {
+const REVEAL_MS = 12_000
+
+function isValidCrunchAnswer(word: string, requiredLetter: string): boolean {
+  if (word.length < 2) return false
+  if (!word.toLowerCase().startsWith(requiredLetter)) return false
+  if (!/^[a-zA-Z][a-zA-Z\s'-]*$/.test(word)) return false
+  const letters = word.toLowerCase().replace(/[^a-z]/g, '')
+  if (letters.length < 2) return false
+  if (new Set(letters).size === 1) return false
+  return true
+}
+
+function settleCrunch(state: CrunchState, now: number): CrunchState {
   const delta = scoreCrunch(state.answers)
   const scores = { ...state.scores }
   for (const p of state.players) {
@@ -115,7 +127,7 @@ function settleCrunch(state: CrunchState): CrunchState {
     stage: 'reveal',
     scores,
     lastPoints: delta,
-    turnDeadline: null,
+    turnDeadline: now + REVEAL_MS,
     notice: 'Round settled! Unique answers earned +10.',
   }
 }
@@ -184,24 +196,40 @@ export const categoryCrunchModule: GameModule<CrunchState> = {
       if (state.answers[actorId] !== undefined) return { state, status: 'rejected', reason: 'Already answered this round.' }
       const word = typeof rawAction.answer === 'string' ? rawAction.answer.trim().slice(0, 40) : ''
       const letter = state.prompts[state.round - 1]!.letter.toLowerCase()
-      if (!word || !word.toLowerCase().startsWith(letter)) {
-        return { state, status: 'rejected', reason: `Answer must start with ${letter.toUpperCase()}.` }
+      if (!isValidCrunchAnswer(word, letter)) {
+        return { state, status: 'rejected', reason: `Enter a real word starting with ${letter.toUpperCase()}.` }
       }
       const answers = { ...state.answers, [actorId]: word }
       if (!state.players.every((p) => answers[p.id] !== undefined)) {
         return { state: { ...state, version: state.version + 1, answers }, status: 'accepted', reason: null }
       }
-      return { state: settleCrunch({ ...state, version: state.version + 1, answers }), status: 'accepted', reason: null }
+      return { state: settleCrunch({ ...state, version: state.version + 1, answers }, now), status: 'accepted', reason: null }
     }
 
     return { state, status: 'rejected', reason: 'Invalid action.' }
   },
 
   advanceClock(state, now) {
-    if (state.phase !== 'playing' || state.stage !== 'answering' || state.turnDeadline === null || now < state.turnDeadline) {
+    if (state.phase !== 'playing' || state.turnDeadline === null || now < state.turnDeadline) {
       return { state, changed: false }
     }
-    return { state: settleCrunch({ ...state, version: state.version + 1 }), changed: true }
+    if (state.stage === 'answering') {
+      return { state: settleCrunch({ ...state, version: state.version + 1 }, now), changed: true }
+    }
+    const nextRound = state.round + 1
+    return {
+      state: {
+        ...state,
+        version: state.version + 1,
+        round: nextRound,
+        stage: 'answering',
+        answers: {},
+        lastPoints: {},
+        turnDeadline: now + state.roundSeconds * 1000,
+        notice: `One unique answer starting with ${state.prompts[nextRound - 1]!.letter}!`,
+      },
+      changed: true,
+    }
   },
 
   setConnection(state, playerId, connected) {

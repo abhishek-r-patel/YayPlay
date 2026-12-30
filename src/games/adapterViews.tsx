@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { ConfettiBurst } from '../platform/components/ConfettiBurst'
 import { TurnStrip } from '../platform/components/TurnStrip'
 import type { GenericPrivateState, GenericPublicState } from './adapter'
@@ -58,6 +58,15 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
   const direction = game.data.direction === -1 ? -1 : 1
   const lastAction = typeof game.data.lastRoll === 'number' ? `Rolled ${game.data.lastRoll}` : null
 
+  const hostRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = hostRef.current
+    if (!isShake || !el) return
+    el.classList.remove('is-shake')
+    void el.offsetWidth
+    el.classList.add('is-shake')
+  }, [isShake, game.version])
+
   const view = (() => {
     switch (game.gameKey) {
       case 'noughts-and-crosses': return <NoughtsHost game={game} />
@@ -83,7 +92,7 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
     }
   })()
   return (
-    <div className={`generic-game-host${isShake ? ' is-shake' : ''}`} key={isShake ? `s-${game.version}` : undefined}>
+    <div ref={hostRef} className="generic-game-host">
       <ConfettiBurst
         active={isWin || isSpark}
         kind={isWin ? 'win' : 'spark'}

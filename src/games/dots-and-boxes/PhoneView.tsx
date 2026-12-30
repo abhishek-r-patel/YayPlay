@@ -28,8 +28,8 @@ export default function DotsAndBoxesPhoneView({
   const rows = `repeat(${data.size}, 14px 44px) 14px`
 
   return (
-    <section className="generic-game-phone" aria-label="Dots and Boxes controller">
-      <div className="generic-phone-header">
+    <section className="generic-phone-pad" aria-label="Dots and Boxes controller">
+      <div className="generic-phone-head">
         <h2>Dots and Boxes</h2>
         <p>
           {game.phase === 'finished'

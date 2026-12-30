@@ -19,9 +19,11 @@ const threePlayers: GamePlayer[] = [
 ]
 
 describe('batch-3 games', () => {
-  it('category-crunch cancels duplicate answers and awards unique ones', () => {
-    let s = categoryCrunchModule.createState('cc1', threePlayers, { rounds: '1', roundSeconds: '25' }, 1000)
+  it('category-crunch cancels duplicate answers, rejects gibberish, and auto-advances reveal', () => {
+    let s = categoryCrunchModule.createState('cc1', threePlayers, { rounds: '3', roundSeconds: '25' }, 1000)
     const letter = s.prompts[0]!.letter
+    expect(categoryCrunchModule.dispatch(s, 'p1', { type: 'submit', answer: letter.repeat(4) }, 1050).status).toBe('rejected')
+    expect(categoryCrunchModule.dispatch(s, 'p1', { type: 'submit', answer: letter }, 1050).status).toBe('rejected')
     s = categoryCrunchModule.dispatch(s, 'p1', { type: 'submit', answer: `${letter}apple` }, 1100).state
     s = categoryCrunchModule.dispatch(s, 'p2', { type: 'submit', answer: `${letter}apple` }, 1200).state
     const out = categoryCrunchModule.dispatch(s, 'p3', { type: 'submit', answer: `${letter}berry` }, 1300)
@@ -29,6 +31,12 @@ describe('batch-3 games', () => {
     expect(out.state.scores.p1).toBe(0)
     expect(out.state.scores.p2).toBe(0)
     expect(out.state.scores.p3).toBe(10)
+    expect(out.state.stage).toBe('reveal')
+    expect(out.state.turnDeadline).toBeGreaterThan(1300)
+    const advanced = categoryCrunchModule.advanceClock(out.state, (out.state.turnDeadline ?? 0) + 1)
+    expect(advanced.changed).toBe(true)
+    expect(advanced.state.stage).toBe('answering')
+    expect(advanced.state.round).toBe(2)
   })
 
   it('memory-match isolates private layouts and scores pairs', () => {
@@ -82,6 +90,10 @@ describe('batch-3 games', () => {
     expect(hit.status).toBe('accepted')
     expect(hit.state.scores.p2).toBe(2)
     expect(hit.state.pile).toHaveLength(0)
+
+    const rebound = snapModule.rebindPlayer(hit.state, 'p2', 'p2-rebound')
+    expect(rebound.version).toBe(hit.state.version + 1)
+    expect(rebound.scores['p2-rebound']).toBe(2)
   })
 
   it('pass-the-poison hides poisonedChoice from publicSnapshot and resolves swap/accept accurately', () => {

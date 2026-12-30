@@ -201,6 +201,7 @@ export const snapModule: GameModule<SnapState> = {
     }
     return {
       ...state,
+      version: state.version + 1,
       players: state.players.map((p) => (p.id === previousId ? { ...p, id: nextId } : p)),
       scores,
       lastWinnerId: state.lastWinnerId === previousId ? nextId : state.lastWinnerId,

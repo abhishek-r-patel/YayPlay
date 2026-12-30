@@ -70,10 +70,14 @@ function placeRandomFleet(sizes: readonly number[]): string[] {
       }
     }
     if (!placed) {
-      for (let r = 0; r < BATTLESHIP_GRID && occupied.size < sizes.reduce((a, b) => a + b, 0); r++) {
-        for (let c = 0; c < BATTLESHIP_GRID; c++) {
+      let remaining = len
+      for (let r = 0; r < BATTLESHIP_GRID && remaining > 0; r++) {
+        for (let c = 0; c < BATTLESHIP_GRID && remaining > 0; c++) {
           const ck = key(r, c)
-          if (!occupied.has(ck)) { occupied.add(ck); break }
+          if (!occupied.has(ck)) {
+            occupied.add(ck)
+            remaining--
+          }
         }
       }
     }

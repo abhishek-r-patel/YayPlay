@@ -21,8 +21,8 @@ export default function SnapPhoneView({
     notice: string | null
   }
   return (
-    <section className="generic-game-phone" aria-label="Snap! controller">
-      <div className="generic-phone-header">
+    <section className="generic-phone-pad" aria-label="Snap! controller">
+      <div className="generic-phone-head">
         <h2>Snap!</h2>
         <p>Pile: <strong>{data.pileSize}</strong> · Deck: <strong>{data.deckCount}</strong> · Yours: <strong>{data.scores[playerId] ?? 0}</strong></p>
       </div>

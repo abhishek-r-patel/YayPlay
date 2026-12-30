@@ -2441,8 +2441,10 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
 .dab-board-wrap { display: flex; justify-content: center; margin: 1rem auto; }
 .dab-grid { display: grid; align-items: center; justify-items: center; }
 .dab-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--ink, #f5f2eb); }
-.dab-edge-h { width: 100%; height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); border: 0; padding: 0; }
-.dab-edge-v { width: 10px; height: 100%; border-radius: 999px; background: rgba(148, 163, 184, 0.25); border: 0; padding: 0; }
+.dab-edge-h { position: relative; width: 100%; height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); border: 0; padding: 0; }
+.dab-edge-v { position: relative; width: 10px; height: 100%; border-radius: 999px; background: rgba(148, 163, 184, 0.25); border: 0; padding: 0; }
+.dab-edge-h::after { content: ''; position: absolute; inset: -13px 0; }
+.dab-edge-v::after { content: ''; position: absolute; inset: 0 -13px; }
 .dab-btn { cursor: pointer; transition: transform 120ms ease, background 120ms ease; }
 .dab-btn:not(:disabled):hover { background: rgba(45, 212, 191, 0.75); }
 .dab-btn:disabled { cursor: default; }

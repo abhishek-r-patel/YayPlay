@@ -40,8 +40,8 @@ export default function BluffCheatPhoneView({
   }
 
   return (
-    <section className="generic-game-phone" aria-label="Bluff / Cheat controller">
-      <div className="generic-phone-header">
+    <section className="generic-phone-pad" aria-label="Bluff / Cheat controller">
+      <div className="generic-phone-head">
         <h2>Bluff / Cheat</h2>
         <p>Declare: <strong>{data.declaredRank}</strong> · Pile: <strong>{data.pileSize}</strong></p>
       </div>

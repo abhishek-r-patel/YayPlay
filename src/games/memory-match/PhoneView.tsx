@@ -28,7 +28,7 @@ export default function MemoryPhoneView({
           <button
             key={card.index}
             type="button"
-            className={`mm-card${card.revealed ? ' is-up' : ''}${card.matched ? ' is-matched' : ''}`}
+            className={`mm-card${card.revealed ? ' face-up' : ''}${card.matched ? ' matched' : ''}`}
             disabled={disabled || card.matched || pData.completed || game.phase === 'finished'}
             onClick={() => onAction({ type: 'flip', index: card.index })}
           >
