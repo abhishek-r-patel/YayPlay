@@ -1,14 +1,14 @@
 # YayPlay
 
 YayPlay is a free-tier hobby party-game platform. A supported phone, tablet,
-laptop or TV can host a room. The local build supports an optional `/display`
-dashboard and Host & Play private controls. The v2 platform and v3 recovery
-migrations are applied to the approved disposable test database, but the
-current frontend is deployed with them on beta and its hosted host/player
-round has been verified. yUno's UNO-based rounds, challenge reveal and seat recovery are
-deployed to the password-protected beta. A local v4 avatar build adds 54
-owner-supplied icons, a TV-first shared board and room-wide avatar membership;
-its v4 migration is applied to the approved disposable beta/testdb. See the
+laptop or TV can host a room. The `beta` branch (`72d6cac`) ships **13 playable
+games** (yUno, Noughts and Crosses, Four in a Row, Snakes and Ladders, Make 21,
+Ludo Blitz, Colour Clash, Simon Says, Quiz Show, Word Rush, Fib Finder, Bomb
+Pass, and Hot Potato Meteor) plus 13 Coming Soon titles, with Three.js 3D
+tabletops, animations, CSS-3D fallbacks, per-game `Rules` modals, dual-side
+category/availability filters, an optional `/display` dashboard, Host & Play
+private controls, and 49 tintable SVG avatars. Migrations `v1`–`v10` are
+applied to the approved disposable `yayplay-testdb` project. See the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) for verified work and
 remaining release checks, the [product requirements](docs/PRD.md) for the
 platform behavior, and [game designs](docs/GAME_DESIGNS.md) for the category

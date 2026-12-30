@@ -6,20 +6,17 @@ retain the detailed scope, file paths, alternatives and release conditions.
 
 ## Status and instructions
 
-- **Build status: beta deployed (`20d5f8f`); P01A, P02–P08, UI/UX v2, and P10–P14
-  implemented.** Migrations `v1`–`v8` are applied to the approved disposable
-  `yayplay-testdb` project (run `52528054897` applied `v8`). Local/isolated UAT
-  and a local Docker Supabase 17.12 verification sweep on
-  `docs/sync-beta-v8-status` (`2026-12-29`) fixed 14 bugs (6 in
-  `src/games/yuno/*`, 8 in `src/platform/*` including `PhoneView` duplicate
-  `Wild` label, `playerSession` `retry()` UI clear, and `hostSession` parallel
-  `publish()` broadcasts), verified live `/leaderboard`, `/profile` Email OTP
-  via Mailpit (save, reload persistence, sign out, DPDP erasure), and `pg_cron`
-  cleanup, and passed `npm test` (`34/34` files, `173/173`),
-  `test:migration-target` (`10/10`), `test:release-path` (`3/3`),
-  `npm run build`, and Playwright E2E (`53/53`). Live beta `/profile` smoke
-  testing (Google OAuth + Brevo OTP), Grievance Officer email, real-device
-  acceptance, and any `main`/live production promotion remain open.
+- **Build status: beta deployed (`72d6cac`, PRs #20–#24); P01A, P02–P08,
+  UI/UX v2, P10–P14, generic `GameModule` adapter, and 12 additional games
+  merged (`13` playable total, `13` Coming Soon).** Migrations `v1`–`v10` are
+  applied to the approved disposable `yayplay-testdb` project (`v9` multi-game
+  settlement, `v10` 13-game allow-list). Full verification on `beta` `72d6cac`
+  (`2026-12-30`): `npm run build` passed, `npm test` passed **`36/36` files
+  (`189/189` tests)**, `test:migration-target` **`10/10`**, `test:release-path`
+  **`3/3`**, and isolated Playwright E2E **`53/53`**. Live beta multi-device
+  UAT across the 12 new games, live `/profile` smoke testing (Google OAuth +
+  Brevo OTP), Grievance Officer email, real-device acceptance, and any
+  `main`/live production promotion remain open.
 - This file is the ongoing source of the implementation plan. Update it when
   planning a subsequent build, recording decisions, changed scope, open
   questions and the current status. Keep proposed, approved, implemented and
