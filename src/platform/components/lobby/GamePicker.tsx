@@ -42,6 +42,12 @@ const promotedJpgArtwork = new Set([
   'fib-finder',
   'bomb-pass',
   'hot-potato-meteor',
+  'snap',
+  'pass-the-poison',
+  'bluff-cheat',
+  'memory-match',
+  'dots-and-boxes',
+  'category-crunch',
 ])
 
 function GameArtwork({ game }: { game: GameEntry }) {
