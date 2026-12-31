@@ -70,7 +70,7 @@ A TV or laptop can show `/display`, but play does not require a separate display
 | Service | Purpose | Current status |
 | --- | --- | --- |
 | Supabase Auth | Anonymous room sessions and optional profile sign-in | Anonymous Auth is in use. Profile auth is implemented locally and needs live smoke testing. |
-| Supabase Postgres | Room, membership, settlement, history and profile functions | v1-v10 applied to testdb. v11-v13 status is not confirmed; v14 is draft and unapplied. |
+| Supabase Postgres | Room, membership, settlement, history and profile functions | v1-v13 applied to testdb; v14 is draft and unapplied. |
 | Supabase Realtime Broadcast | Transient public and private live state | Private topics use RLS/private channel checks. Live authorization coverage remains open. |
 | Cloudflare Turnstile | Limit automated account creation | Real Turnstile remains for main/live. Disposable beta testdb CAPTCHA is disabled behind the beta gate. |
 | Vercel Middleware | Closed-beta website password gate | Server-only gate is used for beta. It does not protect direct Supabase API calls or replace RLS. |
@@ -110,7 +110,6 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 ## Open architecture work
 
 - Apply v14 only with an owner-approved migration, and never deploy the matching client before v14 is hosted.
-- Correct the migration workflow before it processes v11-v14. It still names v8 as the only pending migration.
 - Add or improve hosted authorization tests for private channels and stale subscriptions.
 - Complete host-save/recovery only under a new reviewed migration. Rebuild deadlines from saved state, not from refresh assumptions.
 - Complete reverse-QR TV pairing and real-device display authorization if that feature is approved for release.

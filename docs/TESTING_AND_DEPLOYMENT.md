@@ -207,9 +207,21 @@ Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.y
 - limits the branch to `beta`;
 - uses the `beta-testdb` environment;
 - validates the pinned testdb project ref;
-- currently expects exactly `20261231000000_yayplay_profiles_history_v8.sql` in its preview allow-list.
+- expects exactly `20270106000000_yayplay_v14_results_history.sql` in its preview allow-list, and stops before applying anything if the preview differs.
 
-That v8-only expectation is stale for the current branch. It must be updated and reviewed before v14 testdb migration approval. The workflow must preview exactly the approved migration set and reject extra, missing or renamed migrations.
+The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration.
+
+**History check (2026-12-31).** testdb had v1-v13 applied, and the stored SQL matched the repo files (ignoring comments, spacing and semicolons). v9-v13 had been applied outside this workflow and were recorded under different version numbers, which would have stopped `supabase db push`. With owner approval, those five rows in `supabase_migrations.schema_migrations` were relabelled to the repo file versions. No schema or game data changed. The old and new versions were:
+
+| Migration | Old version | Version now |
+| --- | --- | --- |
+| v9 | `20261229190005` | `20270101000000` |
+| v10 | `20261229193952` | `20270102000000` |
+| v11 | `20261230104705` | `20270103000000` |
+| v12 | `20261231074842` | `20270104000000` |
+| v13 | `20261231080740` | `20270105000000` |
+
+Apply hosted migrations through this workflow. Applying them another way can record a different version and break the next run.
 
 Dispatch only after the workflow file, migration ledger and environment approval match.
 

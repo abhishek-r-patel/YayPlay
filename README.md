@@ -9,7 +9,7 @@ The app uses a trusted host browser for game rules and state, separate phone con
 - The latest review fixes are on `fix/review-findings-and-docs-refresh` and are not deployed yet.
 - Beta 8930628, the merge result of PRs 25-29, follows deployed beta 72d6cac.
 - The code registry has 20 playable games and 6 Coming Soon games.
-- v1-v10 are recorded as applied to the approved disposable `yayplay-testdb` project. v11-v13 application is not confirmed.
+- v1-v13 are applied to the approved disposable `yayplay-testdb` project.
 - v14 results-history migration is draft and has not been applied to any hosted database.
 - `main`, live production and public acceptance are open.
 

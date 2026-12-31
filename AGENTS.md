@@ -9,9 +9,9 @@ Current status, open work and verification results are kept in the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) and
 [testing and deployment](docs/TESTING_AND_DEPLOYMENT.md), not in this file.
 
-- Hosted `yayplay-testdb` has migrations `v1`–`v10` recorded as applied.
-  `v11`–`v13` are not confirmed and `v14` is not applied. Apply `v14` before
-  deploying a client that depends on it.
+- Hosted `yayplay-testdb` has migrations `v1`–`v13` applied (checked
+  2026-12-31). `v14` is not applied. Apply `v14` before deploying a client
+  that depends on it.
 - Live `/profile` sign-in smoke testing, multi-device play testing, the
   Grievance Officer email and `main`/live promotion remain open.
 

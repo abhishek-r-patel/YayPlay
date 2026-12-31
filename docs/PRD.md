@@ -106,7 +106,7 @@ Publication is controlled by the match publish flag and the player's opt-in. It 
 
 - Beta 8930628 follows deployed beta 72d6cac and includes the 20 playable and 6 Coming Soon registry entries, profile/history UI and review fixes.
 - The current branch is unmerged and unhosted. v14 history SQL is a draft, not applied.
-- v1-v10 are recorded as applied to the disposable testdb. v11-v13 application is not confirmed.
+- v1-v13 are applied to the disposable testdb.
 - `npm test` passed 41 files and 228 tests on this branch. The build passed with a >500 kB chunk warning.
 - v14 SQL passed 32 temporary local PostgreSQL checks; it was not tested on hosted Supabase.
 
@@ -118,4 +118,4 @@ Publication is controlled by the match publish flag and the player's opt-in. It 
 - Simon Says reveals the sequence in public state to support the screen. Browser-dev-tools users can inspect it.
 - Live multi-device UAT for newer games, live profile OAuth/OTP smoke tests, real-device acceptance, Grievance Officer email, and main/live promotion remain open.
 - v14 must be applied before the matching client is deployed. Matches settled in the deployment gap can lack history.
-- The migration workflow in `.github/workflows/migrate-testdb.yml` still expects v8 as pending and must be corrected before it can process v11-v14 safely.
+- The testdb migration workflow expects only v14 and has not been run.

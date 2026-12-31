@@ -8,11 +8,10 @@ The product contract is in [PRD.md](PRD.md). Runtime components are in [ARCHITEC
 
 ## Current database status
 
-- v1-v10 are recorded as applied to the approved disposable `yayplay-testdb` project.
-- v11 batch-3 game allow-list, v12 appearance update and v13 appearance RPC fix are present in SQL. Their hosted application is not confirmed in project docs.
+- v1-v13 are applied to the approved disposable `yayplay-testdb` project (checked 2026-12-31; see the [history check](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
 - v14 is a draft migration for draws, solo Memory Match, profile linking and saved results. It has not been applied to a hosted database.
 - v14 must be applied before the matching client. Settling a match in between can leave it without personal or public history.
-- The migration workflow still previews v8 as pending. It is not safe for the current v11-v14 batch until corrected and approved.
+- The testdb migration workflow expects only v14. Running it still needs owner approval.
 
 Applied migrations are immutable. Add a new migration rather than editing an applied SQL file.
 
@@ -162,7 +161,7 @@ Do not touch unrelated cron jobs or history.
 - v13: appearance RPC fix.
 - v14: profile linking, saved match results and result publish behavior.
 
-This status is code and migration fact, not evidence that v11-v14 are hosted. v11-v13 application is unconfirmed; v14 is draft and unapplied.
+v1-v13 are applied to testdb; v14 is draft and unapplied. This says nothing about a live project.
 
 ## Host save and restore
 
@@ -173,7 +172,7 @@ Restore must verify original host, lease, schema, deck, roster and match before 
 ## Open database and Realtime work
 
 - Apply v14 before deploying the matching client, after explicit owner approval.
-- Correct `.github/workflows/migrate-testdb.yml` before another migration preview or apply.
+
 - Test live private-channel authorization and stale subscriptions across real devices.
 - Complete live profile OAuth/OTP and erasure smoke tests.
 - Complete and monitor cleanup jobs without logging names, hands or credentials.
