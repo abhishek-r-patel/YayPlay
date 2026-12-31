@@ -38,7 +38,7 @@ The branch's v14 migration adds draws and solo results, profile-to-seat linking,
 These items need work or owner approval before they are treated as complete.
 
 1. **Push and open the beta pull request.** Local checks pass (see the verification record). The push and the pull request each need the owner's approval.
-2. **Migration workflow: updated on this branch.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects only v14, and testdb's v9-v13 history labels were corrected (see the [history check](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)). The workflow has not been run; it takes effect once merged to `beta`.
+2. **Migration workflow: updated on this branch.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects only v14 and v15 (v15 lets a finished seat result be saved to one profile only), and testdb's v9-v13 history labels were corrected (see the [history check](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)). The workflow has not been run; it takes effect once merged to `beta`.
 3. **Owner review of v14.** Review the SQL, app compatibility, the profile-link flow, publication rules, result retention and forward-only rollback before any hosted change.
 4. **Apply v14 to testdb only after approval.** Run the disposable testdb migration first, then deploy the matching client. Never deploy the client before v14.
 5. **Test history end to end.** Use synthetic profiles and rooms to verify single-use profile links, forward-only linking, settlement, draws, solo games, opt-out, erasure and sign-out unlinking.

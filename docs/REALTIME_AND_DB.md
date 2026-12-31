@@ -11,7 +11,7 @@ The product contract is in [PRD.md](PRD.md). Runtime components are in [ARCHITEC
 - v1-v13 are applied to the approved disposable `yayplay-testdb` project (checked 2026-12-31; see the [history check](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
 - v14 is a draft migration for draws, solo Memory Match, profile linking and saved results. It has not been applied to a hosted database.
 - v14 must be applied before the matching client. Settling a match in between can leave it without personal or public history.
-- The testdb migration workflow expects only v14. Running it still needs owner approval.
+- The testdb migration workflow expects only v14 and v15. Running it still needs owner approval.
 
 Applied migrations are immutable. Add a new migration rather than editing an applied SQL file.
 
@@ -160,6 +160,7 @@ Do not touch unrelated cron jobs or history.
 - v12: appearance update function.
 - v13: appearance RPC fix.
 - v14: profile linking, saved match results and result publish behavior.
+- v15: each finished seat result can be saved to one profile only.
 
 v1-v13 are applied to testdb; v14 is draft and unapplied. This says nothing about a live project.
 

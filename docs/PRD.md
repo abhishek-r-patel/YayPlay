@@ -118,4 +118,4 @@ Publication is controlled by the match publish flag and the player's opt-in. It 
 - Simon Says reveals the sequence in public state to support the screen. Browser-dev-tools users can inspect it.
 - Live multi-device UAT for newer games, live profile OAuth/OTP smoke tests, real-device acceptance, Grievance Officer email, and main/live promotion remain open.
 - v14 must be applied before the matching client is deployed. Matches settled in the deployment gap can lack history.
-- The testdb migration workflow expects only v14 and has not been run.
+- The testdb migration workflow expects only v14 and v15 and has not been run.

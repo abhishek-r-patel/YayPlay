@@ -207,7 +207,7 @@ Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.y
 - limits the branch to `beta`;
 - uses the `beta-testdb` environment;
 - validates the pinned testdb project ref;
-- expects exactly `20270106000000_yayplay_v14_results_history.sql` in its preview allow-list, and stops before applying anything if the preview differs.
+- expects exactly `20270106000000_yayplay_v14_results_history.sql` and `20270107000000_yayplay_v15_claim_seat_result_once.sql` in its preview allow-list, and stops before applying anything if the preview differs.
 
 The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration.
 

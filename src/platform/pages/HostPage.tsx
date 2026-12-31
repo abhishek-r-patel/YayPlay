@@ -576,6 +576,7 @@ export function HostPage() {
                   </button>
                 </div>
               </div>
+              <ProfileLinkControl roomId={room.id} />
               {showInlineGenericPad && (
                 <GenericPhoneView
                   game={status.genericGame}
@@ -643,6 +644,7 @@ export function HostPage() {
             </div>
           </div>
           <p>Open your hand in a separate tab, or keep this device private. Switching away hides it again.</p>
+          <ProfileLinkControl roomId={room.id} />
           {revealHand && <PhoneView game={status.game} hand={status.localHand} playerId={status.localPlayerId}
             connected={status.connected} pending={status.localPending} onAction={(action) => session.current?.dispatchLocal(action)} />}
         </section>}
