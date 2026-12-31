@@ -47,17 +47,20 @@ export function LeaderboardPage() {
         <section className="hof-section" aria-label="Top standings">
           <h2>Standings</h2>
           <ol className="hof-list">
-            {snapshot.leaders.map((entry, index) => (
-              <li key={entry.id}>
-                <span className={`result-rank rank-${index + 1}`}>{index + 1}</span>
-                <PlayerAvatar avatarId={entry.avatarId} color={entry.color} name={entry.alias} />
-                <div>
-                  <strong>{entry.alias}</strong>
-                  <small>{entry.gameId}</small>
-                </div>
-                <span className="hof-wins">{entry.wins} {entry.wins === 1 ? 'win' : 'wins'}</span>
-              </li>
-            ))}
+            {snapshot.leaders.map((entry) => {
+              const rank = 1 + snapshot.leaders.filter((other) => other.wins > entry.wins).length
+              return (
+                <li key={entry.id}>
+                  <span className={`result-rank rank-${rank}`}>{rank}</span>
+                  <PlayerAvatar avatarId={entry.avatarId} color={entry.color} name={entry.alias} />
+                  <div>
+                    <strong>{entry.alias}</strong>
+                    <small>{entry.gameId}</small>
+                  </div>
+                  <span className="hof-wins">{entry.wins} {entry.wins === 1 ? 'win' : 'wins'}</span>
+                </li>
+              )
+            })}
           </ol>
         </section>
         <div className="actions">

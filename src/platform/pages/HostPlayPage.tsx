@@ -9,17 +9,20 @@ import {
   applyHostPlayStale,
   initialHostPlayState,
   openHostPlayChannel,
+  readHostPlayKey,
 } from '../lib/hostPlayBridge'
 import type { HostPlayMessage, HostPlayViewState } from '../lib/hostPlayBridge'
 
 export function HostPlayPage({ roomCode }: { roomCode: string }) {
   const code = roomCode.toUpperCase()
+  const [playKey] = useState(() => readHostPlayKey(window.location.hash))
   const channelRef = useRef<BroadcastChannel | null>(null)
   const [view, setView] = useState<HostPlayViewState>(initialHostPlayState)
   const [unsupported, setUnsupported] = useState(false)
 
   useEffect(() => {
-    const ch = openHostPlayChannel(code)
+    if (!playKey) return
+    const ch = openHostPlayChannel(code, playKey)
     if (!ch) {
       setUnsupported(true)
       return
@@ -49,7 +52,7 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
       ch.close()
       channelRef.current = null
     }
-  }, [code])
+  }, [code, playKey])
 
   const sendAction = (msg: HostPlayMessage) => {
     setView((current) => ({ ...current, error: null }))
@@ -79,7 +82,14 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
           </button>
         </div>
       )}
-      {unsupported ? (
+      {!playKey ? (
+        <section className="phone-room">
+          <Gamepad2 aria-hidden="true" />
+          <h1>Open this from the host page</h1>
+          <p>For privacy, use <strong>Open player tab</strong> on the host page for room <strong>{code}</strong>.</p>
+          <a className="button button-primary" href="/host"><ArrowLeft aria-hidden="true" />Back to host</a>
+        </section>
+      ) : unsupported ? (
         <section className="notice" role="alert">
           <p>This browser does not support BroadcastChannel for same-browser player tabs.</p>
           <a className="button button-secondary" href="/host"><ArrowLeft aria-hidden="true" />Back to host</a>

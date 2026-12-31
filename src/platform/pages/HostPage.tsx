@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, Clipboard, ExternalLink, Eye, EyeOff, Lock, Play, Plus, Tv, Unlock, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
@@ -14,6 +14,8 @@ import { HumanCheck } from '../components/lobby/HumanCheck'
 import { PlayerList } from '../components/lobby/PlayerList'
 import { QrScanner } from '../components/lobby/QrScanner'
 import { RoomStandings } from '../components/lobby/RoomStandings'
+import { ProfileLinkControl } from '../components/lobby/ProfileLinkControl'
+import { findGameAdapter } from '../../games/adapters'
 import { useIdentity } from '../components/lobby/useIdentity'
 import { SoundToggle } from '../components/SoundToggle'
 import { ThemeControl } from '../components/ThemeControl'
@@ -29,7 +31,7 @@ import {
 } from '../lib/hostCheckpoint'
 import type { LoadedCheckpoint } from '../lib/hostCheckpoint'
 import { approveDisplayPairing, closeRoom, createHostRoom, createPlayingHostRoom, kickMember, setHostSeat, setRoomLock } from '../lib/hostRoom'
-import { HOST_PLAY_HEARTBEAT_MS, openHostPlayChannel } from '../lib/hostPlayBridge'
+import { HOST_PLAY_HEARTBEAT_MS, hostPlayKey, hostPlayPath, openHostPlayChannel } from '../lib/hostPlayBridge'
 import type { HostPlayMessage, HostPlaySnapshot } from '../lib/hostPlayBridge'
 import { HostSession } from '../lib/hostSession'
 import type { HostStatus } from '../lib/hostSession'
@@ -165,12 +167,14 @@ export function HostPage() {
   const inviteUrl = room ? `${window.location.origin}/join/${room.code}` : ''
   const selectedGame = selectedGameId ? findGame(selectedGameId) : undefined
   const connectedPlayers = status?.members.filter((member) => member.role === 'player' && member.connected).length ?? 0
+  const minPlayers = (selectedGameId && findGameAdapter(selectedGameId)?.minPlayers) || 2
+  const playKey = useMemo(() => room ? hostPlayKey(room.code) : '', [room?.code])
   const startReason = !selectedGame
     ? 'Select a playable game to continue.'
     : !status?.connected
       ? 'Wait for the room connection.'
-      : connectedPlayers < 2
-        ? 'At least two connected players are needed.'
+      : connectedPlayers < minPlayers
+        ? `At least ${minPlayers === 1 ? 'one connected player is' : `${minPlayers} connected players are`} needed.`
         : 'Ready to start.'
 
   useEffect(() => {
@@ -205,7 +209,7 @@ export function HostPage() {
       hostPlayChannel.current = null
       return
     }
-    const ch = openHostPlayChannel(room.code)
+    const ch = openHostPlayChannel(room.code, playKey)
     if (!ch) return
     hostPlayChannel.current = ch
     const sendSnapshot = (current: HostStatus | null) => {
@@ -245,7 +249,7 @@ export function HostPage() {
       ch.close()
       if (hostPlayChannel.current === ch) hostPlayChannel.current = null
     }
-  }, [room])
+  }, [room, playKey])
 
   useEffect(() => {
     if (!room || !hostPlayChannel.current || !status) return
@@ -550,12 +554,20 @@ export function HostPage() {
           <GenericTableBoundary onEnd={() => session.current?.lobby()}>
             <GenericHostView game={status.genericGame} />
           </GenericTableBoundary>
+          {status.genericGame.phase === 'finished' && status.resultStatus !== 'saved' && (
+            <div className="notice result-pending" role="status">
+              <h2>{status.resultStatus === 'failed' ? 'The result could not be saved.' : 'Saving the room result…'}</h2>
+              <p>{status.resultError ?? 'Keep this host page open while YayPlay confirms the result.'}</p>
+              {status.resultStatus === 'failed' && <button type="button" className="button button-secondary"
+                onClick={() => session.current?.requestSync()}>Retry save</button>}
+            </div>
+          )}
           {status.localPlayerId ? (
             <div className="host-local-controller">
               <div className="host-play-tab-bar">
                 <span>Play on a separate tab so your controls stay off the big screen.</span>
                 <div className="confirm-dialog-actions">
-                  <a className="button button-primary" href={`/host/play/${room.code}`} target="_blank" rel="noopener noreferrer">
+                  <a className="button button-primary" href={hostPlayPath(room.code, playKey)} target="_blank" rel="noopener noreferrer">
                     <ExternalLink aria-hidden="true" />Open player tab
                   </a>
                   <button type="button" className="button button-secondary" onClick={() => setShowInlineGenericPad((v) => !v)}>
@@ -621,7 +633,7 @@ export function HostPage() {
           <div className="host-private-heading">
             <div><h2>Your hand</h2></div>
             <div className="confirm-dialog-actions">
-              <a className="button button-primary" href={`/host/play/${room.code}`} target="_blank" rel="noopener noreferrer">
+              <a className="button button-primary" href={hostPlayPath(room.code, playKey)} target="_blank" rel="noopener noreferrer">
                 <ExternalLink aria-hidden="true" />Open player tab
               </a>
               <button type="button" className="button button-secondary" onClick={() => setRevealHand((value) => !value)}>
@@ -705,6 +717,7 @@ export function HostPage() {
                   {pairNotice && <span className="copy-feedback" role="status">{pairNotice}</span>}
                 </div>
               </details>
+              {room.hostUserId && status?.members.some((member) => member.id === room.hostUserId) && <ProfileLinkControl roomId={room.id} />}
               <div className="host-seat-controls">
                 {room.hostUserId && status?.members.some((member) => member.id === room.hostUserId) ? <>
                   <button type="button" className="button button-secondary" disabled={busy}
@@ -759,7 +772,7 @@ export function HostPage() {
                   <p className="start-summary">{connectedPlayers} connected {connectedPlayers === 1 ? 'player' : 'players'}</p>
                 </div>
                 <button type="button" className="button button-primary" disabled={!selectedGame || !status?.connected ||
-                  connectedPlayers < 2 || status.starting}
+                  connectedPlayers < minPlayers || status.starting}
                   onClick={() => {
                     if (selectedGame) session.current?.start(selectedGame.id, gameSettings, publishHallOfFame)
                   }}>

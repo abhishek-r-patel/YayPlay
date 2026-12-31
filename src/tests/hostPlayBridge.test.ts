@@ -3,7 +3,10 @@ import {
   applyHostPlayMessage,
   applyHostPlayStale,
   HOST_PLAY_STALE_MS,
+  hostPlayChannelName,
+  hostPlayPath,
   initialHostPlayState,
+  readHostPlayKey,
 } from '../platform/lib/hostPlayBridge'
 import type { HostPlaySnapshot } from '../platform/lib/hostPlayBridge'
 
@@ -23,6 +26,12 @@ function makeSnapshot(overrides: Partial<HostPlaySnapshot> = {}): HostPlaySnapsh
 }
 
 describe('hostPlayBridge state machine', () => {
+  it('uses a private channel key carried in the player-tab link', () => {
+    const url = new URL(hostPlayPath('abc234', 'secret'), 'https://yayplay.test')
+    expect(readHostPlayKey(url.hash)).toBe('secret')
+    expect(readHostPlayKey('')).toBeNull()
+    expect(hostPlayChannelName('abc234', 'secret')).not.toBe(hostPlayChannelName('abc234', 'other'))
+  })
   it('clears snapshot on timeout and requests a fresh snapshot when heartbeat resumes', () => {
     let view = initialHostPlayState()
     const res1 = applyHostPlayMessage(view, { type: 'state', snapshot: makeSnapshot() }, 'ABC234', 1000)

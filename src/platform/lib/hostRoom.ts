@@ -21,7 +21,7 @@ export async function setHostSeat(room: RoomInfo, wanted: boolean, name: string,
 export async function settleMatch(
   roomId: string,
   matchId: string,
-  winnerParticipantId: string,
+  winnerParticipantId: string | null,
   placements: Array<{
     participantId: string
     placement: number | null
@@ -33,7 +33,8 @@ export async function settleMatch(
   matchFormat: 'classic-500' | 'quick-game' | 'full-podium' | 'standard' = 'classic-500',
   gameKey: string = 'yuno',
 ): Promise<void> {
-  const { error } = await getSupabase().rpc('yay_settle_match_v9', {
+  // v14 handles matches without a winner (draws and solo play); v9 requires one.
+  const { error } = await getSupabase().rpc(winnerParticipantId === null ? 'yay_settle_match_v14' : 'yay_settle_match_v9', {
     p_room_id: roomId,
     p_match_id: matchId,
     p_game_key: gameKey,
@@ -42,6 +43,18 @@ export async function settleMatch(
     p_fingerprint: fingerprint,
     p_walkover: walkover,
     p_match_format: matchFormat,
+  })
+  if (error) {
+    if (winnerParticipantId === null && error.code === 'PGRST202') {
+      throw new Error('Draws and solo games need the latest database update, which is not applied yet.')
+    }
+    throw new Error(error.message)
+  }
+}
+
+export async function setMatchPublish(roomId: string, matchId: string, publish: boolean): Promise<void> {
+  const { error } = await getSupabase().rpc('yay_set_match_publish_v14', {
+    p_room_id: roomId, p_match_id: matchId, p_publish: publish,
   })
   if (error) throw new Error(error.message)
 }

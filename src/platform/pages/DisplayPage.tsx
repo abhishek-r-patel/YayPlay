@@ -126,7 +126,18 @@ export function DisplayPage() {
               onError: (value) => { if (mounted.current) setError(value) },
             })
             session.current = active
-            await active.connect()
+            try {
+              await active.connect()
+            } catch (reason) {
+              session.current = null
+              await active.disconnect().catch(() => console.error('Dashboard cleanup failed.'))
+              if (mounted.current) {
+                setPairCode(null)
+                setPairStatus('idle')
+                setError(errorText(reason))
+              }
+              return
+            }
             if (mounted.current) {
               setPairCode(null)
               setPairStatus('idle')

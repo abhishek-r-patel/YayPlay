@@ -91,6 +91,11 @@ export async function verifyProfileEmailCode(email: string, code: string): Promi
 
 export async function signOutProfile(): Promise<void> {
   const supabase = getProfileSupabase()
+  // Stop saving results from linked rooms first. Only a database without v14 may be skipped.
+  const unlink = await supabase.rpc('yay_unlink_all_rooms_v14')
+  if (unlink.error && unlink.error.code !== 'PGRST202') {
+    throw new Error('Could not stop saving results from your rooms, so you are still signed in. Try again.')
+  }
   const { error } = await supabase.auth.signOut({ scope: 'local' })
   if (error) throw error
 }

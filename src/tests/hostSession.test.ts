@@ -20,6 +20,7 @@ const fake = vi.hoisted(() => {
     }>,
     gameId: '',
     gameStarts: 0,
+    published: [] as boolean[],
   }
 })
 
@@ -34,13 +35,16 @@ vi.mock('../platform/lib/hostRoom', () => ({
     fake.gameStarts += 1
     return {
       gameId: fake.gameId,
-      roster: fake.members.filter((member) => member.role === 'player').map((member) => ({
+      roster: fake.members.filter((member) => member.role === 'player' && member.connected).map((member) => ({
         userId: member.id, participantId: crypto.randomUUID(),
       })),
     }
   },
   fetchRoomStandings: async () => [],
   settleMatch: async () => {},
+  setMatchPublish: async (_room: string, _match: string, publish: boolean) => {
+    fake.published.push(publish)
+  },
   returnToLobby: async () => {},
   closeRoom: async () => {},
 }))
@@ -76,6 +80,7 @@ afterEach(() => {
   fake.sent.length = 0
   fake.members.length = 0
   fake.gameStarts = 0
+  fake.published = []
 })
 
 describe('authoritative host session', () => {
@@ -331,9 +336,33 @@ describe('authoritative host session', () => {
     })
     try {
       await host.connect()
-      host.start('yuno', { turnSeconds: 'off' })
+      host.start('yuno', { turnSeconds: 'off' }, false)
       host.start('yuno', { turnSeconds: 'off' })
       await vi.waitFor(() => expect(fake.gameStarts).toBe(1))
+      await vi.waitFor(() => expect(fake.published).toEqual([false]))
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
+  it('starts without a disconnected player still waiting in the lobby', async () => {
+    vi.stubGlobal('window', globalThis)
+    fake.gameId = crypto.randomUUID()
+    fake.members.push(
+      { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Kai', color: '#1b5e20', role: 'player', requestedRole: 'player', connected: false },
+    )
+    const errors: string[] = []
+    const host = new HostSession({ id: crypto.randomUUID(), code: 'ABC234' }, {
+      onUpdate: () => {},
+      onError: (error) => errors.push(error),
+    })
+    try {
+      await host.connect()
+      host.start('yuno', { turnSeconds: 'off' })
+      await vi.waitFor(() => expect(fake.sent.filter((item) => item.event === 'game:private_hand')).toHaveLength(2))
+      expect(errors).toEqual([])
     } finally {
       await host.disconnect(false)
     }

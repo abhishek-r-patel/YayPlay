@@ -79,17 +79,10 @@ export async function fetchPersonalHistory(userId: string): Promise<{
   }
 }
 
-export async function deletePersonalHistoryEntry(entryId: string, userId: string): Promise<void> {
+export async function deletePersonalHistoryEntry(entryId: string): Promise<void> {
   const supabase = getProfileSupabase()
   const { error } = await supabase.rpc('yay_delete_personal_result', { p_result_id: entryId })
-  if (!error) return
-  // Fallback if the RPC is unavailable in an older schema draft
-  const { error: updateError } = await supabase
-    .from('yay_personal_results')
-    .update({ deleted_at: new Date().toISOString() })
-    .eq('id', entryId)
-    .eq('user_id', userId)
-  if (updateError) throw updateError
+  if (error) throw error
 }
 
 export async function fetchHallOfFame(): Promise<HallOfFameSnapshot> {
