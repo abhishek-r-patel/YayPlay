@@ -26,19 +26,19 @@ The registry lists 20 playable games and six Coming Soon. “Playable” describ
 | `noughts-and-crosses` | [Noughts and Crosses](GAME_DESIGNS_BOARD.md#noughts-and-crosses) | Board | 2 | 5 min | Playable |
 | `snakes-and-ladders` | [Snakes and Ladders](GAME_DESIGNS_BOARD.md#snakes-and-ladders) | Board | 2–6 | 15 min | Playable |
 | `bluff-cheat` | [Bluff / Cheat](GAME_DESIGNS_CARD.md#bluff--cheat) | Card | 2–8 | 10 min | Playable |
-| `cabo` | [Cabo](GAME_DESIGNS_CARD.md#cabo) | Card | TBD | — | Coming Soon |
+| `cabo` → `sneak-peek` | [Sneak Peek](GAME_DESIGNS_CARD.md#sneak-peek) | Card | 2–8* | 8 min a round* | Coming Soon |
 | `make-21` | [Make 21](GAME_DESIGNS_CARD.md#make-21) | Card | 2–6 | 10 min | Playable |
 | `snap` | [Snap!](GAME_DESIGNS_CARD.md#snap) | Card | 2–8 | 5 min | Playable |
 | `yuno` | [yUno](GAME_DESIGNS_CARD.md#yuno) | Card | 2–10 | — | Playable |
-| `3d-pictionary` | [3D Pictionary](GAME_DESIGNS_CREATIVE.md#3d-pictionary) | Creative | TBD | — | Coming Soon |
+| `3d-pictionary` → `shape-and-guess` | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | Creative | 3–8* | 15 min* | Coming Soon |
 | `doodle-dash` | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | Creative | 3–8* | 15 min* | Coming Soon |
-| `bomb-defuse` | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | Party | TBD | — | Coming Soon |
+| `bomb-defuse` | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | Party | 2–8* | 10 min* | Coming Soon |
 | `bomb-pass` | [Bomb Pass](GAME_DESIGNS_PARTY.md#bomb-pass) | Party | 2–8 | 5 min | Playable |
-| `bumper-blobs` | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | Party | TBD | — | Coming Soon |
+| `bumper-blobs` | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | Party | 2–8* | 8 min* | Coming Soon |
 | `colour-clash` | [Colour Clash](GAME_DESIGNS_PARTY.md#colour-clash) | Party | 2–8 | 5 min | Playable |
 | `fib-finder` | [Fib Finder](GAME_DESIGNS_PARTY.md#fib-finder) | Party | 2–8 | 5 min | Playable |
 | `hot-potato-meteor` | [Hot Potato Meteor](GAME_DESIGNS_PARTY.md#hot-potato-meteor) | Party | 2–8 | 5 min | Playable |
-| `mini-golf-showdown` | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | Party | TBD | — | Coming Soon |
+| `mini-golf-showdown` | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | Party | 2–8* | 5–30 min* | Coming Soon |
 | `pass-the-poison` | [Pass the Poison](GAME_DESIGNS_PARTY.md#pass-the-poison) | Party | 2–8 | 8 min | Playable |
 | `quiz-show` | [Quiz Show](GAME_DESIGNS_PARTY.md#quiz-show) | Party | 2–8 | 10–20 min | Playable |
 | `simon-says` | [Simon Says](GAME_DESIGNS_PARTY.md#simon-says) | Party | 2–8 | 5 min | Playable |
@@ -47,7 +47,7 @@ The registry lists 20 playable games and six Coming Soon. “Playable” describ
 | `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
 | `—` | **Total** | — | — | — | **20 playable / 6 Coming Soon** |
 
-\* Doodle Dash player range and duration are design targets only. The registry does not yet set them.
+\* Planned values for unbuilt games, not tested in play. The registry does not set them yet, except Doodle Dash. `old → new` shows an ID and name that change when the game is built.
 
 The library's listed durations are estimates, not timers. A blank duration means that the registry does not provide an estimate.
 
@@ -90,4 +90,4 @@ The original app design used “Color Clash Cards” for the UNO-style card game
 
 ## Planned titles
 
-The registry descriptions are the only approved short concepts for Cabo, 3D Pictionary, Bomb Defuse, Bumper Blobs and Mini-Golf Showdown. Doodle Dash has a longer design entry in the creative-games document. These six games are not implemented; unspecified rules, player ranges, scoring, content counts, settings and disconnect behavior remain open rather than inferred.
+Bomb Defuse, Sneak Peek, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess were designed on 2026-12-31 and are not built. Their category guides separate owner decisions from assumptions. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-six-remaining-games).

@@ -42,8 +42,63 @@ These items need work or owner approval before they are treated as complete.
 3. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
+6. **Build the six remaining games.** They are designed, not built; follow [the plan below](#plan-for-the-six-remaining-games), one game at a time.
 
 No hosted migration, push, deployment or merge is authorized by this document. Each commit, push, pull request, merge, migration and deployment requires separate explicit owner approval.
+
+## Plan for the six remaining games
+
+Planned with the owner on 2026-12-31. Nothing here is built. Detailed rules live in the category guides; anything marked *(assumption)* there was proposed in planning and can be changed before building.
+
+### Owner decisions
+
+| Topic | Decision |
+| --- | --- |
+| Order | Easiest first |
+| Moving games | Aim then launch, no live joystick, to stay within free Realtime limits |
+| Names | Original names and rules: Cabo becomes **Sneak Peek**; 3D Pictionary becomes **Shape & Guess** |
+| Team results | Add "team won / team lost" to history |
+| Bomb Defuse | 2–8 players; a timer and three mistakes per bomb; several bombs and a team score |
+| Sneak Peek | 2–8 players; 1 (default), 3 or 5 rounds, or play to 100 |
+| Mini-Golf | 2–8 players; take turns; 18 holes, play 3, 6, 9 or 18 |
+| Bumper Blobs | 2–8 players; knocked-out players become ghosts |
+| Doodle Dash | Each player draws 1, 2 or 3 times; 60/80/100 seconds; artist gets the average of guessers' points |
+| Shape & Guess | Shapes snap to a grid; size and colour choices |
+| Words | The owner asked for a recommendation; 300 shared words are planned |
+
+### Build order
+
+| Step | Game | New platform work it brings | Depends on |
+| --- | --- | --- | --- |
+| 1 | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | Team win/loss result: migration, settlement, history screen | — |
+| 2 | [Sneak Peek](GAME_DESIGNS_CARD.md#sneak-peek) | None beyond the standard steps; uses private hands. Rename `cabo` | — |
+| 3 | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | A small physics module and the aim control; 18 courses | — |
+| 4 | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | Ball-to-ball bouncing added to the physics | Step 3 |
+| 5 | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | New drawing-stream messages; 300-word list; guessing and scoring | — |
+| 6 | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | 3D builder and viewer. Rename `3d-pictionary` | Step 5 |
+
+### Standard steps for every new game
+
+1. Write the rules as a `GameModule` in its own folder under `src/games/`, with unit tests.
+2. Add a new migration that extends `yay_allow_game_key` with the game ID; settlement rejects unknown IDs. A renamed game uses its new ID.
+3. Update the registry: status, name, players, duration and settings.
+4. Build the shared-screen and phone views and the Rules popup, with reduced-motion and 2D fallbacks where 3D is used.
+5. Give every waiting step a default action, so a disconnected player cannot stall the match.
+6. Set `EXPECTED_PENDING_MIGRATION` in the testdb workflow, then run tests, build and browser tests.
+7. Release one game at a time through `beta`, with the migration applied right after the merge.
+
+### Rules for all six
+
+- The host browser decides movement, scoring and winners. For moving games it sends the path points, and other screens only replay them.
+- Messages stay under 8 KiB and player actions under 2 per second. The free plan allows 100 messages a second and 2 million a month, counting one per listener.
+- Existing card art in `public/game-art/` can be reused; renamed games need their files renamed or re-mapped.
+
+### Still open
+
+- Consider building Sneak Peek before Bomb Defuse. The agreed order starts with Bomb Defuse, but the team result chosen later gives it extra database and history work, so Sneak Peek is now the easier first build.
+- Confirm or change the items marked *(assumption)* before building each game.
+- Check that the new names are free to use (part of the P14 legal review).
+- Shape & Guess feels usable on small phones only after a prototype; try the builder first.
 
 ## Goal and boundaries
 

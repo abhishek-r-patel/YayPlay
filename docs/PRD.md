@@ -38,7 +38,7 @@ The code catalogue is the source of truth. It currently contains 20 playable gam
 - Puzzle: Memory Match 1-6.
 - Word: Category Crunch 2-8, Word Rush 2-8.
 
-It contains 6 Coming Soon games: Doodle Dash, 3D Pictionary, Cabo, Bumper Blobs, Bomb Defuse and Mini-Golf Showdown. Coming Soon cards must not imply playable logic or screens.
+It contains 6 Coming Soon games: Bomb Defuse, Sneak Peek (registry name: Cabo), Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess (registry name: 3D Pictionary). They are designed but not built; see the [build plan](IMPLEMENTATION_PLAN.md#plan-for-the-six-remaining-games). Coming Soon cards must not imply playable logic or screens.
 
 Round counts, timers and presets come from the game registry. Each game gets a rules modal. The host must see only settings that the chosen game supports.
 

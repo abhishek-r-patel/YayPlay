@@ -107,20 +107,37 @@ In Full podium, a final Skip, Draw Two or Wild Draw Four affects the next unfini
 
 **Status and limits.** Playable. **Built difference:** the build's point total is `52 − remaining hand size`, not the earlier one-point winner wording. No two-player quick mode is configured; the same rules run for all supported player counts.
 
-## Cabo
+## Sneak Peek
 
-**Goal and players.** The registry description is “A little memory goes a long way.” Player range, objective and full rules are not specified.
+This replaces the "Cabo" entry. Cabo is the name of a commercial card game, so the owner chose a new name and our own rules (2026-12-31). The registry still says `cabo` until the game is built. Points marked *(assumption)* were proposed during planning and not chosen by the owner.
 
-**Setup and round flow.** Not implemented; the deal, turn order, end condition and any calling rules remain undecided.
+**Goal and players.** 2–8 players. Finish with the lowest card total, remembering cards you have seen only briefly.
 
-**Screens.** No host board or phone controller exists.
+**Setup and round flow.** Each player gets 4 face-down cards and looks at 2 of them once. *(assumption)* On your turn, do one of these:
 
-**Scoring and placement.** Not specified.
+- Draw from the deck, then swap it with one of your cards or discard it. Discarding a power card lets you use its power.
+- Take the top discard and swap it with one of your cards.
+- Call "last round" instead of drawing. Every other player takes one more turn, your cards are locked, and then all cards are revealed.
 
-**Settings.** None are registered.
+*(assumption)* Powers, used only when you discard a card drawn from the deck:
 
-**Timeouts and disconnects.** Not specified; no game logic exists.
+| Card | Power |
+| --- | --- |
+| 7, 8 | Peek at one of your own cards |
+| 9, 10 | Peek at one of another player's cards |
+| J, Q | Swap one of your cards with another player's, without looking |
+| K | Look at any one card, then swap it with one of yours if you like |
 
-**Content.** No deck or content set is defined in this repository.
+*(assumption)* When the deck runs out, the discard pile (except its top card) is reshuffled. There is no out-of-turn matching in the first build.
 
-**Status and limits.** Coming Soon. Keep the short registry concept; do not infer the rules of any similarly named commercial game.
+**Screens.** Shared display: face-down hands, deck, discard top, whose turn it is and who called. Phone: your four positions and the turn choices. A peeked card shows for 5 seconds *(assumption)*, then hides. The phone never receives cards the player is not currently allowed to see.
+
+**Scoring and placement.** *(assumption)* Card values: Joker 0, Ace 1, 2–10 their number, J/Q/K 10. A caller who does not have the single lowest total adds 10. Lowest total across the match wins; equal totals share rank. Platform points are `100 − round total` (not below 0), added over rounds.
+
+**Settings.** Match length: 1 round (default), 3, 5, or until someone reaches 100. *(assumption)* Turn timer Off/30/60 seconds (default 30).
+
+**Timeouts and disconnects.** *(assumption)* When the timer ends, the player draws and discards without using a power. A disconnected player does the same after 60 seconds even with the timer off, so the match never stalls.
+
+**Content.** One 52-card deck plus 2 jokers *(assumption)*. No content pack.
+
+**Status and limits.** Coming Soon; designed, not built.

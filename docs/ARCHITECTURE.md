@@ -114,3 +114,4 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 - Complete host-save/recovery only under a new reviewed migration. Rebuild deadlines from saved state, not from refresh assumptions.
 - Complete reverse-QR TV pairing and real-device display authorization if that feature is approved for release.
 - Complete live profile OAuth/OTP smoke testing and production project separation.
+- The [six planned games](IMPLEMENTATION_PLAN.md#plan-for-the-six-remaining-games) need a team win/loss result, a small physics module with an aim control, drawing-stream messages and a 3D shape builder. None of these exist yet.

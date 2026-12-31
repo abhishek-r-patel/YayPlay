@@ -1,39 +1,45 @@
 # Creative games
 
-This document describes the Creative games listed in the app registry. The [catalogue and shared rules](GAME_DESIGNS.md) define shared room behavior. None of the Creative games is implemented yet; the playable-game details below are approved design notes, not live behavior.
+This document describes the Creative games listed in the app registry. The [catalogue and shared rules](GAME_DESIGNS.md) define shared room behavior. Neither Creative game is built yet. Points marked *(assumption)* were proposed during planning and not chosen by the owner; everything else was decided on 2026-12-31. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-six-remaining-games).
 
 ## Doodle Dash
 
-**Goal and players.** Draw a word while the other players guess it. The registry lists 3–8 players and an estimated 15 minutes; those values are design targets, not validated against a playable game.
+**Goal and players.** One player draws a word and the others guess it by typing. 3–8 players, about 15 minutes.
 
-**Setup and round flow.** The design calls for selecting a word and drawer each round, then rotating the drawer. The drawer draws on a phone while the others enter guesses. Repeated guesses are ignored; a correct guesser cannot score again that round; the drawer cannot guess their own drawing. Round count, word selection, and timer duration are not specified.
+**Setup and round flow.** Players take turns as the artist. Each player draws 1, 2 or 3 times. *(assumption)* The artist has 10 seconds to pick one of three words, or one is picked for them. The turn ends when the time runs out or everyone has guessed.
 
-**Screens.** Planned shared display: drawing, masked word and correct-guess progress. Planned phone: drawing pad with color/thickness controls for the drawer, guess field for others. No screens are implemented.
+*(assumption)* Guessing ignores capitals, spaces and punctuation and otherwise needs the exact word. Wrong guesses appear on the shared screen unless Kids mode is on. The masked word shows its length and reveals one letter at half time. The artist cannot guess; a correct guesser cannot score twice.
 
-**Scoring and placement.** A correct guess is described as scoring `clamp(roundSeconds − secondsTaken, 20, 100)`. The drawer receives 50 per player who guesses correctly. Wrong and empty guesses score zero or are rejected. Match totals, ties and placement order are not specified; the design's per-round score formula needs a decision about time scale and how the clamp is applied before implementation.
+**Screens.** Shared display: the drawing, the masked word, the timer and who has guessed. Artist's phone: a drawing pad with *(assumption)* 6 colours, 3 line widths, undo and clear. Other phones: the drawing and a guess box.
 
-**Settings.** No registry settings exist. Number of rounds, duration, word categories and any Kids mode are undecided.
+**Scoring and placement.** A correct guess scores `100 × time left ÷ turn time`, never less than 20. The artist gets the average of the guessers' points. *(assumption)* The average covers everyone who could guess, counting 0 for those who did not, so clear drawings pay more. Highest total wins; equal totals share rank.
 
-**Timeouts and disconnects.** An empty guess is rejected. If no one guesses, the design says reveal the word and award the drawer zero. Exact deadline behavior, disconnect handling and late-answer rules are not specified.
+**Settings.** Turns per player 1/2/3 (default 1); turn time 60/80/100 seconds (default 80). *(assumption)* Optional Kids mode uses only words marked safe.
 
-**Content.** The design calls for 30 drawing words with kid-safe markers. The word list is not implemented.
+**Timeouts and disconnects.** If nobody guesses, the word is revealed and the artist scores 0. *(assumption)* If the artist is disconnected for 15 seconds, the word is revealed, the artist scores 0 and play moves on. Players who have already guessed keep their points.
 
-**Status and limits.** Coming Soon. The rules above are a design plan only; there is no playable loop, content file, scoring implementation or settings control.
+**Content.** 300 English words with a kid-safe mark *(recommended count, recorded as the plan)*, shared with Shape & Guess. An 8-player match with 3 turns each uses up to 72.
 
-## 3D Pictionary
+**Technical note.** The drawing cannot travel in the normal game state: it would pass the 8 KiB message limit. The artist's phone sends small batches of new lines, at most 2 per second, and the host relays them. A screen that joins or refreshes gets the drawing again in pieces. An estimate for one 80-second turn with about 10 listeners is 2,000 Realtime messages, or about 17,000 for an 8-turn match, within the free 2 million a month.
 
-**Goal and players.** The registry description says “Make a masterpiece together.” Player count is TBD; no objective beyond that short concept is approved.
+**Status and limits.** Coming Soon; designed, not built.
 
-**Setup and round flow.** Not specified and not implemented.
+## Shape & Guess
 
-**Screens.** No host or phone game screens exist.
+This replaces the "3D Pictionary" entry. Pictionary is a commercial game name. The registry still says `3d-pictionary` until the game is built.
 
-**Scoring and placement.** Not specified.
+**Goal and players.** The artist builds the word from simple 3D shapes and the others guess. *(assumption)* 3–8 players, about 15 minutes.
 
-**Settings.** None registered.
+**Setup and round flow.** Same turns, word choice, guessing and end rules as Doodle Dash. The artist adds shapes to a grid and chooses their size and colour. *(assumption)* Cube, ball, cylinder, cone, pyramid, ring and flat plate; an 8×8×8 grid; 3 sizes; 8 colours; at most 40 shapes; undo and delete. No free rotating or stretching.
 
-**Timeouts and disconnects.** Not specified.
+**Screens.** Shared display: the sculpture slowly turning, the masked word, the timer and who has guessed. Artist's phone: the grid, shape picker and a button to turn the view. Other phones: a small view and a guess box. *(assumption)* A device without 3D support gets a simple 2D view.
 
-**Content.** No prompt set or 3D object set is defined.
+**Scoring and placement.** Same as Doodle Dash.
 
-**Status and limits.** Coming Soon. Do not infer mechanics from the name or treat Doodle Dash rules as its specification.
+**Settings.** Turns per player 1/2/3 (default 1); turn time 60/80/100 seconds *(assumption: default 100, because building takes longer than drawing)*. Optional Kids mode as above.
+
+**Timeouts and disconnects.** Same as Doodle Dash.
+
+**Content.** The Doodle Dash word list. *(assumption)* Words too hard to build may be marked "drawing only".
+
+**Status and limits.** Coming Soon; designed, not built.
