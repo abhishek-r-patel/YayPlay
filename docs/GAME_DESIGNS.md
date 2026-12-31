@@ -1,184 +1,93 @@
-# YayPlay game catalogue and design index
+# YayPlay games: catalogue and shared rules
 
-## Status and boundaries
+This is the catalogue for the 26 games currently listed by the app. The game registry (`src/games/registry.ts`) decides the current name, category, availability, player range and lobby settings. The game logic decides how a playable game actually works. When an older design note disagrees with either, follow the code and the difference is recorded in that game's entry.
 
-This is the canonical catalogue and index for game designs.
-All **13 previous playable games** are merged on `beta` (`72d6cac`, PRs #20–#24)
-with `v1`–`v10` applied on `yayplay-testdb`; the **7 batch-3 titles** are built
-and UAT-verified locally on `feature/ux-refresh-and-batch3-games` (**20
-playable**, **6 Coming Soon**) with a draft `v11` migration tested on local
-Docker Postgres 17 and pending approval for `yayplay-testdb`.
-Detailed gameplay lives in category documents:
+## Where to look
 
-- [Card games](GAME_DESIGNS_CARD.md)
 - [Board games](GAME_DESIGNS_BOARD.md)
+- [Card games](GAME_DESIGNS_CARD.md)
 - [Party games](GAME_DESIGNS_PARTY.md)
 - [Creative games](GAME_DESIGNS_CREATIVE.md)
 - [Puzzle games](GAME_DESIGNS_PUZZLE.md)
 - [Word games](GAME_DESIGNS_WORD.md)
 
-The game's transport and security follow the app's chosen
-[architecture](ARCHITECTURE.md) and
-[Realtime/data rules](REALTIME_AND_DB.md), not an alternate shared-record or
-polling model. The host remains authoritative for live game actions. Public
-state and each player's private state stay separate.
+See also the [platform architecture](ARCHITECTURE.md), [Realtime and database rules](REALTIME_AND_DB.md), and [UI design](UI_UX_DESIGN.md).
 
-## Shared design contract
+## Catalogue and current status
 
-- A room can host several games in sequence. Each game defines its own setup,
-  state, actions, scoring and end condition; returning to the lobby does not
-  require players to join again.
-- Round-based games follow **setup → play → settle → reveal → next round**.
-  A phase changes only from the expected current phase. The host's clock is
-  authoritative; clients display the remaining time and submit actions.
-- Board and other continuous games use validated turns or claims instead of
-  forcing their gameplay into rounds. Only the current player may make a
-  turn-based move.
-- Validate every action against the current game, phase, player, turn and
-  target. Reject duplicate or late actions. Settle a round or finish a game
-  once, even if messages are retried or more than one display is open.
-- Spectators can see public game information but cannot submit player actions
-  or appear in player standings. A player's private controls and data must not
-  appear on a shared public display.
-- **Shared turn-order strip (Previous → Current → Next):** Every turn-based
-  game uses the shared platform `<TurnStrip />` component on TV/host views so
-  players always see the previous player (and last action), current active
-  player, and next player up in the same format as yUno.
-- **3D tabletop & animation standard (all existing and future games):** Every
-  playable game (including yUno, the 5 newly built titles, and all future
-  Coming Soon titles) must deliver a **real-life Three.js 3D tabletop scene**
-  (Walnut Dark / Sunlit Light, procedural textures, soft shadows) with smooth
-  **gameplay animations** (piece drops, hops, tumbling dice, card deals/flips,
-  winning highlights) on the TV/host view, paired with tactile **3D-feel
-  animations** on phone controllers and an accessible CSS-3D fallback when
-  WebGL is unavailable. Honor `prefers-reduced-motion` everywhere.
-- Use the approved premium-arcade card direction for yUno and future card
-  games: bold original artwork, a fanned player hand and a matching public
-  card. Future games remain unbuilt and may adapt the artwork to their rules.
-  Keep individual accessible controls, color-independent labels and a 2D
-  fallback; never put private cards on the public board.
-- A game view explains what the group should do next; a player view presents
-  the one action that player needs. The approved platform direction allows the
-  host to play from the same device and allows a separate TV/laptop to show
-  common information. The local P06/P07 build provides private host controls
-  and a display-only connection. Their v2/v3 schema is applied to the
-  disposable test database, but current-frontend hosted verification is pending.
-- Future prompt-based games may use host settings for round count, seconds per
-  round and a room-level kids mode. The defaults below are design targets, not
-  settings currently available in the app. Kids mode filters marked content
-  and removes Colour Clash's wrong-answer penalty.
+The registry lists 20 playable games and six Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes the 20-game catalogue; the latest review fixes are not deployed yet. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
-## Catalogue
-
-The IDs below match the app's game registry. Follow the category link for the
-detailed specification.
-
-| ID | Game | Category | Players | Typical duration | Status |
-| --- | --- | --- | --- | --- | --- |
-| `battleships` | [Battleships](GAME_DESIGNS_BOARD.md#battleships) | Board | 2–6 | 10 min | Playable (local batch-3) |
-| `dots-and-boxes` | [Dots and Boxes](GAME_DESIGNS_BOARD.md#dots-and-boxes) | Board | 2–4 | 10 min | Playable (local batch-3) |
+| ID | Game | Category | Players | Listed duration | Status |
+| --- | --- | --- | ---: | --- | --- |
+| `battleships` | [Battleships](GAME_DESIGNS_BOARD.md#battleships) | Board | 2–6 | 10 min | Playable |
+| `dots-and-boxes` | [Dots and Boxes](GAME_DESIGNS_BOARD.md#dots-and-boxes) | Board | 2–4 | 10 min | Playable |
 | `four-in-a-row` | [Four in a Row](GAME_DESIGNS_BOARD.md#four-in-a-row) | Board | 2 | 5–10 min | Playable |
 | `ludo-blitz` | [Ludo Blitz](GAME_DESIGNS_BOARD.md#ludo-blitz) | Board | 2–4 | 10–20 min | Playable |
 | `noughts-and-crosses` | [Noughts and Crosses](GAME_DESIGNS_BOARD.md#noughts-and-crosses) | Board | 2 | 5 min | Playable |
 | `snakes-and-ladders` | [Snakes and Ladders](GAME_DESIGNS_BOARD.md#snakes-and-ladders) | Board | 2–6 | 15 min | Playable |
-| `bluff-cheat` | [Bluff / Cheat](GAME_DESIGNS_CARD.md#bluff--cheat) | Card | 2–8 | 10–15 min | Playable (local batch-3) |
-| `cabo` | Cabo | Card | Not specified in original design | — | Coming Soon |
+| `bluff-cheat` | [Bluff / Cheat](GAME_DESIGNS_CARD.md#bluff--cheat) | Card | 2–8 | 10 min | Playable |
+| `cabo` | [Cabo](GAME_DESIGNS_CARD.md#cabo) | Card | TBD | — | Coming Soon |
 | `make-21` | [Make 21](GAME_DESIGNS_CARD.md#make-21) | Card | 2–6 | 10 min | Playable |
-| `snap` | [Snap!](GAME_DESIGNS_CARD.md#snap) | Card | 2–8 | 5 min | Playable (local batch-3) |
+| `snap` | [Snap!](GAME_DESIGNS_CARD.md#snap) | Card | 2–8 | 5 min | Playable |
 | `yuno` | [yUno](GAME_DESIGNS_CARD.md#yuno) | Card | 2–10 | — | Playable |
-| `3d-pictionary` | 3D Pictionary | Creative | Not specified in original design | — | Coming Soon |
-| `doodle-dash` | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | Creative | 3–8 | 15 min | Coming Soon |
-| `bomb-defuse` | Bomb Defuse | Party | Not specified in original design | — | Coming Soon |
+| `3d-pictionary` | [3D Pictionary](GAME_DESIGNS_CREATIVE.md#3d-pictionary) | Creative | TBD | — | Coming Soon |
+| `doodle-dash` | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | Creative | 3–8* | 15 min* | Coming Soon |
+| `bomb-defuse` | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | Party | TBD | — | Coming Soon |
 | `bomb-pass` | [Bomb Pass](GAME_DESIGNS_PARTY.md#bomb-pass) | Party | 2–8 | 5 min | Playable |
-| `bumper-blobs` | Bumper Blobs | Party | Not specified in original design | — | Coming Soon |
+| `bumper-blobs` | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | Party | TBD | — | Coming Soon |
 | `colour-clash` | [Colour Clash](GAME_DESIGNS_PARTY.md#colour-clash) | Party | 2–8 | 5 min | Playable |
 | `fib-finder` | [Fib Finder](GAME_DESIGNS_PARTY.md#fib-finder) | Party | 2–8 | 5 min | Playable |
 | `hot-potato-meteor` | [Hot Potato Meteor](GAME_DESIGNS_PARTY.md#hot-potato-meteor) | Party | 2–8 | 5 min | Playable |
-| `mini-golf-showdown` | Mini-Golf Showdown | Party | Not specified in original design | — | Coming Soon |
-| `pass-the-poison` | [Pass the Poison](GAME_DESIGNS_PARTY.md#pass-the-poison) | Party | 2–8 | 10 min | Playable (local batch-3) |
+| `mini-golf-showdown` | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | Party | TBD | — | Coming Soon |
+| `pass-the-poison` | [Pass the Poison](GAME_DESIGNS_PARTY.md#pass-the-poison) | Party | 2–8 | 8 min | Playable |
 | `quiz-show` | [Quiz Show](GAME_DESIGNS_PARTY.md#quiz-show) | Party | 2–8 | 10–20 min | Playable |
 | `simon-says` | [Simon Says](GAME_DESIGNS_PARTY.md#simon-says) | Party | 2–8 | 5 min | Playable |
-| `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable (local batch-3) |
-| `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable (local batch-3) |
+| `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable |
+| `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable |
 | `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
+| `—` | **Total** | — | — | — | **20 playable / 6 Coming Soon** |
 
-## Original app-design entries
+\* Doodle Dash player range and duration are design targets only. The registry does not yet set them.
 
-These titles and the short catalogue descriptions below are confirmed from the
-original app design preserved in Git history and screenshots of the library.
-No detailed rules, player ranges, durations or settings were retained for these
-titles, so they must not be inferred or implemented without a later approved
-design.
+The library's listed durations are estimates, not timers. A blank duration means that the registry does not provide an estimate.
 
-| Game | Category | Original description |
-| --- | --- | --- |
-| Bluff / Cheat | Card | Keep a straight face. |
-| Cabo | Card | A little memory goes a long way. |
-| 3D Pictionary | Creative | Make a masterpiece together. |
-| Bomb Defuse | Party | Work together under pressure. |
-| Bomb Pass | Party | Pass it before time runs out. |
-| Bumper Blobs | Party | A colorful collision course. |
-| Hot Potato Meteor | Party | Don't get caught holding it. |
-| Mini-Golf Showdown | Party | Line up your perfect shot. |
-| Pass the Poison | Party | Trust is part of the game. |
+## Shared rules for the built games
 
-## Shared settings plan
+- A room can play multiple games without players joining again. The host browser owns game state and validates actions. The host page must stay connected; refreshing or closing it may interrupt a live match.
+- The host/shared display shows public information. A player's phone receives only its permitted private state, such as its own hand or board. Spectators can watch public information but do not take actions or count in standings.
+- Players take turns only when a game says it is their turn. Timed games use the selected game clock; when time expires, the specific game's documented effect happens. A disconnected player usually keeps their seat; disconnection is not the same as voluntarily leaving. There is no universal disconnect timeout for all games.
+- The host selects a playable game and its available settings in the lobby. Defaults and valid choices belong to each registry entry, and each game applies its own validation. No room-wide kids-mode or generic round/time setting is implied.
+- Each game settles its own points and placements. Points need not share a common scale. Equal scores may tie, finish order may determine ranks, or a game may use a separate winner rule; see the game entry.
+- Generic game screens share a TV/host board and a phone controller, with a shared previous/current/next turn strip for turn-based games. A game-specific 3D board may have a simpler 2D fallback; support varies by view. Reduced-motion settings suppress supported scene animation.
+- Personal match history and Hall of Fame results require a linked optional profile. Guest play does not require an account. The branch-only v14 history work has not been applied to any hosted database or deployed; see the owning implementation and release documents for status.
 
-**Platform work only.** A registry entry explicitly declares supported
-controls, permitted choices and defaults. An absent capability has no control
-and accepts no value. Only the host edits in the lobby. Validate against the
-selected playable title again at Start; reject unsupported keys, non-boolean
-toggles or values outside the declared choices. Explain invalid settings and
-remain in the lobby. Never silently substitute a value.
+## Shared settings index
 
-| Control | Planned behavior |
+All choices below are in `registry.ts`. “Off” means there is no turn deadline. A round timer is different from a turn timer.
+
+| Games | Lobby settings |
 | --- | --- |
-| Turn timer | yUno only for now: Off by default, 30, 60 or 90 seconds. |
-| Rounds | Only for titles declaring adjustable rounds. A fixed round count is not editable. |
-| Seconds per round | Independent of turn time. Use each title's allowed positive whole-second choices and default below. |
-| Kids mode | Room toggle, initially off, shown and applied only to supporting titles. Include only explicitly safe marked content; block Start if insufficient. Apply any game-specific scoring rule. No change to publication or ranking consent. |
+| Four in a Row; Noughts and Crosses | Match series: best of 1/3/5 (default 1); turn timer Off/30/60 seconds (default Off) |
+| Dots and Boxes | Grid: 3×3/4×4/5×5 boxes (default 4×4); turn timer Off/30/60 seconds (default Off) |
+| Snakes and Ladders | Board: Classic/Turbo/Gauntlet (default Classic); turn timer Off/30/60 seconds (default Off) |
+| Ludo Blitz | Mode: Blitz (2 tokens)/Classic (4 tokens), default Blitz; finish: First to finish/Full podium, default First to finish; turn timer Off/30/60 seconds, default Off |
+| Battleships | Fleet: Fast/Classic/Heavy/Asymmetric (default Classic); turn timer Off/30/60 seconds, default Off |
+| yUno | Match: Classic 500/Quick game/Full podium (default Classic 500); turn timer Off/30/60/90 seconds (default Off) |
+| Snap! | Deal speed Fast 1.0s/Normal 1.5s/Relaxed 2.2s (default Normal); the matching-rank claim window is always 2.2s |
+| Make 21 | Rounds 1/3/5/10 (default 5); turn timer Off/30/60 seconds (default Off) |
+| Quiz Show | Pack Mixed/General/Pop Culture & Tech/Science & Geography (default Mixed); rounds 3/5/7/10 (default 5); question time 15/20/30s (default 20); optional Kids mode |
+| Colour Clash | Rounds 3/5/7/10 (default 5); round time 10/15/20s (default 15); optional Kids mode |
+| Simon Says | Rounds 3/5/7/10 (default 5) |
+| Fib Finder | Rounds 3/5/7/10 (default 5); optional Kids mode |
+| Word Rush | Rounds 3/5/7/10 (default 5); round time 30/45/60/90s (default 60); optional Kids mode |
+| Category Crunch | Rounds 3/5/7/10 (default 5); round time 15/20/30s (default 20); optional Kids mode |
+| Memory Match | Deck Animals/Shapes & Icons (default Animals); board 12/16 cards (default 16); time 60/90/120/180s (default 120) |
+| Bomb Pass; Hot Potato Meteor; Pass the Poison; Bluff / Cheat | No lobby settings |
 
-Changing a filter never resets settings. Switching titles loads that title's
-defaults and retains the room's kids-mode preference without applying it to
-unsupported games. Freeze effective rules for a match, reuse them for a
-rematch unless edited in the lobby, and reset on a new room. Test round and
-kids-mode controls with synthetic definitions only; no future game becomes
-playable. A future title must specify its allowed values and resolve any
-conflicting defaults before enabling them. yUno has neither control.
+## Earlier game-name note
 
-## Defaults and content inventory
+The original app design used “Color Clash Cards” for the UNO-style card game now called yUno. “Colour Clash” is a separate playable word-and-colour reaction game. Keep their names and rules distinct.
 
-The common defaults specify five rounds of 20 seconds for games not listed
-below. These are future-game targets, not settings for the current playable
-game.
+## Planned titles
 
-| Game | Default |
-| --- | --- |
-| Memory Match | 1 round, 120 seconds |
-| Doodle Dash | Rotating drawer, 90 seconds |
-| Fib Finder | 45 seconds |
-| All other upcoming games | 5 rounds, 20 seconds |
-
-Planned starter content counts: Quiz Show (24 questions in 3 packs), Word Rush
-(16 prompts), Memory Match (2 decks), Doodle Dash (30 words), Category Crunch
-(32 prompts), Fib Finder (20 questions), and Battleships (4 fleet definitions).
-The actual prompt/question text and fleet layouts are not included in these
-specifications; prepare and review that content before implementing those
-games. Kids-mode filtering needs explicit kid-safe flags on relevant content.
-
-## Implementation and test checklist
-
-For each future game, verify:
-
-- The game has a registry entry, minimum/maximum player gate, defaults,
-  explicit setup and end conditions.
-- Actions are rejected for spectators, wrong players, wrong phases, wrong
-  turns, invalid targets, duplicate submissions and expired timers.
-- A round or game settles only once; retries cannot double-apply points or
-  produce duplicate results.
-- The display and player view agree on public state and timer; no private
-  answers, hands, boards or drawings leak to other players.
-- Empty, unanswered, disconnected, tie, no-move and final-turn cases end in a
-  clear state rather than waiting forever.
-- Scores match the category specification exactly, including intentional
-  differences in scale. Do not silently normalize scores across games.
+The registry descriptions are the only approved short concepts for Cabo, 3D Pictionary, Bomb Defuse, Bumper Blobs and Mini-Golf Showdown. Doodle Dash has a longer design entry in the creative-games document. These six games are not implemented; unspecified rules, player ranges, scoring, content counts, settings and disconnect behavior remain open rather than inferred.

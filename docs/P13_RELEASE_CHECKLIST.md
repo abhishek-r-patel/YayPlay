@@ -1,29 +1,110 @@
 # P13 Real-Device Acceptance & Release Checklist
 
-Run this once against the target beta/live URL before opening YayPlay to the general public.
+P13 is the final technical and device gate before open public launch. Local unit, build and isolated browser checks are prerequisites, not substitutes for this checklist.
 
-## 1. Devices & network matrix
-- [ ] **Host on phone** (Safari iOS or Chrome Android) creates room, keeps tab active (Screen Wake Lock verified)
-- [ ] **TV / Laptop `/display`** connects via code **and** reverse-QR pairing — readable from ~10 ft away
-- [ ] **Two guest phones** join (one Wi-Fi, one mobile data) via QR scan **and** manual 6-character code
-- [ ] **Spectator** joins, watches turn state cleanly, requests a seat, and sees **zero** player hands
+Run this checklist only against an owner-approved beta/testdb revision or a separately approved live revision. Record the URL/commit, date, device/browser, network and observed result. Do not mark a row passed because UI code exists or a mock test passed.
 
-## 2. Core yUno round & privacy
-- [ ] Opening action, normal play, draw-and-play choice, Skip, Reverse, Draw Two all resolve cleanly
-- [ ] Wild Draw Four **accept**, **correct challenge**, and **incorrect challenge** — challenged hand shown privately only to challenger
-- [ ] Last-card **Call** and **Catch missed call** work with timers visible
-- [ ] Room standings & rematch update cleanly without duplicating wins
+Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEPLOYMENT.md). P14 legal requirements: [P14_LEGAL_NOTES.md](P14_LEGAL_NOTES.md).
 
-## 3. Recovery, dialogs & polish
-- [ ] Refreshing a player phone or reclaiming with the 8-character **Key** restores the exact seat
-- [ ] All `<dialog>` modals (Avatar `Change` drawer, `Key`, `Menu`, `How to play yUno`, `End room`) are centered on desktop and phone
-- [ ] Both **Walnut Dark** and **Sunlit Light** themes pass visual readability check
-- [ ] `SoundToggle` mute/unmute works after first gesture
-- [ ] `Lock room` and `Remove player` (host moderation) behave correctly
-- [ ] `End room` closes cleanly and clears room state
+## 1. Device and network matrix
 
-## 4. Pre-launch gates (live only)
-- [ ] Separate live Supabase project with real Cloudflare Turnstile CAPTCHA enabled
-- [ ] Reviewed migrations (`v2`–`v8`) applied in order; `yay_audit_log` 90-day retention verified
-- [ ] `/privacy` and `/terms` reviewed by qualified counsel (P14)
-- [ ] Compatible rollback commit recorded before deploying `main`
+- [ ] Host on iPhone/Safari or supported iOS browser creates a room and keeps the tab active.
+- [ ] Host on Android/Chrome or another supported phone creates a room.
+- [ ] Host on laptop creates and closes a room.
+- [ ] TV or laptop `/display` connects and remains readable from normal viewing distance.
+- [ ] One guest joins over the host Wi-Fi or LAN.
+- [ ] One guest joins over mobile data or a separate network.
+- [ ] QR join and manual six-character code both work.
+- [ ] A remote spectator joins, sees public state and receives no private hand.
+- [ ] Theme, text zoom and 320px/phone layouts remain usable.
+
+## 2. Room, lobby and gameplay
+
+- [ ] Lobby admission, queue order and 60-second disconnect grace behave as documented.
+- [ ] Disconnected lobby players do not block start.
+- [ ] Start rules match each game registry minimum. Memory Match starts solo.
+- [ ] The host player/private tab is opened only through the host page and its `#k=` secret fragment.
+- [ ] Opening the host-player URL without `#k=` shows “Open this from the host page” and no private card state.
+- [ ] yUno opening, Skip, Reverse, Draw Two, Wild, Wild Draw Four and last-card behavior resolve cleanly.
+- [ ] yUno challenge accept/correct/incorrect and disconnected draw-choice timeout behavior are exercised.
+- [ ] Memory Match labels cards accessibly and reports solved pair count on solo finish.
+- [ ] Word Rush waits for all connected finishes or timer end.
+- [ ] Fib Finder choice IDs do not expose the true answer.
+- [ ] Make 21 skips a player with no chips.
+- [ ] Pass the Poison ranks later-eliminated players higher.
+- [ ] Bluff/Cheat, Pass the Poison and timer-off Ludo are accepted with known disconnect limitations documented.
+- [ ] Hall of Fame tied ranks share rank and display-pairing failures show an error.
+
+## 3. Settlement and history
+
+- [ ] Settlement happens once for a normal finish and does not duplicate personal/public rows.
+- [ ] Draw match settlement writes a result without a winner.
+- [ ] Solo Memory Match settlement writes personal history without a public rank.
+- [ ] Disqualified seats do not write personal history.
+- [ ] Walkover and guest-only matches do not publish.
+- [ ] Non-yUno settlement failure shows result pending and Retry; Retry cannot duplicate history.
+- [ ] Host publish is sent with settlement and matches the host checkbox choice.
+- [ ] The host checkbox starts checked in the client while the database publish default remains false.
+- [ ] Profile Hall of Fame opt-in is separate from host publish.
+
+## 4. Profile linking
+
+- [ ] A valid player or host seat can request a profile-link token in the lobby/game.
+- [ ] The token expires after five minutes and cannot be reused successfully.
+- [ ] Google or email sign-in stays separate from the anonymous room/session.
+- [ ] The signed-in profile confirms only the requesting seat in the active room.
+- [ ] Linking does not change the active seat or create a retroactive claim for old matches.
+- [ ] Expired, conflicting or already-used tokens fail visibly.
+- [ ] Sign-out unlinks all room memberships and fails visibly if unlinking is incomplete.
+
+## 5. Personal history and Hall of Fame
+
+- [ ] Linked, eligible seats receive personal history after settlement.
+- [ ] Personal history is visible only to the confirmed profile.
+- [ ] The player can opt out and already-published public rows disappear.
+- [ ] Profile erasure removes personal/public data and cannot be re-added by concurrent settlement.
+- [ ] Hall of Fame shows at least the latest public rows and handles empty/loading/error states.
+- [ ] Public Hall of Fame rows omit disqualified and guest-only matches, room codes and account IDs.
+- [ ] Hall of Fame grouping and displayed placement match the actual profile and seat result.
+
+## 6. Recovery, dialogs and accessibility
+
+- [ ] Refreshing a player retains the seat only when the anonymous session and recovery path are intact.
+- [ ] Losing the browser session explains that the seat cannot be restored and permits a clear rejoin.
+- [ ] Host refresh/loss is not described as host recovery unless P09 behavior is separately implemented.
+- [ ] Avatar, Key/Menu, yUno guide, profile and End room dialogs are keyboard and touch usable.
+- [ ] Reduced motion is respected and movement has equivalent text/status feedback.
+- [ ] Walnut Dark and Sunlit Light maintain readable contrast and 44-pixel targets.
+- [ ] Increased text/zoom, TV distance and narrow phone layouts do not obscure controls.
+
+## 7. Hosted authorization and operations
+
+- [ ] The beta/testdb migration ledger is exact and v14 is applied before its matching client.
+- [ ] Private Realtime channels and each room policy behave under real subscriptions.
+- [ ] No other participant can receive another player's private hand or act as host.
+- [ ] Room expiry, cleanup and audit retention behave as recorded.
+- [ ] Audit log retains only aggregate fields and purges after 90 days.
+- [ ] The release has no secret, hand, recovery token or personal data in logs or chat evidence.
+- [ ] No live/production project has been touched by this beta acceptance run.
+
+## 8. Live profile and legal smoke tests
+
+- [ ] Google OAuth works on the approved beta revision and does not lose room state.
+- [ ] Brevo/email OTP delivery, resend, invalid and expiry behavior are observed.
+- [ ] `/privacy` English/Hindi notice is accurate, and `/terms` and support links work.
+- [ ] The real Grievance Officer contact is present and tested.
+- [ ] Third-party DPA/region, governing-law and formal-counsel findings are recorded.
+- [ ] Main/live remains blocked until P14 and the release gates below pass.
+
+## 9. Pre-launch release gates
+
+- [ ] Exact beta commit and testdb migration set are recorded.
+- [ ] `npm test`, `npm run build`, migration-target, release-path and isolated E2E are current.
+- [ ] CI, Greptile Review and Greptile Security findings are resolved for the PR.
+- [ ] Real-device and profile/history evidence is recorded separately from mock/local tests.
+- [ ] A live Supabase project is separate from testdb and is protected by real CAPTCHA.
+- [ ] Migration ledger, preview, rollback point and matching-client sequence are approved.
+- [ ] `/privacy`, `/terms`, operator contact and counsel findings are complete.
+- [ ] Owner acceptance is recorded before `main` or live deployment.
+
+Do not open public launch if any required gate is failed or not run. A beta password or beta no-CAPTCHA mode is not production configuration.

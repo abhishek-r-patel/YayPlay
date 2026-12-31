@@ -1,465 +1,181 @@
-# Realtime and data
+# Realtime and database
 
-**Status:** Migrations `v1`–`v8` are applied to the approved disposable
-`yayplay-testdb` project (most recently `v8` via `Migrate beta testdb` run
-`52528054897`). Real private-channel isolation, presence, stale-game
-subscription, and a hosted host/two-phone/spectator round passed earlier.
-Optional profiles, personal match history, live Hall of Fame reads, host
-publish toggle, and minimal aggregate `yay_audit_log` (90-day retention) are
-built and deployed on `beta` (`20d5f8f`). Live beta `/profile` smoke testing,
-broader authorization, physical-device coverage, and `main`/live setup remain
-open.
+## What owns which data
 
-## Approved hybrid target (partly implemented locally)
+Supabase Postgres and Auth own durable room and identity operations. Supabase Realtime Broadcast owns transient lobby and game transport. The host browser owns live game rules and in-memory state. It is the last authority for play, while the database is the authority for room membership and reservations.
 
-Use private Realtime for live actions and public/private state updates. Add
-database persistence for completed results/history and recovery checkpoints,
-so the product can provide durable outcomes and recovery
-behavior without polling the database for every live update. The current app
-does not persist game state, hands or results, and a host refresh still loses
-the live game.
+The product contract is in [PRD.md](PRD.md). Runtime components are in [ARCHITECTURE.md](ARCHITECTURE.md). Verification commands and hosting gates are in [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEPLOYMENT.md).
 
-The applied `v2`–`v8` migrations implement temporary room results, player-seat
-recovery, validated owner-avatar IDs (`v4`), reverse-QR display pairing and host
-moderation (`v5`–`v7`), and optional profiles / personal match history / public
-Hall of Fame / minimal 90-day aggregate `yay_audit_log` (`v8`). Host-save
-gameplay checkpoints remain unbuilt. Review privacy, access, retention,
-free-tier usage and each new migration before any live/production change.
+## Current database status
 
-## Device roles
+- v1-v10 are recorded as applied to the approved disposable `yayplay-testdb` project.
+- v11 batch-3 game allow-list, v12 appearance update and v13 appearance RPC fix are present in SQL. Their hosted application is not confirmed in project docs.
+- v14 is a draft migration for draws, solo Memory Match, profile linking and saved results. It has not been applied to a hosted database.
+- v14 must be applied before the matching client. Settling a match in between can leave it without personal or public history.
+- The migration workflow still previews v8 as pending. It is not safe for the current v11-v14 batch until corrected and approved.
 
-Hosting is not tied to a TV: the host may use a phone, tablet, laptop or TV.
-A TV or laptop may show the shared public dashboard, and the host is intended
-to participate as a player from the same device. The local v2 platform
-implements both goals. The supporting migration is applied to the disposable
-test database. The host/player flow passed a hosted round; separate display
-and broader physical-device authorization remain unverified. `/host` owns the authoritative
-session, while `/join` creates a separate participant session.
+Applied migrations are immutable. Add a new migration rather than editing an applied SQL file.
 
-The optional host seat is bound to `auth.uid()` during room creation or an
-explicit lobby operation. The client never supplies a host player ID. A
-separate read-only dashboard uses a display-only membership and cannot become
-a player. Keep authorization based on server membership and private channel
-policies, not device type or possession of a room code.
+## Identity and access
 
-### Dashboard boundary
+Each browser tab creates an anonymous Supabase identity unless it also uses the separate profile client. Session storage preserves the anonymous room session across reload; losing it can lose the seat.
 
-The local `/display` flow initializes a room session only after explicit
-connection. It counts one authenticated display toward
-the spectator limit, with server-enforced display-only membership. Admission
-must be safe to repeat for the same display and room without consuming another
-slot. A failed connection must not fall back to a player or normal spectator.
-Only presence and public-state sync are needed from the display. No private
-hand, seat request, game action, host control or new public channel. Recheck
-membership and room identity on reconnect; never resume by code alone.
+A profile client is isolated from the room anonymous client. Profile auth supports Google and email code flows. A profile does not replace or inherit a room seat by nickname, local storage or avatar.
 
-**Applied v5 additions (reverse-QR pairing & moderation):**
-- `public.yay_display_pairings`: short-lived (5-min TTL) pending pairing code
-  created by an anonymous TV/display at `/display`. The host approves it from
-  `/host` (`yay_approve_display_pairing_v5`), atomically inserting the display
-  as `display_only = true`. The display polls `yay_check_display_pairing_v5`
-  only while pending.
-- `yay_rooms.locked` + `yay_set_room_lock_v5(p_room_id, p_locked)`: blocks new
-  non-existing members while allowing existing members and recovery-code
-  reclaims.
-- `yay_kick_member_v5(p_room_id, p_member_id)`: host-only removal with a
-  short-lived room-scoped kick fence. Because Realtime caches authorization on
-  open sockets, the host stops sending private hands immediately and the
-  removed client disconnects on notice; **Lock room** + **End room / new code**
-  remains the hard boundary.
+Postgres functions bind membership to `auth.uid()`. Names and client-supplied IDs are not authorization. The browser receives the public publishable/anon key. The service-role key is never shipped or logged.
 
-## Boundaries and lifecycle
+## Room lifecycle
 
-In the current implementation, Supabase Realtime Broadcast carries transient
-game messages: there are no live gameplay database writes and no replay or
-history. It can drop, duplicate or delay messages;
-the host keeps the game in memory and sends full snapshots. Postgres/Auth are
-still used for anonymous identities, atomic room-code reservations and
-server-managed membership. Creation, joining, leaving, cleanup and identity
-maintenance can write; card actions and snapshots do not.
+1. The host generates a code with `crypto.getRandomValues` and requests an atomic Postgres reservation.
+2. The database creates a room UUID and binds the host identity. A fresh code retries collisions up to ten times.
+3. Join validates code, role, name, avatar and room availability. Existing membership reconnects to the same seat; a name or copied player ID cannot reclaim it.
+4. Membership tracks connected state and requested role. Player and spectator limits include queued requests.
+5. Lobby disconnections keep a place for 60 seconds. Disconnected game players retain the seat and hand for the current game. Returning to lobby releases disconnected game-player seats.
+6. The host lease renews every 30 seconds and expires after five minutes. A host refresh removes the live in-memory game unless a future reviewed save is restored.
+7. Cleanup removes expired rooms and eligible inactive identities under bounded retention rules. Cleanup is not a host-transfer mechanism.
 
-1. Each browser tab establishes an anonymous Supabase Auth session and persists
-   it in `sessionStorage`. This is not a user-facing login. A lost session
-   cannot reclaim its old seat; an identity shared by multiple tabs is one seat.
-2. The browser generates a code with `crypto.getRandomValues`; an authenticated
-   server function atomically reserves it with a room UUID and host identity.
-   Retry a unique conflict with a fresh code up to ten times, then show an
-   error. Enforce uniqueness in Postgres, independently of scheduled cleanup.
-3. A join function validates code, requested role, avatar color, one of 49
-   validated avatar IDs and a trimmed 1-24-character name, binds membership to
-   `auth.uid()`, and returns the room
-   UUID and identity. Reject invalid, expired or full rooms explicitly.
-   Existing membership reconnects to its own seat, never by name or claimed ID.
-4. The database owns membership, queue and lobby/game phase; the trusted host
-   verifies membership and observes connectivity. Admit up to ten players and
-   20 spectators, including queued players. A player request during a game or
-   in a full lobby waits as a spectator. Spectators can request or withdraw a
-   seat. Keep connected players, then promote queued connected people in
-   request order. A disconnected requester keeps their place for 60 seconds
-   without blocking connected people behind them.
-5. Hold disconnected lobby or spectator places for 60 seconds. A game player
-   retains their seat and hand for the current game; release disconnected
-   game-player seats when returning to the lobby. Join notices are untrusted
-   hints: refresh server membership and bind a sender to their ingress topic.
-6. The host renews a five-minute lease every 30 seconds. Enforce expiry before
-   cleanup, and treat renewals and room-phase changes as room-lifecycle writes,
-   not game-state writes. A host refresh ends the in-memory game and starts a
-   new room. A temporary interruption can recover only while the host page,
-   its in-memory state and the lease remain alive.
+## Private and public Realtime topics
 
-Anonymous users exist in Supabase Auth and need abuse protection and cleanup.
-Future main/live and normal local flows use free Cloudflare Turnstile through
-Supabase Auth. The approved disposable beta/testdb flow may instead use the
-server-side Vercel password gate and disable Turnstile for that project only.
-This is not a backend identity token: direct Supabase callers bypass the
-website gate. Keep at most three successful room creations per identity per
-ten minutes; collisions do not count. Provider limits remain necessary because
-new identities can be created. Never print session tokens or expose service
-credentials to browsers.
+All topics use `private: true`. Public Realtime access is disabled. Policies authorize subscribing and publishing by room UUID, unexpired membership, role and direction.
 
-## Channels and authorization
-
-All topics use `private: true`, and public Realtime access is disabled.
-Policies authorize **both** subscribing/reading and publishing by room UUID,
-current unexpired membership, role, topic and direction:
-
-**Implemented and deployed to beta:** yUno's rules upgrade adds a
-private challenge reveal to the eligible challenger's existing authorized
-output, never the public topic or the challenged player's topic. The v3
-applied v3 migration stores only a bcrypt recovery verifier, atomically rebinds the seat,
-rotates the one-time code, fences the old identity and limits attempts. It does
-not recover the host or establish a permanent account. See
-[P01A](IMPLEMENTATION_PLAN.md#p01a). A hosted round passed; recovery and
-challenge-isolation device cases remain separately unverified.
-
-| Topic | Read/subscribe | Publish | Purpose |
+| Topic | Read | Publish | Purpose |
 | --- | --- | --- | --- |
-| `room:<CODE>:<ROOM_ID>` | Host and room members | Host only | Lobby and public game snapshots |
-| `room:<CODE>:<ROOM_ID>:join` | Host and room members | Host and room members | Untrusted hints and public sync requests |
-| `room:<CODE>:<ROOM_ID>:in:<USER_ID>` | Host and that ordinary member | That member only | Presence, requests and player actions |
-| `room:<CODE>:<ROOM_ID>:display:<USER_ID>` | Host and that display | That display only | Presence; no player actions |
-| `room:<CODE>:<ROOM_ID>:out:<USER_ID>:<GAME_ID>` | Host and that player | Host only | That player's hand and action results |
+| `room:<CODE>:<ROOM_ID>` | Host and room members | Host | Public lobby and game snapshots |
+| `room:<CODE>:<ROOM_ID>:join` | Host and room members | Host and room members | Public sync hints and public sync requests |
+| `room:<CODE>:<ROOM_ID>:in:<USER_ID>` | Host and that member | That member | Presence, requests and player actions |
+| `room:<CODE>:<ROOM_ID>:display:<USER_ID>` | Host and that display | That display | Display presence only |
+| `room:<CODE>:<ROOM_ID>:out:<USER_ID>:<GAME_ID>` | Host and that player | Host | That player's private hand and result |
 
-`USER_ID` is the anonymous Auth user UUID, not a name. A display cannot use
-the normal ingress or private hand topic, and its server-set `display_only`
-flag cannot be converted to a player. The host obtains
-authorized membership from the server, never from a hint. Spectators have
-their own ingress topic but no private hand topic, and the host rejects
-spectator gameplay actions.
+`USER_ID` is an Auth UUID, not a name. The display-only flag cannot be turned into a player role. Spectators have ingress but no private hand topic.
 
-Realtime caches authorization while connected: changing a row does not
-instantly evict an existing subscriber. A host must stop publishing hands to
-released members. A unique room UUID in every topic isolates reused codes;
-a game UUID in outbound topics isolates later games. Verify actual behavior
-with stale subscriptions before release. Leaving is not an instant kick or
-ban, and previously received information cannot be recalled. To exclude an
-unwanted visitor who knows the code, stop the old room and create a new one
-with a new code. Do not put credentials in topic names.
-
-Supabase's channel `SELECT`/`INSERT` policies control receipt/send, not
-individual event names. Validate every event and bind its actor to the
-authorized ingress topic; reject unexpected events on any topic. For concurrent
-sessions using the same anonymous identity, treat them as the same seat.
+Realtime caches policy decisions on open sockets. Leaving or changing a member row does not guarantee immediate recall of already received information. The host must stop private hands for released seats and create a different room if an unwanted visitor must be excluded.
 
 ## Event contract
 
-All examples below are **Broadcast payloads**, not the outer Supabase envelope.
-`v` is protocol version; UUIDs are illustrative. `roomId` is the reservation
-UUID. IDs are strings; timestamps are Unix milliseconds. All objects are closed:
-reject unknown event kinds, invalid fields, oversized data and mismatched room
-or identity. The authenticated channel, not `playerId` in a payload, establishes
-the sender. `version` increases on every authoritative state change. Full
-snapshots may skip versions; discard older snapshots. A host serializes actions
-and caches action results by `actionId` for the lifetime of the game.
+Payload examples are Broadcast payloads, not the outer Supabase envelope. Use a protocol `v`, room UUID, match/game UUID and monotonic authoritative version. Objects are closed: reject unknown event kinds, invalid fields, oversized payloads and mismatched identities.
 
-```ts
-type Id = string;
-type Color = 'red' | 'yellow' | 'green' | 'blue';
-type Card =
-  | { id: Id; color: Color; kind: 'number'; value: 0|1|2|3|4|5|6|7|8|9 }
-  | { id: Id; color: Color; kind: 'skip' | 'reverse' | 'draw2' }
-  | { id: Id; color: null; kind: 'wild' | 'wild4' };
-type Base = { v: 1; roomId: Id };
-type Member = {
-  id: Id; name: string; color: string;
-  role: 'player' | 'spectator'; requestedRole: 'player' | 'spectator';
-  connected: boolean;
-};
-type PublicGame = {
-  gameId: Id; version: number; phase: 'turn' | 'call' | 'finished';
-  current: number; direction: 1 | -1;
-  activeColor: Color; topCard: Card; drawCount: number;
-  players: Array<{ id: Id; name: string; color: string; connected: boolean }>;
-  counts: Record<Id, number>;
-  winnerId: Id | null; callPlayerId: Id | null;
-  callDeadline: number | null; disconnectDeadline: number | null;
-  turnDeadline: number | null; turnDurationMs: number | null;
-};
-type LobbyState = Base & {
-  event: 'room:lobby_state'; revision: number; gameId: Id | null; members: Member[];
-};
-type GamePublicState = Base & {
-  event: 'game:public_state'; state: PublicGame;
-};
-type PrivateHand = Base & {
-  event: 'game:private_hand'; gameId: Id; version: number;
-  playerId: Id; cards: Array<[id: Id, code: string, playable: boolean]>;
-};
-type Action =
-  | { type: 'PLAY_CARD'; cardId: Id; color?: Color }
-  | { type: 'DRAW_CARD' }
-  | { type: 'CALL_LAST_CARD' };
-type GameAction = Base & {
-  event: 'game:action'; gameId: Id; actionId: Id;
-  expectedVersion: number; action: Action;
-};
-type SyncRequest = Base & { event: 'room:sync_request' };
-type ActionResult = Base & {
-  event: 'room:action_result'; gameId: Id; actionId: Id;
-  status: 'accepted' | 'rejected'; version: number;
-  reason: string | null;
-};
-```
+- Public snapshots contain lobby or public game state, but no hidden cards or hands.
+- Private hand snapshots replace the previous hand. They include only the hand owner's playable card state and the matching game version.
+- Player actions include an action ID, expected version and action payload.
+- The host caches action results for the game lifetime.
+- A duplicate action ID replays the cached result only when the payload is identical.
+- A stale or invalid action is rejected with a reason and fresh state.
+- Public sync repeats public state; private sync sends current private hands from the host.
+- Streams may arrive out of order. Apply them monotonically and disable actions until required versions agree.
 
-Public snapshots never contain hidden cards. Private hand snapshots are complete
-replacements, tagged with the same game and authoritative version, including
-the owner's playable card IDs. The implemented compact codec represents each
-card as `[id, code, playable]`: colored cards use `r`, `b`, `g` or `y` plus a
-digit, `s` (skip), `r` (reverse) or `d` (draw two); wild and wild draw four
-use `w` and `f`. The codec and its 8 KiB worst-case test exist. The host and
-phone orchestration has passed a simulated room test, not a real Supabase
-integration test. Wild color is chosen before submitting a play; drawing
-immediately ends the turn. For a changed game state, the host sends a hand
-snapshot at the matching version to every player, even when the hand is
-unchanged. A public-only sync can repeat the existing game version without
-retransmitting private hands. Each player may retain an older hand
-only while visibly syncing. A host resends current public and private snapshots
-after a player `room:sync_request` or reconnect. A spectator requests public
-sync on the join topic; treat this as an untrusted hint and broadcast only
-public state in response. Snapshots on separate channels can arrive out of
-order: apply each stream monotonically, disable actions while required versions
-disagree, then request sync. Public sync includes both lobby membership and the
-latest game snapshot, so a new spectator can resolve player names. The lobby's
-`gameId` announces a game; no separate `game:start` message is required.
+The host accepts the current version except for a valid open last-card call window. It uses the host clock for turn and disconnect deadlines. Player timestamps are not trusted.
 
-The host accepts only the current expected version, except a valid last-card
-call can be checked against its still-open call window. Duplicate `actionId`s
-return the cached result without repeating an effect; a retry must reuse its
-ID and payload, and reuse with different payload is rejected. A stale/invalid
-action is rejected with a reason and a fresh
-snapshot; clients never invent a successful result. Timeouts use the host's
-clock. Broadcast is not an authenticated timestamp from a player.
+## Message limits and failures
 
-### Payload examples
+Application budgets include:
 
-Illustrative IDs are shortened for readability; production IDs are UUIDs.
-Each object is one message; examples use room `r1`.
+- At most 8 KiB UTF-8 per message.
+- At most 2 action attempts per second per player, with a short burst of 4.
+- At most 1 sync request per second per player.
 
-```json
-{"v":1,"roomId":"r1","event":"room:lobby_state","revision":1,"gameId":"g1","members":[{"id":"p1","name":"Alex","color":"#b71c1c","role":"player","requestedRole":"player","connected":true}]}
-{"v":1,"roomId":"r1","event":"game:public_state","state":{"gameId":"g1","version":3,"phase":"turn","current":1,"direction":1,"activeColor":"red","topCard":{"id":"c2","color":"red","kind":"number","value":5},"drawCount":93,"players":[{"id":"p1","name":"Alex","color":"#b71c1c","connected":true},{"id":"p2","name":"Sam","color":"#0d47a1","connected":true}],"counts":{"p1":6,"p2":7},"winnerId":null,"callPlayerId":null,"callDeadline":null,"disconnectDeadline":null,"turnDeadline":null,"turnDurationMs":null}}
-{"v":1,"roomId":"r1","event":"game:private_hand","gameId":"g1","version":3,"playerId":"p1","cards":[["c3","b5",false],["c4","w",false]]}
-{"v":1,"roomId":"r1","event":"game:action","gameId":"g1","actionId":"a1","expectedVersion":2,"action":{"type":"PLAY_CARD","cardId":"c2"}}
-{"v":1,"roomId":"r1","event":"game:action","gameId":"g1","actionId":"a2","expectedVersion":3,"action":{"type":"DRAW_CARD"}}
-{"v":1,"roomId":"r1","event":"game:action","gameId":"g1","actionId":"a4","expectedVersion":4,"action":{"type":"CALL_LAST_CARD"}}
-{"v":1,"roomId":"r1","event":"game:action","gameId":"g1","actionId":"a5","expectedVersion":5,"action":{"type":"PLAY_CARD","cardId":"c4","color":"blue"}}
-{"v":1,"roomId":"r1","event":"room:sync_request"}
-{"v":1,"roomId":"r1","event":"room:action_result","gameId":"g1","actionId":"a1","status":"accepted","version":3,"reason":null}
-```
+These are app budgets, not provider guarantees. Supabase and Turnstile limits, payload counting and connection counts remain deployment concerns. Do not rely on client limits alone.
 
-Examples illustrate individual shapes, not a complete consistent game trace:
-the shortened hand is not the six-card hand in the public example.
-Sync requests on the join channel are untrusted hints; the server membership
-record determines admission. Only the host publishes lobby, public state, hand
-and result. A member can send a
-game action or private-sync request only to their own ingress channel;
-spectators can request public sync on the join topic but cannot perform game
-actions.
+The host coalesces intermediate UI work but sends a matching private snapshot for every authoritative game version. A player retries an unconfirmed action with the same action ID up to three times, then offers manual retry. Backoff and jitter remain verification targets, not a claim of unlimited delivery.
 
-## Limits and failure handling
+If host refresh destroys an in-memory game, explain that the game is lost. Do not silently fabricate recovery. Authorization, subscription or quota failures must produce a visible error.
 
-- App design budgets: at most 8 KiB UTF-8 per message, 2 action attempts per
-  second per player with burst 4, and 1 sync request per second per player.
-  Host validates and rejects excess; function-level/IP limits protect admission.
-  These are app budgets, not a guarantee against malicious traffic that
-  bypasses a client limiter. Provider-level limits and monitoring are required.
-- Coalesce intermediate updates, but send a matching hand snapshot to every
-  player for each published game version. Watch total messages, channel joins and concurrent connections
-  for the selected Supabase plan. Confirm current provider limits and payload
-  counting at deployment; do not equate app limits with provider guarantees.
-- Surface authorization, quota, network and subscription failures. Request
-  fresh snapshots on reconnect. The phone retries unconfirmed actions with the
-  same action ID up to three times, then offers a manual retry; bounded
-  backoff with jitter remains a target to verify, not a completed guarantee.
-  If the host's page is gone, explain that the game is lost, not recoverable.
-- Test that a worst-case private hand fits the 8 KiB budget; use a compact
-  representation or bounded reassembly if required. The free project's limits
-  are shared across rooms; reaching one must not trigger a paid upgrade.
+## Settlements and history
 
-## Retention and operations
+v9 and v14-related SQL extend match settlement to multiple game types. The settlement row is the source of official placements. The host submits match data to a reviewed database function, and the SQL returns an idempotent result for a repeated request.
 
-Use a dedicated YayPlay project. While it runs, perform bounded cleanup of
-expired room records and names approximately hourly. Delete only identifiable
-YayPlay anonymous identities after 30 days of inactivity, excluding active
-rooms; never delete non-anonymous users or another app's data. Handle
-partially registered identities safely, and stop if ownership cannot be
-established. Free-project pauses can delay cleanup.
+Draws and solo games can settle with no winner. Disqualified seats and walkovers do not receive public ranking eligibility.
 
-The cleanup function also retains an identity while *any* room or membership
-record still refers to it, even an expired one. This delays deletion
-when a room is locked or awaits a later bounded cleanup pass, rather than
-risking deletion during a lease renewal. A follow-up review found no remaining
-blocking SQL issue. Local locked-room and admission races passed, as did a
-hosted synthetic cleanup test that rolled back; broader concurrency remains
-to be verified.
+### Personal history
 
-The approved test project has an hourly cleanup job running under a restricted
-`NOLOGIN` role and a separate daily history job. The latter deletes only
-history older than seven days for the two IDs in the private
-`public.yay_cleanup_jobs` registry. The jobs are unnamed to avoid replacing an
-existing named job. Each has a 30-second execution limit. Synthetic local and
-hosted rollback tests passed, and the first hourly scheduled run succeeded.
-The first daily history run and ongoing monitoring still need verification.
-In the approved test project's SQL editor, this read-only query shows the
-latest status without displaying player data:
+At settlement, a linked profile receives a personal result for each eligible linked, non-disqualified seat. The result includes room key, game, match key, rank, winner flag and points as available in the SQL contract.
 
-```sql
-select y.kind, j.active, d.status, d.start_time, d.end_time
-from public.yay_cleanup_jobs y
-join cron.job j on j.jobid = y.job_id
-left join lateral (
-  select status, start_time, end_time
-  from cron.job_run_details
-  where jobid = y.job_id
-  order by start_time desc
-  limit 1
-) d on true
-order by y.kind;
-```
+History is optional in relation to the room. If history recording raises an exception, the trigger logs a warning and does not block the room result. A match may therefore settle while history remains missing.
 
-An empty status means the job has not run yet. Investigate inactive jobs or
-failed runs without logging player data. Free-project pauses delay execution.
+### Profile linking
 
-To undo the schedule, first obtain owner approval. Compare each registered ID
-with its actual owner, database, schedule and command; stop on any mismatch.
-Unschedule only the verified IDs with `cron.unschedule`. Preserve the registry
-until those jobs' history is dealt with, and obtain approval before removing
-history, the runner role or the registry. Never touch another job's history.
-Unscheduling cannot restore data already deleted. The applied migration remains
-recorded; a future reinstallation needs a reviewed new migration.
+A room seat requests a profile link with `yay_request_profile_link_v14(p_room_id)`. The request is:
 
-Before any hosted change, identify the disposable project and obtain owner
-approval. Monitor free-tier usage, lease renewal, authorization errors and
-cleanup outcomes without logging names, hands, tokens or secrets. Suspected
-policy failures are a release blocker; do not work around them by enabling
-public Realtime access.
+- Attached to the anonymous member identity.
+- Valid for five minutes.
+- Single-use.
+- Confirmed by a non-anonymous profile session.
+- Limited to active membership and active room lifetime.
 
-## Phase 2 data contract
+The profile confirms `yay_confirm_profile_link_v14(p_token)`. A profile may not link to a second seat in the same room. Recovery lineage is handled by seat identities so a profile can remain linked through approved seat recovery.
 
-**Proposal, not live schema.** Use reviewed database functions with explicit
-grants, row-level access controls and no direct client table writes. Separate
-room data, private profile data and public projections. Proposed new tables:
+The room can display linking status through `yay_profile_link_status_v14(p_room_id)`. `yay_unlink_profile_v14(p_room_id)` removes the active room link. `yay_unlink_all_rooms_v14()` removes profile links across rooms on sign-out.
 
-| Slice | Data and access | Lifetime |
-| --- | --- | --- |
-| R | The applied v2/v3 schema uses `yay_room_participants`, `yay_matches` and `yay_match_players` for stable room-scoped participants, frozen rosters, cumulative points, tied placements, DQ and walkover metadata. Recovered identities reuse the same participant row. Host submits; verified room members and host read standings. | Deny at close/expiry even before cleanup. Delete with room. |
-| H | `yay_checkpoints`: one versioned, private game save per active room, readable and writable only by its original host. | Remove on finish, abort or closure; inaccessible at expiry, purge with room. |
-| P | `yay_profiles`: private mapping from permanent Auth identity to profile, chosen public alias/color and ranking preference. `yay_profile_links`: temporary confirmed room association. | Profiles persist across sessions. Pending links expire after five minutes or room end, whichever comes first; confirmed links end with room or unlink. |
-| P | `yay_personal_results`: own game, outcome, rank, points, DQ/walkover status and time; only owning profile can view or delete. | Until player deletion; no room foreign key that would erase history. |
-| F | `yay_public_matches`: immutable published placements with match-specific aliases, game and time. No guest records or profile links in the public response. | Indefinite; app owner only may remove via reviewed operation. |
-| F | `yay_ranked_wins`: one eligible win per completed match, related privately to its personal result and publication. | Delete with personal result, publication removal or ranking withdrawal. Never rebuild from old public pages. |
+Sign-out must fail if unlinking fails. It must not claim that the profile is signed out and later continue future match saving.
 
-Keep raw Auth IDs in restricted identity/membership mappings, not permanent
-result rows. Use stable room-scoped participant keys for results with a
-private mapping to the verified session that survives seat changes until
-room cleanup. Never authorize by nickname, avatar, local storage or room
-code. The local P01A seat-recovery credential has its own
-reviewed verification and identity-rebinding controls.
-The browser-local theme is presentation-only and is never sent as a room
-identity, membership claim or authorization input.
-No emails, credentials, hands or join information in result responses or
-logs. A public read returns only the approved fields, never internal keys.
+### Publication
 
-### Room settlement and publication
+The database sets `yay_matches.publish` to false by default. The host's `yay_set_match_publish_v14(p_room_id, p_match_id, p_publish)` sets the active-match choice. The host checkbox is checked by default in the host UI, but the database remains the last published policy check.
 
-1. Fix publication (default off) at new room creation. Return just the policy
-   for a verified pre-join code check, not a roster. Bind admission to the
-   checked room and policy; on code reuse or changed notice show it again.
-   Existing rooms remain private. Inform a playing host and anyone linking
-   a profile before participation. Do not publish email or provider names.
-2. Start locks the room and freezes the playing roster, match ID, profile
-   eligibility and ranking consent version. Only pre-linked players can
-   appear on a public match. Do not allow one profile to represent multiple
-   seats in a match. Guests and profiles share room standings, with one win
-   for each completed yUno game and ties by equal totals.
-3. Under the same room lock verify original host, live lease, current
-   match and roster. Validate game-specific scores and placements, DQ and
-   walkover status; do not derive yUno placements solely from cards left.
-   Enforce one winner and no duplicate/missing rows. The host is trusted
-   for game events, not the source of profile IDs or consent. In one
-   transaction settle the room, private copies, eligible public rows and
-   ranked win, then discard the checkpoint. No result on early end.
-   Enforce one settlement per match and return its outcome on identical
-   retries, including an unchanged retry after the room returns to the lobby.
-   Never replay inserts.
-4. Publish only the frozen profile rows in opted-in rooms, preserving
-   placements, no guest data, no guest-only match. Ranked wins additionally
-   require unchanged active opt-in at finish and exclude yUno walkovers.
-   Group by profile, overall and
-   per title; equal wins share rank. Use the chosen alias, not a provider
-   identity. No opt-in backfill. Serialize deletion and withdrawal against
-   settlement. Remove contributions atomically, invalidate old consent on
-   withdrawal, and recompute totals from remaining wins. Public snapshots
-   are independent of personal deletion. Review retention for family play.
+Public rows require:
 
-### Private linking and imports
+- Host publish enabled for the match.
+- Player leaderboard opt-in active.
+- At least two match players.
+- No walkover.
+- A settled, non-disqualified eligible seat.
 
-The room client remains anonymous. The profile client authenticates separately
-using Google or an email code. A database function binds a short-lived,
-single-use link request to the calling anonymous room participant. The verified
-profile session confirms it and the original room session explicitly accepts
-the intended profile. Revalidate both sides, room lifetime and uniqueness
-before binding. Never copy credentials between clients, send them in URLs
-or allow the host to assign profiles. Keep the live hand channel unchanged.
-Cancel, sign-out or expiration invalidates unconfirmed requests. Sign-out
-detaches future saving; explain any already-started publication before exit.
+Solo games and draws are saved privately but do not receive public Hall of Fame eligibility through the v14 trigger. Profile opt-out removes existing public rows connected to that profile. Public rows are read from the latest 100 qualifying rows and may show tied ranks.
 
-Allow a linked participant to select their own completed room records and
-the in-progress match for private saving. For a race with settlement, lock
-and either mark the pending save or import the finished result once. Require
-active membership and original participation. Do not claim by a new seat or
-after expiry. Mark claims on temporary room results so retries, relinking,
-account switches or personal deletion cannot duplicate or reclaim a result.
-On denial retain gameplay and display a reason. Keep private history free
-of other participants' details. Scope cleanup to temporary data only.
+Rows published before this v14 change may be fabricated or incorrect. They are not deleted or rewritten by v14. The Hall of Fame is a read projection, not an independent verification service.
 
-### Host save and restore
+## Erasure and audit
 
-- Store schema version, room/match IDs, host generation, game and lobby
-  versions, settings, ordered roster, all hands and ordered piles, current
-  turn, direction, color, phase, pending effect/caller, remaining turn,
-  call and disconnect durations, and processed action IDs with request
-  fingerprints and outcomes. Do not send this record over Realtime.
-- Stage changes from the last committed state. Check owner, lease, generation,
-  expected version and match before committing. Never announce acceptance
-  before commit. On timeout stop input, reconcile the saved version and
-  retry the same operation if absent. Do not deal again or run clocks against
-  unconfirmed state. Measure writes, save size and action receipt growth
-  for long games before rollout. Hold release if free limits cannot support it.
-- On host refresh, check the same tab's anonymous identity and unexpired
-  room before new-room creation. Validate schema, deck integrity, roster,
-  effects and versions. Claim a new host generation atomically so stale
-  tabs cannot save, renew or close the room. Cached channel access does not
-  instantly cease: bind snapshots to the confirmed generation. Re-establish
-  subscriptions; clients ignore older generations and wait for fresh matching
-  public and private versions. No new hand to released seats.
-- Show paused state; on explicit Resume rebuild deadlines from saved durations,
-  reconcile actual presence, resume lease renewal and send fresh snapshots.
-  Do not extend the lease just by opening the recovery prompt. A finished
-  game restores its podium from R, not a playable save. A missing, corrupt,
-  incompatible or expired active save is never silently replaced. Offer a
-  safe exit, or Retry for a transient failure.
+Profile erasure locks the profile row, removes public rows, personal results and the profile, and prevents concurrent settlement from re-adding history. The SQLerasure function also must be called by a non-anonymous profile session.
 
-References: [Realtime authorization](https://supabase.com/docs/guides/realtime/authorization),
-[Realtime limits](https://supabase.com/docs/guides/realtime/limits),
-[anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous).
+v14 settlement writes a minimal audit row only after the match settles. The audit stores aggregate room-created time, game ID, player count and winner type. It does not store names, hands or profile credentials. The audit table is purged after 90 days. Audit purging is not a replacement for the privacy review.
+
+v14 revokes the old signed-in-user match-result and audit-event writes introduced by v8. Ordinary signed-in users cannot post fake wins directly. The host/settlement function remains the database boundary for match settlement.
+
+## Retention and cleanup
+
+Use a dedicated disposable project for testdb. Hourly cleanup should remove expired rooms and eligible anonymous identities while retaining identities referenced by any room or membership row.
+
+An identity is deleted only after inactivity and ownership checks. The cleanup never deletes non-anonymous users or another application's data. Free-project pauses can delay jobs. A daily history cleanup, if installed, operates only on registered IDs and has a bounded execution window.
+
+Before unscheduling a job:
+
+1. Obtain owner approval.
+2. Compare the registered job ID with the owner, database, command and schedule.
+3. Unschedule only the verified ID.
+4. Preserve the registry until the data and deletion behavior are reviewed.
+
+Do not touch unrelated cron jobs or history.
+
+## Schema milestones
+
+- v1: base rooms and platform tables.
+- v2-v3: room platform and player-seat recovery.
+- v4: room avatars.
+- v5: platform display pairing and moderation.
+- v6: host checkpoints.
+- v7: match formats.
+- v8: profiles and private/public history foundation.
+- v9: multi-game settlement.
+- v10: party/word game allow-list.
+- v11: batch-3 game allow-list expansion.
+- v12: appearance update function.
+- v13: appearance RPC fix.
+- v14: profile linking, saved match results and result publish behavior.
+
+This status is code and migration fact, not evidence that v11-v14 are hosted. v11-v13 application is unconfirmed; v14 is draft and unapplied.
+
+## Host save and restore
+
+Host save and restore are not implemented as a durable live-game feature. The future contract must store room/match IDs, host generation, schema and game versions, roster, hands, piles, turn and deadlines, plus action IDs and outcomes. It must not send the record over Realtime.
+
+Restore must verify original host, lease, schema, deck, roster and match before rebuilding deadlines. It must show paused state and require explicit Resume. It must not silently replace missing or corrupt saves or extend the lease just by opening a recovery prompt. Revisions must invalidate stale tabs and cache entries.
+
+## Open database and Realtime work
+
+- Apply v14 before deploying the matching client, after explicit owner approval.
+- Correct `.github/workflows/migrate-testdb.yml` before another migration preview or apply.
+- Test live private-channel authorization and stale subscriptions across real devices.
+- Complete live profile OAuth/OTP and erasure smoke tests.
+- Complete and monitor cleanup jobs without logging names, hands or credentials.
+- Verify the real hosted provider limits and direct-API abuse boundary.
+- Complete multi-device UAT for newer games and games that can stall on disconnect.

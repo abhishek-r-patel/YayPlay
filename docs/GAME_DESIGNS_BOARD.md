@@ -1,142 +1,111 @@
-# YayPlay board-game designs
+# Board games
 
-This document owns the detailed specifications for board games. The catalogue
-status and shared contracts remain in [GAME_DESIGNS.md](GAME_DESIGNS.md).
-Every board title is currently Coming Soon.
+This document describes board games registered in the app. The [catalogue and shared rules](GAME_DESIGNS.md) define availability and platform behavior. Player ranges and settings below match `src/games/registry.ts`; built-game rules are verified against each game's logic and views.
 
 ## Four in a Row
 
-- **Objective:** Connect four discs in a horizontal, vertical or diagonal line.
-- **Setup and play:** Two players take turns dropping a disc into one of seven
-  columns on a 7-by-6 board. A move is valid only on the player's turn and in a
-  column with space.
-- **Screens:** The shared board shows both players' discs and whose turn it is;
-  the player view offers seven column controls.
-- **Scoring:** Winner receives `500`; other player receives `0`. A full board
-  without a line is a draw.
-- **End and edge cases:** Finish after a line or a full board. A future
-  single-player mode may use a bot that chooses a valid column; bot behavior
-  is not implemented.
-- **Locked build plan (2026-12-29, planning only):** Strictly 2 human players.
-  Host lobby settings: **Match series** (`Best of 1` default, `Best of 3`,
-  `Best of 5`) and **Turn timer** (`Off` default, `30s`, `60s`). Render with a
-  **Three.js 3D tabletop scene** (Walnut Dark / Sunlit Light) plus a physical
-  CSS-3D fallback if WebGL fails. Use a generic game-module adapter and record
-  completed matches in room standings / Hall of Fame via a new reviewed
-  settlement migration.
+**Goal and players.** Connect four of your discs in one horizontal, vertical or diagonal line. Exactly 2 players.
+
+**Setup and turn flow.** The game starts with an empty 7-column by 6-row board. Players alternate turns, dropping one disc into a column that is not full. In a series, a won board clears immediately for the next round; first to the required majority wins the match. A full board with no line is a draw.
+
+**Screens.** The shared host/TV board shows the falling discs, winning line, active player, round and match wins. If WebGL is unavailable, a flat 7×6 board is shown. The phone shows seven labeled column buttons, disables full columns and explains whose turn it is.
+
+**Scoring and placement.** In Best of 1, a win gives 500 points and a draw gives both players first place with 0 points. In Best of 3/5, placement follows the match winner; points are the number of boards won (not 500 per round). A drawn board adds no win.
+
+**Settings.** Match series: Best of 1 (default), 3 or 5. Turn timer: Off (default), 30 or 60 seconds.
+
+**Timeouts and disconnects.** A timed-out turn is skipped and the other player gets the next turn. With the timer off, a disconnected active player can stall the game; reconnect or return the room to the lobby.
+
+**Content.** One 7×6 board; no prompt deck.
+
+**Status and limits.** Playable. **Built difference:** series score records round wins (and resets the board immediately), rather than awarding 500 points per round as the old short design suggested. A single-board draw is a tied first place.
 
 ## Dots and Boxes
 
-- **Objective:** Claim more boxes by drawing connecting lines.
-- **Setup and play:** Play one continuous board. Players alternate valid lines
-  between neighboring dots. A line may be drawn once. Completing a box awards
-  it to the player who drew the line and lets that player move again; otherwise
-  the turn passes.
-- **Screens:** The shared board shows claimed boxes, player tallies and the
-  current turn; the player view accepts a line only on that player's turn.
-- **Scoring:** Final score is the number of boxes owned.
-- **End and edge cases:** Finish when no lines remain; settle the board once.
-- **Locked build plan (2026-12-30, planning only):** 2–4 players; grid size
-  `3×3`, `4×4 (default)`, or `5×5` boxes; Turn timer `Off (default) / 30s / 60s`
-  with timeout auto-drawing a random remaining edge; completing a box grants
-  another turn; final score = boxes owned.
+**Goal and players.** Claim more boxes than the other players by drawing their fourth edge. 2–4 players.
+
+**Setup and turn flow.** Choose a square grid of boxes, then players take turns drawing one unclaimed horizontal or vertical edge. A completed box belongs to the player who drew its last edge and grants another turn. If no box is completed, play moves to the next player. The game ends when every box is claimed.
+
+**Screens.** The shared board shows the grid, colored edges, box owners, box totals and active player. Each phone shows the same compact tappable grid, highlights claimed ownership, and shows that player's box count.
+
+**Scoring and placement.** One point per box owned; the final box counts are the points. Highest box count wins; equal counts share a placement. Points equal the box count.
+
+**Settings.** Grid: 3×3, 4×4 (default) or 5×5 boxes. Turn timer: Off (default), 30 or 60 seconds.
+
+**Timeouts and disconnects.** At the selected turn deadline, the game draws a random still-open edge for the active player; boxes completed by that edge count for them and may earn another turn. With the timer off, an absent active player can stall play.
+
+**Content.** Procedural grid and edges; no external content deck.
+
+**Status and limits.** Playable. Timeout behavior is random-edge placement, as specified in the accepted design. There is no separate disconnect elimination rule.
 
 ## Noughts and Crosses
 
-- **Objective:** Make a line of three on a 3-by-3 board.
-- **Setup and play:** Two players take turns claiming empty cells. Check rows,
-  columns and diagonals after each move.
-- **Screens:** The shared 3-by-3 board shows both marks and the current turn;
-  players may claim a cell only when it is their turn.
-- **Scoring:** Win: `1`; draw: `1` for each player; loss: `0`.
-- **End and edge cases:** Finish when a player makes three in a row or the
-  board is full. In Best of 3 / Best of 5 series, keep the winning line and
-  board visible for a 4-second countdown pause (`roundPauseUntil`, driven by
-  `advanceClock`) with confetti/banner animations before clearing for the next
-  round and alternating the starter. Reject moves during the pause.
-- **Locked build plan (2026-12-29, planning only):** Strictly 2 human players.
-  Host lobby settings: **Match series** (`Best of 1` default, `Best of 3`,
-  `Best of 5`) and **Turn timer** (`Off` default, `30s`, `60s`). Render with a
-  **Three.js 3D tabletop scene** (Walnut Dark / Sunlit Light) plus a physical
-  CSS-3D fallback if WebGL fails. Use a generic game-module adapter and record
-  completed matches in room standings / Hall of Fame via a new reviewed
-  settlement migration.
+**Goal and players.** Make a row, column or diagonal of three marks. Exactly 2 players.
+
+**Setup and turn flow.** X and O alternate claiming empty cells on a 3×3 grid. A round ends when someone makes three in a row or the board fills. For a multi-round series, the winning line or draw stays visible for four seconds, then the board clears and the starting player alternates. A move during that pause is rejected.
+
+**Screens.** The host/TV shows the 3D tiles and X/O marks, round score, current player and a winning-line highlight; a readable 2D grid appears if WebGL fails. The phone shows a labeled 3×3 set of buttons and the same four-second round pause.
+
+**Scoring and placement.** In Best of 1, the winner gets 1 point; a drawn game gives each player 1 point and a shared first place. In Best of 3/5, match placement follows who reaches the required majority and points are round wins.
+
+**Settings.** Match series: Best of 1 (default), 3 or 5. Turn timer: Off (default), 30 or 60 seconds.
+
+**Timeouts and disconnects.** A timed-out turn passes to the other player. With the timer off, a disconnected active player can stall the game.
+
+**Content.** One 3×3 board; no prompt deck.
+
+**Status and limits.** Playable. This matches the planned series, timer and draw scoring. Physical-device and hosted multi-device acceptance remain separate release checks.
 
 ## Snakes and Ladders
 
-- **Objective:** Reach square 100 before the other players.
-- **Setup and play:** On a 10-by-10 board, players take turns rolling one die.
-  A ladder moves a token up and a snake moves it down. An overshooting roll
-  leaves the token in place; the finish requires an exact roll.
-- **Screens:** The shared board shows tokens, the last die result (a real
-  3D pipped die that tumbles and lands with the rolled face up, plus a TV roll
-  badge) and whose turn it is; the player view offers a Roll control on that
-  player's turn. A `2D board` / `3D board` toggle renders an SVG overlay of
-  curved snakes and wooden ladders in 2D fallback mode.
-- **Scoring:** Winner: `1`; all other players: `0`.
-- **End and edge cases:** Exact-100 finish (overshooting rolls stay put).
-  For **2 players**, finish immediately when 1 player reaches 100. For **3+
-  players**, record `finishedOrder`, skip finished players on subsequent turns
-  and timer skips, and continue until only 1 unfinished player remains.
-- **Locked build plan (2026-12-29, planning only):** 2–6 players. Host lobby
-  settings: **Board preset** (curated **Classic 10×10** default plus additional
-  preset boards — no loops or overlapping endpoints) and **Turn timer** (`Off`
-  default, `30s`, `60s`). Exact-100 finish (overshooting rolls stay put).
-  Render with a **Three.js 3D tabletop scene** (Walnut Dark / Sunlit Light) plus
-  a physical CSS-3D fallback if WebGL fails. Record completed matches in room
-  standings / Hall of Fame via a new reviewed settlement migration.
+**Goal and players.** Race from square 1 to square 100. 2–6 players.
+
+**Setup and turn flow.** Each player starts on square 1. On your turn roll one six-sided die and move forward. Landing on a ladder climbs to its top; landing on a snake slides to its tail. You need an exact roll to reach 100; an overshoot leaves you in place. With 2 players the first to 100 ends the game. With 3–6, record finish order and keep playing until only one player has not finished.
+
+**Screens.** The host/TV shows a 10×10 board, tokens, preset snakes and ladders, last roll, standings and a 3D die. The host can switch between the Three.js board and a 2D SVG board. The phone shows the player's position, preset name, die result and Roll button.
+
+**Scoring and placement.** Finish order determines placement. In a multi-player race, players not yet at 100 are ordered by current square. Only the winner receives 1 point; others receive 0.
+
+**Settings.** Board preset: Classic 10×10 (default), Turbo Climbers or Snake Gauntlet. Turn timer: Off (default), 30 or 60 seconds.
+
+**Timeouts and disconnects.** A timed-out turn is skipped. Finished players are skipped on later turns. With the timer off, a disconnected active player can stall the race.
+
+**Content.** Three built-in board presets, each with fixed ladder and snake start/end squares. They are data in `src/games/snakes-and-ladders/logic.ts`, not a downloadable prompt pack.
+
+**Status and limits.** Playable. Exact-roll finish and 2-player versus 3–6-player end conditions are implemented. There is no disconnect-based ranking or automatic skip unless a turn timer is enabled.
 
 ## Battleships
 
-- **Objective:** Sink opponents' fleets and be the last fleet afloat.
-- **Setup and play:** Each player has a private 7-by-7 grid (49 cells) and
-  places a fleet, manually or with a random horizontal/vertical placement
-  that does not overlap. Start when all players are ready. On a turn, fire at
-  an opponent's untried cell. A hit is marked separately from a miss; announce
-  a ship when all of its cells are hit. Skip players with no ships remaining.
-- **Screens:** The shared display shows readiness and battle progress without
-  revealing hidden fleets; each player places and views their own fleet on a
-  private grid.
-- **Scoring:** Winner receives `100`. Other players' points depend on what
-  remains of their fleet.
-- **Content:** Four fleet definitions are planned.
-- **Open detail:** The non-winner scoring formula and exact fleet layouts are
-  not specified here; decide them before implementation.
-- **End and edge cases:** Finish when one fleet remains. Reject repeated
-  shots and out-of-turn actions.
-- **Locked build plan (2026-12-30, planning only):** 2–6 players on a **7×7
-  grid** with **4 preset fleets** (`3-ship Fast [3,2,2]`, `4-ship Classic
-  [4,3,2,2] (default)`, `5-ship Heavy [4,3,3,2,2]`, `4-ship Asymmetric
-  [5,3,2,1]`). Manual or random horizontal/vertical placement. **Extra shot
-  (bonus turn) on every Hit**. Winner receives `100`; non-winners score
-  `remaining intact ship cells × 10`. Turn timer `Off (default) / 30s / 60s`.
+**Goal and players.** Sink the other fleets and be the last fleet with any unhit ship cells. 2–6 players.
+
+**Setup and turn flow.** Each player receives a randomly placed, private fleet on a 7×7 grid. Players take turns choosing an active opponent and a square they have not fired at. A hit leaves the shooter in control for another shot; a miss passes to the next active player. A fleet is eliminated when all of its ship cells have been hit. Play ends with one survivor.
+
+**Screens.** The shared host/TV board shows each fleet's remaining and total ship cells and all public hits/misses, never unhit ship positions. A player's phone has a target grid for an opponent plus a private miniature of their own fleet and incoming shots.
+
+**Scoring and placement.** The winner earns 100 points. Each other player earns 10 points per unhit ship cell remaining. Players are ranked by remaining intact ship cells; equal counts share a placement.
+
+**Settings.** Fleet preset: Fast `[3,2,2]`, Classic `[4,3,2,2]` (default), Heavy `[4,3,3,2,2]` or Asymmetric `[5,3,2,1]`. Turn timer: Off (default), 30 or 60 seconds.
+
+**Timeouts and disconnects.** A timed-out turn passes to the next non-eliminated player. There is no separate disconnect rule; with the timer off, a disconnected active player can stall the game.
+
+**Content.** Four fleet-size lists; each player's fleet cells are placed randomly at game start. The lists specify ship lengths, not hand-authored fleet layouts.
+
+**Status and limits.** Playable. **Built difference:** ships are placed automatically and randomly; there is no manual placement or ready-up phase. The previously proposed manual placement is not implemented. The public board deliberately hides intact ship locations.
 
 ## Ludo Blitz
 
-- **Objective:** Move all of your tokens around the board and into the home
-  triangle before your opponents.
-- **Setup and play:** 2–4 players take turns rolling a single die. Roll a **6**
-  to move a token out of the yard. Gain an extra turn on rolling a **6**,
-  capturing an opponent's token, or bringing a token home. **Three consecutive
-  6s** forfeit the turn. Star tiles and home-colored columns are **safe** (no
-  captures). Same-color tokens **cannot form blocking towers**. Entering home
-  requires an **exact roll**.
-- **Screens:** The shared display shows the cross-shaped board, safe tiles,
-  all tokens with color-blind shapes/symbols, the last die result and whose
-  turn it is. Player phones offer a **Roll** button and clear per-token move
-  choices when more than one legal move exists.
-- **Scoring:** In **First to finish** mode, 1st player to bring all tokens
-  home wins (`1`; others `0`). In **Full podium** mode, play continues until
-  one player remains and assigns position points (`N - rank`).
-- **End and edge cases:** Reject out-of-turn rolls, invalid token picks and
-  overshooting home moves. If no token has a legal move, auto-pass the turn.
-  On timeout or disconnect, auto-skip the turn while preserving the seat; a
-  voluntary leave is treated as DQ and assigned the lowest open rank.
-- **Locked build plan (2026-12-29, planning only):** Host lobby settings:
-  **Mode** (`Blitz — 2 tokens` default, `Classic — 4 tokens`), **Finish**
-  (`First to finish` default, `Full podium`), and **Turn timer** (`Off`
-  default, `30s`, `60s`). Render with a **Three.js 3D tabletop scene** (Walnut
-  Dark / Sunlit Light, color-blind shapes/symbols) plus a physical CSS-3D
-  fallback if WebGL fails. Use the generic game-module adapter and include
-  completed matches in room standings / Hall of Fame via the planned reviewed
-  settlement migration.
+**Goal and players.** Move every token from the yard around the track and into its home lane. 2–4 players.
+
+**Setup and turn flow.** The default Blitz mode gives each player two tokens; Classic gives four. Roll a six to bring a token out of the yard. Select one legal token to move. Rolling a six, capturing an opponent or reaching home grants another turn, unless all your tokens are home. Three consecutive sixes forfeit the turn. Star tiles and home lanes are safe. A token must reach home on an exact roll. First-to-finish ends when a player gets every token home; Full podium continues until one non-finished, non-quit player remains.
+
+**Screens.** The host/TV shows a 3D cross-shaped board, colored pieces, distinct seat shapes, turn and roll, home counts and notices. Its fallback lists each token's yard/track/home position. The phone shows the die result, Roll button and one button per token, enabled only for legal moves.
+
+**Scoring and placement.** First-to-finish awards 1 point to the winner and 0 to others. Full podium awards `player count − rank` points; voluntary leavers are disqualified and receive 0. Finished players rank by finish order; remaining players are ordered by total token progress, then disqualified players.
+
+**Settings.** Mode: Blitz (2 tokens, default) or Classic (4). Finish: First to finish (default) or Full podium. Turn timer: Off (default), 30 or 60 seconds.
+
+**Timeouts and disconnects.** A timed-out turn is skipped. A voluntary `Leave match` action disqualifies the player; a temporary disconnect alone does not. With the timer off, a disconnected active player can stall the match. If everyone but one player finishes or leaves, the game ends.
+
+**Content.** One fixed 52-square outer route, four home lanes and safe-square map; no random prompt content.
+
+**Status and limits.** Playable. **Built difference:** First-to-finish points are 1/0 and Full podium uses `N − rank`, as the logic implements; these are not normalized to the points of other games. There is no bot opponent or automatic disconnect elimination.

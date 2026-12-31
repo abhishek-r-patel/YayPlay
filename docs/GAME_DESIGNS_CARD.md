@@ -1,269 +1,126 @@
-# YayPlay card-game designs
+# Card games
 
-This document owns the detailed specifications for card games. The catalogue
-status and shared contracts remain in [GAME_DESIGNS.md](GAME_DESIGNS.md).
-Only yUno is playable; the other card titles are Coming Soon.
-
-## Original card-game lineage
-
-The original app design named its UNO-style first playable game **Color Clash
-Cards** and specified 2–10 players. That concept is now represented by
-[yUno](#yuno), not as a second playable card game. The app's reference
-catalogue separately defines **Colour Clash** as a 2–8-player word-and-colour
-reaction game in [GAME_DESIGNS_PARTY.md](GAME_DESIGNS_PARTY.md#colour-clash).
-Keep these names and mechanics separate to avoid merging two different
-products.
-
-## Snap!
-
-- **Objective:** Claim the pile first when the two face-up cards have the same
-  rank.
-- **Setup and play:** Deal through a shuffled standard deck. A match opens a
-  2.2-second claim window. The first valid claim takes the pile; later claims
-  for that pile are rejected.
-- **Screens:** The shared display shows the current and previous cards, pile
-  size and latest claim; players get one prominent Snap control.
-- **Scoring:** A successful claimant receives points equal to the pile size;
-  the pile then resets to zero. A tap without a match has no penalty.
-- **End and edge cases:** End when the deck runs out or the configured round
-  limit is reached. Resolve simultaneous claims atomically so only one player
-  wins a pile.
-- **Locked build plan (2026-12-30, planning only):** Standard 52-card deck,
-  2–8 players, `2.2s` claim window on rank match, auto-deal speed selector
-  (`Fast 1.0s / Normal 1.5s / Relaxed 2.2s`), no false-snap penalty, first
-  valid claim wins pile size.
-
-## Bluff / Cheat
-
-- **Objective:** Be the first player to empty your hand by playing cards face
-  down and catching opponents who lie.
-- **Setup and play (locked 2026-12-30, planning only):** 2–8 players (3–8
-  standard, 2-player quick mode allowed). Standard 52-card deck dealt as evenly
-  as possible into private phone hands. The required declared rank rotates
-  `A → 2 → … → K`. On your turn, play `1–4` cards face down claiming they are
-  the current rank. Any other player has a **6-second window** to tap
-  **BLUFF!** — if any played card doesn't match, the liar picks up the entire
-  center pile; if all match, the caller picks up the pile.
-- **Screens:** Shared 3D tabletop shows the rotating rank, face-down center
-  pile count, player card counts, and `6s` BLUFF! countdown with dramatic flip
-  reveal. Phones show each player's private hand and a prominent **BLUFF!**
-  button during opponents' plays.
-- **Scoring:** First player to empty their hand (and survive any final bluff
-  call) wins (`1`; remaining players ranked by fewest cards left).
-
-## Make 21
-
-- **Objective:** Beat the dealer without going over 21.
-- **Setup and play:** Each player and the dealer start with two cards. Players
-  choose Hit or Stick; after all players stick or bust, the dealer draws until
-  reaching 17 or busting. Number cards count at face value, J/Q/K count as 10,
-  and an ace counts as 11 or 1 where needed.
-- **Screens:** The shared display shows the dealer's hand and every player's
-  total/status; each player sees their own cards, total and Hit/Stick controls.
-- **Scoring:** A bust scores `0`. If the dealer busts, or a player's total is
-  greater than the dealer's without busting, score the player's total.
-  Otherwise (including a tie), score `0`.
-- **End and edge cases:** Settle the hand once after the dealer's turn.
-- **Locked build plan (2026-12-29, planning only — real-life Blackjack, no real money):**
-  2–6 players using **virtual play-money chips** only (no real-money gambling).
-  Full core casino rules: standard 52-card deck(s), 2 cards each plus dealer
-  up-card and hidden hole card, **Natural Blackjack (3:2)**, **Hit**,
-  **Stand**, **Double Down**, **Split** (pairs), **dealer stands on all 17s**
-  (including soft 17), **no Insurance**, and push returns bet. Keep player
-  cards private on phones during play and reveal on showdown; keep dealer hole
-  card hidden until dealer turn. Render with a **Three.js 3D tabletop scene**
-  plus a physical CSS-3D fallback. Record completed matches in room standings
-  / Hall of Fame via a new reviewed settlement migration.
+This document describes the card games in `src/games/registry.ts`. The [catalogue and shared rules](GAME_DESIGNS.md) define platform behavior and status. The name **yUno** is separate from the party game **Colour Clash**.
 
 ## yUno
 
-**Status:** The P01A UNO-based yUno rules, private challenge controls and
-player seat recovery are deployed to beta. The v3 recovery migration is
-applied to the disposable test database. One hosted round passed; full-match,
-recovery and physical-device verification remain open. The canonical current rules are in
-[yUno how to play](#yuno-how-to-play) below. yUno is the only playable game.
+**Goal and players.** Empty your hand first. 2–10 players.
 
-The live host owns rounds, scores, hands, DQ and all private challenge state in
-memory. Public clients receive the board and aggregate information; each
-player receives only their own hand. The sole reveal exception is a challenged
-Wild Draw Four hand delivered only to the eligible challenger after a valid
-challenge.
+**Setup and turn flow.** The host deals seven cards per eligible player from a 108-card deck. A dealer is selected by drawing; tied high draws are repeated. The next player starts unless the opening card changes the order. On your turn, play a card matching color, number or action, or draw one card. You may play that just-drawn card if it is playable; otherwise the turn passes. You cannot draw and then play another card from your hand. Draw penalties do not stack. Skip, Reverse, Draw Two, Wild and Wild Draw Four work as described in the in-app guide. An opening Wild waits for the next player to choose a color; an opening Wild Draw Four is returned to the deck and replaced.
 
-### TV scene
+A Wild Draw Four is allowed only if you have no card of the active color. The next eligible player may accept four cards or challenge. A valid challenge makes the player who used it draw four; an invalid challenge makes the challenger draw six. The chosen color remains active. A final Draw Two or Wild Draw Four resolves before a round winner is settled. When a player is down to one card, they can call it; another player can catch the missed call before making their next valid move, causing the player to draw two.
 
-- **Target v2 (approved plan, not yet built):** Upgrade the circular Three.js
-  tabletop to PBR walnut wood rim + procedural wool-felt
-  `bumpMap`/`roughnessMap`, brass inlay ring, soft `PCFSoftShadowMap` shadows,
-  warm tungsten key + rim lights, a **physical stacked draw deck**, and a
-  **crooked discard pile** where tossed cards land with spring physics. Match
-  the tactile linen cardstock aesthetic of `yuno-3d.jpg`.
-- **Current build:** A circular tabletop frames a spinning discard pile; keep
-  the top card readable. yUno's artwork appears on the 3D discard; a ring and
-  label/symbol show the active color.
-- Card faces use the familiar red, yellow, blue and green colors, with black
-  Wild cards. Player hands and the public card use the same palette in both
-  3D and fallback views; labels and symbols (`● ◆ ■ ▲`) remain available
-  independently of color.
-- Use one 16:9 table stage with TV-safe typography (no sub-22px effective
-  labels at `1920×1080`). Put the previous, current and next eligible
-  players around the board, with the current name as the focal point. Names
-  replace player-number labels. Show the previous player's latest confirmed
-  card as a small visual beside that player; keep the completed-action text
-  under the center card with the card name styled distinctly.
-- Keep a compact top-bar `Join CODE` pill (expandable QR) and `Rules` control
-  visible during play, and render only one `ThemeControl`.
-- Show connection state with connected, disconnected and left/Disqualified
-  icons that retain accessible labels. Compact roster chips show name, public
-  card count and score, using the player's selected owner avatar inside a
-  raised tactile token. Never show hidden card faces.
-- Use a short card-deal/play entrance animation when the round or public
-  discard changes. The animation does not imply an action before authoritative
-  snapshots confirm it, and reduced motion removes it.
-- Put a prominent red turn/decision countdown at the top of the active host
-  view. Use the same timer for normal turns and Wild Draw Four decisions.
-- Round and match completion use a compact winner heading and ranked standings
-  card instead of an oversized message. Keep player/round context and the next
-  action prominent.
-- Use short particle bursts and restrained camera shake for Draw Two, Wild
-  Draw Four, Reverse and a win. Reduced-motion mode removes camera shake and
-  limits animation.
-- If WebGL fails (or on constrained smart TVs), show a warning and a usable
-  **physical CSS-3D tabletop fallback** (perspective-tilted felt mat, wooden
-  rim, layered cardstock) rather than flat unstyled text. Turn,
-  catch/challenge windows, disconnection and round standings remain readable
-  without motion or WebGL.
+**Screens.** The host/TV shows the active discard, chosen color, roster, turn, last move, timer and standings without exposing hands. The player's phone shows only their hand and controls, including draw, play, call/catch and Wild color choice. A Wild Draw Four challenge reveals the played hand only to the eligible challenger. A host-player seat can use the separate host-play tab or reveal controls on the private host screen.
 
-### Phone CardHandPad
+**Scoring and placement.** Classic 500: a round winner gains the value of opponents' remaining cards (number value; colored action cards 20; Wilds 50); first to 500 wins. Quick game ends after one round; its round winner is explicitly ranked first even if all card-point totals are zero, and other players are tied/ranked by their stored scores. Full podium plays one continuous round; finished players are skipped, and places earn `N − rank` points (first gets N−1, last gets 0). Equal Classic scores share a rank. DQ players are listed separately and have no placement.
 
-- **Target v2 (approved plan, not yet built):** Use a zero-scroll `100dvh`
-  portrait controller layout during active play: slim top bar (`Key` drawer
-  for recovery code, `Menu` drawer for rules/standings/sound/theme/sync/leave),
-  visual **3D top discard card** in the center, and thumb-zone tilted fanned
-  hand above pinned `Draw` / `Call!` / `Catch!` controls.
-- Use a fanned hand with large, individually labeled card controls backed by a
-  local Three.js scene, with usable tactile CSS-3D cards if loading or WebGL
-  fails. Mark playable cards clearly and dim unplayable cards without hiding
-  their labels.
-- Show whose turn it is, pending actions and errors. Draw presents a separate
-  play-or-keep choice when the drawn card is playable. Show turn and Wild Draw
-  Four decision time remaining on the phone before the controls.
-- A Wild opens a color-picker modal with named and symbol-marked options
-  (`● ◆ ■ ▲`) and a Cancel control. Opening Wilds and draw-choice Wilds use
-  the same accessible color choices. On laptops (`≥ 900px`), wire
-  `ArrowLeft`/`ArrowRight`, `Enter`/`Space`, `D`, `C`, and `1`–`4` wild picker
-  shortcuts. Show explicit accept/challenge, call/catch, DQ and recovery states.
-- On disconnect or stale state, disable actions and explain reconnect status.
-  Reveal the latest hand only to its owner. Accessibility and target sizes
-  follow [UI_UX_DESIGN.md](UI_UX_DESIGN.md). Keep Catch available to eligible
-  players during a Wild Draw Four challenge; it is separate from accept/challenge.
+**Settings.** Match format: Classic 500 (default), Quick game or Full podium. Turn timer: Off (default), 30, 60 or 90 seconds.
+
+**Timeouts and disconnects.** A timed-out turn is skipped. A Wild Draw Four decision expires after 60 seconds and is treated as accepting the draw. If a player disconnects during a turn, their remaining turn time is paused and they get 60 seconds to reconnect while at least one other player is connected; after that the turn is skipped. A disconnected player in a playable-drawn-card choice automatically keeps it after 60 seconds. A temporary disconnect preserves the seat; voluntarily leaving is only permitted between rounds and disqualifies the player. A player can rejoin a seat with its private recovery code while the room is open.
+
+**Content.** One 108-card deck with four colors, number cards, Skip, Reverse, Draw Two, Wild and Wild Draw Four; no prompt pack.
+
+**Status and limits.** Playable. The three match formats and host settings are implemented. **Built difference:** Quick game and Full podium are now implemented rather than planned. yUno's host-local authority and limited challenger reveal remain important privacy boundaries; the host browser must stay open.
 
 ### yUno how to play
 
-**Current local implementation.** This version is based on Mattel's
-[108-card UNO Deluxe M2062 rules](https://service.mattel.com/instruction_sheets/M2062-Eng.pdf)
-(reviewed 2026-12-27), using YayPlay's own wording and presentation. The
-digital additions below are separately identified; do not imply endorsement
-or affiliation. Hosted verification and migration application remain open.
+The digital game is based on the 108-card Mattel UNO Deluxe M2062 rules, reviewed for the game guide. YayPlay uses its own wording and implementation and does not imply endorsement or affiliation.
 
-1. **Start:** Two to ten players receive seven cards each. Select a dealer
-   by drawing cards; number cards count at face value and symbols count as
-   zero. Redraw tied highest cards until one dealer is selected. The player
-   after the dealer starts unless the opening action changes that. The
-   108-card deck has four colors, number cards, Skip, Reverse, Draw Two, Wild
-   and Wild Draw Four.
-2. **Take a turn:** Play a card matching the active color, number or action,
-   or play a Wild. Alternatively draw one card, even if you could play. You
-   may immediately play that drawn card if it matches; you cannot play a
-   different card from your hand after drawing.
-3. **Use action cards:** Skip makes the next player miss a turn; Reverse
-   changes direction, acting as a skip with two players; Draw Two makes the
-   next player draw two and miss a turn. A Wild chooses the next color.
-   Draw penalties do not stack. Opening cards work as follows:
+1. **Start:** Deal seven cards to each player and select a dealer by drawing. A number card counts at face value; a symbol card counts zero. Redraw tied highest draws. The player after the dealer normally starts.
+2. **Play or draw:** Match the active color, number or action; any Wild may be played. Or draw one card even if you have a legal play. A playable drawn card may be played immediately; no other hand card may be played after drawing.
+3. **Actions:** Skip misses the next turn. Reverse changes direction; with two players it acts as a skip. Draw Two makes the next player draw two and miss their turn. Draw penalties do not stack. A Wild chooses a color. Opening Draw Two and Skip affect the first player's turn; opening Reverse changes direction and makes the dealer start; opening Wild is chosen by the player after the dealer. Opening Wild Draw Four is replaced.
+4. **Challenge:** Use Wild Draw Four only if your hand has no card matching the active color. The affected next player may accept four cards and lose the turn or challenge. A correct challenge makes the card player draw four and gives the challenger the next turn. A failed challenge makes the challenger draw six and lose the turn. The challenge reveal is private to that challenger.
+5. **Last card:** Call when a play leaves one card. Another player may catch the missed call before their first valid move and make the player draw two. A missed call is not penalized automatically.
+6. **Round and match:** Empty your hand to win the round. Resolve a final draw effect first. Score other players' remaining cards: numbers at face value, colored action cards 20, Wilds 50. In Classic 500, the first player reaching 500 wins. The dealer rotates clockwise between rounds. When the draw pile runs out, keep the top discard and shuffle the rest; if no cards can be drawn, draw as many as remain.
+7. **YayPlay rules:** Wild Draw Four decisions time out after 60 seconds as acceptance. Leaving between rounds is disqualification; disconnecting alone is not. A sole eligible player wins by walkover, which is not included in global rankings. Adding a player requires restarting the match.
+8. **Recover a seat:** Keep the private eight-character recovery code safe. It can reclaim the same seat after a lost tab session while the room is open; a name alone cannot recover it. A successful recovery replaces the code. Five failed claims in ten minutes temporarily block further attempts for that new session.
 
-   | Opening card | What happens |
-   | --- | --- |
-   | Number | The player after the dealer plays first. |
-   | Draw Two | That player draws two and misses the first turn. |
-   | Skip | That player misses the first turn. |
-   | Reverse | The dealer plays first and direction reverses. |
-   | Wild | The player after the dealer chooses the color and plays first. |
-   | Wild Draw Four | Return it to the deck and reveal a replacement. |
+### Phone CardHandPad
 
-4. **Wild Draw Four:** It is legal only when the player has no card matching
-   the active color. The next player may accept four cards and miss the turn,
-   or challenge. On a correct challenge the player who played it draws four
-   instead; on an incorrect challenge the challenger draws six and misses the
-   turn. The chosen color stays in effect. The challenged player's hand is
-   shown privately to the challenger, not to the public board or other
-   players. The outcome takes effect immediately; the challenger can dismiss
-   the private hand. After a correct challenge, the challenger takes the next
-   turn. After an incorrect challenge or an accepted draw, play continues
-   after the challenger as the skipped player.
-5. **One card left:** Call last card when your play leaves one card. Another
-   player can catch a missed call before the next player begins their turn;
-   the player caught draws two. In YayPlay the opportunity closes when that
-   player makes their first valid move. A missed call is not automatically
-   penalized.
-6. **Rounds and winning:** The first player to empty their hand wins the
-   round. The winner scores the remaining players' cards: number cards at
-   face value, colored action cards at 20 each, and Wilds at 50 each. Resolve
-   a final Draw Two or Wild Draw Four before scoring. Keep playing rounds
-   until someone reaches 500 points; the first to do so wins the game. The
-   dealer passes clockwise to the next eligible player each round. Final
-   standings order eligible players by total points, with equal totals tied
-   and DQ separate. If the draw pile runs out, keep the top discard and
-   reshuffle the others; if no cards remain available, draw as many as
-   possible.
-7. **YayPlay additions:** A Wild Draw Four decision times out after 60
-   seconds and is treated as accepting the draw. Players who explicitly
-   leave between rounds are disqualified (DQ); leaving during a round is
-   treated as a disconnect and preserves the seat. A temporary disconnect
-   alone is not DQ. If only one eligible player remains, that player wins by
-   walkover; this win is room-only and excluded from future global rankings.
-   Adding a new player requires the host to restart the game.
-8. **Rejoining:** Keep the private eight-character seat-recovery code safe.
-   While the room is open, it can reclaim the same seat after losing a tab
-   session, including on another device. A name alone cannot recover a seat,
-   and a code cannot undo a voluntary DQ. The recovery code is valid for one
-   successful claim, then replaced. Five failed claims within ten minutes
-   temporarily block further attempts for that new session.
+The phone card hand uses a 3D fan when its scene loads and accessible 2D card buttons underneath it. If the 3D hand cannot load, the 2D controls remain available and a notice explains the fallback. Only playable cards are enabled on the player's turn while connected and without an action pending. Left/Right moves keyboard focus across the hand. Draw, Call last card and Catch missed call are separate labeled actions. Playing a Wild opens a color dialog with visible names, shapes and 1–4 keyboard shortcuts; Escape/cancel closes it. The turn banner reports whose action is pending, reconnection or confirmation state.
 
-The existing optional turn timer is a YayPlay addition, not an official UNO
-rule. The in-app guide distinguishes it from the standard rules. The host
-still owns the live game; a private challenge reveal is an explicit, limited
-exception to ordinary hand privacy and cannot prevent the challenger from
-retaining information they have seen.
+The optional turn timer and recovery flow are YayPlay additions, not standard card-game rules. The challenge recipient may retain information they saw in the private reveal.
 
-### Planned match formats (2026-12-29)
+<a id="planned-match-formats-2026-12-29"></a>
 
-Currently yUno implements **Classic 500** only (both in `yuno/logic.ts` and
-in the `yay_settle_match_v3` SQL check). A planned host-selected **Match
-format** setting alongside the turn timer will support three ways to finish:
+### Match formats
 
-| Match format | How a game finishes | Scoring |
+| Format | End condition | Points and placements |
 | --- | --- | --- |
-| **Classic 500** *(current)* | Multi-round; round winner scores opponents' remaining cards (0–9 face value, Skip/Reverse/Draw Two = 20, Wild/Wild Draw Four = 50). First to **500 points** wins. | Cumulative card points |
-| **Quick game** *(planned)* | Single round; the first player to empty their hand wins immediately. | 1st place wins; remaining players ranked by cards/points left |
-| **Full podium** *(planned)* | One continuous round (no re-deal between finishes) until only **1 player** still holds cards, so everyone earns a rank (`1st` to `Last`). | Position points (`N - rank`, e.g. 5 players: `4, 3, 2, 1, 0`) |
+| Classic 500 | Play multiple rounds until a player has at least 500 points. | Each round winner adds opponents' remaining card values; rank by accumulated score. |
+| Quick game | One round; the first player to empty their hand wins. | Round winner receives the remaining-card total and is ranked alone first; others follow their stored score. |
+| Full podium | One continuous round until all players have emptied their hand or only the last player remains. Finished players are skipped; no re-deal. | Positions earn `N − rank` points. |
 
-**Full podium rules:**
-- **Continuous turn order (no re-deal):** Example with `A → B → C → D → E`:
-  when **C** empties their hand, **C** locks in as **1st** and is skipped for
-  the rest of the round; play continues directly from **D**. When **A**
-  finishes next, **A** locks in as **2nd** and play continues directly from
-  **B** (skipping both **C** and **A**). When only one player still holds
-  cards, they automatically take **Last place** (`5th`) and the match ends.
-- **Last-card effects:** If the outgoing player's last card is **Skip**,
-  **Draw Two**, or **Wild Draw Four**, resolve the effect against the next
-  active (unfinished) player. If it is **Reverse**, flip direction before
-  selecting the next active player.
-- **Finished-player view:** Players who have already finished remain in the
-  match as spectators of the remaining battle, seeing a clear status badge
-  (e.g., *"You finished 1st!"*) and the live podium-so-far.
-- **Disconnect / leave / DQ:** A player who is disqualified or leaves
-  permanently is assigned the lowest open rank (marked DQ) so the remaining
-  active players can still complete the podium.
-- **Room win & settlement:** 1st place earns the room win (`+1`). Implementing
-  **Quick game** and **Full podium** requires a new reviewed settlement
-  migration so `yay_settle_match_v3`'s `points >= 500` check applies only to
-  **Classic 500** matches.
+In Full podium, a final Skip, Draw Two or Wild Draw Four affects the next unfinished player. Reverse changes direction before choosing the next player. Finished players are not eligible to act. A quick-game winner remains first even when the score is tied at zero.
+
+## Make 21
+
+**Goal and players.** Get closer to 21 than the dealer without going over. 2–6 players; this is play-money blackjack, not real-money gambling.
+
+**Setup and turn flow.** Everyone starts with 1,000 virtual chips. Each round, players bet 10–200 chips (up to their remaining stack); after all bets, the game deals two cards to each player and two to the dealer. The dealer's hole card stays hidden while players act. On your turn choose Hit or Stand. On a two-card hand with enough chips, you may Double (double the bet, take exactly one card and stand) or Split a matching-rank pair into two hands. After everyone finishes, the dealer reveals the hole card and draws until reaching 17 or busting. Dealer stands on all 17s, including soft 17. Aces count as 11 or 1 as needed; face cards count 10. A two-card 21 is a natural blackjack.
+
+**Screens.** The shared host/TV shows the dealer's up-card, hidden-card marker, player chip totals, bets and statuses; hands are revealed at round end. The phone shows the player's own cards and total, bet control, Hit/Stand/Double/Split actions and the next-round control. Other players' card identities remain hidden during play.
+
+**Scoring and placement.** Chips are the score. A bust loses the bet. A normal win returns the bet plus an equal amount; a push returns the bet. A natural blackjack pays 3:2 plus return of the bet (the bonus uses whole-chip rounding). Dealer blackjack beats ordinary hands. After the configured rounds, players are ranked by chip total; a unique chip leader is the match winner, tied leaders share the top rank and no unique winner is recorded.
+
+**Settings.** Rounds: 1, 3, 5 (default) or 10. Turn timer: Off (default), 30 or 60 seconds.
+
+**Timeouts and disconnects.** If the betting timer expires, each player who has not bet is assigned a 50-chip bet (or zero if out of chips). If an action turn expires, the active hand stands. With the timer off, a disconnected player can stall betting or their turn; there is no automatic seat removal.
+
+**Content.** A shuffled two-deck 104-card shoe; a fresh shoe is made when fewer than 20 cards remain. Virtual stacks begin at 1,000 chips per player.
+
+**Status and limits.** Playable. **Built difference:** the build uses a two-deck shoe and 1,000-chip stacks; the older design did not lock those values. Split, double, natural blackjack, all-17 dealer stand, and play-money-only rules are implemented.
+
+## Snap!
+
+**Goal and players.** Claim the face-up pile when its top two cards have the same rank. 2–8 players.
+
+**Setup and turn flow.** The game deals a shuffled standard 52-card deck one card at a time. When consecutive ranks match, everyone may tap SNAP! during the 2.2-second window. The first accepted claim takes the whole pile, which clears; dealing continues until the deck is exhausted or the final matching pile is claimed.
+
+**Screens.** The shared board shows the current and previous card, pile size, deal progress, snap window and player scores. Phones show the top card, deck/pile counts, personal score and a large SNAP! button.
+
+**Scoring and placement.** A successful snap scores the number of cards in the pile. The pile then resets. Highest total points at the end wins; equal totals share placement.
+
+**Settings.** Deal speed: Fast (1.0s), Normal (1.5s, default) or Relaxed (2.2s). The 2.2-second snap window does not change.
+
+**Timeouts and disconnects.** A missed snap window expires and dealing resumes; nobody gets the pile. A false snap is rejected without a penalty. There is no turn-based disconnect rule.
+
+**Content.** One standard 52-card deck, four suits and thirteen ranks.
+
+**Status and limits.** Playable. The configurable round limit in the older design was not built; this implementation plays through one deck.
+
+## Bluff / Cheat
+
+**Goal and players.** Be the first to empty your hand by claiming the current rank, honestly or as a bluff, and avoid being caught. 2–8 players.
+
+**Setup and turn flow.** Shuffle and deal a standard 52-card deck as evenly as possible. The required rank advances from Ace through King. On your turn choose 1–4 cards from your private hand; they go face down into the center pile and are declared as the required rank. Other players have six seconds to call BLUFF. If nobody calls, the rank advances and the next player acts. If someone calls, the cards are revealed: if any card did not match the declared rank, the player who played them takes the whole pile; otherwise the caller takes it. After a call, rank advances and the next turn starts. A player wins only after their hand is empty and the final call window has passed without making them pick up the pile.
+
+**Screens.** The shared host/TV shows target rank, player hand counts, pile size, last play and six-second call window, without showing cards. Each phone receives only its owner's hand, lets the player select up to four cards, and provides a BLUFF! button during another player's call window.
+
+**Scoring and placement.** The winner has the fewest cards and is placed first. Remaining players sort by card count, with ties sharing rank. Game points are `52 − cards remaining` (0–52), not a one-point winner-only score.
+
+**Settings.** None.
+
+**Timeouts and disconnects.** The six-second call window ends automatically with no call. There is no timer for a player's ordinary turn, so if the active player stays disconnected, the game can stall; reconnect or return the room to the lobby.
+
+**Content.** One standard 52-card deck with four suits and thirteen ranks. No content pack.
+
+**Status and limits.** Playable. **Built difference:** the build's point total is `52 − remaining hand size`, not the earlier one-point winner wording. No two-player quick mode is configured; the same rules run for all supported player counts.
+
+## Cabo
+
+**Goal and players.** The registry description is “A little memory goes a long way.” Player range, objective and full rules are not specified.
+
+**Setup and round flow.** Not implemented; the deal, turn order, end condition and any calling rules remain undecided.
+
+**Screens.** No host board or phone controller exists.
+
+**Scoring and placement.** Not specified.
+
+**Settings.** None are registered.
+
+**Timeouts and disconnects.** Not specified; no game logic exists.
+
+**Content.** No deck or content set is defined in this repository.
+
+**Status and limits.** Coming Soon. Keep the short registry concept; do not infer the rules of any similarly named commercial game.
