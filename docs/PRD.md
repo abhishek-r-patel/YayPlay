@@ -1,251 +1,121 @@
-# Yayplay product requirements
+# YayPlay product requirements
 
-**Status:** This file and the linked app-owned architecture, design and game
-documents are the product source of truth. P01A, the shared P02–P08 platform,
-UI/UX v2, and P10–P14 (optional `/profile`, personal match history, live Hall
-of Fame `/leaderboard`, host publish toggle, and India DPDP `/privacy` notice)
-are deployed to the password-gated `beta` (`20d5f8f`). Migrations `v1`–`v8`
-are applied to `yayplay-testdb`. Live beta `/profile` smoke testing, Grievance
-Officer email, physical-device behavior, and longer match coverage remain open.
-See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for phase boundaries and
-verification.
+## What YayPlay is
 
-## Approved shared-platform baseline
+YayPlay is a free-tier hobby party-game web app for people playing together in a room. A supported phone, tablet, laptop or TV can host. A second phone is not required because `/host` can keep host-only authority or include the host as a player. Players join through a room code or QR link. Spectators can watch public state. A laptop or TV can show `/display` as a shared dashboard, while phones use private controls.
 
-- The home page introduces the device-independent host/player experience and
-  links to the game shelf, How to play (including a phone-only shortcut below
-  the launcher facts at widths of 760px and below), and the Hall of Fame.
-  Every route sets a safe browser title without room, recovery or participant
-  data, and reuses the shared YayPlay icon mark.
-- Host rooms include a lobby-only **Copy invite link** button with a clear
-  admission note, separate copy status feedback, and a selectable manual
-  fallback URL when clipboard access fails. Private recovery-code copy on
-  `/join` similarly reports success or failure separately from unrelated
-  errors. Destructive room closure on `/host` uses an accessible confirmation
-  dialog.
-- Closed beta website access requires a shared beta password before the app
-  loads. This is a test-site boundary, not production authentication and not
-  a replacement for Supabase authorization. Public production launch must
-  omit the beta password/no-CAPTCHA mode, use its own live Supabase project and
-  real CAPTCHA, and complete privacy/RLS/Realtime verification before opening
-  access.
-- **Implemented and deployed to beta:** the [arcade launcher](UI_UX_DESIGN.md#proposed-arcade-launcher)
-  introduces the platform rather than one game. It offers **Show dashboard**
-  (`/display`), **Host a game** (`/host`) and **Join a game** (`/join`) in
-  that order, with the dashboard focused on an ordinary initial home load.
-  It preserves hash navigation and existing focus. Browser full screen is
-  optional and user-initiated.
-  `/display` connects as a restricted read-only room member. Its physical-TV
-  hosted verification remains open.
-- The catalogue and rules for all reference and original planned games are
-  documented in
-  [GAME_DESIGNS.md](GAME_DESIGNS.md). The playable card game is **yUno**;
-  the future colour-word reaction game is a separate entry named **Colour Clash**.
-- Only yUno is playable. The 25 future games are labelled
-  Coming Soon and do not have implemented game logic or screens.
-- The host, join, player and spectator flows use the revised
-  room, identity, QR, CAPTCHA and private Realtime behavior. The host currently
-  can choose Host only or Host & Play before room creation.
-- `/leaderboard` is a visual placeholder only until a separately reviewed
-  persistence phase. It must not show invented results.
+YayPlay remains guest-first. Permanent accounts are optional. The app is for informal house groups and remote friends, not sale or formal competition. Internet access is required. Do not promise fixed latency or offline/LAN-only play.
 
-## Vision and audience
+Technical ownership and trust boundaries are in [ARCHITECTURE.md](ARCHITECTURE.md). Room authorization and data rules are in [REALTIME_AND_DB.md](REALTIME_AND_DB.md). Canonical catalogue and detailed game rules are in [GAME_DESIGNS.md](GAME_DESIGNS.md).
 
-YayPlay is a web-based multiplayer party platform. A host can use a supported
-phone, tablet, laptop or TV. A TV or laptop may show the shared public
-dashboard; it is optional, not a required host device. Players and spectators
-can join from supported browsers. The host is intended to be able to take a
-player seat on the same device. The local host page has integrated private
-controls and a host-bound seat path; the supporting v2 migration is not
-applied. A dedicated read-only shared-display role is implemented locally and
-awaits server and device verification. It is for
-house-party groups on Wi-Fi or mobile data and friends joining remotely. It is
-the owner's hobby project and is not being built for sale. Internet access is
-required. Today there is no user-facing account. Guest play must remain
-available without signing in when optional profiles arrive.
+## Who uses it
 
-### Planned platform outcomes
+- **Host:** Creates and closes the room, starts and ends games, manages lobby selection and publication, and acts as the authoritative game engine.
+- **Player:** Joins a seat, sees a private hand or game-specific controller, sends actions and follows turn and result state.
+- **Spectator:** Watches public lobby and game state without a hand or gameplay controls.
+- **Shared display:** `/display` shows public room and game state on a TV or laptop. It cannot take a seat or control the host.
+- **Profile owner:** An optional signed-in person can link a room seat, keep personal match history and choose whether to publish eligible public results.
 
-See the [implementation sequence and estimates](IMPLEMENTATION_PLAN.md#platform-work-and-estimates).
-The plan excludes implementing the 15 additional games.
+Device type does not define a role. A phone, laptop or TV may host or play when supported. No account is required for normal guest play.
 
-- **Implemented locally:** yUno uses the agreed 108-card UNO-based rules and an in-app
-  how-to guide, as described in the
-  [current local guide](GAME_DESIGNS_CARD.md#yuno-how-to-play). Challenge
-  reveals are private to the eligible challenger. Add a private seat-recovery
-  code for a lost player session. The reviewed v3 migration is applied to the
-  disposable test database; hosted authorization and a real-device flow remain
-  unverified.
-- **Implemented locally:** filter games by category on both home and host screens. Only hosts select
-  playable games. Show only settings supported by the chosen title. yUno
-  keeps its existing turn timer, not rounds or kids mode.
-- **Implemented locally:** a guest may reuse a browser-local nickname, avatar
-  color and one of 49 owner-supplied avatar icons, or clear them.
-  These preferences never restore a seat. Guests, including a playing host,
-  compete on the room leaderboard across rematches until closure or expiry.
-- **Implemented locally:** Light and Dark appearance follows the device until
-  the player chooses. Store the explicit theme only in that browser; changing
-  appearance never changes identity, room membership or authorization.
-- Optional permanent profiles use Google or an emailed code. A guest may link
-  during a match without changing seats, at the podium or later in that open
-  room. Save the current match on completion and offer private import of
-  earlier own results. Keep only one's own private history until deleted.
-  No claims after closure, no retroactive publication or ranked wins.
-- The host may enable publication at creation (off by default). Before
-  admission, explain that linked players' match names and results may stay
-  public indefinitely with deletion by the app owner only. No player checkbox
-  for match publication. Guests never appear on public pages. Preserve true
-  placements and omit guest-only games, even if publishing was enabled.
-- Separately, profiles opt into overall and per-game rankings by most wins
-  in published games. Equal totals share rank. Deleting a private result
-  removes its ranked win; opting out clears totals permanently. Neither
-  removes a public match entry. Kids mode does not change publication.
-- Only the original host session may resume a saved match before room expiry.
-  Restore timers from the last saved state on explicit Resume. This is not
-  host transfer or recovery by signing into a profile on another device.
+## Core journeys
 
-### Device and role requirements
+1. **Host a room.** Open `/host`, choose Host only or Host & Play, and create a room. The lobby shows a six-character code and QR. The host selects a game from the catalogue and starts only when that game's minimum player count is met.
+2. **Join a room.** Scan `/join/<CODE>` or enter the code on `/join`. Choose a 1-24-character name, avatar color and one of 49 supported avatar icons, then choose player or spectator. The code is not itself admission.
+3. **Play a game.** The host publishes public state and sends only authorized private state to each player. Players send actions. The host validates membership, turn, card ownership and game rules. Invalid actions return a rejection and fresh state, not a false success.
+4. **Reconnect.** Anonymous sessions are kept in session storage. A surviving session can recover its own seat. Losing a session may lose the seat permanently. Lobby disconnections get a 60-second grace period. A disconnected game player keeps the seat and hand while the game continues, subject to room and game rules.
+5. **Return to the lobby.** The host may end a game or complete a match. Ending early returns to the lobby without a winner. Disconnected player seats are released when returning to the lobby.
+6. **Link a profile.** On an active room, a signed-in profile can request a short-lived, single-use link to the calling seat. Linking is forward-only. It does not move the seat, transfer host authority or retroactively publish a match.
+7. **View history and rankings.** `/profile` shows private history. `/leaderboard` shows only eligible public rows and tied ranks. Opting out removes already published public rows.
 
-- Device type does not determine role: a device may host, participate, spectate
-  or show common room/game information.
-- A host must be able to host from the same device they use as a player; a
-  second phone is not required. A player's private controls must remain separate
-  from the common dashboard.
-- A TV or laptop may be used as a central shared display, but the room must
-  still work when no separate display is available. **Planned public platform
-  target:** add **reverse-QR TV pairing** so `/display` shows a short pairing
-  code and QR that the host scans or approves from `/host`, keeping manual
-  room-code entry as fallback.
-- The local `/host` route combines host authority and the shared screen, while
-  Host & Play reveals a separate private controller only after explicit action.
-  `/display` uses a distinct display-only topic. The supporting v2 migration
-  and physical-device checks remain required before calling either verified.
+## Catalogue and game rules
 
-## Journeys
+The code catalogue is the source of truth. It currently contains 20 playable games:
 
-1. **Host on any supported device:** Open `/host`, choose Host only or Host &
-   Play, create a room, show its code
-   and QR, wait in the lobby, select yUno and start with 2-10
-   seated players. A TV or laptop may show the shared dashboard. A playing
-   host counts as one player and uses private local controls.
-2. **Join from another device:** Scan the QR or open `/join` and
-   scan it in the app or enter the code. Choose a name, avatar color, avatar icon and player
-   or spectator role. Wait in the lobby, then use the card-hand controller or
-   watch the public game state.
-3. **Auto-reconnect:** A phone with its anonymous session intact reconnects to
-   the same seat and receives fresh state and its own hand. If its per-tab
-   session is lost, it cannot recover that seat in v1. A temporary host
-   connection loss can recover while its page and in-memory state remain alive
-   and the room lease has not expired.
-4. **Remote spectator:** Join as a spectator from a supported browser and see
-   the public lobby and game state without a hand or gameplay controls. A
-   remote spectator does not receive the host's rendered Three.js video or
-   audio.
+- Board: Battleships 2-6, Dots and Boxes 2-4, Four in a Row 2, Ludo Blitz 2-4, Noughts and Crosses 2, Snakes and Ladders 2-6.
+- Card: Bluff / Cheat 2-8, Make 21 2-6, Snap! 2-8, yUno 2-10.
+- Party: Bomb Pass 2-8, Colour Clash 2-8, Fib Finder 2-8, Hot Potato Meteor 2-8, Pass the Poison 2-8, Quiz Show 2-8, Simon Says 2-8.
+- Puzzle: Memory Match 1-6.
+- Word: Category Crunch 2-8, Word Rush 2-8.
 
-## v1 functional requirements
+It contains 6 Coming Soon games: Doodle Dash, 3D Pictionary, Cabo, Bumper Blobs, Bomb Defuse and Mini-Golf Showdown. Coming Soon cards must not imply playable logic or screens.
 
-- Generate an active six-character room code using `crypto.getRandomValues`
-  and `ABCDEFGHJKMNPQRSTUVWXYZ23456789`; display `XXXXXX`. The QR points
-  to the app origin's `/join/<CODE>`. Uppercase input and strip invalid
-  characters; validate its final length and alphabet on the server.
-- Offer an in-app QR scanner on the join form. Request camera access only
-  after a tap, process frames on the device, and accept room links from the
-  same app origin. Scanning fills the code without joining automatically.
-  Keep manual entry available when the camera or scanning is unavailable.
-- Reserve codes atomically; retry a collision with a fresh code up to ten
-  times, then show an error. Anyone with the code may request admission. A
-  trimmed 1-24-character name is mandatory for each player and spectator;
-  duplicate names are allowed and visually distinguished.
-- Allow up to ten players and 20 spectators, including queued players. Player
-  requests wait as spectators when a game is underway or all seats are full.
-  Spectators may request or withdraw a next-game seat. Preserve connected
-  players first, then promote the earliest connected requests. A disconnected
-  requester retains their queue position for the 60-second grace period.
-- Hold a disconnected lobby player or spectator place for 60 seconds. A player
-  retains their seat and hand during the current game; release disconnected
-  game-player seats when returning to the lobby.
-- Show players, connection status, game selection and start eligibility. Only
-  the host starts or ends a game; ending early returns to the lobby without a
-  winner. The host can close the room and create a new code. **Planned public
-  platform target:** add host-only **Remove player (kick)** and **Lock room**
-  controls (v5 migration) while retaining End room / new code for serious
-  disruptions.
-- yUno: colored number and action cards, Skip, Reverse, Draw Two,
-  Wild and Wild Draw Four; call last card or take a penalty; display a winner
-  podium. The canonical rules are in
-  [GAME_DESIGNS_CARD.md](GAME_DESIGNS_CARD.md#yuno).
-- List **yUno** as playable and the 25 upcoming games as disabled Coming Soon
-  cards. This includes the 15 reference games—Quiz Show, Four in a Row,
-  Word Rush, Memory Match, Doodle Dash, Colour Clash, Simon Says,
-  Category Crunch, Fib Finder, Dots and Boxes, Noughts and Crosses,
-  Snakes and Ladders, Snap!, Make 21 and Battleships—and the 10 original
-  app-design entries: Bluff / Cheat, Cabo, Bumper Blobs, Hot Potato Meteor,
-  Bomb Pass, Bomb Defuse, Pass the Poison, Mini-Golf Showdown, 3D Pictionary
-  and Ludo Blitz. Group them by their respective categories. Their player
-  ranges, scoring and target rules are in
-  [GAME_DESIGNS.md](GAME_DESIGNS.md).
-- Keep each player's hand private from other ordinary players using anonymous
-  identities and server-enforced private channels. The host sees all hands in
-  its browser state and is trusted; see [ARCHITECTURE.md](ARCHITECTURE.md).
-- Show useful join, connection, timeout, invalid-action and recovery errors;
-  never pretend an unconfirmed action succeeded.
-- On active shared screens, show the previous, current and next eligible
-  players around the public table. Keep the last confirmed play visible as a
-  small card beside the previous player and as distinct action text below the
-  center card. Use names instead of player numbers and icon-only connection
-  states with accessible labels. Reuse the selected owner avatar in the lobby,
-  phone identity, TV turn rail, roster and standings.
+Round counts, timers and presets come from the game registry. Each game gets a rules modal. The host must see only settings that the chosen game supports.
 
-## Non-functional requirements
+## Platform requirements
 
-- Tolerate variable 4G/5G latency and dropped connections: no fixed latency
-  promise until measured. Show pending state and recover from authoritative
-  snapshots rather than assuming delivery or message order.
-- Use responsive, touch-friendly layouts across phones, tablets, laptops and
-  TVs. Keep a readable 16:9 shared display with safe margins when one is used;
-  do not rely on color alone. **Public platform additions:** dedicated
-  responsive desktop/laptop player layout with keyboard shortcuts on `/join`,
-  Screen Wake Lock API while in an active room, optional procedural arcade
-  sound effects on `/host` and `/display` with a Mute toggle, optional phone
-  vibration haptics and "Your turn" tab-title/chime cues, PWA manifest for
-  Add to Home Screen, and clear "Server paused / at capacity" error states.
-- Require no login. Anonymous Supabase identity is created in the background;
-  its session is stored per tab for reconnect. Free Cloudflare Turnstile may
-  occasionally show a human-verification challenge.
-- Use only free services or no-charge free tiers for development, testing,
-  hosting and integrations. Check current usage terms, quotas and overage
-  billing before using a service; a free allowance alone does not guarantee
-  that an account cannot be charged.
-- Do not enable paid plans, add-ons, billable overages or automatic upgrades.
-  If a service cannot remain free, stop and ask; show a useful error when a
-  provider limit prevents play.
-- Reconnect gracefully when possible, and explain unrecoverable host refresh or
-  lost phone session. Do not silently restore or fabricate a game.
-- Never put private hands or secrets in public state, logs, URLs or analytics.
+### Home and navigation
 
-## Out of scope and roadmap
+- The home page introduces the platform rather than one game and links to the catalogue, how-to content and Hall of Fame.
+- Routes must use safe browser titles without room codes, recovery secrets or participant data.
+- The catalogue supports category and availability filters.
+- Appearance follows the device until the player chooses Light or Dark. The explicit choice stays in that browser and does not change identity or authorization.
+- Full-screen browser mode is optional and initiated by the user.
 
-**Phase 1 exclusions:** user-facing accounts, matchmaking, native apps,
-offline/LAN-only play, voice/video streaming, persistent live games, custom
-decks, host migration, kick/ban, anti-cheat against the host, and playable
-games beyond yUno. Host-as-player, display-only shared screens and temporary
-room results are deployed to beta with the applied v2 migration. Host/player
-use passed a hosted round; the separate display and physical-device journeys
-remain open. Same-host recovery, profiles, history and publication remain
-unimplemented.
+### Rooms and lobby
 
-- **Phase 1:** Rebuild the shared screens and catalogue using the approved
-  Arcade at Night visual direction while preserving current room behavior.
-- **Public launch target (decided 2026-12-29):** Launch yUno-first as
-  guest-only with real Cloudflare Turnstile CAPTCHA on a separate live
-  Supabase project, concise `/privacy` and `/terms` pages, Wake Lock,
-  audio/haptics, responsive laptop player layout, reverse-QR TV pairing,
-  host-only kick/lock room (v5 migration), and P09 same-host recovery
-  (v6 migration). Profiles, leaderboards (P10–P12), and extra games remain
-  deferred until after real-world playtests.
-- **Later targets:** Add optional profiles,
-  private history and host-opt-in public results with separate lifetime ranking
-  consent after authorization, privacy, retention, concurrency and cost review.
-- **Future:** Implement the 15 games specified in
-  [GAME_DESIGNS.md](GAME_DESIGNS.md) only after their scope and timing are
-  approved.
+- Generate room codes with `crypto.getRandomValues` using `ABCDEFGHJKMNPQRSTUVWXYZ23456789` and reserve them atomically. Retry a code collision up to ten times.
+- Trimming and validation remain mandatory: names are 1-24 characters and avatars, room codes and roles must be valid.
+- Duplicate names are allowed and must be visually distinguished.
+- Admit up to ten players and 20 spectators, including queued players.
+- A player request made during a game or in a full lobby waits as a spectator. Spectators may request or withdraw a next-game seat.
+- Preserve connected players first, then promote earliest connected requests. A disconnected requester keeps queue position for 60 seconds.
+- Lobby-only Copy invite link and private recovery-code copy must report success and failure separately and provide a usable manual fallback.
+- Closing a room requires an accessible confirmation.
+- End room and other destructive controls must be clearly marked.
+- Only the host can start or end a game.
+
+### Devices and displays
+
+- A shared dashboard is optional and must not be required for play.
+- `/display` is read-only and receives public state only. It cannot receive private hands or player controls.
+- `/host` combines host authority and any host player's private controller. Player controls must remain separate from the common dashboard.
+- Reverse-QR display pairing is a live product direction, but physical-device verification remains open.
+
+### Privacy and profiles
+
+- A browser's Supabase anon key is public configuration. It is not an authorization secret or service-role key.
+- Never put private hands, secrets, tokens, recovery credentials or join information in public state, URLs, logs or analytics.
+- Names and incoming messages are untrusted and must be rendered and validated safely.
+- Profiles are separate from anonymous room membership. A profile does not become a seat or transfer host authority.
+- A signed-in profile links to a seat with a single-use token valid five minutes. Linking applies only forward in time.
+- When a match settles, personal history is saved for linked, non-disqualified seats. History errors warn without blocking settlement.
+- Hall of Fame publication requires host publication, player Hall of Fame opt-in, at least two players and no walkover. Solo and draw matches may be in personal history without a winner.
+- Guests never create public Hall of Fame rows.
+- Opting out removes already published public rows. Profile erasure is serialized against settlement and removes personal and public profile data.
+- Sign-out unlinks all room seats and must fail visibly rather than claim success if unlinking fails.
+- Publish a clear privacy notice and deletion behavior. India DPDP notice content, including English/Hindi views and 18+ consent/erasure, must stay accurate and reviewed.
+
+### Safety, reliability and costs
+
+- Tolerate variable latency and dropped connections without claiming measured uptime or delivery guarantees.
+- Show pending, rejected and reconnect states. Refresh from authoritative snapshots instead of assuming message order.
+- Responsive touch layouts must work on phones, tablets, laptops and TVs. Do not rely on color alone.
+- Keep an accessible 16:9 shared display layout with safe margins and clear turn, connection and result text.
+- Use only free services or no-charge tiers. Never enable paid plans or automatic upgrades.
+- A provider limit or service failure must show a useful error and must not trigger paid overages.
+- Never silently fabricate host recovery or a game after the host page is lost.
+
+## Result and history behavior
+
+At settlement, the database records personal history for eligible linked seats. It does not block room settlement if history recording fails. The host browser decides match winners and placements, because no independent anti-cheat service exists against a dishonest host.
+
+Publication is controlled by the match publish flag and the player's opt-in. It is off by default at room/match data level. The host checkbox is a client choice and must be checked by the host at the start of the match. Hall of Fame reads the latest 100 public rows and groups display by alias, color and avatar.
+
+## Current status
+
+- Beta 8930628 follows deployed beta 72d6cac and includes the 20 playable and 6 Coming Soon registry entries, profile/history UI and review fixes.
+- The current branch is unmerged and unhosted. v14 history SQL is a draft, not applied.
+- v1-v13 are applied to the disposable testdb.
+- `npm test` passed 41 files and 228 tests on this branch. The build passed with a >500 kB chunk warning.
+- v14 SQL passed 32 temporary local PostgreSQL checks; it was not tested on hosted Supabase.
+
+## Open items
+
+- Some matches can stall while a required player remains disconnected. Pass the Poison, Bluff/Cheat and timer-off Ludo are known examples. The host can return to lobby.
+- Word Rush and Category Crunch do not verify that an answer fits the category.
+- Battleships has no manual ship placement.
+- Simon Says reveals the sequence in public state to support the screen. Browser-dev-tools users can inspect it.
+- Live multi-device UAT for newer games, live profile OAuth/OTP smoke tests, real-device acceptance, Grievance Officer email, and main/live promotion remain open.
+- v14 must be applied before the matching client is deployed. Matches settled in the deployment gap can lack history.
+- The testdb migration workflow expects only v14 and v15 and has not been run.

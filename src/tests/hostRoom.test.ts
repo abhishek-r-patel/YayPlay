@@ -6,9 +6,25 @@ vi.mock('../platform/lib/supabase', async (importOriginal) => ({
   getSupabase: () => ({ rpc: fake.rpc }),
 }))
 
-import { createHostRoom, parseMembers, reserveRoomCode } from '../platform/lib/hostRoom'
+import { createHostRoom, parseMembers, reserveRoomCode, settleMatch } from '../platform/lib/hostRoom'
 
 afterEach(() => fake.rpc.mockReset())
+
+describe('match settlement', () => {
+  const settle = (winner: string | null) => settleMatch('r', 'm', winner, [], 'f', false, 'standard', 'chess')
+
+  it('uses v14 only for results without a winner', async () => {
+    fake.rpc.mockResolvedValue({ data: null, error: null })
+    await settle(null)
+    await settle('p1')
+    expect(fake.rpc.mock.calls.map(([name]) => name)).toEqual(['yay_settle_match_v14', 'yay_settle_match_v9'])
+  })
+
+  it('explains that a draw needs the database update when v14 is missing', async () => {
+    fake.rpc.mockResolvedValue({ data: null, error: { code: 'PGRST202', message: 'missing' } })
+    await expect(settle(null)).rejects.toThrow('latest database update')
+  })
+})
 
 describe('host room reservation', () => {
   it('falls back to v2 room creation when v4 is not installed', async () => {

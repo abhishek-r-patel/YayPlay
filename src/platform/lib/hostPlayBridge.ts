@@ -88,11 +88,34 @@ export function applyHostPlayStale(state: HostPlayViewState, now: number): HostP
   return state
 }
 
-export function hostPlayChannelName(roomCode: string): string {
-  return `yayplay-host-play:${roomCode.toUpperCase()}`
+// The key keeps the channel private to the player tab opened from the host page;
+// another same-browser tab that only knows the room code receives nothing.
+export function hostPlayChannelName(roomCode: string, key: string): string {
+  return `yayplay-host-play:${roomCode.toUpperCase()}:${key}`
 }
 
-export function openHostPlayChannel(roomCode: string): BroadcastChannel | null {
+export function openHostPlayChannel(roomCode: string, key: string): BroadcastChannel | null {
   if (typeof BroadcastChannel === 'undefined') return null
-  return new BroadcastChannel(hostPlayChannelName(roomCode))
+  return new BroadcastChannel(hostPlayChannelName(roomCode, key))
+}
+
+export function hostPlayKey(roomCode: string): string {
+  const storageKey = `yayplay.hostPlayKey.${roomCode.toUpperCase()}`
+  try {
+    const saved = sessionStorage.getItem(storageKey)
+    if (saved) return saved
+    const key = crypto.randomUUID()
+    sessionStorage.setItem(storageKey, key)
+    return key
+  } catch {
+    return crypto.randomUUID()
+  }
+}
+
+export function hostPlayPath(roomCode: string, key: string): string {
+  return `/host/play/${roomCode}#k=${key}`
+}
+
+export function readHostPlayKey(hash: string): string | null {
+  return new URLSearchParams(hash.replace(/^#/, '')).get('k') || null
 }

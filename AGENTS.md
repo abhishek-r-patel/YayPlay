@@ -1,31 +1,23 @@
 # YayPlay - project rules
 
-## Product and documents
+## What this is
 
 YayPlay is a free-tier hobby party-game platform. Any supported phone, tablet,
-laptop or TV can host. The `beta` branch (`72d6cac`, PRs #20–#24) is deployed
-to `beta-yayplay` with **13 playable games** (yUno + 5 board/card titles +
-7 party/word titles), **13 Coming Soon**, generic `GameModule` adapter,
-shared `TabletopFrame` (Three.js 3D + 60fps animations + GPU disposal + CSS-3D
-fallback), `TurnStrip` (**Previous → Current → Next**), `ConfettiBurst`,
-per-game `Rules` modal on playable cards, dual-side category + availability
-filters, red `End room` controls, UI/UX v2 **3D Tactile Tabletop Realism**
-(Walnut Dark + Sunlit Light, 49 flat tintable SVG avatars, promoted 3D
-game-art photos), and P10–P14 (isolated `/profile` auth, personal match
-history, live Hall of Fame `/leaderboard`, host publish toggle, India DPDP
-18+ consent/erasure, English/Hindi `/privacy`, and
-`docs/P13_RELEASE_CHECKLIST.md`). Migrations `v1`–`v10` are applied to the
-approved disposable `yayplay-testdb` project (`v9` multi-game settlement,
-`v10` 13-game allow-list). Latest verification on `beta` `72d6cac`
-(`2026-12-30`): `npm run build` passed, `npm test` passed **`36/36` files
-(`189/189` tests)**, `test:migration-target` **`10/10`**, `test:release-path`
-**`3/3`**, and isolated Playwright E2E **`53/53`**. Live beta multi-device
-UAT across the 12 new games, live `/profile` smoke testing (Google OAuth +
-Brevo OTP), Grievance Officer email, real-device acceptance, and `main`/live
-production promotion remain open. Read the relevant documents:
+laptop or TV can host. The catalogue has 20 playable games and 6 Coming Soon.
 
-- [Implementation plan](docs/IMPLEMENTATION_PLAN.md): decisions, status and
-  pending verification; update it when planning the next build.
+Current status, open work and verification results are kept in the
+[implementation plan](docs/IMPLEMENTATION_PLAN.md) and
+[testing and deployment](docs/TESTING_AND_DEPLOYMENT.md), not in this file.
+
+- Hosted `yayplay-testdb` has migrations `v1`–`v13` applied (checked
+  2026-12-31). `v14` is not applied. Apply `v14` before deploying a client
+  that depends on it.
+- Live `/profile` sign-in smoke testing, multi-device play testing, the
+  Grievance Officer email and `main`/live promotion remain open.
+
+## Documents, in reading order
+
+- [README](README.md): quick start and document map.
 - [Product requirements](docs/PRD.md): journeys and functional requirements.
 - [Architecture](docs/ARCHITECTURE.md): services and platform boundaries.
 - [Realtime and database](docs/REALTIME_AND_DB.md): authorization, privacy,
@@ -35,14 +27,16 @@ production promotion remain open. Read the relevant documents:
 - [UI design](docs/UI_UX_DESIGN.md): presentation and accessibility.
 - [Testing and deployment](docs/TESTING_AND_DEPLOYMENT.md): test commands,
   current verification and release gates.
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md): decisions, status and
+  pending verification; update it when planning the next build.
 
 ## Structure and boundaries
 
 - `src/platform/` contains shared platform code; each implemented game owns
   its folder under `src/games/`.
-- The host browser owns game state regardless of device type. Other clients
-  receive public state and only their own authorized private hand; they do not
-  render the host's 3D scene. The local v2 platform can bind a host player seat
+- The host browser owns game state regardless of device type, so it also
+  decides winners. Other clients receive public state and only their own
+  authorized private hand; they do not render the host's 3D scene. The local v2 platform can bind a host player seat
   to the host identity; the applied v2/v3 schema and a hosted yUno round have
   been verified on the disposable beta. Physical-device coverage remains open.
 - Applied Supabase migrations are immutable; use a new reviewed migration.

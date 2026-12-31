@@ -8,6 +8,7 @@ import { avatarColors, PlayerDetails } from '../components/lobby/PlayerDetails'
 import { DEFAULT_AVATAR_ID } from '../lib/avatars'
 import type { AvatarId } from '../lib/avatars'
 import { RoomStandings } from '../components/lobby/RoomStandings'
+import { ProfileLinkControl } from '../components/lobby/ProfileLinkControl'
 import { PlayerAvatar } from '../components/lobby/PlayerAvatar'
 import { useIdentity } from '../components/lobby/useIdentity'
 import { SoundToggle } from '../components/SoundToggle'
@@ -44,6 +45,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   const [role, setRole] = useState<Role>('player')
   const [status, setStatus] = useState<PlayerStatus | null>(null)
   const [participant, setParticipant] = useState<Participant | null>(null)
+  const [roomId, setRoomId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [remembered, setRemembered] = useState(false)
@@ -130,7 +132,10 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
     session.current = active
     try {
       await active.connect()
-      if (mounted.current) setParticipant(result.participant)
+      if (mounted.current) {
+        setRoomId(result.room.id)
+        setParticipant(result.participant)
+      }
     } catch (reason) {
       let text = errorText(reason)
       try { await active.disconnect() } catch (cleanup) { text += ` Cleanup failed: ${errorText(cleanup)}` }
@@ -410,8 +415,9 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
           {member.requestedRole === 'player' ? 'Withdraw seat request' : 'Request a seat'}
         </button>}
         <RoomStandings standings={status.state.standings ?? []} />
+        {member?.role === 'player' && roomId && <ProfileLinkControl roomId={roomId} />}
         <div className="phone-actions">
-          <a className="button button-secondary" href="/profile">Optional profile</a>
+          <a className="button button-secondary" href="/profile" target="_blank" rel="noopener">Optional profile</a>
           <button type="button" className="button button-secondary" disabled={status.expired || !status.connected}
             onClick={() => { session.current?.requestSync(); menuDialog.current?.close() }}><RefreshCw aria-hidden="true" />Sync room</button>
           <button type="button" className="button button-secondary" disabled={busy}
@@ -454,6 +460,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
         connected={status.connected} pending={status.pending} onAction={(action) => session.current?.dispatch(action)} /> :
         <p role="status">Waiting for the host to start a game…</p>}
       <RoomStandings standings={status?.state.standings ?? []} />
+      {member?.role === 'player' && roomId && <ProfileLinkControl roomId={roomId} />}
       {status?.canRetry && <button type="button" className="button button-secondary" onClick={() => session.current?.retry()}><RotateCcw aria-hidden="true" />Retry the same action</button>}
       <div className="phone-actions">
         <button type="button" className="button button-secondary" disabled={status?.expired || !status?.connected}

@@ -24,12 +24,13 @@ export default function MemoryPhoneView({
         <span>{pData.moves} moves · {pData.score} pts</span>
       </div>
       <div className="mm-grid">
-        {pData.cards.map((card) => (
+        {pData.cards.map((card, position) => (
           <button
             key={card.index}
             type="button"
             className={`mm-card${card.revealed ? ' face-up' : ''}${card.matched ? ' matched' : ''}`}
             disabled={disabled || card.matched || pData.completed || game.phase === 'finished'}
+            aria-label={`Card ${position + 1}: ${card.matched ? `${card.symbol}, matched` : card.revealed ? `${card.symbol}, face up` : 'face down'}`}
             onClick={() => onAction({ type: 'flip', index: card.index })}
           >
             {card.revealed ? card.symbol : '?'}

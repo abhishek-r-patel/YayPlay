@@ -29,7 +29,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         )}
       </div>
       <h1 id="legal-title">{isPrivacy ? (lang === 'hi' ? 'गोपनीयता नीति (संक्षिप्त)' : 'Privacy Policy') : 'Terms of Use'}</h1>
-      <p className="legal-updated">Last updated: December 29, 2026</p>
+      <p className="legal-updated">Last updated: December 31, 2026</p>
 
       {isPrivacy && lang === 'hi' ? <>
         <section>
@@ -70,7 +70,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         </section>
         <section>
           <h2>Hall of Fame &amp; trusted host</h2>
-          <p>When Hall of Fame publication is enabled on a room (default on unless turned off by the host before Start), opted-in profile placements appear publicly using only your chosen display alias, avatar, game, rank, and win count. Guest names, guest-only matches, room codes, card hands, and email addresses are never published. Deleting a match from your personal history removes its linked Hall of Fame win and prevents re-importing it from the same room. Note that the host browser coordinates the live game in memory, so never share a room code publicly unless you want anyone with that code to request admission.</p>
+          <p>Match history is saved only after you link your signed-in profile to your seat in a room, and only for matches that finish after you link. When Hall of Fame publication is enabled on a room (default on unless turned off by the host before Start), opted-in profile placements appear publicly using only your chosen display alias, avatar, game, rank, and win count. Solo games and walkovers are never published. Guest names, guest-only matches, room codes, card hands, and email addresses are never published. Turning off the Hall of Fame option removes your already published entries. Deleting a match from your personal history removes its linked Hall of Fame win and prevents re-importing it from the same room. Note that the host browser coordinates the live game in memory, so never share a room code publicly unless you want anyone with that code to request admission.</p>
         </section>
         <section>
           <h2>India DPDP Act, 2023 notice &amp; your rights</h2>

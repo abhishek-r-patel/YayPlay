@@ -16,7 +16,11 @@ export default function MemoryHostView({ game }: { game: GenericPublicState }) {
       <div className="generic-game-header">
         <h2>Memory Match · {data.pairCount} pairs</h2>
         <p className="generic-status">
-          {game.phase === 'finished' ? winner ? `${winner.name} wins!` : 'Draw!' : 'Everyone flips their own board on their phone!'}
+          {game.phase !== 'finished'
+            ? 'Everyone flips their own board on their phone!'
+            : game.players.length === 1
+              ? `Finished: ${data.progress[game.players[0]!.id]?.pairsFound ?? 0} of ${data.pairCount} pairs`
+              : winner ? `${winner.name} wins!` : 'Draw!'}
         </p>
       </div>
       <div className="generic-scoreboard">

@@ -19,7 +19,7 @@ import {
 import type { HostCheckpointPayload } from './hostCheckpoint'
 import {
   closeRoom, disqualifyPlayer, fetchMembers, fetchRoomStandings, heartbeat,
-  returnToLobby, setPresence, settleMatch, startRoomGame,
+  returnToLobby, setMatchPublish, setPresence, settleMatch, startRoomGame,
 } from './hostRoom'
 import { isSyncRequest, parseActionEnvelope } from './protocol'
 import { broadcast, channel, displayTopic, ingressTopic, privateTopic, roomTopic, subscribe } from './realtime'
@@ -494,15 +494,10 @@ export class HostSession {
   private async settleFinishedGeneric(pub: GenericPublicState): Promise<void> {
     if (!this.adapter || this.adapterState === null) return
     if (this.settledMatches.has(pub.gameId) || this.settlingMatches.has(pub.gameId)) return
-    if (pub.winnerId === null) {
-      this.resultStatus = 'saved'
-      this.resultError = null
-      this.settledMatches.add(pub.gameId)
-      this.update()
-      return
-    }
-    const winnerParticipantId = this.participantByUserId.get(pub.winnerId)
-    if (!winnerParticipantId) return
+    // Draws and solo games are recorded without a winner.
+    const winnerId = pub.players.length < 2 ? null : pub.winnerId
+    const winnerParticipantId = winnerId === null ? null : this.participantByUserId.get(winnerId)
+    if (winnerParticipantId === undefined) return
     const placements = this.adapter.getPlacements(this.adapterState).map((placement) => {
       const participantId = this.participantByUserId.get(placement.playerId)
       if (!participantId) throw new Error('The finished roster does not match the room roster.')
@@ -516,7 +511,7 @@ export class HostSession {
     const fingerprintBytes = await crypto.subtle.digest(
       'SHA-256',
       new TextEncoder().encode(JSON.stringify({
-        gameKey: pub.gameKey, gameId: pub.gameId, winnerId: pub.winnerId, placements, walkover: pub.walkover,
+        gameKey: pub.gameKey, gameId: pub.gameId, winnerId, placements, walkover: pub.walkover,
       })),
     )
     const fingerprint = [...new Uint8Array(fingerprintBytes)]
@@ -610,8 +605,15 @@ export class HostSession {
         if (!game || game.status !== 'playable') throw new Error('Choose a playable game.')
         const settings = validateGameSettings(game.settings, input)
         const match = await startRoomGame(this.room, game.id)
+        try {
+          await setMatchPublish(this.room.id, match.gameId, this.publishHallOfFame)
+        } catch {
+          // Publication stays off (for example before the v14 migration is applied).
+        }
         await this.refreshMembers()
-        const players = this.members.filter((member) => member.role === 'player')
+        // Match the server, which freezes only connected, eligible players.
+        const players = this.members
+          .filter((member) => member.role === 'player' && member.connected && !member.disqualified)
           .map(({ id, name, color, avatarId, connected }) => ({ id, name, color, avatarId, connected }))
         const adapter = findGameAdapter(game.id)
         if (adapter) {

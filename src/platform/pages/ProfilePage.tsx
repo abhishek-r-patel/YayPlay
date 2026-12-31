@@ -142,7 +142,7 @@ export function ProfilePage() {
     if (!userId) return
     setBusy(true); setError(null)
     try {
-      await deletePersonalHistoryEntry(entryId, userId)
+      await deletePersonalHistoryEntry(entryId)
       setHistory((prev) => prev.filter((item) => item.id !== entryId))
       setNotice('Result removed from your personal history.')
     } catch (reason) {

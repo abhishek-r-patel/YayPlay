@@ -17,7 +17,9 @@ export default function WordRushPhoneView({
   const data = game.data as {
     stage: 'typing' | 'reveal'; round: number; totalRounds: number
     prompt: WordPrompt; wordCounts: Record<string, number>; scores: Record<string, number>; notice: string | null
+    doneIds?: string[]
   }
+  const done = data.doneIds?.includes(playerId) ?? false
 
   const submit = () => {
     const trimmed = word.trim()
@@ -47,8 +49,8 @@ export default function WordRushPhoneView({
             <button type="submit" className="btn-primary" disabled={disabled || !word.trim()}>Add</button>
           </form>
           <p className="generic-status">Submitted: {data.wordCounts[playerId] ?? 0} words</p>
-          <button type="button" className="btn-secondary" disabled={disabled} onClick={() => onAction({ type: 'finish-round' })}>
-            Finish round now
+          <button type="button" className="btn-secondary" disabled={disabled || done} onClick={() => onAction({ type: 'finish-round' })}>
+            {done ? 'Waiting for the others…' : 'I’m done'}
           </button>
         </>
       ) : game.phase === 'playing' ? (

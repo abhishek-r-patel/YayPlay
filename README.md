@@ -1,76 +1,67 @@
 # YayPlay
 
-YayPlay is a free-tier hobby party-game platform. A supported phone, tablet,
-laptop or TV can host a room. The `beta` branch (`72d6cac`) ships **13 playable
-games** (yUno, Noughts and Crosses, Four in a Row, Snakes and Ladders, Make 21,
-Ludo Blitz, Colour Clash, Simon Says, Quiz Show, Word Rush, Fib Finder, Bomb
-Pass, and Hot Potato Meteor) plus 13 Coming Soon titles, with Three.js 3D
-tabletops, animations, CSS-3D fallbacks, per-game `Rules` modals, dual-side
-category/availability filters, an optional `/display` dashboard, Host & Play
-private controls, and 49 tintable SVG avatars. Migrations `v1`–`v10` are
-applied to the approved disposable `yayplay-testdb` project. See the
-[implementation plan](docs/IMPLEMENTATION_PLAN.md) for verified work and
-remaining release checks, the [product requirements](docs/PRD.md) for the
-platform behavior, and [game designs](docs/GAME_DESIGNS.md) for the category
-catalogue and rules.
+YayPlay is a free, device-independent web party-game platform. A supported phone, tablet, laptop or TV can host. Guests can join without a permanent account, while an optional profile can keep private history and opt into public Hall of Fame rows.
 
-The footer and GitHub repository may show an optional owner support link. It is
-not required for hosting, joining or playing, and YayPlay remains free-to-play.
-The app follows the device's light or dark appearance until the player chooses
-one; the explicit choice stays in that browser.
+The app uses a trusted host browser for game rules and state, separate phone controllers, public room state and authorized private hands. It is designed for hobby groups, Wi-Fi or mobile data and remote friends. It is not sold as a commercial service.
 
-## Run locally
+## Current status
 
-Install the project's Node.js dependencies with `npm ci` (not rerun during the
-latest verification). Put the approved test project's public Supabase URL and
-public key in `.env.testdb.local`, plus `VITE_BETA_ACCESS_ENABLED=true` for
-the current no-CAPTCHA testdb flow. Use the variable names shown in
-`.env.example`. The test file is ignored by Git. The default
-development command uses testdb mode and rejects a missing or non-test project
-URL before serving the app.
+- The latest review fixes are on `fix/review-findings-and-docs-refresh` and are not deployed yet.
+- Beta 8930628, the merge result of PRs 25-29, follows deployed beta 72d6cac.
+- The code registry has 20 playable games and 6 Coming Soon games.
+- v1-v13 are applied to the approved disposable `yayplay-testdb` project.
+- v14 results-history migration is draft and has not been applied to any hosted database.
+- `main`, live production and public acceptance are open.
 
-Closed beta deployments use Vercel Routing Middleware before the static app
-loads. Set `YAYPLAY_BETA_ACCESS_REQUIRED=true` and
-`YAYPLAY_BETA_PASSWORD` in the Vercel server-only environment. Set the public
-build variable `VITE_BETA_ACCESS_ENABLED=true` only when the matching
-disposable Supabase project's CAPTCHA is disabled. Never put the password in a
-`VITE_` variable. Future main/live deployments omit beta access settings and
-keep CAPTCHA.
+## Quick start
+
+Requirements: Node.js, npm and access to the approved disposable Supabase test project. Never use testdb configuration for production.
 
 ```powershell
+npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. A phone cannot reach the computer's
-`localhost` through its own `localhost`; testing over the internet requires
-an approved HTTPS deployment or tunnel. `npm run dev:testdb` remains an
-explicit alias for the same testdb mode. The beta app URL also uses testdb;
-the separate main/live deployment remains unconfigured. Do not use testdb for
-production data. Keep any future live settings separate, for example in
-`.env.production.local`, and use a production-safe CAPTCHA. Vite also loads
-common `.env` and `.env.local` files, and existing process variables take
-precedence, so avoid putting live values in those common locations.
+Create `.env.testdb.local` from `.env.example` and use the approved testdb public URL and anon key. The default `npm run dev` command and `npm run dev:testdb` alias use testdb mode.
 
-## Verify
+Open the URL printed by Vite. A phone must use a network or HTTPS URL, not the phone's own `localhost`. The documented beta password and testdb CAPTCHA settings are only for the closed beta. Future live deployments need a separate Supabase project, real CAPTCHA and no beta password/no-CAPTCHA mode.
+
+Useful commands:
 
 ```powershell
 npm test
 npm run build
+npm run test:migration-target
+npm run test:release-path
 $env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e
 ```
 
-See [testing and deployment](docs/TESTING_AND_DEPLOYMENT.md) for browser
-prerequisites, test-file settings, guarded real-service tests and outstanding
-checks. Vercel password routing is configured and verified on beta.
+The verify guide lists browser prerequisites, local hosted tests and release gates.
 
-## Support
+## How to use YayPlay
 
-Supporting YayPlay is optional: [Buy me a coffee](https://buymeacoffee.com/abhishek.patel).
+1. Open `/host` to create a room or choose to include the host player in the game.
+2. Share the six-character code or join URL. `/join/<CODE>` pre-fills the join form.
+3. Choose a name, avatar and player or spectator role. The lobby shows connection and start eligibility.
+4. The host starts and controls the match. Players use their own phone controller, while a TV or laptop can show `/display`.
+5. Optional profiles in `/profile` can save match history and opt into `/leaderboard` public rows.
 
-## Safety and cost
+The footer can link to an optional owner support page. Supporting the project is optional. Hosting, joining and playing remain free.
 
-Only free services or no-charge free tiers are approved. Do not enable paid
-upgrades or billable overages. The approved closed beta is password-gated and
-uses password-only anonymous sign-in against disposable testdb. Main/live is
-separate and must keep a real CAPTCHA. Never reuse testdb settings there. Keep secrets
-out of source and obtain approval before changing hosted settings or deploying.
+## Document map
+
+Read in this order:
+
+1. [PRD.md](docs/PRD.md) for the product, users, journeys and requirements.
+2. [GAME_DESIGNS.md](docs/GAME_DESIGNS.md) for the canonical game catalogue and game rules.
+3. [UI_UX_DESIGN.md](docs/UI_UX_DESIGN.md) for visual, interaction and accessibility direction.
+4. [ARCHITECTURE.md](docs/ARCHITECTURE.md) for routes, runtime boundaries and system components.
+5. [REALTIME_AND_DB.md](docs/REALTIME_AND_DB.md) for authorization, data, profiles and Realtime behavior.
+6. [TESTING_AND_DEPLOYMENT.md](docs/TESTING_AND_DEPLOYMENT.md) for verification and release gates.
+7. [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for delivery decisions and open work.
+
+Project-wide contributor rules are in [AGENTS.md](AGENTS.md).
+
+## Safety and costs
+
+Use only free services or no-charge tiers. Do not enable paid plans or billable overages. Keep Supabase service-role keys and beta passwords out of source and public `VITE_` variables. Obtain approval before hosted database changes or deployments.
