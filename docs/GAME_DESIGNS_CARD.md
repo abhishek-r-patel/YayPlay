@@ -109,7 +109,7 @@ In Full podium, a final Skip, Draw Two or Wild Draw Four affects the next unfini
 
 ## Sneak Peek
 
-This replaces the "Cabo" entry. Cabo is the name of a commercial card game, so the owner chose a new name and our own rules (2026-12-31). The registry still says `cabo` until the game is built. Points marked *(assumption)* were proposed during planning and not chosen by the owner.
+The owner chose this name and our own rules (2026-12-31) to avoid using a commercial card game's name. The game ID is `sneak-peek`. Points marked *(assumption)* were proposed during planning; the owner accepted them as written when the build started.
 
 **Goal and players.** 2–8 players. Finish with the lowest card total, remembering cards you have seen only briefly.
 
@@ -140,4 +140,13 @@ This replaces the "Cabo" entry. Cabo is the name of a commercial card game, so t
 
 **Content.** One 52-card deck plus 2 jokers *(assumption)*. No content pack.
 
-**Status and limits.** Coming Soon; designed, not built.
+**Choices made while building.** The plan did not cover these, so the owner can still change them:
+
+- The opening peek shows the bottom two cards when the player taps the button. Anyone who has not tapped is shown them after 30 seconds, and play starts.
+- One card starts face up on the discard pile.
+- The starting player moves on by one each round, and a finished round stays revealed for 10 seconds.
+- After "last round", the caller's cards cannot be looked at or swapped by anyone else.
+- One turn timer covers the whole turn, including a power. If it ends while a power is waiting, the power is skipped.
+- A match tied for the lowest total ends in a draw.
+
+**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v16 migration is not applied to testdb, and it has not been played on real devices.

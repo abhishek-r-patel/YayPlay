@@ -15,7 +15,7 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 20 playable games and six Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes the 20-game catalogue and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 21 playable games and five Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes a 20-game catalogue (without Sneak Peek, which is built locally) and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
@@ -26,7 +26,7 @@ The registry lists 20 playable games and six Coming Soon. “Playable” describ
 | `noughts-and-crosses` | [Noughts and Crosses](GAME_DESIGNS_BOARD.md#noughts-and-crosses) | Board | 2 | 5 min | Playable |
 | `snakes-and-ladders` | [Snakes and Ladders](GAME_DESIGNS_BOARD.md#snakes-and-ladders) | Board | 2–6 | 15 min | Playable |
 | `bluff-cheat` | [Bluff / Cheat](GAME_DESIGNS_CARD.md#bluff--cheat) | Card | 2–8 | 10 min | Playable |
-| `cabo` → `sneak-peek` | [Sneak Peek](GAME_DESIGNS_CARD.md#sneak-peek) | Card | 2–8* | 8 min a round* | Coming Soon |
+| `sneak-peek` | [Sneak Peek](GAME_DESIGNS_CARD.md#sneak-peek) | Card | 2–8 | 8 min a round | Playable |
 | `make-21` | [Make 21](GAME_DESIGNS_CARD.md#make-21) | Card | 2–6 | 10 min | Playable |
 | `snap` | [Snap!](GAME_DESIGNS_CARD.md#snap) | Card | 2–8 | 5 min | Playable |
 | `yuno` | [yUno](GAME_DESIGNS_CARD.md#yuno) | Card | 2–10 | — | Playable |
@@ -45,7 +45,7 @@ The registry lists 20 playable games and six Coming Soon. “Playable” describ
 | `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable |
 | `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable |
 | `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
-| `—` | **Total** | — | — | — | **20 playable / 6 Coming Soon** |
+| `—` | **Total** | — | — | — | **21 playable / 5 Coming Soon** |
 
 \* Planned values for unbuilt games, not tested in play. The registry does not set them yet, except Doodle Dash. `old → new` shows an ID and name that change when the game is built.
 
@@ -73,6 +73,7 @@ All choices below are in `registry.ts`. “Off” means there is no turn deadlin
 | Ludo Blitz | Mode: Blitz (2 tokens)/Classic (4 tokens), default Blitz; finish: First to finish/Full podium, default First to finish; turn timer Off/30/60 seconds, default Off |
 | Battleships | Fleet: Fast/Classic/Heavy/Asymmetric (default Classic); turn timer Off/30/60 seconds, default Off |
 | yUno | Match: Classic 500/Quick game/Full podium (default Classic 500); turn timer Off/30/60/90 seconds (default Off) |
+| Sneak Peek | Match length 1/3/5 rounds or play to 100 (default 1 round); turn timer Off/30/60 seconds (default 30) |
 | Snap! | Deal speed Fast 1.0s/Normal 1.5s/Relaxed 2.2s (default Normal); the matching-rank claim window is always 2.2s |
 | Make 21 | Rounds 1/3/5/10 (default 5); turn timer Off/30/60 seconds (default Off) |
 | Quiz Show | Pack Mixed/General/Pop Culture & Tech/Science & Geography (default Mixed); rounds 3/5/7/10 (default 5); question time 15/20/30s (default 20); optional Kids mode |
@@ -90,4 +91,4 @@ The original app design used “Color Clash Cards” for the UNO-style card game
 
 ## Planned titles
 
-Bomb Defuse, Sneak Peek, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess were designed on 2026-12-31 and are not built. Their category guides separate owner decisions from assumptions. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-six-remaining-games).
+Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess were designed on 2026-12-31 and are not built. Their category guides separate owner decisions from assumptions. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).

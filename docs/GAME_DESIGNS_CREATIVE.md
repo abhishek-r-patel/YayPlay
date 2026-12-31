@@ -1,6 +1,6 @@
 # Creative games
 
-This document describes the Creative games listed in the app registry. The [catalogue and shared rules](GAME_DESIGNS.md) define shared room behavior. Neither Creative game is built yet. Points marked *(assumption)* were proposed during planning and not chosen by the owner; everything else was decided on 2026-12-31. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-six-remaining-games).
+This document describes the Creative games listed in the app registry. The [catalogue and shared rules](GAME_DESIGNS.md) define shared room behavior. Neither Creative game is built yet. Points marked *(assumption)* were proposed during planning and not chosen by the owner; everything else was decided on 2026-12-31. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
 
 ## Doodle Dash
 

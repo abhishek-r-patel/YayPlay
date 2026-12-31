@@ -191,6 +191,17 @@ const GUIDES: Record<string, GuideContent> = {
       'First player to empty their hand and survive the final bluff call wins!',
     ],
   },
+  'sneak-peek': {
+    title: 'How to play Sneak Peek',
+    players: '2–8 players',
+    steps: [
+      'You get 4 face-down cards and may look at your bottom two once. Lowest total wins.',
+      'On your turn, draw and then swap or discard, or take the top discard in place of one of your cards.',
+      'Discard a drawn 7/8 to peek at your card, 9/10 at another’s, J/Q to swap blind, K to look and swap.',
+      'Call “last round” instead of drawing; everyone else gets one more turn. Not the single lowest? Add 10.',
+      'Card values: Joker 0, Ace 1, numbers as shown, J/Q/K 10.',
+    ],
+  },
 }
 
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {

@@ -2493,6 +2493,14 @@ h1, h2, h3, h4 { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; 
 .bluff-card.red { color: #dc2626; }
 .bluff-card.selected { transform: translateY(-6px); border-color: #2dd4bf; box-shadow: 0 0 0 2px rgba(45,212,191,0.5); }
 .bluff-card:disabled { opacity: 0.65; cursor: default; }
+span.sneak-card { cursor: default; }
+.sneak-card.back { background: #1f6f6a; color: #f8fafc; }
+.sneak-grid { display: grid; grid-template-columns: repeat(2, 52px); gap: 0.45rem; justify-content: center; margin: 0.5rem auto; }
+.sneak-row { display: flex; gap: 0.45rem; justify-content: center; }
+.sneak-table { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+.sneak-seat { flex-direction: column; align-items: center; }
+.sneak-piles { display: flex; gap: 1.25rem; justify-content: center; margin: 0.5rem 0; }
+.sneak-piles > div, .sneak-actions, .sneak-other { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
 
 /* Missing .btn-primary alias used by generic game PhoneViews */
 .btn-primary {

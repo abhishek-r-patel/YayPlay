@@ -7,7 +7,7 @@ The app uses a trusted host browser for game rules and state, separate phone con
 ## Current status
 
 - Beta 7ccb106 (PR #30: review fixes, saved results and more quiz questions) is deployed to `beta-yayplay`.
-- The code registry has 20 playable games and 6 Coming Soon games. The six are designed, not built; see the [build plan](docs/IMPLEMENTATION_PLAN.md#plan-for-the-six-remaining-games).
+- The code registry has 21 playable games and 5 Coming Soon games. Sneak Peek, the 21st, is built locally and not yet on beta. The five are designed, not built; see the [build plan](docs/IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
 - v1-v15 are applied to the approved disposable `yayplay-testdb` project. Saved results have not yet been tried on the live beta site.
 - `main`, live production and public acceptance are open.
 

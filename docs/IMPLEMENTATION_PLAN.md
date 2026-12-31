@@ -19,10 +19,10 @@ Status meanings: **planned** = approved scope not started; **in progress** = bra
 
 [PR #30](https://github.com/abhishek-r-patel/YayPlay/pull/30) merged into `beta` as `7ccb106` on 2026-12-31. It brought review fixes, the v14 and v15 migrations and a larger Quiz Show and Fib Finder question set. Vercel reported the `beta-yayplay` deployment complete, and both migrations were then applied to testdb.
 
-The code now has 20 playable titles and 6 Coming Soon titles:
+Sneak Peek was then built locally (branch `feature/sneak-peek`, not yet on `beta`; its v16 migration is not applied to testdb). The code now has 21 playable titles and 5 Coming Soon titles:
 
 - Board: Battleships, Dots and Boxes, Four in a Row, Ludo Blitz, Noughts and Crosses, Snakes and Ladders
-- Card: Bluff / Cheat, Make 21, Snap!, yUno
+- Card: Bluff / Cheat, Make 21, Snap!, Sneak Peek, yUno
 - Party: Bomb Pass, Colour Clash, Fib Finder, Hot Potato Meteor, Pass the Poison, Quiz Show, Simon Says
 - Puzzle: Memory Match
 - Word: Category Crunch, Word Rush
@@ -38,17 +38,17 @@ The v14 migration adds draws and solo results, profile-to-seat linking, personal
 These items need work or owner approval before they are treated as complete.
 
 1. **Test history end to end on beta.** Use synthetic profiles and rooms to verify single-use profile links, forward-only linking, settlement, draws, solo games, opt-out, erasure and sign-out unlinking.
-2. **Set the next migration before adding one.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) still lists v14 and v15, which are now applied, so update `EXPECTED_PENDING_MIGRATION` with the next migration.
+2. **Release Sneak Peek.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16. Merge to `beta`, apply v16 to testdb straight after (finished matches cannot settle without it), then play it on real devices.
 3. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
-6. **Build the six remaining games.** They are designed, not built; follow [the plan below](#plan-for-the-six-remaining-games), one game at a time.
+6. **Build the five remaining games.** They are designed, not built; follow [the plan below](#plan-for-the-remaining-games), one game at a time.
 
 No hosted migration, push, deployment or merge is authorized by this document. Each commit, push, pull request, merge, migration and deployment requires separate explicit owner approval.
 
-## Plan for the six remaining games
+## Plan for the remaining games
 
-Planned with the owner on 2026-12-31. Nothing here is built. Detailed rules live in the category guides; anything marked *(assumption)* there was proposed in planning and can be changed before building.
+Six games were planned with the owner on 2026-12-31. Sneak Peek is built locally; the other five are not built. Detailed rules live in the category guides; anything marked *(assumption)* there was proposed in planning and can be changed before building.
 
 ### Owner decisions
 
@@ -56,7 +56,7 @@ Planned with the owner on 2026-12-31. Nothing here is built. Detailed rules live
 | --- | --- |
 | Order | Easiest first |
 | Moving games | Aim then launch, no live joystick, to stay within free Realtime limits |
-| Names | Original names and rules: Cabo becomes **Sneak Peek**; 3D Pictionary becomes **Shape & Guess** |
+| Names | Original names and rules: the card memory game is **Sneak Peek**; 3D Pictionary becomes **Shape & Guess** |
 | Team results | Add "team won / team lost" to history |
 | Bomb Defuse | 2–8 players; a timer and three mistakes per bomb; several bombs and a team score |
 | Sneak Peek | 2–8 players; 1 (default), 3 or 5 rounds, or play to 100 |
@@ -71,7 +71,7 @@ Planned with the owner on 2026-12-31. Nothing here is built. Detailed rules live
 | Step | Game | New platform work it brings | Depends on |
 | --- | --- | --- | --- |
 | 1 | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | Team win/loss result: migration, settlement, history screen | — |
-| 2 | [Sneak Peek](GAME_DESIGNS_CARD.md#sneak-peek) | None beyond the standard steps; uses private hands. Rename `cabo` | — |
+| 2 | [Sneak Peek](GAME_DESIGNS_CARD.md#sneak-peek) | **Built locally**, ahead of step 1 | — |
 | 3 | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | A small physics module and the aim control; 18 courses | — |
 | 4 | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | Ball-to-ball bouncing added to the physics | Step 3 |
 | 5 | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | New drawing-stream messages; 300-word list; guessing and scoring | — |
@@ -87,7 +87,7 @@ Planned with the owner on 2026-12-31. Nothing here is built. Detailed rules live
 6. Set `EXPECTED_PENDING_MIGRATION` in the testdb workflow, then run tests, build and browser tests.
 7. Release one game at a time through `beta`, with the migration applied right after the merge.
 
-### Rules for all six
+### Rules for all of them
 
 - The host browser decides movement, scoring and winners. For moving games it sends the path points, and other screens only replay them.
 - Messages stay under 8 KiB and player actions under 2 per second. The free plan allows 100 messages a second and 2 million a month, counting one per listener.
@@ -95,7 +95,7 @@ Planned with the owner on 2026-12-31. Nothing here is built. Detailed rules live
 
 ### Still open
 
-- Consider building Sneak Peek before Bomb Defuse. The agreed order starts with Bomb Defuse, but the team result chosen later gives it extra database and history work, so Sneak Peek is now the easier first build.
+- The owner chose to build Sneak Peek before Bomb Defuse, which needs extra database and history work for the team result.
 - Confirm or change the items marked *(assumption)* before building each game.
 - Check that the new names are free to use (part of the P14 legal review).
 - Shape & Guess feels usable on small phones only after a prototype; try the builder first.
@@ -192,7 +192,7 @@ Noughts and Crosses, Four in a Row, Snakes and Ladders, Make 21 and Ludo Blitz w
 
 ### Batch 3 and UX refresh
 
-The UX refresh and the batch-3 set added Category Crunch, Memory Match, Dots and Boxes, Snap!, Pass the Poison, Battleships and Bluff / Cheat. The branch also added Snakes and Ladders, Noughts and Crosses fixes and host UI work. The result is 20 playable and 6 Coming Soon titles in the current registry.
+The UX refresh and the batch-3 set added Category Crunch, Memory Match, Dots and Boxes, Snap!, Pass the Poison, Battleships and Bluff / Cheat. The branch also added Snakes and Ladders, Noughts and Crosses fixes and host UI work. The result at that point was 20 playable and 6 Coming Soon titles.
 
 ### Later batch fixes
 

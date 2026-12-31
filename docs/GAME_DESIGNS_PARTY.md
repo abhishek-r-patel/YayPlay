@@ -130,7 +130,7 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 ## Coming-soon party titles
 
-These three are designed but not built. Points marked *(assumption)* were proposed during planning and not chosen by the owner; change them freely before building. Everything else was decided by the owner on 2026-12-31. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-six-remaining-games).
+These three are designed but not built. Points marked *(assumption)* were proposed during planning and not chosen by the owner; change them freely before building. Everything else was decided by the owner on 2026-12-31. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
 
 ### Bomb Defuse
 

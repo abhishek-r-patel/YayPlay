@@ -161,6 +161,7 @@ Do not touch unrelated cron jobs or history.
 - v13: appearance RPC fix.
 - v14: profile linking, saved match results and result publish behavior.
 - v15: each finished seat result can be saved to one profile only.
+- v16: adds `sneak-peek` to the game allow-list (written, not applied anywhere).
 
 v1-v15 are applied to testdb. This says nothing about a live project.
 
@@ -178,4 +179,4 @@ Restore must verify original host, lease, schema, deck, roster and match before 
 - Complete and monitor cleanup jobs without logging names, hands or credentials.
 - Verify the real hosted provider limits and direct-API abuse boundary.
 - Complete multi-device UAT for newer games and games that can stall on disconnect.
-- For the [planned games](IMPLEMENTATION_PLAN.md#plan-for-the-six-remaining-games): each new game ID needs a migration that extends the allow-list, the Bomb Defuse team result needs settlement and history changes (today only a winner or a draw exists), and Doodle Dash needs drawing messages that fit the message limits.
+- For the [planned games](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games): each new game ID needs a migration that extends the allow-list, the Bomb Defuse team result needs settlement and history changes (today only a winner or a draw exists), and Doodle Dash needs drawing messages that fit the message limits.
