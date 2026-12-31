@@ -43,7 +43,7 @@ Navigation is not membership. A route does not grant room or private-channel acc
 5. The host holds the full game state and serializes actions. The host validates a version, action ID and game rule before changing state.
 6. The host publishes public snapshots and matching private snapshots to each authorized player.
 7. Animation and presentation never decide outcomes. A full snapshot or reconnect sync replaces stale presentation state.
-8. At settlement, the database records room/match result rows and optional profile history. A host refresh removes the live in-memory game unless a future reviewed host-save is implemented.
+8. At settlement, the database records room/match result rows and optional profile history. The host also saves a copy of the running match so it can be resumed after a refresh; see [host save and restore](REALTIME_AND_DB.md#host-save-and-restore).
 
 ## Trust boundaries
 
@@ -111,7 +111,7 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 
 - Apply migrations to any other project only with owner approval, before the matching client.
 - Add or improve hosted authorization tests for private channels and stale subscriptions.
-- Complete host-save/recovery only under a new reviewed migration. Rebuild deadlines from saved state, not from refresh assumptions.
+- Try host resume and away-player skips against hosted testdb on real devices.
 - Complete reverse-QR TV pairing and real-device display authorization if that feature is approved for release.
 - Complete live profile OAuth/OTP smoke testing and production project separation.
 - Doodle Dash and Shape & Guess share one [guessing game](../src/games/guessing/logic.ts): each supplies how the artist's work changes and travels. Both send it with [stream actions](REALTIME_AND_DB.md#message-limits-and-failures), an optional `isStreamAction` on a game module. Mini-Golf and Bumper Blobs have their own small physics files and share the [aim controls](../src/games/AimControls.tsx) and [movement replay](../src/games/useFrameIndex.ts).

@@ -502,7 +502,9 @@ export function HostPage() {
       {recoveryCandidate && <div className="notice recovery-prompt" role="alertdialog" aria-labelledby="recovery-title">
         <span className="eyebrow">UNFINISHED ROOM FOUND</span>
         <h2 id="recovery-title">Resume room {recoveryCandidate.roomCode}?</h2>
-        <p>Round {recoveryCandidate.payload.round} (save v{recoveryCandidate.version}, generation {recoveryCandidate.hostGeneration}). Choose Resume to reclaim this host session or End room to start fresh.</p>
+        <p>{recoveryCandidate.payload.gameKey
+          ? `A game of ${findGame(recoveryCandidate.payload.gameKey)?.name ?? 'an unknown title'} is unfinished.`
+          : `yUno round ${recoveryCandidate.payload.round} is unfinished.`} Choose Resume to carry on from the last save or End room to start fresh.</p>
         <div className="confirm-dialog-actions">
           <button type="button" className="button button-primary" disabled={busy} onClick={() => void resumeRecoveredRoom()}>Resume match</button>
           <button type="button" className="button button-danger" disabled={busy} onClick={() => void discardRecovery()}>End room</button>
@@ -511,7 +513,7 @@ export function HostPage() {
       <h1>Host game night</h1>
       <p>Host from a phone, tablet, laptop or TV, then share the room code or QR.</p>
       <p className="notice host-tab-warning" role="note">
-        Keep this host tab open. The host browser owns the live game; refreshing or closing it can end the current match.
+        Keep this host tab open. The host browser runs the game: after a refresh you can resume it, but closing the tab ends the match.
       </p>
       <fieldset className="host-role-fieldset">
         <legend>How will you host?</legend>
@@ -541,8 +543,17 @@ export function HostPage() {
       </button>
     </section> : <>
       <p className="notice host-tab-warning" role="note">
-        Keep this host tab open and connected. Refreshing or closing it can lose the live match.
+        Keep this host tab open and connected. After a refresh you can resume the match; closing the tab ends it.
       </p>
+      {status?.skippable?.length ? <div className="notice host-skip" role="status">
+        <p>Waiting for someone who has lost connection. They are skipped automatically after a minute.</p>
+        <div className="confirm-dialog-actions">
+          {status.skippable.map((player) => (
+            <button key={player.id} type="button" className="button button-secondary"
+              onClick={() => session.current?.skipPlayer(player.id)}>Skip {player.name}</button>
+          ))}
+        </div>
+      </div> : null}
       {status?.genericGame ? <>
         <section className="panel host-live-panel">
           <div className="host-live-actions">
@@ -552,7 +563,7 @@ export function HostPage() {
             </button>
           </div>
           <GenericTableBoundary onEnd={() => session.current?.lobby()}>
-            <GenericHostView game={status.genericGame} />
+            <GenericHostView game={status.genericGame} onHostAction={(action) => session.current?.hostGameAction(action)} />
           </GenericTableBoundary>
           {status.genericGame.phase === 'finished' && status.resultStatus !== 'saved' && (
             <div className="notice result-pending" role="status">

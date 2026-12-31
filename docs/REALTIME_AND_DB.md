@@ -30,7 +30,7 @@ Postgres functions bind membership to `auth.uid()`. Names and client-supplied ID
 3. Join validates code, role, name, avatar and room availability. Existing membership reconnects to the same seat; a name or copied player ID cannot reclaim it.
 4. Membership tracks connected state and requested role. Player and spectator limits include queued requests.
 5. Lobby disconnections keep a place for 60 seconds. Disconnected game players retain the seat and hand for the current game. Returning to lobby releases disconnected game-player seats.
-6. The host lease renews every 30 seconds and expires after five minutes. A host refresh removes the live in-memory game unless a future reviewed save is restored.
+6. The host lease renews every 30 seconds and expires after five minutes. After a refresh, the same host can restore the match from its [saved copy](#host-save-and-restore) while the lease lasts.
 7. Cleanup removes expired rooms and eligible inactive identities under bounded retention rules. Cleanup is not a host-transfer mechanism.
 
 ## Private and public Realtime topics
@@ -174,9 +174,15 @@ v1-v15 are applied to testdb. This says nothing about a live project.
 
 ## Host save and restore
 
-Host save and restore are not implemented as a durable live-game feature. The future contract must store room/match IDs, host generation, schema and game versions, roster, hands, piles, turn and deadlines, plus action IDs and outcomes. It must not send the record over Realtime.
+The host saves one copy of the running match per room in `yay_checkpoints` (v6), for every game. It exists so a page refresh does not lose the match. It is not sent over Realtime.
 
-Restore must verify original host, lease, schema, deck, roster and match before rebuilding deadlines. It must show paused state and require explicit Resume. It must not silently replace missing or corrupt saves or extend the lease just by opening a recovery prompt. Revisions must invalidate stale tabs and cache entries.
+- **What is saved.** The full game state, including private hands, plus the game key, save time and the seat-to-result mapping. Only functions that check the room host can reach it.
+- **When.** At most about every two seconds for adapter games, and on each change for yUno. Writes run in order. A failed save does not interrupt play.
+- **Limits.** 64 KB per copy. Doodle Dash and Shape & Guess leave the drawing out, so a resumed turn starts blank.
+- **Restore.** The host is asked to **Resume match** or **End room**. Resume claims a new host generation, so an old tab can no longer save, moves every timer forward by the time the host was gone, and updates who is connected.
+- **Clearing.** The copy is deleted after the result is saved and when the room returns to the lobby.
+
+Limits to know: the sign-in and room hint live in the tab's session storage, so closing the tab cannot be undone. Recent action IDs are not saved. No schema change was needed for this. Resume has unit tests but has not been tried against hosted testdb.
 
 ## Open database and Realtime work
 
@@ -185,6 +191,6 @@ Restore must verify original host, lease, schema, deck, roster and match before 
 - Complete live profile OAuth/OTP and erasure smoke tests.
 - Complete and monitor cleanup jobs without logging names, hands or credentials.
 - Verify the real hosted provider limits and direct-API abuse boundary.
-- Complete multi-device UAT for newer games and games that can stall on disconnect.
+- Complete multi-device UAT for newer games, away-player skips and host resume.
 - Each new game ID needs a migration that extends the allow-list.
 - Check Doodle Dash drawing and Shape & Guess building over mobile data on real devices.

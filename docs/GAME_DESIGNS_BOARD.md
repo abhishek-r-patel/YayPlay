@@ -14,7 +14,7 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Settings.** Match series: Best of 1 (default), 3 or 5. Turn timer: Off (default), 30 or 60 seconds.
 
-**Timeouts and disconnects.** A timed-out turn is skipped and the other player gets the next turn. With the timer off, a disconnected active player can stall the game; reconnect or return the room to the lobby.
+**Timeouts and disconnects.** A timed-out turn is skipped and the other player gets the next turn. An [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games)'s turn is skipped the same way, even with the timer off.
 
 **Content.** One 7×6 board; no prompt deck.
 
@@ -32,11 +32,11 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Settings.** Grid: 3×3, 4×4 (default) or 5×5 boxes. Turn timer: Off (default), 30 or 60 seconds.
 
-**Timeouts and disconnects.** At the selected turn deadline, the game draws a random still-open edge for the active player; boxes completed by that edge count for them and may earn another turn. With the timer off, an absent active player can stall play.
+**Timeouts and disconnects.** At the selected turn deadline, the game draws a random still-open edge for the active player; boxes completed by that edge count for them and may earn another turn. An [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games) gets the same random edge, even with the timer off.
 
 **Content.** Procedural grid and edges; no external content deck.
 
-**Status and limits.** Playable. Timeout behavior is random-edge placement, as specified in the accepted design. There is no separate disconnect elimination rule.
+**Status and limits.** Playable. Timeout behavior is random-edge placement, as specified in the accepted design. A disconnected player is never eliminated.
 
 ## Noughts and Crosses
 
@@ -50,7 +50,7 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Settings.** Match series: Best of 1 (default), 3 or 5. Turn timer: Off (default), 30 or 60 seconds.
 
-**Timeouts and disconnects.** A timed-out turn passes to the other player. With the timer off, a disconnected active player can stall the game.
+**Timeouts and disconnects.** A timed-out turn passes to the other player. An [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games)'s turn passes the same way, even with the timer off.
 
 **Content.** One 3×3 board; no prompt deck.
 
@@ -68,29 +68,29 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Settings.** Board preset: Classic 10×10 (default), Turbo Climbers or Snake Gauntlet. Turn timer: Off (default), 30 or 60 seconds.
 
-**Timeouts and disconnects.** A timed-out turn is skipped. Finished players are skipped on later turns. With the timer off, a disconnected active player can stall the race.
+**Timeouts and disconnects.** A timed-out turn is skipped. Finished players are skipped on later turns. An [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games)'s turn is skipped even with the timer off.
 
 **Content.** Three built-in board presets, each with fixed ladder and snake start/end squares. They are data in `src/games/snakes-and-ladders/logic.ts`, not a downloadable prompt pack.
 
-**Status and limits.** Playable. Exact-roll finish and 2-player versus 3–6-player end conditions are implemented. There is no disconnect-based ranking or automatic skip unless a turn timer is enabled.
+**Status and limits.** Playable. Exact-roll finish and 2-player versus 3–6-player end conditions are implemented. Disconnecting does not change the ranking.
 
 ## Battleships
 
 **Goal and players.** Sink the other fleets and be the last fleet with any unhit ship cells. 2–6 players.
 
-**Setup and turn flow.** Each player receives a randomly placed, private fleet on a 7×7 grid. Players take turns choosing an active opponent and a square they have not fired at. A hit leaves the shooter in control for another shot; a miss passes to the next active player. A fleet is eliminated when all of its ship cells have been hit. Play ends with one survivor.
+**Setup and turn flow.** Every player first places a private fleet on their own 7×7 grid: choose a direction and tap a starting square for each ship, or press **Place randomly**, then **Lock in fleet**. Ships may touch but not overlap. After 60 seconds, any fleet not locked in is placed at random (an unsent draft is discarded). Players then take turns choosing an active opponent and a square they have not fired at. A hit leaves the shooter in control for another shot; a miss passes to the next active player. A fleet is eliminated when all of its ship cells have been hit. Play ends with one survivor.
 
-**Screens.** The shared host/TV board shows each fleet's remaining and total ship cells and all public hits/misses, never unhit ship positions. A player's phone has a target grid for an opponent plus a private miniature of their own fleet and incoming shots.
+**Screens.** The shared host/TV board shows each fleet's remaining and total ship cells and all public hits/misses, never unhit ship positions. A player's phone shows the placing grid first, then a target grid for an opponent plus a private miniature of their own fleet and incoming shots. The shared board shows who is ready while fleets are placed.
 
 **Scoring and placement.** The winner earns 100 points. Each other player earns 10 points per unhit ship cell remaining. Players are ranked by remaining intact ship cells; equal counts share a placement.
 
 **Settings.** Fleet preset: Fast `[3,2,2]`, Classic `[4,3,2,2]` (default), Heavy `[4,3,3,2,2]` or Asymmetric `[5,3,2,1]`. Turn timer: Off (default), 30 or 60 seconds.
 
-**Timeouts and disconnects.** A timed-out turn passes to the next non-eliminated player. There is no separate disconnect rule; with the timer off, a disconnected active player can stall the game.
+**Timeouts and disconnects.** A timed-out turn passes to the next non-eliminated player. For an [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games), the host places their fleet at random while placing, or passes their turn in battle.
 
-**Content.** Four fleet-size lists; each player's fleet cells are placed randomly at game start. The lists specify ship lengths, not hand-authored fleet layouts.
+**Content.** Four fleet-size lists. The lists specify ship lengths, not hand-authored fleet layouts.
 
-**Status and limits.** Playable. **Built difference:** ships are placed automatically and randomly; there is no manual placement or ready-up phase. The previously proposed manual placement is not implemented. The public board deliberately hides intact ship locations.
+**Status and limits.** Playable. Manual placement is built and tested locally; it has not been played on real devices. The public board deliberately hides intact ship locations.
 
 ## Ludo Blitz
 
@@ -104,8 +104,8 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Settings.** Mode: Blitz (2 tokens, default) or Classic (4). Finish: First to finish (default) or Full podium. Turn timer: Off (default), 30 or 60 seconds.
 
-**Timeouts and disconnects.** A timed-out turn is skipped. A voluntary `Leave match` action disqualifies the player; a temporary disconnect alone does not. With the timer off, a disconnected active player can stall the match. If everyone but one player finishes or leaves, the game ends.
+**Timeouts and disconnects.** A timed-out turn is skipped. A voluntary `Leave match` action disqualifies the player; a temporary disconnect alone does not. An [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games)'s turn is skipped, even with the timer off. If everyone but one player finishes or leaves, the game ends.
 
 **Content.** One fixed 52-square outer route, four home lanes and safe-square map; no random prompt content.
 
-**Status and limits.** Playable. **Built difference:** First-to-finish points are 1/0 and Full podium uses `N − rank`, as the logic implements; these are not normalized to the points of other games. There is no bot opponent or automatic disconnect elimination.
+**Status and limits.** Playable. **Built difference:** First-to-finish points are 1/0 and Full podium uses `N − rank`, as the logic implements; these are not normalized to the points of other games. There is no bot opponent, and a disconnected player is not eliminated.

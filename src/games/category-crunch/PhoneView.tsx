@@ -15,7 +15,7 @@ export default function CategoryCrunchPhoneView({
 }) {
   const [answer, setAnswer] = useState('')
   const data = game.data as {
-    stage: 'answering' | 'reveal'; round: number; totalRounds: number
+    stage: 'answering' | 'review' | 'reveal'; round: number; totalRounds: number
     prompt: CrunchPrompt; answeredIds: string[]; scores: Record<string, number>; notice: string | null
   }
   const done = data.answeredIds.includes(playerId)
@@ -41,6 +41,8 @@ export default function CategoryCrunchPhoneView({
             <button type="submit" className="btn-primary" disabled={disabled || !answer.trim()}>Submit</button>
           </form>
         )
+      ) : data.stage === 'review' ? (
+        <p className="generic-status">The host is checking words…</p>
       ) : (
         <button type="button" className="btn-primary generic-big-action" disabled={disabled} onClick={() => onAction({ type: 'next-round' })}>
           Next round

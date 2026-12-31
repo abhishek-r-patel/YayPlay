@@ -1,5 +1,5 @@
 import {
-  isRecord, parseBestOf, parseTurnMs,
+  expireTurn, isRecord, parseBestOf, parseTurnMs,
 } from '../adapter'
 import type { DispatchOutcome, GameModule, GamePlacement, GamePlayer, GenericPublicState } from '../adapter'
 import type { GameSettings } from '../registry'
@@ -192,6 +192,10 @@ export const noughtsModule: GameModule<NoughtsState> = {
       changed: true,
     }
   },
+
+  skipAway: (state, playerId, now) => (state.roundPauseUntil !== null
+    ? null
+    : expireTurn(noughtsModule.advanceClock, state, playerId, now)),
 
   setConnection(state, playerId, connected) {
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, connected } : p)) }

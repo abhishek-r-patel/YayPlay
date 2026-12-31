@@ -21,6 +21,8 @@ const fake = vi.hoisted(() => {
     gameId: '',
     gameStarts: 0,
     published: [] as boolean[],
+    saved: [] as Array<Record<string, unknown>>,
+    settled: [] as unknown[][],
   }
 })
 
@@ -41,7 +43,7 @@ vi.mock('../platform/lib/hostRoom', () => ({
     }
   },
   fetchRoomStandings: async () => [],
-  settleMatch: async () => {},
+  settleMatch: async (...args: unknown[]) => { fake.settled.push(args) },
   setMatchPublish: async (_room: string, _match: string, publish: boolean) => {
     fake.published.push(publish)
   },
@@ -67,10 +69,19 @@ vi.mock('../platform/lib/realtime', async (importOriginal) => {
 })
 
 vi.mock('../platform/lib/supabase', () => ({
-  getSupabase: () => ({ removeChannel: async () => 'ok' }),
+  getSupabase: () => ({
+    removeChannel: async () => 'ok',
+    rpc: async (name: string, args: { p_payload?: unknown }) => {
+      if (name === 'yay_save_checkpoint_v6') fake.saved.push(JSON.parse(JSON.stringify(args.p_payload)))
+      return { data: { saved: true, hostGeneration: 1, version: 1 }, error: null }
+    },
+  }),
 }))
 
 import { HostSession } from '../platform/lib/hostSession'
+import type { HostStatus } from '../platform/lib/hostSession'
+import { isValidCheckpointPayload } from '../platform/lib/hostCheckpoint'
+import type { HostCheckpointPayload } from '../platform/lib/hostCheckpoint'
 import type { GameState } from '../games/yuno/types'
 import * as rules from '../games/yuno/logic'
 
@@ -81,6 +92,94 @@ afterEach(() => {
   fake.members.length = 0
   fake.gameStarts = 0
   fake.published = []
+  fake.saved.length = 0
+  fake.settled.length = 0
+})
+
+describe('away players and resume', () => {
+  async function startFourInARow() {
+    vi.stubGlobal('window', globalThis)
+    const room = { id: crypto.randomUUID(), code: 'ABC234' }
+    fake.gameId = crypto.randomUUID()
+    fake.members.push(
+      { id: crypto.randomUUID(), name: 'Alex', color: '#b71c1c', avatarId: '01-cat', role: 'player', requestedRole: 'player', connected: true },
+      { id: crypto.randomUUID(), name: 'Sam', color: '#0d47a1', avatarId: '02-dog', role: 'player', requestedRole: 'player', connected: true },
+    )
+    const statuses: HostStatus[] = []
+    const errors: string[] = []
+    const listeners = { onUpdate: (status: HostStatus) => statuses.push(status), onError: (error: string) => errors.push(error) }
+    const host = new HostSession(room, listeners)
+    await host.connect()
+    host.start('four-in-a-row', { turnSeconds: 'off' })
+    await vi.waitFor(() => expect(fake.saved).toHaveLength(1))
+    return { room, host, listeners, statuses, errors }
+  }
+  const data = (status: HostStatus | undefined) => status?.genericGame?.data as { current: number }
+
+  it('lets the host skip a disconnected player, and nobody else', async () => {
+    const { host, statuses } = await startFourInARow()
+    try {
+      expect(statuses.at(-1)?.skippable).toEqual([])
+      fake.members[0]!.connected = false
+      host.requestSync()
+      await vi.waitFor(() => expect(statuses.at(-1)?.skippable).toEqual([{ id: fake.members[0]!.id, name: 'Alex' }]))
+      host.skipPlayer(fake.members[1]!.id)
+      host.skipPlayer(fake.members[0]!.id)
+      await vi.waitFor(() => expect(data(statuses.at(-1)).current).toBe(1))
+      expect(statuses.at(-1)?.skippable).toEqual([])
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
+  it('skips on its own only after a minute away', async () => {
+    const { host, statuses } = await startFourInARow()
+    const realNow = Date.now.bind(Date)
+    let offset = 0
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => realNow() + offset)
+    try {
+      fake.members[0]!.connected = false
+      host.requestSync()
+      await vi.waitFor(() => expect(statuses.at(-1)?.skippable).toHaveLength(1))
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      offset = 50_000
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      expect(data(statuses.at(-1)).current).toBe(0)
+      offset = 61_000
+      await vi.waitFor(() => expect(data(statuses.at(-1)).current).toBe(1))
+    } finally {
+      clock.mockRestore()
+      await host.disconnect(false)
+    }
+  })
+
+  it('resumes a saved match in a new host session and can still record the result', async () => {
+    const { room, host, listeners, statuses, errors } = await startFourInARow()
+    await host.disconnect(false)
+    const payload = fake.saved[0] as unknown as HostCheckpointPayload
+    expect(isValidCheckpointPayload(payload)).toBe(true)
+    const resumed = new HostSession(room, listeners)
+    try {
+      await resumed.connect()
+      resumed.restore(payload, 2)
+      await vi.waitFor(() => expect(statuses.at(-1)?.genericGame?.gameId).toBe(fake.gameId))
+      const [alex, sam] = fake.members
+      const inbound = (id: string) => fake.channels.get(`room:${room.code}:${room.id}:in:${id}`)!
+      for (const [turn, column] of [0, 1, 0, 1, 0, 1, 0].entries()) {
+        const version = statuses.at(-1)!.genericGame!.version
+        inbound((turn % 2 === 0 ? alex! : sam!).id).emit('game:action', {
+          v: 1, roomId: room.id, event: 'game:action', gameId: fake.gameId, actionId: crypto.randomUUID(),
+          expectedVersion: version,
+          action: { type: 'GAME_ACTION', gameKey: 'four-in-a-row', payload: { type: 'drop', col: column } },
+        })
+        await vi.waitFor(() => expect(statuses.at(-1)!.genericGame!.version).toBeGreaterThan(version))
+      }
+      await vi.waitFor(() => expect(fake.settled).toHaveLength(1))
+      expect(errors).toEqual([])
+    } finally {
+      await resumed.disconnect(false)
+    }
+  })
 })
 
 describe('authoritative host session', () => {

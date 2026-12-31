@@ -427,6 +427,14 @@ export const make21Module: GameModule<Make21State> = {
     return { state, changed: false }
   },
 
+  skipAway(state, playerId, now) {
+    if (state.phase !== 'playing') return null
+    const betting = state.stage === 'betting' && state.betsPlaced[playerId] === false
+    const acting = state.stage === 'acting' && state.players[state.activePlayerIndex]?.id === playerId
+    if (!betting && !acting) return null
+    return make21Module.dispatch(state, playerId, betting ? { type: 'bet', amount: 50 } : { type: 'stand' }, now).state
+  },
+
   setConnection(state, playerId, connected) {
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, connected } : p)) }
   },

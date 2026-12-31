@@ -96,7 +96,7 @@ Six games were planned with the owner on 2026-12-31 and all six are now built lo
 ### Still open
 
 - Bomb Defuse was built with the proposed defaults, accepted by the owner on 2026-12-31. The build also added an 8-second get-ready pause and the two-tap button hold; see [the built rules](GAME_DESIGNS_PARTY.md#bomb-defuse).
-- Mini-Golf was built with the proposed rules, accepted by the owner on 2026-12-31; see [the built rules](GAME_DESIGNS_PARTY.md#mini-golf-showdown). A disconnected player still gets the full 30 seconds each shot; shorten this if it feels slow in play.
+- Mini-Golf was built with the proposed rules, accepted by the owner on 2026-12-31; see [the built rules](GAME_DESIGNS_PARTY.md#mini-golf-showdown). The slow turns for a disconnected player were fixed later; see [known gaps closed](#known-gaps-closed).
 - Bumper Blobs was built with the proposed rules, accepted by the owner on 2026-12-31, and the owner chose the ghost nudge; see [the built rules](GAME_DESIGNS_PARTY.md#bumper-blobs). The limit on combined ghost pushes was added during the build; tune it after real play.
 - Doodle Dash was built with the proposed rules, accepted by the owner on 2026-12-31; wrong guesses show on the TV (not in Kids mode) and near misses are told privately. The drawing has an ink limit so it fits one message; raise or lower it after real play. See [the built rules](GAME_DESIGNS_CREATIVE.md#doodle-dash).
 - Shape & Guess was built with the owner's choices; see [the built rules](GAME_DESIGNS_CREATIVE.md#shape--guess). The builder has not been tried on a real small phone, where the artist has to scroll; shorten it if that gets in the way.
@@ -166,7 +166,7 @@ P01A and P02-P08 were deployed through beta/testdb verification at earlier stage
 
 ### P09: same-host recovery
 
-P09 remains a plan, not an implementation. It will require a host-only saved snapshot, version/recovery checks and explicit resume behavior. v14 does not provide host-checkpoint recovery; v6 host checkpoint SQL is not P09 implementation complete.
+P09 first covered yUno only, using the v6 saved-copy functions. It now covers every game; see [known gaps closed](#known-gaps-closed). Hosted and real-device checks are still open.
 
 ### P10-P12: profiles, history and publication
 
@@ -244,6 +244,20 @@ Before v14, no new match history was written and the old `yay_record_match_resul
 - Hall of Fame reads the latest 100 public rows and groups display values by alias, colour and avatar.
 - Existing historical rows cannot be repaired or retroactively claimed by this migration.
 
+## Known gaps closed
+
+Once all 26 games were built, the owner chose to fix the known gaps before release (2026-12-31). No migration or new dependency was needed.
+
+| Gap | Owner's choice | What was built |
+| --- | --- | --- |
+| Games could stall on a disconnected player (more games than the three first listed) | Safe move after 60 seconds, plus a host **Skip** button | [Away-player rule](GAME_DESIGNS.md#shared-rules-for-the-built-games) for every turn-based game |
+| A host refresh lost every game except yUno | Resume all games like yUno | [Saved copy and resume](REALTIME_AND_DB.md#host-save-and-restore) |
+| Battleships placed ships for you | Players place ships, with **Place randomly** and a 60-second limit | [Placing stage](GAME_DESIGNS_BOARD.md#battleships) |
+| Word games accepted any made-up word | Built-in lists, unlisted words go to the host, 60 seconds | [Answer checking](GAME_DESIGNS_WORD.md#how-answers-are-checked) |
+| Small items | Fix | Empty "Coming soon (0)" filter hidden; Simon Says pattern removed from phone data while players repeat it |
+
+A fix found on the way: a resumed yUno match could not record its result for the right players.
+
 ## Verification record
 
 Newest records first.
@@ -265,14 +279,13 @@ A passing isolated browser test proves UI behavior in that test environment. It 
 
 ## Risks and known limits
 
-- Some games stall if a required player stays disconnected: Pass the Poison, Bluff/Cheat and Ludo when timer-off is in use. The host can return to lobby.
-- Word Rush and Category Crunch do not verify that an answer belongs to the chosen category.
-- Battleships has no manual ship placement.
-- Simon Says reveals the sequence in public state. That is required for shared presentation and may expose it to browser tooling.
+- A match cannot be resumed after the host tab is closed, and resume has not been tried on hosted testdb.
+- The word lists are not complete; the host decides unlisted answers, including their own if they also play.
+- Simon Says sends the sequence during playback for the shared screen, so browser tooling can still record it then.
 - The daily cleanup-history job's first scheduled run on testdb has not been confirmed, and cleanup monitoring is still open.
 - E2E and unit checks do not cover saved history on hosted testdb, live OAuth/OTP, real mobile data or physical devices.
 - Live beta multi-device UAT, profile smoke testing, Grievance Officer email, real-device acceptance and `main` promotion remain open.
-- P09 same-host recovery is not implemented.
+
 - The old public-results data can include fabricated rows and must not be assumed clean or retroactively verified.
 
 ## Verification and acceptance gates

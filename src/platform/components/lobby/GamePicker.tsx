@@ -132,11 +132,11 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
           disabled={disabled} aria-pressed={statusFilter === 'playable'} onClick={() => toggleStatus('playable')}>
           {statusFilter === 'playable' && <Check aria-hidden="true" />}Playable now ({categoryPlayableCount})
         </button>
-        <button type="button"
+        {(categoryUpcomingCount > 0 || statusFilter === 'coming-soon') && <button type="button"
           className={`status-filter-btn is-soon ${statusFilter === 'coming-soon' ? 'is-active' : ''}`}
           disabled={disabled} aria-pressed={statusFilter === 'coming-soon'} onClick={() => toggleStatus('coming-soon')}>
           {statusFilter === 'coming-soon' && <Check aria-hidden="true" />}Coming soon ({categoryUpcomingCount})
-        </button>
+        </button>}
       </div>
     </div>
     <p className="filter-result" role="status">{visible.length} {visible.length === 1 ? 'game' : 'games'} shown.</p>

@@ -15,6 +15,7 @@ import {
   rebuildDeadline,
   remainingMsFromDeadline,
   saveHostCheckpoint,
+  shiftTimestamps,
 } from './hostCheckpoint'
 import type { HostCheckpointPayload } from './hostCheckpoint'
 import {
@@ -40,8 +41,15 @@ export type HostStatus = {
   transitioning: boolean
   resultStatus: 'idle' | 'saving' | 'saved' | 'failed'
   resultError: string | null
+  /** Away players the game is waiting on, who the host may skip now. */
+  skippable?: Array<{ id: string; name: string }>
 }
 type Listeners = { onUpdate: (status: HostStatus) => void; onError: (message: string) => void }
+
+export const AWAY_SKIP_MS = 60_000
+const CHECKPOINT_EVERY_MS = 2000
+// Puts a resumed game ahead of anything players saw after the last save, so they accept it.
+const RESUME_VERSION_JUMP = 1000
 
 function message(error: unknown): string {
   return error instanceof Error ? error.message : 'The room encountered an unexpected error.'
@@ -78,6 +86,9 @@ export class HostSession {
   private publishHallOfFame = true
   private hostGeneration = 1
   private lastSavedVersion = -1
+  private lastSavedAt = 0
+  private checkpointWrite: Promise<unknown> = Promise.resolve()
+  private readonly awaySince = new Map<string, number>()
 
   constructor(private readonly room: RoomInfo, private readonly listeners: Listeners) {
     this.publicChannel = channel(roomTopic(room))
@@ -120,7 +131,103 @@ export class HostSession {
       transitioning: this.transitioning,
       resultStatus: this.resultStatus,
       resultError: this.resultError,
+      skippable: this.skippablePlayers(),
     })
+  }
+
+  private isAway(playerId: string): boolean {
+    return playerId !== this.room.hostUserId &&
+      !this.members.some((member) => member.id === playerId && member.connected)
+  }
+
+  private skippablePlayers(): Array<{ id: string; name: string }> {
+    const now = Date.now()
+    if (this.adapter && this.adapterState !== null) {
+      return this.adapter.getPlayers(this.adapterState)
+        .filter((player) => this.isAway(player.id) &&
+          (this.adapter!.skipAway?.(this.adapterState, player.id, now) ?? null) !== null)
+        .map(({ id, name }) => ({ id, name }))
+    }
+    const state = this.authority?.snapshot()
+    const current = state?.players[state.current]
+    return current && state.disconnectDeadline !== null && this.isAway(current.id)
+      ? [{ id: current.id, name: current.name }]
+      : []
+  }
+
+  /** Moves the game on for a player who has been away too long. */
+  private skipLongAway(now: number): boolean {
+    if (!this.adapter || this.adapterState === null) return false
+    const players = this.adapter.getPlayers(this.adapterState)
+    for (const player of players) {
+      if (!this.isAway(player.id)) this.awaySince.delete(player.id)
+      else if (!this.awaySince.has(player.id)) this.awaySince.set(player.id, now)
+    }
+    // With nobody left to play, the game waits rather than playing itself.
+    if (players.every((player) => this.isAway(player.id))) return false
+    for (const player of players) {
+      if (now - (this.awaySince.get(player.id) ?? now) < AWAY_SKIP_MS) continue
+      const next = this.adapter.skipAway?.(this.adapterState, player.id, now)
+      if (!next) continue
+      this.adapterState = next
+      return true
+    }
+    return false
+  }
+
+  skipPlayer(playerId: string): void {
+    this.schedule(async () => {
+      if (!this.isAway(playerId)) return
+      if (this.adapter && this.adapterState !== null) {
+        const next = this.adapter.skipAway?.(this.adapterState, playerId, Date.now())
+        if (!next) return
+        this.adapterState = next
+      } else if (!this.authority?.skipAway(playerId, Date.now())) return
+      await this.publish()
+    })
+  }
+
+  hostGameAction(payload: unknown): void {
+    this.schedule(async () => {
+      if (!this.adapter?.hostAction || this.adapterState === null) return
+      const outcome = this.adapter.hostAction(this.adapterState, payload, Date.now())
+      if (outcome.status === 'rejected') throw new Error(outcome.reason ?? 'The action was rejected.')
+      this.adapterState = outcome.state
+      await this.publish()
+    })
+  }
+
+  private queueCheckpoint(write: () => Promise<unknown>): void {
+    // Saving is best effort: the game carries on if it fails. Writes run in order so a clear is never undone.
+    this.checkpointWrite = this.checkpointWrite.then(write).catch(() => undefined)
+  }
+
+  private clearSavedMatch(): void {
+    this.queueCheckpoint(() => clearHostCheckpoint(this.room.id))
+  }
+
+  private saveAdapterMatch(): void {
+    if (!this.adapter || this.adapterState === null) return
+    const version = this.adapter.getVersion(this.adapterState)
+    const now = Date.now()
+    if (version <= this.lastSavedVersion || now - this.lastSavedAt < CHECKPOINT_EVERY_MS) return
+    const { phase } = this.adapter.publicSnapshot(this.adapterState)
+    if (phase === 'finished') return
+    const payload: HostCheckpointPayload = {
+      schemaVersion: 1,
+      gameId: this.adapter.getGameId(this.adapterState),
+      gameKey: this.adapter.id,
+      round: 1,
+      phase,
+      turnRemainingMs: null,
+      challengeRemainingMs: null,
+      savedAt: now,
+      participants: [...this.participantByUserId],
+      snapshot: (this.adapter.compactForCheckpoint?.(this.adapterState) ?? this.adapterState) as Record<string, unknown>,
+    }
+    this.lastSavedVersion = version
+    this.lastSavedAt = now
+    this.queueCheckpoint(() => saveHostCheckpoint(this.room.id, this.hostGeneration, version, payload))
   }
 
   private schedule(work: () => Promise<void>, key?: string): void {
@@ -186,11 +293,12 @@ export class HostSession {
     }, 'members'), 10000))
     this.timers.push(window.setInterval(() => this.schedule(async () => {
       if (this.adapter && this.adapterState !== null) {
-        const res = this.adapter.advanceClock(this.adapterState, Date.now())
-        if (res.changed) {
-          this.adapterState = res.state
-          await this.publish()
-        }
+        const now = Date.now()
+        const res = this.adapter.advanceClock(this.adapterState, now)
+        if (res.changed) this.adapterState = res.state
+        const skipped = this.skipLongAway(now)
+        if (res.changed || skipped) await this.publish()
+        else this.saveAdapterMatch()
         return
       }
       if (!this.authority) return
@@ -442,6 +550,7 @@ export class HostSession {
         }
       }
       await Promise.all(broadcasts)
+      if (mode === 'all') this.saveAdapterMatch()
       this.update()
       return
     }
@@ -493,12 +602,11 @@ export class HostSession {
         phase: state.phase,
         turnRemainingMs: remainingMsFromDeadline(state.turnDeadline),
         challengeRemainingMs: remainingMsFromDeadline(state.challenge?.deadline),
+        participants: [...this.participantByUserId],
         snapshot: state as unknown as Record<string, unknown>,
       }
       this.lastSavedVersion = state.version
-      void saveHostCheckpoint(this.room.id, this.hostGeneration, state.version, payload).catch(() => {
-        // Checkpoint persistence is optional until v6 migration is applied.
-      })
+      this.queueCheckpoint(() => saveHostCheckpoint(this.room.id, this.hostGeneration, state.version, payload))
     }
     this.update()
   }
@@ -543,6 +651,7 @@ export class HostSession {
       }
       this.standings = await fetchRoomStandings(this.room)
       this.settledMatches.add(pub.gameId)
+      this.clearSavedMatch()
       this.revision++
       this.resultStatus = 'saved'
       this.update()
@@ -561,6 +670,7 @@ export class HostSession {
       this.resultStatus = 'saved'
       this.resultError = null
       this.settledMatches.add(state.gameId)
+      this.clearSavedMatch()
       this.update()
       return
     }
@@ -595,6 +705,7 @@ export class HostSession {
       )
       this.standings = await fetchRoomStandings(this.room)
       this.settledMatches.add(state.gameId)
+      this.clearSavedMatch()
       this.revision++
       this.resultStatus = 'saved'
       this.update()
@@ -772,25 +883,57 @@ export class HostSession {
   }
 
   restore(checkpoint: HostCheckpointPayload, hostGeneration: number): void {
-    const raw = structuredClone(checkpoint.snapshot) as unknown as GameState
     const now = Date.now()
-    if (checkpoint.turnRemainingMs !== null) {
-      raw.turnDeadline = rebuildDeadline(checkpoint.turnRemainingMs, now)
-    }
-    if (raw.challenge && checkpoint.challengeRemainingMs !== null) {
-      raw.challenge = {
-        ...raw.challenge,
-        deadline: rebuildDeadline(checkpoint.challengeRemainingMs, now) ?? raw.challenge.deadline,
-      }
-    }
     this.hostGeneration = hostGeneration
-    this.lastSavedVersion = raw.version
-    this.authority = new GameAuthority(raw)
+    this.participantByUserId = new Map(checkpoint.participants ?? [])
+    if (checkpoint.gameKey) {
+      const adapter = findGameAdapter(checkpoint.gameKey)
+      if (!adapter) throw new Error('The saved game is no longer available.')
+      const state = shiftTimestamps(structuredClone(checkpoint.snapshot), now - (checkpoint.savedAt ?? now)) as unknown as {
+        version: number
+      }
+      state.version += RESUME_VERSION_JUMP
+      this.lastSavedVersion = state.version - 1
+      this.adapter = adapter
+      this.adapterState = state
+    } else {
+      const raw = structuredClone(checkpoint.snapshot) as unknown as GameState
+      if (checkpoint.turnRemainingMs !== null) {
+        raw.turnDeadline = rebuildDeadline(checkpoint.turnRemainingMs, now)
+      }
+      if (raw.challenge && checkpoint.challengeRemainingMs !== null) {
+        raw.challenge = {
+          ...raw.challenge,
+          deadline: rebuildDeadline(checkpoint.challengeRemainingMs, now) ?? raw.challenge.deadline,
+        }
+      }
+      this.lastSavedVersion = raw.version
+      this.authority = new GameAuthority(raw)
+    }
     this.update()
     this.schedule(async () => {
       await this.refreshMembers()
+      this.syncConnections()
       await this.publish()
     })
+  }
+
+  /** A restored game remembers who was connected when saved; bring it up to date. */
+  private syncConnections(): void {
+    const now = Date.now()
+    if (this.adapter && this.adapterState !== null) {
+      for (const player of this.adapter.getPlayers(this.adapterState)) {
+        const connected = !this.isAway(player.id)
+        if (player.connected !== connected) {
+          this.adapterState = this.adapter.setConnection(this.adapterState, player.id, connected, now)
+        }
+      }
+      return
+    }
+    for (const player of this.authority?.snapshot().players ?? []) {
+      const connected = !this.isAway(player.id)
+      if (player.connected !== connected) this.authority!.setConnection(player.id, connected, now)
+    }
   }
 
   requestSync(): void {
@@ -824,8 +967,10 @@ export class HostSession {
     this.schedule(async () => {
       try {
         await returnToLobby(this.room.id)
-        await clearHostCheckpoint(this.room.id).catch(() => undefined)
+        this.clearSavedMatch()
+        await this.checkpointWrite
         this.lastSavedVersion = -1
+        this.awaySince.clear()
         this.authority = null
         this.adapter = null
         this.adapterState = null

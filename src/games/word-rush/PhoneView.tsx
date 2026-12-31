@@ -15,7 +15,7 @@ export default function WordRushPhoneView({
 }) {
   const [word, setWord] = useState('')
   const data = game.data as {
-    stage: 'typing' | 'reveal'; round: number; totalRounds: number
+    stage: 'typing' | 'review' | 'reveal'; round: number; totalRounds: number
     prompt: WordPrompt; wordCounts: Record<string, number>; scores: Record<string, number>; notice: string | null
     doneIds?: string[]
   }
@@ -53,7 +53,7 @@ export default function WordRushPhoneView({
             {done ? 'Waiting for the others…' : 'I’m done'}
           </button>
         </>
-      ) : game.phase === 'playing' ? (
+      ) : data.stage === 'reveal' && game.phase === 'playing' ? (
         <button type="button" className="btn-primary generic-big-action" disabled={disabled} onClick={() => onAction({ type: 'next-round' })}>
           Next round
         </button>

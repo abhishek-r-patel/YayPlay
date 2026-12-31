@@ -1,4 +1,4 @@
-import { isRecord, parseTurnMs } from '../adapter'
+import { expireTurn, isRecord, parseTurnMs } from '../adapter'
 import type { DispatchOutcome, GameModule, GamePlacement, GamePlayer, GenericPrivateState, GenericPublicState } from '../adapter'
 import type { GameSettings } from '../registry'
 
@@ -199,6 +199,8 @@ export const dotsAndBoxesModule: GameModule<DabState> = {
     }
     return { state: applyEdge(state, active.id, pick.o, pick.r, pick.c, now, true), changed: true }
   },
+
+  skipAway: (state, playerId, now) => expireTurn(dotsAndBoxesModule.advanceClock, state, playerId, now),
 
   setConnection(state, playerId, connected) {
     return { ...state, version: state.version + 1, players: state.players.map((p) => (p.id === playerId ? { ...p, connected } : p)) }

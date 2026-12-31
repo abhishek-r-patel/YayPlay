@@ -16,7 +16,7 @@ export default function SimonPhoneView({
 }) {
   const data = game.data as {
     stage: 'playback' | 'input' | 'reveal'; round: number; totalRounds: number
-    sequence: SimonPad[]; submittedIds: string[]; scores: Record<string, number>; notice: string | null
+    sequence: SimonPad[]; length: number; submittedIds: string[]; scores: Record<string, number>; notice: string | null
   }
   const [taps, setTaps] = useState<SimonPad[]>([])
   const submitted = data.submittedIds.includes(playerId)
@@ -26,7 +26,7 @@ export default function SimonPhoneView({
   return (
     <section className="generic-phone-pad" aria-label="Simon Says controls">
       <div className="generic-phone-head">
-        <strong>Round {data.round}/{data.totalRounds} · {data.sequence.length} pads</strong>
+        <strong>Round {data.round}/{data.totalRounds} · {data.length} pads</strong>
         <span>{data.scores[playerId] ?? 0} pts</span>
       </div>
       {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GenericPrivateState, GenericPublicState } from '../adapter'
+import PlaceFleet from './PlaceFleet'
 
 export default function BattleshipsPhoneView({
   game,
@@ -20,6 +21,9 @@ export default function BattleshipsPhoneView({
     eliminated: string[]
     current: number
     notice: string | null
+    stage: 'placing' | 'battle'
+    ready: string[]
+    shipSizes: number[]
   }
   const priv = (privateState?.data ?? {}) as { ownShips?: string[]; ownHits?: string[]; ownMisses?: string[] }
   const opponents = game.players.filter((p) => p.id !== playerId && !data.eliminated.includes(p.id))
@@ -30,6 +34,19 @@ export default function BattleshipsPhoneView({
   const isTurn = game.phase === 'playing' && active?.id === playerId && !disabled
 
   const isOut = data.eliminated.includes(playerId)
+  if (data.stage === 'placing') {
+    return (
+      <section className="generic-phone-pad" aria-label="Battleships controller">
+        <div className="generic-phone-head">
+          <h2>Battleships</h2>
+          <p>{data.ready.includes(playerId) ? 'Fleet locked in. Waiting for the other captains…' : 'Place your ships. After 60 seconds they are placed for you.'}</p>
+        </div>
+        {!data.ready.includes(playerId) && (
+          <PlaceFleet key={game.gameId} gridSize={data.gridSize} shipSizes={data.shipSizes} disabled={disabled} onAction={onAction} />
+        )}
+      </section>
+    )
+  }
   return (
     <section className="generic-phone-pad" aria-label="Battleships controller">
       <div className="generic-phone-head">

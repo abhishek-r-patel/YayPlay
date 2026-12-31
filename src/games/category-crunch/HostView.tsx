@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import WordReviewPanel from '../WordReviewPanel'
+import type { ReviewItem } from '../wordReview'
 import type { CrunchPrompt } from './logic'
 
-export default function CategoryCrunchHostView({ game }: { game: GenericPublicState }) {
+export default function CategoryCrunchHostView({ game, onHostAction }: { game: GenericPublicState; onHostAction?: (action: unknown) => void }) {
   const [fallback, setFallback] = useState(false)
   const data = game.data as {
-    stage: 'answering' | 'reveal'; round: number; totalRounds: number
+    stage: 'answering' | 'review' | 'reveal'; round: number; totalRounds: number
     prompt: CrunchPrompt; answeredIds: string[]
     reveal: Record<string, string> | null; lastPoints: Record<string, number> | null
+    review: ReviewItem[] | null
     scores: Record<string, number>; notice: string | null
   }
   const winner = game.players.find((p) => p.id === game.winnerId)
@@ -35,6 +38,7 @@ export default function CategoryCrunchHostView({ game }: { game: GenericPublicSt
         ))}
       </div>
       {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
+      {data.review ? <WordReviewPanel players={game.players} review={data.review} onHostAction={onHostAction} /> : null}
       {fallback ? null : (
         <TabletopFrame className="generic-table-scene" ariaLabel="3D Category Crunch tabletop" tableRadius={4.8} cameraPos={[0, 6.2, 5.2]} updateKey={`${data.round}-${data.stage}`} onFallback={() => setFallback(true)} />
       )}

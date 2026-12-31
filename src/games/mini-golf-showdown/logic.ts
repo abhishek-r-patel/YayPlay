@@ -192,6 +192,11 @@ export const miniGolfModule: GameModule<GolfState> = {
     return { state: { ...next, version: state.version + 1 }, changed: true }
   },
 
+  skipAway(state, playerId, now) {
+    if (state.phase !== 'playing' || state.stage !== 'aim' || state.players[state.order[state.turn]!]?.id !== playerId) return null
+    return miniGolfModule.advanceClock({ ...state, deadline: now }, now).state
+  },
+
   setConnection(state, playerId, connected) {
     return {
       ...state,

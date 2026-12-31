@@ -1,4 +1,4 @@
-import { isRecord, parseBestOf, parseTurnMs } from '../adapter'
+import { expireTurn, isRecord, parseBestOf, parseTurnMs } from '../adapter'
 import type { DispatchOutcome, GameModule, GamePlacement, GamePlayer, GenericPublicState } from '../adapter'
 import type { GameSettings } from '../registry'
 
@@ -170,6 +170,8 @@ export const fourInARowModule: GameModule<FourState> = {
       changed: true,
     }
   },
+
+  skipAway: (state, playerId, now) => expireTurn(fourInARowModule.advanceClock, state, playerId, now),
 
   setConnection(state, playerId, connected) {
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, connected } : p)) }

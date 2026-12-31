@@ -21,7 +21,7 @@ Guessing ignores capitals, spaces and punctuation and otherwise needs the exact 
 
 **Settings.** Turns per player 1/2/3 (default 1); turn time 60/80/100 seconds (default 80); optional Kids mode, which uses only words marked safe.
 
-**Timeouts and disconnects.** If nobody guesses, the word is revealed and the artist scores 0. If the artist is disconnected for 15 seconds, the word is revealed, the artist scores 0 and play moves on; players who have already guessed keep their points. An artist who is disconnected when their turn comes up is skipped. Reconnecting does not add the skipped turn back.
+**Timeouts and disconnects.** If nobody guesses, the word is revealed and the artist scores 0. If the artist is disconnected for 15 seconds, the word is revealed, the artist scores 0 and play moves on; players who have already guessed keep their points. An artist who is disconnected when their turn comes up is skipped. The host can press **Skip** to end an away artist's turn at once. Reconnecting does not add the skipped turn back.
 
 **Content.** 300 English words with a kid-safe mark, in [words.ts](../src/games/guessing/words.ts), shared with Shape & Guess. An 8-player match with 3 turns each uses up to 72.
 

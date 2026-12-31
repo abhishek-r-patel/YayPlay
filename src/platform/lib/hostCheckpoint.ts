@@ -11,6 +11,22 @@ export interface HostCheckpointPayload {
   turnRemainingMs: number | null
   challengeRemainingMs: number | null
   snapshot: Record<string, unknown>
+  /** Set for every game except yUno. */
+  gameKey?: string
+  savedAt?: number
+  /** Room user id to match participant id, needed to record the result after a resume. */
+  participants?: Array<[string, string]>
+}
+
+/** Moves every saved timestamp forward by the time the host was gone, so timers resume where they stopped. */
+export function shiftTimestamps<T>(value: T, deltaMs: number): T {
+  // Only epoch-millisecond timestamps are this large in game state.
+  if (typeof value === 'number') return (value > 1e12 ? value + deltaMs : value) as T
+  if (Array.isArray(value)) return value.map((entry) => shiftTimestamps(entry, deltaMs)) as T
+  if (typeof value !== 'object' || value === null) return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, entry]) => [key, shiftTimestamps(entry, deltaMs)]),
+  ) as T
 }
 
 export type LoadedCheckpoint =

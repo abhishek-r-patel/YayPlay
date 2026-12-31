@@ -54,7 +54,7 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 **Content.** A random four-pad sequence generated for each match, growing from length 3 by one each round; no prompt deck.
 
-**Status and limits.** Playable. **Built difference:** sequence values are included in the public game state so the host screen can animate them; someone inspecting browser developer tools can read the sequence during play. They are not a secret answer channel.
+**Status and limits.** Playable. **Built difference:** the shared screen needs the sequence to animate it, so phones also receive it during playback; it is removed while players repeat it. Someone watching browser developer tools during playback can still record it.
 
 ## Fib Finder
 
@@ -122,11 +122,11 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 **Settings.** None.
 
-**Timeouts and disconnects.** There is no action timer or automatic timeout. If the holder or target disconnects and does not return, the game can stall; return the room to the lobby to end it.
+**Timeouts and disconnects.** There is no action timer. For an [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games) the host chooses at random: Pass or Keep for the holder (the target stays as selected), Accept or Swap for the target. The choice can cost a life.
 
 **Content.** Two covered-cup outcomes represented by a secret Pass/Keep choice; three lives per player. No prompt pack.
 
-**Status and limits.** Playable. **Built difference:** the code has a two-stage holder/target choice and scores remaining lives ×100, not the earlier simplified “last survivor gets 1” design text. The selected target and decision have no timeout.
+**Status and limits.** Playable. **Built difference:** the code has a two-stage holder/target choice and scores remaining lives ×100, not the earlier simplified “last survivor gets 1” design text. A connected player has no time limit for the target or the decision.
 
 ## Bomb Defuse
 
@@ -151,7 +151,7 @@ Holding the button uses two taps, **Start holding** and **Release now**, so nobo
 
 **Settings.** Bombs 3/5 (default 3); time per bomb 120/180/240 seconds (default 180); difficulty Easy 2 / Normal 3 / Hard 4 modules (default Normal).
 
-**Timeouts and disconnects.** The bomb timer keeps running. If the defuser is disconnected for 30 seconds, the next connected player takes over the same bomb. A disconnected player's manual pages are shared among the others at once.
+**Timeouts and disconnects.** The bomb timer keeps running. If the defuser is disconnected for 30 seconds, the next connected player takes over the same bomb. A disconnected player's manual pages are shared among the others at once. The host can press **Skip** to hand over an away defuser's bomb immediately.
 
 **Content.** No question bank. Puzzles are generated at random and the manual is fixed; unit tests check generated puzzles can be solved from it.
 
@@ -180,7 +180,7 @@ Balls do not collide with each other.
 
 **Settings.** Holes 3/6/9/18 (default 3). Holes are always played in order from hole 1.
 
-**Timeouts and disconnects.** 30 seconds per shot. When it expires, one stroke is added and the ball does not move. A disconnected player is timed out the same way until their hole reaches 8 strokes, so a long match with a missing player is noticeably slower.
+**Timeouts and disconnects.** 30 seconds per shot. When it expires, one stroke is added and the ball does not move. After 60 seconds away, or when the host presses **Skip**, each of that player's shots is timed out at once, so they reach 8 strokes without long waits.
 
 **Content.** 18 courses in [courses.ts](../src/games/mini-golf-showdown/courses.ts). The shot physics is in [physics.ts](../src/games/mini-golf-showdown/physics.ts); the host computes each shot and sends the path, which other screens replay. A unit test checks every hole can be finished within 4 strokes.
 

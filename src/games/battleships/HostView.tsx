@@ -10,8 +10,11 @@ export default function BattleshipsHostView({ game }: { game: GenericPublicState
     eliminated: string[]
     current: number
     notice: string | null
+    stage: 'placing' | 'battle'
+    ready: string[]
   }
   const winner = game.players.find((p) => p.id === game.winnerId)
+  const placing = data.stage === 'placing' && game.phase === 'playing'
 
   return (
     <section className="generic-game-host" aria-label="Battleships board">
@@ -20,7 +23,9 @@ export default function BattleshipsHostView({ game }: { game: GenericPublicState
         <p className="generic-status">
           {game.phase === 'finished'
             ? winner ? `${winner.name} wins!` : 'Battle over!'
-            : `${game.players[data.current]?.name ?? 'Captain'}'s turn to fire`}
+            : placing
+              ? `Placing ships: ${data.ready.length} of ${game.players.length} ready`
+              : `${game.players[data.current]?.name ?? 'Captain'}'s turn to fire`}
         </p>
       </div>
       <div className="bs-fleets-row">
@@ -28,10 +33,10 @@ export default function BattleshipsHostView({ game }: { game: GenericPublicState
           const f = data.publicFleets[p.id] ?? { hits: [], misses: [], intact: 0, total: 0 }
           const out = data.eliminated.includes(p.id)
           return (
-            <div key={p.id} className={`bs-fleet-card${idx === data.current && game.phase === 'playing' ? ' active' : ''}${out ? ' eliminated' : ''}`}>
+            <div key={p.id} className={`bs-fleet-card${!placing && idx === data.current && game.phase === 'playing' ? ' active' : ''}${out ? ' eliminated' : ''}`}>
               <div className="bs-fleet-head">
                 <strong>{p.name}</strong>
-                <span>{out ? 'SUNK' : `${f.intact}/${f.total} left`}</span>
+                <span>{out ? 'SUNK' : placing ? (data.ready.includes(p.id) ? 'Ready' : 'Placing…') : `${f.intact}/${f.total} left`}</span>
               </div>
               <div className="bs-mini-grid" style={{ gridTemplateColumns: `repeat(${data.gridSize}, 1fr)` }}>
                 {Array.from({ length: data.gridSize * data.gridSize }, (_, i) => {

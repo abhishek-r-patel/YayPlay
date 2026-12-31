@@ -185,8 +185,9 @@ export const simonSaysModule: GameModule<SimonState> = {
         stage: state.stage,
         round: state.round,
         totalRounds: state.totalRounds,
-        sequence: state.sequence,
-        submittedIds: Object.keys(state.submissions),
+        // Phones receive this snapshot, so the pattern is left out while they are repeating it.
+        sequence: state.stage === 'input' ? [] : state.sequence,
+        length: state.sequence.length,
         scores: state.scores,
         notice: state.notice,
       },

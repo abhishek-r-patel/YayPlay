@@ -181,6 +181,17 @@ export const passThePoisonModule: GameModule<PoisonState> = {
 
   advanceClock: (state) => ({ state, changed: false }),
 
+  skipAway(state, playerId, now) {
+    if (state.phase !== 'playing') return null
+    const waitingIndex = state.stage === 'choose-pass' ? state.holderIndex : state.targetIndex
+    if (waitingIndex === null || state.players[waitingIndex]?.id !== playerId) return null
+    const heads = crypto.getRandomValues(new Uint8Array(1))[0]! % 2 === 0
+    const action = state.stage === 'choose-pass'
+      ? { type: 'set-cup', choice: heads ? 'pass' : 'keep' }
+      : { type: 'respond', decision: heads ? 'accept' : 'swap' }
+    return passThePoisonModule.dispatch(state, playerId, action, now).state
+  },
+
   setConnection(state, playerId, connected) {
     return { ...state, version: state.version + 1, players: state.players.map((p) => (p.id === playerId ? { ...p, connected } : p)) }
   },

@@ -38,7 +38,9 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 - [ ] Doodle Dash: lines drawn with a finger appear on the TV and other phones within about a second, the word stays hidden from guessers, a near miss is shown only to that player, a refresh mid-turn keeps the drawing, and a finished match saves to history.
 - [ ] Shape & Guess: the artist can build comfortably on a small phone, the sculpture appears on the TV and other phones within about a second, the word stays hidden from guessers, a refresh mid-turn keeps the sculpture, and a finished match saves to history.
 - [ ] Pass the Poison ranks later-eliminated players higher.
-- [ ] Bluff/Cheat, Pass the Poison and timer-off Ludo are accepted with known disconnect limitations documented.
+- [ ] Away players: disconnect a player on their turn in Bluff/Cheat, Pass the Poison and timer-off Ludo; the game moves on after 60 seconds, and **Skip** moves it at once.
+- [ ] Battleships: fleets can be placed comfortably on a small phone, and unplaced fleets are filled after 60 seconds.
+- [ ] Word Rush and Category Crunch: the host can accept unlisted words and score the round, and phones only watch.
 - [ ] Hall of Fame tied ranks share rank and display-pairing failures show an error.
 
 ## 3. Settlement and history
@@ -77,7 +79,8 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 
 - [ ] Refreshing a player retains the seat only when the anonymous session and recovery path are intact.
 - [ ] Losing the browser session explains that the seat cannot be restored and permits a clear rejoin.
-- [ ] Host refresh/loss is not described as host recovery unless P09 behavior is separately implemented.
+- [ ] Refresh the host mid-match in yUno and at least two other games: **Resume match** restores seats, hands and timers, and the finished result is saved.
+- [ ] Closing the host tab is explained as ending the match.
 - [ ] Avatar, Key/Menu, yUno guide, profile and End room dialogs are keyboard and touch usable.
 - [ ] Reduced motion is respected and movement has equivalent text/status feedback.
 - [ ] Walnut Dark and Sunlit Light maintain readable contrast and 44-pixel targets.

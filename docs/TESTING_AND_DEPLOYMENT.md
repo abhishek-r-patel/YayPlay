@@ -272,7 +272,7 @@ Use [P13_RELEASE_CHECKLIST.md](P13_RELEASE_CHECKLIST.md) as the signed evidence 
 - [ ] Wi-Fi and mobile data are tested as separate network paths.
 - [ ] A TV/laptop display connects and remains readable from normal viewing distance.
 - [ ] Spectators join and never receive player hands or private controls.
-- [ ] Host refresh and return behavior is tested without overstating recovery support.
+- [ ] Host refresh and **Resume match** are tested; closing the tab is not described as recoverable.
 
 ### Room and gameplay
 
@@ -280,6 +280,8 @@ Use [P13_RELEASE_CHECKLIST.md](P13_RELEASE_CHECKLIST.md) as the signed evidence 
 - [ ] Every new game's minimum and maximum player count match the registry.
 - [ ] Memory Match starts solo and reports “Finished: X of Y pairs.”
 - [ ] Word Rush waits for all connected finishes or timer end.
+- [ ] An away player's turn moves on after 60 seconds or when the host presses **Skip**.
+- [ ] Battleships manual placement and the word-game host check work on a real phone and TV.
 - [ ] Non-yUno settlement shows pending/retry if history saving fails.
 - [ ] Draw, solo, disqualified and walkover outcomes settle once.
 - [ ] yUno/private challenge, last-card, quick-game and draw-choice timeout behavior are exercised.
@@ -329,6 +331,7 @@ Recorded newest first.
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 2026-12-31 | Known-gap fixes on `feature/new-games`: `npx tsc -b`, `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 48 files, 310 tests; build (same chunk warning); 10/10; 3/3; 53/53. Word check and ship placing checked by screenshot; resume and Skip not tried on hosted testdb or real devices |
 | 2026-12-31 | Shape & Guess on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 47 files, 293 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, builder, guesser and no-3D views checked by screenshot; v21 SQL not run |
 | 2026-12-31 | Bumper Blobs on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 45 files, 278 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, aiming and ghost views checked by screenshot; v19 SQL not run |
 | 2026-12-31 | CI split into two browser-test shards: both shards locally, release-path | Passed: 27 + 26 of 53 tests; 3/3; not yet run on GitHub |
@@ -379,4 +382,4 @@ The beta password and testdb no-CAPTCHA mode must not run on `main`/live.
 - **Migration preview wrong:** stop. Do not apply extra, missing or renamed migrations.
 - **History write failed:** settlement remains valid and the UI warns/retries. Never claim history was saved unless the database result is confirmed.
 - **Profile link expired:** request a new single-use token. Do not accept a reused or claimed token.
-- **Host disconnect:** verify lease and in-memory state. P09 same-host recovery is not a supported guarantee for a lost host session.
+- **Host refresh or disconnect:** after a refresh, choose **Resume match**. A closed tab or an expired five-minute lease cannot be recovered.

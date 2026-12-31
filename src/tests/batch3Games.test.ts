@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { battleshipsModule } from '../games/battleships/logic'
 import { bluffCheatModule } from '../games/bluff-cheat/logic'
 import { categoryCrunchModule } from '../games/category-crunch/logic'
+import { wordRushModule } from '../games/word-rush/logic'
 import { dotsAndBoxesModule } from '../games/dots-and-boxes/logic'
 import { memoryMatchModule } from '../games/memory-match/logic'
 import { passThePoisonModule } from '../games/pass-the-poison/logic'
@@ -21,12 +22,13 @@ const threePlayers: GamePlayer[] = [
 describe('batch-3 games', () => {
   it('category-crunch cancels duplicate answers, rejects gibberish, and auto-advances reveal', () => {
     let s = categoryCrunchModule.createState('cc1', threePlayers, { rounds: '3', roundSeconds: '25' }, 1000)
-    const letter = s.prompts[0]!.letter
+    s = { ...s, prompts: s.prompts.map(() => ({ category: 'Animals', letter: 'C', kidSafe: true })) }
+    const letter = 'C'
     expect(categoryCrunchModule.dispatch(s, 'p1', { type: 'submit', answer: letter.repeat(4) }, 1050).status).toBe('rejected')
     expect(categoryCrunchModule.dispatch(s, 'p1', { type: 'submit', answer: letter }, 1050).status).toBe('rejected')
-    s = categoryCrunchModule.dispatch(s, 'p1', { type: 'submit', answer: `${letter}apple` }, 1100).state
-    s = categoryCrunchModule.dispatch(s, 'p2', { type: 'submit', answer: `${letter}apple` }, 1200).state
-    const out = categoryCrunchModule.dispatch(s, 'p3', { type: 'submit', answer: `${letter}berry` }, 1300)
+    s = categoryCrunchModule.dispatch(s, 'p1', { type: 'submit', answer: 'Cat' }, 1100).state
+    s = categoryCrunchModule.dispatch(s, 'p2', { type: 'submit', answer: 'cats' }, 1200).state
+    const out = categoryCrunchModule.dispatch(s, 'p3', { type: 'submit', answer: 'Cow' }, 1300)
     expect(out.status).toBe('accepted')
     expect(out.state.scores.p1).toBe(0)
     expect(out.state.scores.p2).toBe(0)
@@ -37,6 +39,45 @@ describe('batch-3 games', () => {
     expect(advanced.changed).toBe(true)
     expect(advanced.state.stage).toBe('answering')
     expect(advanced.state.round).toBe(2)
+  })
+
+  it('category-crunch scores an unlisted answer only when the host accepts it', () => {
+    let s = categoryCrunchModule.createState('cc2', threePlayers, { rounds: '3', roundSeconds: '20' }, 0)
+    s = { ...s, prompts: s.prompts.map(() => ({ category: 'Animals', letter: 'C', kidSafe: true })) }
+    for (const [id, answer] of [['p1', 'Cat'], ['p2', 'Cabybara'], ['p3', 'Cwaffle']] as const) {
+      s = categoryCrunchModule.dispatch(s, id, { type: 'submit', answer }, 10).state
+    }
+    expect(s.stage).toBe('review')
+    expect(s.review?.map((item) => item.playerId)).toEqual(['p2', 'p3'])
+    expect(s.scores.p1).toBe(0)
+    expect(categoryCrunchModule.hostAction!(s, { type: 'judge', index: 2, accepted: true }, 20).status).toBe('rejected')
+
+    s = categoryCrunchModule.hostAction!(s, { type: 'judge', index: 0, accepted: true }, 20).state
+    const confirmed = categoryCrunchModule.hostAction!(s, { type: 'confirm' }, 30).state
+    expect(confirmed.stage).toBe('reveal')
+    expect(confirmed.scores).toMatchObject({ p1: 10, p2: 10, p3: 0 })
+
+    // The host runs out of time: only what was already accepted counts.
+    const timedOut = categoryCrunchModule.advanceClock(s, s.turnDeadline!).state
+    expect(timedOut.scores).toMatchObject({ p1: 10, p2: 10, p3: 0 })
+  })
+
+  it('word-rush sends only unlisted unique words to the host', () => {
+    let s = wordRushModule.createState('wr2', threePlayers, { rounds: '3' }, 0)
+    s = { ...s, prompts: s.prompts.map(() => ({ category: 'Animals', letter: 'C', kidSafe: true })) }
+    for (const [id, word] of [['p1', 'cat'], ['p1', 'cwaffle'], ['p2', 'cats'], ['p2', 'cow']] as const) {
+      s = wordRushModule.dispatch(s, id, { type: 'add-word', word }, 10).state
+    }
+    s = wordRushModule.advanceClock(s, s.turnDeadline!).state
+    expect(s.stage).toBe('review')
+    expect(s.review).toEqual([{ playerId: 'p1', word: 'cwaffle', accepted: false }])
+
+    const rejected = wordRushModule.advanceClock(s, s.turnDeadline!).state
+    expect(rejected.scores).toMatchObject({ p1: 0, p2: 100 })
+    s = wordRushModule.hostAction!(s, { type: 'judge', index: 0, accepted: true }, 20).state
+    s = wordRushModule.hostAction!(s, { type: 'confirm' }, 30).state
+    expect(s.scores).toMatchObject({ p1: 100, p2: 100 })
+    expect(s.lastUnique.p1).toEqual(['cwaffle'])
   })
 
   it('memory-match isolates private layouts and scores pairs', () => {
@@ -126,7 +167,8 @@ describe('batch-3 games', () => {
   })
 
   it('battleships keeps ship locations private and grants bonus shot on hit', () => {
-    const s = battleshipsModule.createState('bs1', twoPlayers, { fleetPreset: 'fast', turnSeconds: '30' }, 0)
+    let s = battleshipsModule.createState('bs1', twoPlayers, { fleetPreset: 'fast', turnSeconds: '30' }, 0)
+    s = battleshipsModule.advanceClock(s, s.turnDeadline!).state
     const pub = battleshipsModule.publicSnapshot(s)
     expect((pub.data.publicFleets as Record<string, Record<string, unknown>>).p2?.ships).toBeUndefined()
     const shipCell = s.fleets.p2!.ships[0]!

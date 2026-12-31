@@ -11,7 +11,7 @@ export default function SimonHostView({ game }: { game: GenericPublicState }) {
   const [litPad, setLitPad] = useState<SimonPad | null>(null)
   const data = game.data as {
     stage: 'playback' | 'input' | 'reveal'; round: number; totalRounds: number
-    sequence: SimonPad[]; submittedIds: string[]; scores: Record<string, number>; notice: string | null
+    sequence: SimonPad[]; length: number; submittedIds: string[]; scores: Record<string, number>; notice: string | null
   }
   const winner = game.players.find((p) => p.id === game.winnerId)
 
@@ -54,7 +54,7 @@ export default function SimonHostView({ game }: { game: GenericPublicState }) {
         <p className="generic-status">
           {game.phase === 'finished'
             ? winner ? `${winner.name} wins!` : 'Draw!'
-            : `Round ${data.round}/${data.totalRounds} · ${data.sequence.length} pads`}
+            : `Round ${data.round}/${data.totalRounds} · ${data.length} pads`}
         </p>
       </div>
       <div className="generic-scoreboard">

@@ -110,8 +110,7 @@ test('home shows the merged catalogue and an honest Hall of Fame preview', async
   await expect(yuno).toHaveCount(1)
   await expect(yuno).toContainText('PLAYABLE NOW')
   await expect(page.locator('.game-tile').filter({ hasText: 'Colour Clash' })).toHaveCount(1)
-  await page.getByRole('button', { name: 'Coming soon (0)' }).click()
-  await expect(page.locator('.game-tile')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Coming soon/ })).toHaveCount(0)
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Games' }).click()
   await expect(page).toHaveURL(/#games$/)
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Hall of Fame' }).click()
@@ -354,8 +353,7 @@ test('homepage uses a platform-wide hero and keeps availability clear', async ({
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).not.toContainText('Test build')
   await expect(page.locator('.game-tile').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(26)
-  await page.getByRole('button', { name: 'Coming soon (0)' }).click()
-  await expect(page.locator('.game-tile').filter({ hasText: 'COMING SOON' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Coming soon/ })).toHaveCount(0)
 })
 
 test('homepage header and footer use the approved credit layout on phone and desktop', async ({ page }) => {

@@ -102,6 +102,7 @@ const GUIDES: Record<string, GuideContent> = {
     steps: [
       'A category and starting letter appear. Type as many matching words as you can before time expires.',
       'Duplicates cancel out (0 points for everyone who typed it). Each unique word scores +100.',
+      'Words on the built-in list count straight away. The host accepts or rejects any other unique word within 60 seconds; words not accepted score nothing.',
     ],
   },
   'fib-finder': {
@@ -136,6 +137,7 @@ const GUIDES: Record<string, GuideContent> = {
     steps: [
       'One category and starting letter appear. Submit a single unique word that starts with that letter.',
       'Matching words cancel out (0 points). Every unique answer scores +10 points!',
+      'Answers on the built-in list count straight away. The host accepts or rejects any other unique answer within 60 seconds; answers not accepted score nothing.',
     ],
   },
   'memory-match': {
@@ -177,7 +179,7 @@ const GUIDES: Record<string, GuideContent> = {
     title: 'How to play Battleships',
     players: '2–6 players',
     steps: [
-      'Each captain has a secret fleet placed on a 7×7 grid (choose a preset in the lobby).',
+      'Each captain places a secret fleet on a 7×7 grid, or places it randomly. After 60 seconds it is placed for you.',
       'Fire at opponent grids on your turn. Every HIT grants an immediate bonus shot!',
       'Last fleet afloat wins 100 pts; non-winners score 10 pts per intact ship cell.',
     ],

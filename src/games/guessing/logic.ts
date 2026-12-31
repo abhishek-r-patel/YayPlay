@@ -259,6 +259,18 @@ export const guessingModule = <Art>(kind: GuessKind<Art>): GameModule<GuessState
     return { state: { ...next, version: state.version + 1 }, changed: true }
   },
 
+  skipAway(state, playerId, now) {
+    if (state.phase !== 'playing' || state.players[artistIndex(state)]?.id !== playerId) return null
+    if (state.stage === 'choose') {
+      const word = state.choices[Math.floor(Math.random() * state.choices.length)]!
+      return { ...reveal(startMaking(state, word, now, kind.doing), now, true), version: state.version + 1 }
+    }
+    return state.stage === 'make' ? { ...reveal(state, now, true), version: state.version + 1 } : null
+  },
+
+  // Drawings can outgrow the save limit, so a resumed turn starts with a clean canvas.
+  compactForCheckpoint: (state) => ({ ...state, art: kind.empty }),
+
   setConnection(state, playerId, connected, now) {
     const isArtist = state.players[artistIndex(state)]?.id === playerId
     return {

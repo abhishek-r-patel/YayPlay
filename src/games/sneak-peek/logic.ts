@@ -391,6 +391,12 @@ export const sneakPeekModule: GameModule<SneakState> = {
     return { state: { ...next, version: state.version + 1 }, changed: true }
   },
 
+  skipAway(state, playerId, now) {
+    const onTurn = state.stage === 'turn' || state.stage === 'holding' || state.stage === 'power'
+    if (state.phase !== 'playing' || !onTurn || state.players[state.current]?.id !== playerId) return null
+    return { ...expire(state, now), version: state.version + 1 }
+  },
+
   setConnection(state, playerId, connected, now) {
     const next = {
       ...state,

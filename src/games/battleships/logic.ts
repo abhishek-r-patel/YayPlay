@@ -1,8 +1,9 @@
-import { isRecord, parseTurnMs } from '../adapter'
+import { expireTurn, isRecord, parseTurnMs } from '../adapter'
 import type { DispatchOutcome, GameModule, GamePlacement, GamePlayer, GenericPrivateState, GenericPublicState } from '../adapter'
 import type { GameSettings } from '../registry'
 
 export const BATTLESHIP_GRID = 7
+export const BATTLESHIP_PLACE_MS = 60_000
 export const FLEET_PRESETS: Record<string, readonly number[]> = {
   fast: [3, 2, 2],
   classic: [4, 3, 2, 2],
@@ -23,6 +24,9 @@ export type BattleshipsState = {
   gameId: string
   version: number
   phase: 'playing' | 'finished'
+  stage: 'placing' | 'battle'
+  /** Players whose fleets are locked in. */
+  ready: string[]
   players: GamePlayer[]
   fleetPreset: string
   shipSizes: number[]
@@ -46,43 +50,65 @@ function randomInt(max: number): number {
   return buf[0]! % max
 }
 
-function placeRandomFleet(sizes: readonly number[]): string[] {
+export type ShipPlacement = { r: number; c: number; horizontal: boolean }
+
+/** The squares a ship covers, or null if it would leave the grid. */
+export function shipCells(length: number, { r, c, horizontal }: ShipPlacement): string[] | null {
+  if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || c < 0) return null
+  const endR = horizontal ? r : r + length - 1
+  const endC = horizontal ? c + length - 1 : c
+  if (endR >= BATTLESHIP_GRID || endC >= BATTLESHIP_GRID) return null
+  return Array.from({ length }, (_, i) => key(horizontal ? r : r + i, horizontal ? c + i : c))
+}
+
+/** All fleet squares, or null when a ship is off the grid or two ships overlap. Placements follow the order of `sizes`. */
+export function fleetCells(sizes: readonly number[], placements: readonly ShipPlacement[]): string[] | null {
+  if (placements.length !== sizes.length) return null
   const occupied = new Set<string>()
-  for (const len of sizes) {
-    let placed = false
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const horiz = randomInt(2) === 0
-      const maxR = horiz ? BATTLESHIP_GRID - 1 : BATTLESHIP_GRID - len
-      const maxC = horiz ? BATTLESHIP_GRID - len : BATTLESHIP_GRID - 1
-      const r = randomInt(maxR + 1)
-      const c = randomInt(maxC + 1)
-      const cells: string[] = []
-      let ok = true
-      for (let i = 0; i < len; i++) {
-        const ck = key(horiz ? r : r + i, horiz ? c + i : c)
-        if (occupied.has(ck)) { ok = false; break }
-        cells.push(ck)
-      }
-      if (ok) {
-        cells.forEach((ck) => occupied.add(ck))
-        placed = true
-        break
-      }
-    }
-    if (!placed) {
-      let remaining = len
-      for (let r = 0; r < BATTLESHIP_GRID && remaining > 0; r++) {
-        for (let c = 0; c < BATTLESHIP_GRID && remaining > 0; c++) {
-          const ck = key(r, c)
-          if (!occupied.has(ck)) {
-            occupied.add(ck)
-            remaining--
-          }
-        }
-      }
-    }
+  for (const [index, placement] of placements.entries()) {
+    const cells = shipCells(sizes[index]!, placement)
+    if (!cells || cells.some((cell) => occupied.has(cell))) return null
+    cells.forEach((cell) => occupied.add(cell))
   }
-  return Array.from(occupied)
+  return [...occupied]
+}
+
+export function randomPlacements(sizes: readonly number[]): ShipPlacement[] {
+  for (;;) {
+    const placements = sizes.map(() => ({
+      r: randomInt(BATTLESHIP_GRID), c: randomInt(BATTLESHIP_GRID), horizontal: randomInt(2) === 0,
+    }))
+    if (fleetCells(sizes, placements)) return placements
+  }
+}
+
+function withFleet(state: BattleshipsState, playerId: string, ships: string[], now: number): BattleshipsState {
+  const fleets = { ...state.fleets, [playerId]: { ships, hits: [], misses: [] } }
+  const ready = [...state.ready, playerId]
+  const next = { ...state, version: state.version + 1, fleets, ready }
+  if (ready.length < state.players.length) return next
+  return {
+    ...next,
+    stage: 'battle',
+    turnDeadline: state.turnMs ? now + state.turnMs : null,
+    notice: `${state.players[0]!.name} fires first on the ${BATTLESHIP_GRID}×${BATTLESHIP_GRID} ocean!`,
+  }
+}
+
+function placeRemaining(state: BattleshipsState, now: number): BattleshipsState {
+  return state.players
+    .filter((player) => !state.ready.includes(player.id))
+    .reduce((next, player) => withFleet(next, player.id, fleetCells(next.shipSizes, randomPlacements(next.shipSizes))!, now), state)
+}
+
+function parsePlacements(value: unknown): ShipPlacement[] | null {
+  if (!Array.isArray(value)) return null
+  const placements: ShipPlacement[] = []
+  for (const entry of value) {
+    if (!isRecord(entry) || typeof entry.r !== 'number' || typeof entry.c !== 'number' || typeof entry.horizontal !== 'boolean') return null
+    placements.push({ r: entry.r, c: entry.c, horizontal: entry.horizontal })
+  }
+  return placements
 }
 
 function intactCount(fleet: FleetGrid | undefined): number {
@@ -165,11 +191,13 @@ export const battleshipsModule: GameModule<BattleshipsState> = {
       : 'classic'
     const shipSizes = [...(FLEET_PRESETS[presetKey] ?? FLEET_PRESETS.classic!)]
     const turnMs = parseTurnMs(settings)
-    const fleets = Object.fromEntries(players.map((p) => [p.id, { ships: placeRandomFleet(shipSizes), hits: [], misses: [] }]))
+    const fleets = Object.fromEntries(players.map((p) => [p.id, { ships: [], hits: [], misses: [] }]))
     return {
       gameId,
       version: 0,
       phase: 'playing',
+      stage: 'placing',
+      ready: [],
       players: players.map((p) => ({ ...p })),
       fleetPreset: presetKey,
       shipSizes,
@@ -177,15 +205,25 @@ export const battleshipsModule: GameModule<BattleshipsState> = {
       fleets,
       eliminated: [],
       current: 0,
-      turnDeadline: turnMs ? now + turnMs : null,
+      turnDeadline: now + BATTLESHIP_PLACE_MS,
       winnerId: null,
       walkover: false,
-      notice: `${players[0]!.name} fires first on the ${BATTLESHIP_GRID}×${BATTLESHIP_GRID} ocean!`,
+      notice: 'Captains, place your ships!',
     }
   },
 
   dispatch(state, actorId, rawAction, now): DispatchOutcome<BattleshipsState> {
     if (state.phase !== 'playing') return { state, status: 'rejected', reason: 'Game finished.' }
+    if (state.stage === 'placing') {
+      if (!isRecord(rawAction) || rawAction.type !== 'place' || !state.players.some((p) => p.id === actorId)) {
+        return { state, status: 'rejected', reason: 'Place your ships first.' }
+      }
+      if (state.ready.includes(actorId)) return { state, status: 'rejected', reason: 'Your fleet is already locked in.' }
+      const placements = parsePlacements(rawAction.ships)
+      const cells = placements && fleetCells(state.shipSizes, placements)
+      if (!cells) return { state, status: 'rejected', reason: 'Ships must fit on the grid without overlapping.' }
+      return { state: withFleet(state, actorId, cells, now), status: 'accepted', reason: null }
+    }
     const active = state.players[state.current]
     if (!active || active.id !== actorId) return { state, status: 'rejected', reason: 'Not your turn.' }
     if (!isRecord(rawAction) || rawAction.type !== 'fire') return { state, status: 'rejected', reason: 'Invalid action.' }
@@ -212,6 +250,7 @@ export const battleshipsModule: GameModule<BattleshipsState> = {
     if (state.phase !== 'playing' || state.turnDeadline === null || now < state.turnDeadline) {
       return { state, changed: false }
     }
+    if (state.stage === 'placing') return { state: placeRemaining(state, now), changed: true }
     const nextIdx = nextAlive(state, state.current)
     const active = state.players[state.current]
     return {
@@ -224,6 +263,13 @@ export const battleshipsModule: GameModule<BattleshipsState> = {
       },
       changed: true,
     }
+  },
+
+  skipAway(state, playerId, now) {
+    if (state.phase !== 'playing') return null
+    if (state.stage === 'battle') return expireTurn(battleshipsModule.advanceClock, state, playerId, now)
+    if (state.ready.includes(playerId) || !state.players.some((p) => p.id === playerId)) return null
+    return withFleet(state, playerId, fleetCells(state.shipSizes, randomPlacements(state.shipSizes))!, now)
   },
 
   setConnection(state, playerId, connected) {
@@ -243,6 +289,7 @@ export const battleshipsModule: GameModule<BattleshipsState> = {
       players: state.players.map((p) => (p.id === previousId ? { ...p, id: nextId } : p)),
       fleets,
       eliminated: state.eliminated.map((id) => (id === previousId ? nextId : id)),
+      ready: state.ready.map((id) => (id === previousId ? nextId : id)),
       winnerId: state.winnerId === previousId ? nextId : state.winnerId,
     }
   },
@@ -299,6 +346,9 @@ export const battleshipsModule: GameModule<BattleshipsState> = {
         fleetPreset: state.fleetPreset,
         publicFleets,
         eliminated: state.eliminated,
+        stage: state.stage,
+        ready: state.ready,
+        shipSizes: state.shipSizes,
         current: state.current,
         notice: state.notice,
       },

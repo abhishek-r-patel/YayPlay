@@ -16,7 +16,7 @@ A Wild Draw Four is allowed only if you have no card of the active color. The ne
 
 **Settings.** Match format: Classic 500 (default), Quick game or Full podium. Turn timer: Off (default), 30, 60 or 90 seconds.
 
-**Timeouts and disconnects.** A timed-out turn is skipped. A Wild Draw Four decision expires after 60 seconds and is treated as accepting the draw. If a player disconnects during a turn, their remaining turn time is paused and they get 60 seconds to reconnect while at least one other player is connected; after that the turn is skipped. A disconnected player in a playable-drawn-card choice automatically keeps it after 60 seconds. A temporary disconnect preserves the seat; voluntarily leaving is only permitted between rounds and disqualifies the player. A player can rejoin a seat with its private recovery code while the room is open.
+**Timeouts and disconnects.** A timed-out turn is skipped. A Wild Draw Four decision expires after 60 seconds and is treated as accepting the draw. If a player disconnects during a turn, their remaining turn time is paused and they get 60 seconds to reconnect while at least one other player is connected; after that the turn is skipped. The host can press **Skip** to do this at once. A disconnected player in a playable-drawn-card choice automatically keeps it after 60 seconds. A temporary disconnect preserves the seat; voluntarily leaving is only permitted between rounds and disqualifies the player. A player can rejoin a seat with its private recovery code while the room is open.
 
 **Content.** One 108-card deck with four colors, number cards, Skip, Reverse, Draw Two, Wild and Wild Draw Four; no prompt pack.
 
@@ -65,7 +65,7 @@ In Full podium, a final Skip, Draw Two or Wild Draw Four affects the next unfini
 
 **Settings.** Rounds: 1, 3, 5 (default) or 10. Turn timer: Off (default), 30 or 60 seconds.
 
-**Timeouts and disconnects.** If the betting timer expires, each player who has not bet is assigned a 50-chip bet (or zero if out of chips). If an action turn expires, the active hand stands. With the timer off, a disconnected player can stall betting or their turn; there is no automatic seat removal.
+**Timeouts and disconnects.** If the betting timer expires, each player who has not bet is assigned a 50-chip bet (or zero if out of chips). If an action turn expires, the active hand stands. For an [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games) the host bets 50 or stands, even with the timer off. Seats are never removed automatically.
 
 **Content.** A shuffled two-deck 104-card shoe; a fresh shoe is made when fewer than 20 cards remain. Virtual stacks begin at 1,000 chips per player.
 
@@ -101,7 +101,7 @@ In Full podium, a final Skip, Draw Two or Wild Draw Four affects the next unfini
 
 **Settings.** None.
 
-**Timeouts and disconnects.** The six-second call window ends automatically with no call. There is no timer for a player's ordinary turn, so if the active player stays disconnected, the game can stall; reconnect or return the room to the lobby.
+**Timeouts and disconnects.** The six-second call window ends automatically with no call. There is no timer for a player's ordinary turn. An [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games)'s turn is skipped without playing any cards, and the next rank moves on as usual.
 
 **Content.** One standard 52-card deck with four suits and thirteen ranks. No content pack.
 
@@ -136,7 +136,7 @@ The owner chose this name and our own rules (2026-12-31) to avoid using a commer
 
 **Settings.** Match length: 1 round (default), 3, 5, or until someone reaches 100. *(assumption)* Turn timer Off/30/60 seconds (default 30).
 
-**Timeouts and disconnects.** *(assumption)* When the timer ends, the player draws and discards without using a power. A disconnected player does the same after 60 seconds even with the timer off, so the match never stalls.
+**Timeouts and disconnects.** *(assumption)* When the timer ends, the player draws and discards without using a power. A disconnected player does the same after 60 seconds even with the timer off, so the match never stalls. The host can press **Skip** to do it at once.
 
 **Content.** One 52-card deck plus 2 jokers *(assumption)*. No content pack.
 

@@ -66,7 +66,7 @@ describe('party & word 7-game batch', () => {
   })
 
   it('Word Rush cancels duplicates and scores +100 per unique word', () => {
-    const scored = scoreWordRush({ [p1.id]: ['Cat', 'Cheetah'], [p2.id]: ['cat', 'Cow'] }, 'C')
+    const scored = scoreWordRush({ [p1.id]: ['Cat', 'Cheetah'], [p2.id]: ['cat', 'Cow'] }, { category: 'Animals', letter: 'C' })
     expect(scored.delta[p1.id]).toBe(100)
     expect(scored.delta[p2.id]).toBe(100)
     const s = wordRushModule.createState('wr1', players, { roundSeconds: '60' }, 0)

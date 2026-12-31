@@ -23,7 +23,7 @@ Device type does not define a role. A phone, laptop or TV may host or play when 
 1. **Host a room.** Open `/host`, choose Host only or Host & Play, and create a room. The lobby shows a six-character code and QR. The host selects a game from the catalogue and starts only when that game's minimum player count is met.
 2. **Join a room.** Scan `/join/<CODE>` or enter the code on `/join`. Choose a 1-24-character name, avatar color and one of 49 supported avatar icons, then choose player or spectator. The code is not itself admission.
 3. **Play a game.** The host publishes public state and sends only authorized private state to each player. Players send actions. The host validates membership, turn, card ownership and game rules. Invalid actions return a rejection and fresh state, not a false success.
-4. **Reconnect.** Anonymous sessions are kept in session storage. A surviving session can recover its own seat. Losing a session may lose the seat permanently. Lobby disconnections get a 60-second grace period. A disconnected game player keeps the seat and hand while the game continues, subject to room and game rules.
+4. **Reconnect.** Anonymous sessions are kept in session storage. A surviving session can recover its own seat. Losing a session may lose the seat permanently. Lobby disconnections get a 60-second grace period. A disconnected game player keeps the seat and hand while the game continues. A game waiting on them moves on after 60 seconds, or at once if the host presses **Skip**. If the host page refreshes, the host can resume the match.
 5. **Return to the lobby.** The host may end a game or complete a match. Ending early returns to the lobby without a winner. Disconnected player seats are released when returning to the lobby.
 6. **Link a profile.** On an active room, a signed-in profile can request a short-lived, single-use link to the calling seat. Linking is forward-only. It does not move the seat, transfer host authority or retroactively publish a match.
 7. **View history and rankings.** `/profile` shows private history. `/leaderboard` shows only eligible public rows and tied ranks. Opting out removes already published public rows.
@@ -96,7 +96,8 @@ Round counts, timers and presets come from the game registry. Each game gets a r
 - Keep an accessible 16:9 shared display layout with safe margins and clear turn, connection and result text.
 - Use only free services or no-charge tiers. Never enable paid plans or automatic upgrades.
 - A provider limit or service failure must show a useful error and must not trigger paid overages.
-- Never silently fabricate host recovery or a game after the host page is lost.
+- Resume only from a real saved copy, and only when the host chooses it. Never fabricate a game after the host page is lost.
+- No game may wait forever for a disconnected player.
 
 ## Result and history behavior
 
@@ -109,14 +110,14 @@ Publication is controlled by the match publish flag and the player's opt-in. It 
 - Beta 7ccb106 is deployed and includes the 20 playable and 6 Coming Soon registry entries, profile/history UI and review fixes.
 - v1-v15 are applied to the disposable testdb.
 - Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess (the 21st to 26th playable games) are built locally; they are not on beta and their v16 to v21 migrations are not applied.
-- `npm test` passed 47 files and 293 tests. The build passed with a >500 kB chunk warning.
+- Away-player skips, resume for every game, manual Battleships placement and checked words for the two word games are built locally and not yet on beta.
+- `npm test` passed 48 files and 310 tests. The build passed with a >500 kB chunk warning.
 - v14 SQL passed 32 temporary local PostgreSQL checks. Saved history has not yet been tried on hosted testdb.
 
 ## Open items
 
-- Some matches can stall while a required player remains disconnected. Pass the Poison, Bluff/Cheat and timer-off Ludo are known examples. The host can return to lobby.
-- Word Rush and Category Crunch do not verify that an answer fits the category.
-- Battleships has no manual ship placement.
-- Simon Says reveals the sequence in public state to support the screen. Browser-dev-tools users can inspect it.
+- A match cannot be resumed after the host tab is closed.
+- The word lists are not complete, so the host decides unlisted answers.
+- Simon Says sends the sequence during playback; browser-dev-tools users can still record it then.
 - Live multi-device UAT for newer games, live profile OAuth/OTP smoke tests, real-device acceptance, Grievance Officer email, and main/live promotion remain open.
 - Any new project, such as live, needs the migrations before the matching client. Matches settled in the deployment gap can lack history.

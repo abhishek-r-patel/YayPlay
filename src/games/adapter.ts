@@ -68,6 +68,15 @@ export interface GameModule<TState = unknown> {
   teamWon?(state: TState): boolean
   getPlacements(state: TState): GamePlacement[]
   /**
+   * Moves the game on without a player who is away: skips them or makes a safe move.
+   * Returns null when nothing is waiting on them.
+   */
+  skipAway?(state: TState, playerId: string, now: number): TState | null
+  /** Actions only the host screen may send, such as reviewing answers. */
+  hostAction?(state: TState, action: unknown, now: number): DispatchOutcome<TState>
+  /** A smaller copy for the resume save, without anything too large to store. */
+  compactForCheckpoint?(state: TState): TState
+  /**
    * Marks frequent actions, such as drawing, that change public state only. The host then skips
    * the member refresh, the action result and the lobby, standings and private broadcasts.
    */
@@ -88,6 +97,17 @@ export function parseTurnMs(settings: GameSettings): number | null {
   const num = Number(raw)
   if (num === 30 || num === 60 || num === 90) return num * 1000
   return null
+}
+
+/** Ends the away player's turn the same way a run-out timer would. */
+export function expireTurn<T extends { phase: string; players: GamePlayer[]; current: number; turnDeadline: number | null }>(
+  advanceClock: (state: T, now: number) => { state: T; changed: boolean },
+  state: T,
+  playerId: string,
+  now: number,
+): T | null {
+  if (state.phase !== 'playing' || state.players[state.current]?.id !== playerId) return null
+  return advanceClock({ ...state, turnDeadline: now }, now).state
 }
 
 export function parseBestOf(settings: GameSettings): 1 | 3 | 5 {

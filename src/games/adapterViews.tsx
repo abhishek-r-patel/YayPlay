@@ -56,7 +56,7 @@ const ShapeHost = lazy(() => import('./shape-and-guess/HostView'))
 const ShapePhone = lazy(() => import('./shape-and-guess/PhoneView'))
 const GUESSING_GAMES = ['doodle-dash', 'shape-and-guess']
 
-export function GenericHostView({ game }: { game: GenericPublicState }) {
+export function GenericHostView({ game, onHostAction }: { game: GenericPublicState; onHostAction?: (action: unknown) => void }) {
   // Guessing-game notices quote the secret word, which must not set off effects meant for game events.
   const note = GUESSING_GAMES.includes(game.gameKey) ? '' : String(game.data.notice ?? game.data.lastMove ?? '').toLowerCase()
   const isWin = game.phase === 'finished' && (game.winnerId !== null || game.data.teamWon === true)
@@ -95,11 +95,11 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
       case 'colour-clash': return <ColourClashHost game={game} />
       case 'simon-says': return <SimonHost game={game} />
       case 'quiz-show': return <QuizHost game={game} />
-      case 'word-rush': return <WordRushHost game={game} />
+      case 'word-rush': return <WordRushHost game={game} onHostAction={onHostAction} />
       case 'fib-finder': return <FibHost game={game} />
       case 'bomb-pass': return <BombHost game={game} />
       case 'hot-potato-meteor': return <MeteorHost game={game} />
-      case 'category-crunch': return <CategoryCrunchHost game={game} />
+      case 'category-crunch': return <CategoryCrunchHost game={game} onHostAction={onHostAction} />
       case 'memory-match': return <MemoryHost game={game} />
       case 'dots-and-boxes': return <DotsHost game={game} />
       case 'snap': return <SnapHost game={game} />

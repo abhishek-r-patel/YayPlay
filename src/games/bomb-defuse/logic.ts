@@ -245,6 +245,12 @@ export const bombDefuseModule: GameModule<DefuseState> = {
     return { state: { ...next, version: state.version + 1 }, changed: true }
   },
 
+  skipAway(state, playerId, now) {
+    if (state.players[state.defuser]?.id !== playerId || state.takeoverAt === null) return null
+    const result = bombDefuseModule.advanceClock({ ...state, takeoverAt: now }, now)
+    return result.changed ? result.state : null
+  },
+
   setConnection(state, playerId, connected, now) {
     const players = state.players.map((p) => (p.id === playerId ? { ...p, connected } : p))
     const isDefuser = players[state.defuser]?.id === playerId
