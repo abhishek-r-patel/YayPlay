@@ -14,7 +14,7 @@ export function isAllowedReleasePath({
   }
 
   if (baseRef === 'beta') {
-    return /^feature\/.+/.test(headRef)
+    return /^(feature|fix|docs|chore|refactor|test|perf|ci|hotfix|style)\/.+/.test(headRef)
   }
 
   return baseRef === 'main' && headRef === 'beta'
@@ -30,7 +30,7 @@ if (process.argv[1]?.endsWith('check-release-path.mjs')) {
 
   if (!allowed) {
     console.error(
-      'Release PR source is not allowed: use a same-repository feature branch for beta, or beta for main.',
+      'Release PR source is not allowed: use a same-repository feature/, fix/, docs/, chore/, refactor/, test/, perf/, ci/, hotfix/, or style/ branch for beta, or beta for main.',
     )
     process.exitCode = 1
   } else {
