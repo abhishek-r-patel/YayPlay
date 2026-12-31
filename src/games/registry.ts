@@ -596,9 +596,23 @@ export const games: GameEntry[] = [
     description: 'Line up your perfect shot.',
     icon: 'hash',
     accent: 'green',
-    status: 'coming-soon',
-    players: 'TBD',
-    settings: [],
+    status: 'playable',
+    players: '2–8',
+    duration: '5–30 min',
+    settings: [
+      {
+        key: 'holes',
+        label: 'Holes',
+        kind: 'select',
+        default: '3',
+        options: [
+          { value: '3', label: '3 holes' },
+          { value: '6', label: '6 holes' },
+          { value: '9', label: '9 holes' },
+          { value: '18', label: '18 holes' },
+        ],
+      },
+    ],
   },
   {
     id: '3d-pictionary',

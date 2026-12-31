@@ -19,11 +19,11 @@ Status meanings: **planned** = approved scope not started; **in progress** = bra
 
 [PR #30](https://github.com/abhishek-r-patel/YayPlay/pull/30) merged into `beta` as `7ccb106` on 2026-12-31. It brought review fixes, the v14 and v15 migrations and a larger Quiz Show and Fib Finder question set. Vercel reported the `beta-yayplay` deployment complete, and both migrations were then applied to testdb.
 
-Sneak Peek and then Bomb Defuse were built locally on one branch, `feature/new-games`, where later games will also be built. Neither is on `beta`, and their v16 and v17 migrations are not applied to testdb. The code now has 22 playable titles and 4 Coming Soon titles:
+Sneak Peek, Bomb Defuse and then Mini-Golf Showdown were built locally on one branch, `feature/new-games`, where later games will also be built. None is on `beta`, and their v16, v17 and v18 migrations are not applied to testdb. The code now has 23 playable titles and 3 Coming Soon titles:
 
 - Board: Battleships, Dots and Boxes, Four in a Row, Ludo Blitz, Noughts and Crosses, Snakes and Ladders
 - Card: Bluff / Cheat, Make 21, Snap!, Sneak Peek, yUno
-- Party: Bomb Defuse, Bomb Pass, Colour Clash, Fib Finder, Hot Potato Meteor, Pass the Poison, Quiz Show, Simon Says
+- Party: Bomb Defuse, Bomb Pass, Colour Clash, Fib Finder, Hot Potato Meteor, Mini-Golf Showdown, Pass the Poison, Quiz Show, Simon Says
 - Puzzle: Memory Match
 - Word: Category Crunch, Word Rush
 
@@ -38,17 +38,17 @@ The v14 migration adds draws and solo results, profile-to-seat linking, personal
 These items need work or owner approval before they are treated as complete.
 
 1. **Test history end to end on beta.** Use synthetic profiles and rooms to verify single-use profile links, forward-only linking, settlement, draws, solo games, opt-out, erasure and sign-out unlinking.
-2. **Release Sneak Peek and Bomb Defuse.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16 and v17. Merge to `beta`, apply both to testdb straight after (finished matches of these games cannot settle without them), then play them on real devices.
+2. **Release Sneak Peek, Bomb Defuse and Mini-Golf.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16, v17 and v18. Merge to `beta`, apply all three to testdb straight after (finished matches of these games cannot settle without them), then play them on real devices.
 3. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
-6. **Build the four remaining games.** They are designed, not built; follow [the plan below](#plan-for-the-remaining-games), one game at a time.
+6. **Build the three remaining games.** They are designed, not built; follow [the plan below](#plan-for-the-remaining-games), one game at a time.
 
 No hosted migration, push, deployment or merge is authorized by this document. Each commit, push, pull request, merge, migration and deployment requires separate explicit owner approval.
 
 ## Plan for the remaining games
 
-Six games were planned with the owner on 2026-12-31. Sneak Peek and Bomb Defuse are built locally; the other four are not built. Detailed rules live in the category guides; anything marked *(assumption)* there was proposed in planning and can be changed before building.
+Six games were planned with the owner on 2026-12-31. Sneak Peek, Bomb Defuse and Mini-Golf Showdown are built locally; the other three are not built. Detailed rules live in the category guides; anything marked *(assumption)* there was proposed in planning and can be changed before building.
 
 ### Owner decisions
 
@@ -72,7 +72,7 @@ Six games were planned with the owner on 2026-12-31. Sneak Peek and Bomb Defuse 
 | --- | --- | --- | --- |
 | 1 | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | **Built locally.** Added the team win/loss result: v17 migration, settlement, history screen | — |
 | 2 | [Sneak Peek](GAME_DESIGNS_CARD.md#sneak-peek) | **Built locally**, ahead of step 1 | — |
-| 3 | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | A small physics module and the aim control; 18 courses | — |
+| 3 | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | **Built locally.** Added a small physics module, the aim control and 18 courses | — |
 | 4 | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | Ball-to-ball bouncing added to the physics | Step 3 |
 | 5 | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | New drawing-stream messages; 300-word list; guessing and scoring | — |
 | 6 | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | 3D builder and viewer. Rename `3d-pictionary` | Step 5 |
@@ -96,6 +96,7 @@ Six games were planned with the owner on 2026-12-31. Sneak Peek and Bomb Defuse 
 ### Still open
 
 - Bomb Defuse was built with the proposed defaults, accepted by the owner on 2026-12-31. The build also added an 8-second get-ready pause and the two-tap button hold; see [the built rules](GAME_DESIGNS_PARTY.md#bomb-defuse).
+- Mini-Golf was built with the proposed rules, accepted by the owner on 2026-12-31; see [the built rules](GAME_DESIGNS_PARTY.md#mini-golf-showdown). A disconnected player still gets the full 30 seconds each shot; shorten this if it feels slow in play.
 - Confirm or change the items marked *(assumption)* before building each game.
 - Check that the new names are free to use (part of the P14 legal review).
 - Shape & Guess feels usable on small phones only after a prototype; try the builder first.

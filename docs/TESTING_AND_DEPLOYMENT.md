@@ -209,9 +209,9 @@ Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.y
 - limits the branch to `beta`;
 - uses the `beta-testdb` environment;
 - validates the pinned testdb project ref;
-- expects exactly `20270108000000_yayplay_v16_sneak_peek_game_key.sql` and `20270109000000_yayplay_v17_bomb_defuse_team_result.sql` in its preview allow-list, and stops before applying anything if the preview differs.
+- expects exactly `20270108000000_yayplay_v16_sneak_peek_game_key.sql`, `20270109000000_yayplay_v17_bomb_defuse_team_result.sql` and `20270110000000_yayplay_v18_mini_golf_game_key.sql` in its preview allow-list, and stops before applying anything if the preview differs.
 
-The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration. v16 and v17 have not been applied yet.
+The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration. v16, v17 and v18 have not been applied yet.
 
 **History check (2026-12-31).** testdb had v1-v13 applied, and the stored SQL matched the repo files (ignoring comments, spacing and semicolons). v9-v13 had been applied outside this workflow and were recorded under different version numbers, which would have stopped `supabase db push`. With owner approval, those five rows in `supabase_migrations.schema_migrations` were relabelled to the repo file versions. No schema or game data changed. The old and new versions were:
 
@@ -324,6 +324,7 @@ Recorded newest first.
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 2026-12-31 | Mini-Golf Showdown on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 44 files, 269 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV and phone views checked by screenshot; v18 SQL not run |
 | 2026-12-31 | Bomb Defuse on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 43 files, 245 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, defuser and manual views checked by screenshot; v17 SQL checked on temporary local PostgreSQL with stand-in tables |
 | 2026-12-31 | Sneak Peek (commit `e27db04`): `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 42 files, 234 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV and phone views checked by screenshot; v16 SQL not run |
 | 2026-12-31 | `Migrate beta testdb` [run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/52961119968) | Passed: v14 and v15 applied and recorded on testdb |

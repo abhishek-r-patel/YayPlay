@@ -15,7 +15,7 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 22 playable games and four Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes a 20-game catalogue (without Sneak Peek and Bomb Defuse, which are built locally) and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 23 playable games and three Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes a 20-game catalogue (without Sneak Peek, Bomb Defuse and Mini-Golf Showdown, which are built locally) and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
@@ -38,14 +38,14 @@ The registry lists 22 playable games and four Coming Soon. “Playable” descri
 | `colour-clash` | [Colour Clash](GAME_DESIGNS_PARTY.md#colour-clash) | Party | 2–8 | 5 min | Playable |
 | `fib-finder` | [Fib Finder](GAME_DESIGNS_PARTY.md#fib-finder) | Party | 2–8 | 5 min | Playable |
 | `hot-potato-meteor` | [Hot Potato Meteor](GAME_DESIGNS_PARTY.md#hot-potato-meteor) | Party | 2–8 | 5 min | Playable |
-| `mini-golf-showdown` | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | Party | 2–8* | 5–30 min* | Coming Soon |
+| `mini-golf-showdown` | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | Party | 2–8 | 5–30 min | Playable |
 | `pass-the-poison` | [Pass the Poison](GAME_DESIGNS_PARTY.md#pass-the-poison) | Party | 2–8 | 8 min | Playable |
 | `quiz-show` | [Quiz Show](GAME_DESIGNS_PARTY.md#quiz-show) | Party | 2–8 | 10–20 min | Playable |
 | `simon-says` | [Simon Says](GAME_DESIGNS_PARTY.md#simon-says) | Party | 2–8 | 5 min | Playable |
 | `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable |
 | `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable |
 | `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
-| `—` | **Total** | — | — | — | **22 playable / 4 Coming Soon** |
+| `—` | **Total** | — | — | — | **23 playable / 3 Coming Soon** |
 
 \* Planned values for unbuilt games, not tested in play. The registry does not set them yet, except Doodle Dash. `old → new` shows an ID and name that change when the game is built.
 
@@ -84,6 +84,7 @@ All choices below are in `registry.ts`. “Off” means there is no turn deadlin
 | Category Crunch | Rounds 3/5/7/10 (default 5); round time 15/20/30s (default 20); optional Kids mode |
 | Memory Match | Deck Animals/Shapes & Icons (default Animals); board 12/16 cards (default 16); time 60/90/120/180s (default 120) |
 | Bomb Defuse | Bombs 3/5 (default 3); time per bomb 120/180/240s (default 180); difficulty Easy/Normal/Hard (default Normal) |
+| Mini-Golf Showdown | Holes 3/6/9/18 (default 3); 30 seconds per shot (fixed) |
 | Bomb Pass; Hot Potato Meteor; Pass the Poison; Bluff / Cheat | No lobby settings |
 
 ## Earlier game-name note
@@ -92,4 +93,4 @@ The original app design used “Color Clash Cards” for the UNO-style card game
 
 ## Planned titles
 
-Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess were designed on 2026-12-31 and are not built. Their category guides separate owner decisions from assumptions. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
+Bumper Blobs, Doodle Dash and Shape & Guess were designed on 2026-12-31 and are not built. Their category guides separate owner decisions from assumptions. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).

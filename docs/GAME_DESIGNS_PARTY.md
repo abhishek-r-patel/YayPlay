@@ -157,9 +157,38 @@ Holding the button uses two taps, **Start holding** and **Release now**, so nobo
 
 **Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v17 migration is not applied to testdb, and it has not been played on real devices.
 
+## Mini-Golf Showdown
+
+**Goal and players.** 2–8 players. Finish the holes in the fewest total strokes. The courses are our own.
+
+**Setup and round flow.** Players take turns, so only one ball moves at a time. The order is random on the first hole; on later holes the player with the fewest strokes so far shoots first. The active player aims and sets power, then hits. After everyone has finished the hole, the scorecard stays for 8 seconds and the next hole starts.
+
+A hole is finished for a player when the ball drops into the cup or the player reaches 8 strokes. A ball crossing the cup too fast rolls over it.
+
+| Obstacle | What it does |
+| --- | --- |
+| Walls and course edges | The ball bounces and loses a little speed |
+| Bumpers (round posts) | The ball bounces off faster |
+| Sand | Slows the ball quickly |
+| Water | One penalty stroke (two strokes counted in total) and the ball goes back to where it was hit from |
+
+Balls do not collide with each other.
+
+**Screens.** Shared display: the top-down course, the rolling ball, whose turn it is and the scorecard. Active player's phone: a course view with an aim line, drag to aim or ±2°/±10° buttons, a power slider and **Hit the ball**. Other phones show the course and their strokes.
+
+**Scoring and placement.** Fewest total strokes wins; equal totals share rank. A unique lowest total is the winner. Platform points are `holes × 8 − total strokes`.
+
+**Settings.** Holes 3/6/9/18 (default 3). Holes are always played in order from hole 1.
+
+**Timeouts and disconnects.** 30 seconds per shot. When it expires, one stroke is added and the ball does not move. A disconnected player is timed out the same way until their hole reaches 8 strokes, so a long match with a missing player is noticeably slower.
+
+**Content.** 18 courses in [courses.ts](../src/games/mini-golf-showdown/courses.ts). The shot physics is in [physics.ts](../src/games/mini-golf-showdown/physics.ts); the host computes each shot and sends the path, which other screens replay. A unit test checks every hole can be finished within 4 strokes.
+
+**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v18 migration is not applied to testdb, and it has not been played on real devices.
+
 ## Coming-soon party titles
 
-These two are designed but not built. Points marked *(assumption)* were proposed during planning and not chosen by the owner; change them freely before building. Everything else was decided by the owner on 2026-12-31. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
+This one is designed but not built. Points marked *(assumption)* were proposed during planning and not chosen by the owner; change them freely before building. Everything else was decided by the owner on 2026-12-31. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
 
 ### Bumper Blobs
 
@@ -175,24 +204,6 @@ These two are designed but not built. Points marked *(assumption)* were proposed
 
 **Timeouts and disconnects.** *(assumption)* No aim in time means the blob stays still (it can still be bumped). The same applies to a disconnected player, so the match never stalls.
 
-**Content.** None. The same physics code as Mini-Golf.
-
-**Status and limits.** Coming Soon; designed, not built.
-
-### Mini-Golf Showdown
-
-**Goal and players.** 2–8 players. Finish the holes in the fewest strokes.
-
-**Setup and round flow.** Players take turns, one ball moving at a time. Each sets direction and power on their phone. 18 holes of our own design exist; the host chooses how many to play. *(assumption)* Random order on the first hole, then fewest strokes first; balls do not collide with each other; obstacles are walls, bumpers, sand (slows the ball) and water (one extra stroke and replay from the last spot); at most 8 strokes per hole.
-
-**Screens.** Shared display: the top-down course, balls, the current turn and the scorecard. Phone: aim and power controls, a small course view and your strokes.
-
-**Scoring and placement.** Fewest total strokes wins; equal totals share rank. *(assumption)* Platform points are `holes × 8 − total strokes`.
-
-**Settings.** Holes 3/6/9/18 *(assumption: default 3)*.
-
-**Timeouts and disconnects.** *(assumption)* 30 seconds per shot; when it expires, one stroke is added and the ball does not move. A disconnected player is skipped the same way, up to the 8-stroke limit.
-
-**Content.** 18 courses, stored as data in the app. Each needs a test that the hole can be reached.
+**Content.** None. Builds on the [Mini-Golf physics](../src/games/mini-golf-showdown/physics.ts), adding ball-to-ball bouncing.
 
 **Status and limits.** Coming Soon; designed, not built.

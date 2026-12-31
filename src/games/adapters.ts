@@ -12,6 +12,7 @@ import { meteorModule } from './hot-potato-meteor/logic'
 import { ludoBlitzModule } from './ludo-blitz/logic'
 import { make21Module } from './make-21/logic'
 import { memoryMatchModule } from './memory-match/logic'
+import { miniGolfModule } from './mini-golf-showdown/logic'
 import { noughtsModule } from './noughts-and-crosses/logic'
 import { passThePoisonModule } from './pass-the-poison/logic'
 import { quizShowModule } from './quiz-show/logic'
@@ -43,6 +44,7 @@ export const gameAdapters = new Map<string, GameModule<any>>([
   [bluffCheatModule.id, bluffCheatModule],
   [sneakPeekModule.id, sneakPeekModule],
   [bombDefuseModule.id, bombDefuseModule],
+  [miniGolfModule.id, miniGolfModule],
 ])
 
 export function findGameAdapter(gameKey: string): GameModule<any> | undefined {

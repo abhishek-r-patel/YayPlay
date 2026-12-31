@@ -1,5 +1,5 @@
 import type { GenericPublicState } from '../adapter'
-import { useSecondsLeft } from './BombTimer'
+import { useSecondsLeft } from '../useSecondsLeft'
 import { MAX_MISTAKES, formatTimer, type DefuseStage } from './logic'
 import { MANUAL_PAGES, type ModuleKind } from './puzzles'
 

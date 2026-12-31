@@ -46,6 +46,8 @@ const SneakHost = lazy(() => import('./sneak-peek/HostView'))
 const SneakPhone = lazy(() => import('./sneak-peek/PhoneView'))
 const DefuseHost = lazy(() => import('./bomb-defuse/HostView'))
 const DefusePhone = lazy(() => import('./bomb-defuse/PhoneView'))
+const GolfHost = lazy(() => import('./mini-golf-showdown/HostView'))
+const GolfPhone = lazy(() => import('./mini-golf-showdown/PhoneView'))
 
 export function GenericHostView({ game }: { game: GenericPublicState }) {
   const note = String(game.data.notice ?? game.data.lastMove ?? '').toLowerCase()
@@ -64,7 +66,7 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
   const lastAction = typeof game.data.lastRoll === 'number' ? `Rolled ${game.data.lastRoll}` : null
   const skipIds = game.gameKey === 'snakes-and-ladders' && Array.isArray(game.data.finishedOrder)
     ? (game.data.finishedOrder as string[])
-    : undefined
+    : game.gameKey === 'mini-golf-showdown' ? (game.data.holedIds as string[]) : undefined
 
   const hostRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -98,6 +100,7 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
       case 'bluff-cheat': return <BluffHost game={game} />
       case 'sneak-peek': return <SneakHost game={game} />
       case 'bomb-defuse': return <DefuseHost game={game} />
+      case 'mini-golf-showdown': return <GolfHost game={game} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
@@ -125,6 +128,7 @@ export function isLocalPlayersTurn(game: GenericPublicState, playerId: string): 
   if (game.phase !== 'playing') return false
   if (game.gameKey === 'noughts-and-crosses' && game.data.roundPauseUntil != null) return false
   if (game.gameKey === 'bluff-cheat' && game.data.bluffOpen === true) return false
+  if (game.gameKey === 'mini-golf-showdown' && game.data.stage !== 'aim') return false
   if (game.gameKey === 'snakes-and-ladders') {
     const finishedOrder = Array.isArray(game.data.finishedOrder) ? game.data.finishedOrder : []
     if (finishedOrder.includes(playerId)) return false
@@ -182,6 +186,7 @@ export function GenericPhoneView({
       case 'bluff-cheat': return <BluffPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'sneak-peek': return <SneakPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'bomb-defuse': return <DefusePhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'mini-golf-showdown': return <GolfPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()

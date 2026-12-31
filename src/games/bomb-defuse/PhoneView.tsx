@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { GenericPrivateState, GenericPublicState } from '../adapter'
-import { useSecondsLeft } from './BombTimer'
+import { useSecondsLeft } from '../useSecondsLeft'
 import { MAX_MISTAKES, formatTimer, type BombModule, type DefuseStage } from './logic'
 import { MANUAL_PAGES, SYMBOL_NAMES, type ModuleKind } from './puzzles'
 

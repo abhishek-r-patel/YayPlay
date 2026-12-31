@@ -212,6 +212,16 @@ const GUIDES: Record<string, GuideContent> = {
       'The defuser changes for each bomb. Defuse more than half of the bombs to win.',
     ],
   },
+  'mini-golf-showdown': {
+    title: 'How to play Mini-Golf Showdown',
+    players: '2–8 players',
+    steps: [
+      'Take turns. On your phone, aim and set the power, then hit the ball. You have 30 seconds.',
+      'Walls and bumpers bounce the ball and sand slows it. Water costs a penalty stroke and you shoot again from the same spot.',
+      'Running out of time costs a stroke. A hole ends for you after 8 strokes.',
+      'The fewest total strokes wins.',
+    ],
+  },
 }
 
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {
