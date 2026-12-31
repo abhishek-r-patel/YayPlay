@@ -8,10 +8,10 @@ The product contract is in [PRD.md](PRD.md). Runtime components are in [ARCHITEC
 
 ## Current database status
 
-- v1-v13 are applied to the approved disposable `yayplay-testdb` project (checked 2026-12-31; see the [history check](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
-- v14 is a draft migration for draws, solo Memory Match, profile linking and saved results. It has not been applied to a hosted database.
-- v14 must be applied before the matching client. Settling a match in between can leave it without personal or public history.
-- The testdb migration workflow expects only v14 and v15. Running it still needs owner approval.
+- v1-v15 are applied to the approved disposable `yayplay-testdb` project (checked 2026-12-31; see the [history check](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
+- v14 covers draws, solo Memory Match, profile linking and saved results. v15 lets a finished seat result be saved to one profile only. The history flow has not been tried on hosted testdb yet.
+- Any other project needs these migrations before the matching client. Settling a match in between can leave it without personal or public history.
+- Running the testdb migration workflow needs owner approval.
 
 Applied migrations are immutable. Add a new migration rather than editing an applied SQL file.
 
@@ -162,7 +162,7 @@ Do not touch unrelated cron jobs or history.
 - v14: profile linking, saved match results and result publish behavior.
 - v15: each finished seat result can be saved to one profile only.
 
-v1-v13 are applied to testdb; v14 is draft and unapplied. This says nothing about a live project.
+v1-v15 are applied to testdb. This says nothing about a live project.
 
 ## Host save and restore
 
@@ -172,8 +172,7 @@ Restore must verify original host, lease, schema, deck, roster and match before 
 
 ## Open database and Realtime work
 
-- Apply v14 before deploying the matching client, after explicit owner approval.
-
+- Smoke test saved history (v14/v15) on hosted testdb.
 - Test live private-channel authorization and stale subscriptions across real devices.
 - Complete live profile OAuth/OTP and erasure smoke tests.
 - Complete and monitor cleanup jobs without logging names, hands or credentials.

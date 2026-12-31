@@ -15,7 +15,7 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 20 playable games and six Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes the 20-game catalogue; the latest review fixes are not deployed yet. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 20 playable games and six Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes the 20-game catalogue and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
@@ -59,7 +59,7 @@ The library's listed durations are estimates, not timers. A blank duration means
 - The host selects a playable game and its available settings in the lobby. Defaults and valid choices belong to each registry entry, and each game applies its own validation. No room-wide kids-mode or generic round/time setting is implied.
 - Each game settles its own points and placements. Points need not share a common scale. Equal scores may tie, finish order may determine ranks, or a game may use a separate winner rule; see the game entry.
 - Generic game screens share a TV/host board and a phone controller, with a shared previous/current/next turn strip for turn-based games. A game-specific 3D board may have a simpler 2D fallback; support varies by view. Reduced-motion settings suppress supported scene animation.
-- Personal match history and Hall of Fame results require a linked optional profile. Guest play does not require an account. The branch-only v14 history work has not been applied to any hosted database or deployed; see the owning implementation and release documents for status.
+- Personal match history and Hall of Fame results require a linked optional profile. Guest play does not require an account. The history work is on beta and testdb but has not been tried there; see the owning implementation and release documents for status.
 
 ## Shared settings index
 

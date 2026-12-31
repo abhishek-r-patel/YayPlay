@@ -187,7 +187,7 @@ Applied migrations are immutable. Add a forward migration instead of editing an 
 
 ### v14 order: database before client
 
-The current `20270106000000_yayplay_v14_results_history.sql` is draft code and is **not applied**. Apply v14 only after:
+v14 and v15 were **applied to testdb on 2026-12-31** with the owner's approval. The same order applies to any other project, such as live. Apply v14 (with v15) only after:
 
 1. owner review of the SQL and app compatibility;
 2. testdb migration preview approval;
@@ -197,6 +197,8 @@ The current `20270106000000_yayplay_v14_results_history.sql` is draft code and i
 Then deploy the matching client only after v14 exists in testdb. If the client deploys first, it can call APIs or expect behavior that the testdb schema has not added. If v14 deploys first and the old client remains, match settlement could pass through new trigger behavior while old client settlement data is incomplete.
 
 Never apply v14 and the matching client as two unsynchronized hosted stages. The approved sequence is migration first, smoke check, then matching client. Matches settled in the gap receive no history.
+
+On beta, the workflow runs only from the `beta` branch, and merging also deploys the client. For PR #30 the migration was run straight after the merge, leaving a gap of a few minutes.
 
 ### Beta testdb workflow
 
@@ -209,7 +211,7 @@ Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.y
 - validates the pinned testdb project ref;
 - expects exactly `20270106000000_yayplay_v14_results_history.sql` and `20270107000000_yayplay_v15_claim_seat_result_once.sql` in its preview allow-list, and stops before applying anything if the preview differs.
 
-The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration.
+The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration; v14 and v15 are already applied, so running it again with this list stops at the preview.
 
 **History check (2026-12-31).** testdb had v1-v13 applied, and the stored SQL matched the repo files (ignoring comments, spacing and semicolons). v9-v13 had been applied outside this workflow and were recorded under different version numbers, which would have stopped `supabase db push`. With owner approval, those five rows in `supabase_migrations.schema_migrations` were relabelled to the repo file versions. No schema or game data changed. The old and new versions were:
 
@@ -322,18 +324,19 @@ Recorded newest first.
 
 | Date | Check | Result |
 | --- | --- | --- |
-| 2026-12-31 | `npm test` on branch | Passed: 41 files, 228 tests |
-| 2026-12-31 | `npm run build` on branch | Passed; one bundle/chunk warning for Three.js/index chunks above 500 kB |
+| 2026-12-31 | `Migrate beta testdb` [run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/52961119968) | Passed: v14 and v15 applied and recorded on testdb |
+| 2026-12-31 | `npm test` for PR #30 | Passed: 41 files, 228 tests |
+| 2026-12-31 | `npm run build` for PR #30 | Passed; one bundle/chunk warning for Three.js/index chunks above 500 kB |
 | 2026-12-31 | `npm run test:migration-target` | Passed: 10/10 |
 | 2026-12-31 | `npm run test:release-path` | Passed: 3/3 |
 | 2026-12-31 | `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e` | Passed: 53/53 isolated Chromium tests |
 | 2026 | v14 temporary local Postgres 17 SQL checks | Reported: 32/32 checks with stubbed Supabase functions; hosted Supabase not run |
-| 2026-12-30 | beta 8930628 before this branch | Reported: 217 tests; build; migration 10/10; release 3/3; E2E 53/53 |
+| 2026-12-30 | beta 8930628 before PR #30 | Reported: 217 tests; build; migration 10/10; release 3/3; E2E 53/53 |
 | 2026-12-30 | beta 72d6cac | Reported: 36/36 files, 189 tests; build; migration 10/10; release 3/3; E2E 53/53 |
 
 Current open verification:
 
-- v14 hosted testdb migration and smoke tests;
+- saved-history smoke tests on hosted testdb;
 - live beta multi-device UAT for the newer 12+ games;
 - `/profile` Google/OAuth and Brevo OTP live smoke tests;
 - real TV/display, mobile-data and physical-device behavior;
