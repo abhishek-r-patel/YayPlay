@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Clipboard, KeyRound, LogIn, LogOut, Menu, RefreshCw, RotateCcw, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
+import { Check, Clipboard, KeyRound, LogIn, LogOut, Menu, Palette, RefreshCw, RotateCcw, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
 import PhoneView from '../../games/yuno/PhoneView'
 import { GenericPhoneView } from '../../games/adapterViews'
 import { HumanCheck } from '../components/lobby/HumanCheck'
@@ -14,7 +14,7 @@ import { SoundToggle } from '../components/SoundToggle'
 import { ThemeControl } from '../components/ThemeControl'
 import { Brand } from '../components/Brand'
 import { classifyServiceError } from '../lib/errors'
-import { forgetParticipant, joinRoom, readParticipant, recoverRoom } from '../lib/clientRoom'
+import { forgetParticipant, joinRoom, readParticipant, recoverRoom, saveParticipant, updateMemberAppearance } from '../lib/clientRoom'
 import type { Participant } from '../lib/clientRoom'
 import { PlayerSession } from '../lib/playerSession'
 import type { PlayerStatus } from '../lib/playerSession'
@@ -53,6 +53,9 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   const recoveryCopyAttempt = useRef(0)
   const keyDialog = useRef<HTMLDialogElement>(null)
   const menuDialog = useRef<HTMLDialogElement>(null)
+  const appearanceDialog = useRef<HTMLDialogElement>(null)
+  const [editColor, setEditColor] = useState(avatarColors[0]!.value)
+  const [editAvatarId, setEditAvatarId] = useState<AvatarId>(DEFAULT_AVATAR_ID)
   const [soundEnabled, setSoundEnabled] = useState(() => readSoundEnabled())
 
   useWakeLock(Boolean(participant))
@@ -206,6 +209,34 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
       setParticipant(null)
       setStatus(null)
       autoAttempted.current = true
+    } catch (reason) {
+      setError(errorText(reason))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const openAppearanceEditor = () => {
+    if (!participant) return
+    setEditColor(participant.color)
+    setEditAvatarId(participant.avatarId)
+    appearanceDialog.current?.showModal()
+  }
+
+  const saveAppearance = async () => {
+    if (!participant || !session.current || busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const updated = await updateMemberAppearance(session.current.roomId, editColor, editAvatarId)
+      const nextParticipant: Participant = { ...participant, color: updated.color, avatarId: updated.avatarId }
+      setParticipant(nextParticipant)
+      setColor(updated.color)
+      setAvatarId(updated.avatarId)
+      saveGuestPreferences({ name: participant.name, color: updated.color, avatarId: updated.avatarId })
+      saveParticipant(nextParticipant)
+      session.current.requestSync()
+      appearanceDialog.current?.close()
     } catch (reason) {
       setError(errorText(reason))
     } finally {
@@ -393,6 +424,12 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
             className="phone-identity-avatar" />
           <h1>Hi, {participant.name}!</h1>
         </div>
+        <div className="phone-appearance-bar">
+          <button type="button" className="button button-secondary" disabled={busy || !status?.connected}
+            onClick={openAppearanceEditor}>
+            <Palette aria-hidden="true" />Change color / avatar
+          </button>
+        </div>
         {participant.recoveryCode && <div className="recovery-code-panel">
           <KeyRound aria-hidden="true" />
           <div><span>Private seat recovery code</span><strong className="selectable-code">{participant.recoveryCode}</strong></div>
@@ -422,5 +459,26 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
         <button type="button" className="button button-secondary" disabled={busy} onClick={() => void leave()}><LogOut aria-hidden="true" />Leave room</button>
       </div>
     </>}
+    {participant && <dialog ref={appearanceDialog} className="phone-drawer-dialog" aria-labelledby="appearance-dialog-title">
+      <div className="avatar-drawer-head">
+        <h2 id="appearance-dialog-title">Update color &amp; avatar</h2>
+        <button type="button" className="button button-secondary avatar-drawer-close"
+          onClick={() => appearanceDialog.current?.close()}><X aria-hidden="true" />Close</button>
+      </div>
+      <PlayerDetails
+        name={participant.name}
+        color={editColor}
+        avatarId={editAvatarId}
+        onNameChange={() => {}}
+        onColorChange={setEditColor}
+        onAvatarChange={setEditAvatarId}
+      />
+      <div className="confirm-dialog-actions">
+        <button type="button" className="button button-secondary" onClick={() => appearanceDialog.current?.close()}>Cancel</button>
+        <button type="button" className="button button-primary" disabled={busy} onClick={() => void saveAppearance()}>
+          Save changes
+        </button>
+      </div>
+    </dialog>}
   </main>
 }

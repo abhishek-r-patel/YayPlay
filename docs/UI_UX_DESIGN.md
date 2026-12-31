@@ -398,10 +398,12 @@ of the host view so it remains visible independently of the 3D table.
   board rather than stopping the game.
 - Connection and unrecoverable host-state errors remain visible; avoid an
   indefinite spinner or a false claim of recovery.
--   The local host can use player controls on the same device after selecting
-  Host & Play. The hand is hidden by default, hidden again when the page loses
-  focus, and never added to the shared public state. The v2 migration and
-  physical-device verification remain open.
+-   The local host can use player controls on a separate same-browser tab via
+  **Open player tab** (`/host/play/:code`, synced over `BroadcastChannel`) so
+  the public host board and private controller stay cleanly separated, or toggle
+  **Show here** for single-screen devices. For yUno, the inline hand remains
+  hidden by default and hides again when the page loses focus. The v2
+  migration and physical-device verification remain open.
 
 ## `/join` and `/join/:code` - player and spectator
 
@@ -417,6 +419,11 @@ of the host view so it remains visible independently of the 3D table.
   layouts stretch the five choices across the fieldset and show each color
   name. The selected swatch changes the avatar artwork tint and the
   player's accent across the phone, lobby, TV roster and results.
+  On phones, active-turn states across all games display a shared bold,
+  high-contrast, gently bouncing **YOUR TURN!** banner (`prefers-reduced-motion`
+  safe) plus an active controller glow so players do not miss their turn.
+  Joined players can also change their color and avatar from the lobby using
+  the **Change color / avatar** drawer (backed by draft migration `v12`).
   The 49-icon outline picker uses the owner-supplied PNG color variants
   in `public/avatars/png/`, while the matching SVG names define the stable
   icon IDs. The picker is 8 columns on desktop and 4 on phones, uses one

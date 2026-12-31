@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
+import { Zap } from 'lucide-react'
 import { ConfettiBurst } from '../platform/components/ConfettiBurst'
 import { TurnStrip } from '../platform/components/TurnStrip'
 import type { GenericPrivateState, GenericPublicState } from './adapter'
@@ -110,6 +111,23 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
   )
 }
 
+export function isLocalPlayersTurn(game: GenericPublicState, playerId: string): boolean {
+  if (game.phase !== 'playing') return false
+  if (game.gameKey === 'noughts-and-crosses' && game.data.roundPauseUntil != null) return false
+  if (game.gameKey === 'bluff-cheat' && game.data.bluffOpen === true) return false
+  if (game.gameKey === 'snakes-and-ladders') {
+    const finishedOrder = Array.isArray(game.data.finishedOrder) ? game.data.finishedOrder : []
+    if (finishedOrder.includes(playerId)) return false
+  }
+  const currentIndex = typeof game.data.current === 'number'
+    ? game.data.current
+    : typeof game.data.activePlayerIndex === 'number'
+      ? game.data.activePlayerIndex
+      : -1
+  if (currentIndex < 0) return false
+  return game.players[currentIndex]?.id === playerId
+}
+
 export function GenericPhoneView({
   game,
   privateState,
@@ -123,6 +141,7 @@ export function GenericPhoneView({
   disabled: boolean
   onAction: (payload: unknown) => void
 }) {
+  const myTurn = isLocalPlayersTurn(game, playerId)
   const view = (() => {
     switch (game.gameKey) {
       case 'noughts-and-crosses': return <NoughtsPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
@@ -147,5 +166,15 @@ export function GenericPhoneView({
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
-  return <Suspense fallback={<p role="status">Loading controller…</p>}>{view}</Suspense>
+  return (
+    <div className={`generic-phone-shell${myTurn ? ' is-my-turn' : ''}`}>
+      {myTurn ? (
+        <div className="yp-your-turn-banner" role="alert">
+          <Zap aria-hidden="true" />
+          <strong>YOUR TURN!</strong>
+        </div>
+      ) : null}
+      <Suspense fallback={<p role="status">Loading controller…</p>}>{view}</Suspense>
+    </div>
+  )
 }

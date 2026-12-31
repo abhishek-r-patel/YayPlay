@@ -50,7 +50,10 @@ Every board title is currently Coming Soon.
   players may claim a cell only when it is their turn.
 - **Scoring:** Win: `1`; draw: `1` for each player; loss: `0`.
 - **End and edge cases:** Finish when a player makes three in a row or the
-  board is full.
+  board is full. In Best of 3 / Best of 5 series, keep the winning line and
+  board visible for a 4-second countdown pause (`roundPauseUntil`, driven by
+  `advanceClock`) with confetti/banner animations before clearing for the next
+  round and alternating the starter. Reject moves during the pause.
 - **Locked build plan (2026-12-29, planning only):** Strictly 2 human players.
   Host lobby settings: **Match series** (`Best of 1` default, `Best of 3`,
   `Best of 5`) and **Turn timer** (`Off` default, `30s`, `60s`). Render with a
@@ -65,10 +68,16 @@ Every board title is currently Coming Soon.
 - **Setup and play:** On a 10-by-10 board, players take turns rolling one die.
   A ladder moves a token up and a snake moves it down. An overshooting roll
   leaves the token in place; the finish requires an exact roll.
-- **Screens:** The shared board shows tokens, the last die result and whose
-  turn it is; the player view offers a Roll control on that player's turn.
+- **Screens:** The shared board shows tokens, the last die result (a real
+  3D pipped die that tumbles and lands with the rolled face up, plus a TV roll
+  badge) and whose turn it is; the player view offers a Roll control on that
+  player's turn. A `2D board` / `3D board` toggle renders an SVG overlay of
+  curved snakes and wooden ladders in 2D fallback mode.
 - **Scoring:** Winner: `1`; all other players: `0`.
-- **End and edge cases:** Finish when the first player lands exactly on 100.
+- **End and edge cases:** Exact-100 finish (overshooting rolls stay put).
+  For **2 players**, finish immediately when 1 player reaches 100. For **3+
+  players**, record `finishedOrder`, skip finished players on subsequent turns
+  and timer skips, and continue until only 1 unfinished player remains.
 - **Locked build plan (2026-12-29, planning only):** 2–6 players. Host lobby
   settings: **Board preset** (curated **Classic 10×10** default plus additional
   preset boards — no loops or overlapping endpoints) and **Turn timer** (`Off`

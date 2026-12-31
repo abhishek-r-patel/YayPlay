@@ -7,6 +7,8 @@ import type { GameSettings } from '../registry'
 export type Mark = 'X' | 'O'
 export type Cell = Mark | null
 
+export const ROUND_PAUSE_MS = 4000
+
 export type NoughtsState = {
   gameId: string
   version: number
@@ -15,6 +17,7 @@ export type NoughtsState = {
   bestOf: 1 | 3 | 5
   turnDurationMs: number | null
   turnDeadline: number | null
+  roundPauseUntil: number | null
   round: number
   wins: Record<string, number>
   board: Cell[]
@@ -63,6 +66,7 @@ export const noughtsModule: GameModule<NoughtsState> = {
       bestOf,
       turnDurationMs,
       turnDeadline: turnDurationMs ? now + turnDurationMs : null,
+      roundPauseUntil: null,
       round: 1,
       wins: { [players[0]!.id]: 0, [players[1]!.id]: 0 },
       board: Array<Cell>(9).fill(null),
@@ -78,6 +82,9 @@ export const noughtsModule: GameModule<NoughtsState> = {
   dispatch(state: NoughtsState, actorId: string, rawAction: unknown, now: number): DispatchOutcome<NoughtsState> {
     if (state.phase !== 'playing') {
       return { state, status: 'rejected', reason: 'The game has already finished.' }
+    }
+    if (state.roundPauseUntil !== null && now < state.roundPauseUntil) {
+      return { state, status: 'rejected', reason: 'Next round is starting in a moment.' }
     }
     if (!isRecord(rawAction) || rawAction.type !== 'claim') {
       return { state, status: 'rejected', reason: 'Invalid action.' }
@@ -114,14 +121,13 @@ export const noughtsModule: GameModule<NoughtsState> = {
         next.phase = 'finished'
         next.winnerId = winner.id
         next.turnDeadline = null
+        next.roundPauseUntil = null
         next.notice = `${winner.name} wins the match!`
       } else {
-        next.round = state.round + 1
-        next.board = Array<Cell>(9).fill(null)
-        next.winningLine = null
-        next.current = next.round % 2 === 1 ? 0 : 1
-        next.turnDeadline = next.turnDurationMs ? now + next.turnDurationMs : null
-        next.notice = `${winner.name} won round ${state.round}! Round ${next.round} starts.`
+        const secs = Math.round(ROUND_PAUSE_MS / 1000)
+        next.turnDeadline = null
+        next.roundPauseUntil = now + ROUND_PAUSE_MS
+        next.notice = `${winner.name} won round ${state.round}! Round ${state.round + 1} starts in ${secs}s.`
       }
       return { state: next, status: 'accepted', reason: null }
     }
@@ -132,25 +138,46 @@ export const noughtsModule: GameModule<NoughtsState> = {
         next.phase = 'finished'
         next.winnerId = null
         next.turnDeadline = null
+        next.roundPauseUntil = null
         next.notice = 'It is a draw!'
       } else {
-        next.round = state.round + 1
-        next.board = Array<Cell>(9).fill(null)
-        next.winningLine = null
-        next.current = next.round % 2 === 1 ? 0 : 1
-        next.turnDeadline = next.turnDurationMs ? now + next.turnDurationMs : null
-        next.notice = `Round ${state.round} was a draw. Round ${next.round} starts.`
+        const secs = Math.round(ROUND_PAUSE_MS / 1000)
+        next.turnDeadline = null
+        next.roundPauseUntil = now + ROUND_PAUSE_MS
+        next.notice = `Round ${state.round} was a draw. Round ${state.round + 1} starts in ${secs}s.`
       }
       return { state: next, status: 'accepted', reason: null }
     }
 
     next.current = state.current === 0 ? 1 : 0
+    next.roundPauseUntil = null
     next.turnDeadline = next.turnDurationMs ? now + next.turnDurationMs : null
     return { state: next, status: 'accepted', reason: null }
   },
 
   advanceClock(state: NoughtsState, now: number) {
-    if (state.phase !== 'playing' || state.turnDeadline === null || now < state.turnDeadline) {
+    if (state.phase !== 'playing') {
+      return { state, changed: false }
+    }
+    if (state.roundPauseUntil !== null) {
+      if (now < state.roundPauseUntil) return { state, changed: false }
+      const nextRound = state.round + 1
+      return {
+        state: {
+          ...state,
+          version: state.version + 1,
+          round: nextRound,
+          board: Array<Cell>(9).fill(null),
+          winningLine: null,
+          current: nextRound % 2 === 1 ? 0 : 1,
+          roundPauseUntil: null,
+          turnDeadline: state.turnDurationMs ? now + state.turnDurationMs : null,
+          notice: `Round ${nextRound} — go!`,
+        },
+        changed: true,
+      }
+    }
+    if (state.turnDeadline === null || now < state.turnDeadline) {
       return { state, changed: false }
     }
     const nextCurrent = state.current === 0 ? 1 : 0
@@ -226,6 +253,7 @@ export const noughtsModule: GameModule<NoughtsState> = {
         current: state.current,
         winningLine: state.winningLine,
         lastRoundWinnerId: state.lastRoundWinnerId,
+        roundPauseUntil: state.roundPauseUntil,
         notice: state.notice,
       },
     }

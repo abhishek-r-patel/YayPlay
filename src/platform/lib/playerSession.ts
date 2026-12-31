@@ -58,6 +58,10 @@ export class PlayerSession {
   private started = false
   private closed = false
 
+  get roomId(): string {
+    return this.join.room.id
+  }
+
   constructor(private readonly join: JoinResult, private readonly listeners: Listeners) {
     this.publicChannel = channel(roomTopic(join.room))
     this.joinChannel = channel(`${roomTopic(join.room)}:join`)

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BellRing, Check, Clock3, Hand, ShieldAlert, X } from 'lucide-react'
+import { BellRing, Check, Clock3, Hand, ShieldAlert, X, Zap } from 'lucide-react'
 import { CardHandPad } from '../../platform/components/controllers/CardHandPad'
 import { playSound, triggerHaptic } from '../../platform/lib/sound'
 import type { PrivateHand } from '../../platform/types/room'
@@ -156,6 +156,12 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
       </p>
     </div>
     <div className="phone-game-hand-col">
+    {isMyTurn && (
+      <div className="yp-your-turn-banner" role="alert">
+        <Zap aria-hidden="true" />
+        <strong>YOUR TURN!</strong>
+      </div>
+    )}
 
     {hand?.challengeReveal && <section className="challenge-reveal" role="dialog" aria-label="Private challenge reveal">
       <span className="eyebrow">PRIVATE REVEAL · ONLY YOU CAN SEE THIS</span>

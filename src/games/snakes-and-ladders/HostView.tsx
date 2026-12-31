@@ -5,8 +5,102 @@ import type { SceneContext } from '../../platform/components/three/TabletopFrame
 import type { GenericPublicState } from '../adapter'
 import { BOARD_PRESETS, squareToGrid } from './logic'
 import type { BoardPresetId } from './logic'
+import { DieFace2D } from './DieFace2D'
 
 const BOARD_SIZE = 7.4
+
+function ordinal(n: number): string {
+  const mod100 = n % 100
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`
+  switch (n % 10) {
+    case 1: return `${n}st`
+    case 2: return `${n}nd`
+    case 3: return `${n}rd`
+    default: return `${n}th`
+  }
+}
+
+function cellCenterPct(square: number): [number, number] {
+  const { row, col } = squareToGrid(square)
+  return [(col + 0.5) * 10, (row + 0.5) * 10]
+}
+
+function SnakesFallbackOverlay({ presetId }: { presetId: BoardPresetId }) {
+  const preset = BOARD_PRESETS[presetId]
+  return (
+    <svg
+      className="snl-fallback-overlay"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      {/* Ladders: rails + rungs */}
+      {Object.entries(preset.ladders).map(([from, to]) => {
+        const [x1, y1] = cellCenterPct(Number(from))
+        const [x2, y2] = cellCenterPct(to)
+        const dx = x2 - x1
+        const dy = y2 - y1
+        const len = Math.hypot(dx, dy) || 1
+        const nx = (-dy / len) * 1.15
+        const ny = (dx / len) * 1.15
+        const rungs = Math.max(3, Math.floor(len / 5.5))
+        return (
+          <g key={`ladder-${from}-${to}`} className="snl-svg-ladder">
+            <line x1={x1 - nx} y1={y1 - ny} x2={x2 - nx} y2={y2 - ny} stroke="#6b421c" strokeWidth="1.05" strokeLinecap="round" />
+            <line x1={x1 + nx} y1={y1 + ny} x2={x2 + nx} y2={y2 + ny} stroke="#6b421c" strokeWidth="1.05" strokeLinecap="round" />
+            <line x1={x1 - nx} y1={y1 - ny} x2={x2 - nx} y2={y2 - ny} stroke="#c89248" strokeWidth="0.55" strokeLinecap="round" />
+            <line x1={x1 + nx} y1={y1 + ny} x2={x2 + nx} y2={y2 + ny} stroke="#c89248" strokeWidth="0.55" strokeLinecap="round" />
+            {Array.from({ length: rungs - 1 }, (_, i) => {
+              const t = (i + 1) / rungs
+              const mx = x1 + dx * t
+              const my = y1 + dy * t
+              return (
+                <line
+                  key={i}
+                  x1={mx - nx}
+                  y1={my - ny}
+                  x2={mx + nx}
+                  y2={my + ny}
+                  stroke="#9c662d"
+                  strokeWidth="0.65"
+                  strokeLinecap="round"
+                />
+              )
+            })}
+          </g>
+        )
+      })}
+      {/* Snakes: curved tapered body + head + eyes */}
+      {Object.entries(preset.snakes).map(([from, to], idx) => {
+        const [x1, y1] = cellCenterPct(Number(from))
+        const [x2, y2] = cellCenterPct(to)
+        const dx = x2 - x1
+        const dy = y2 - y1
+        const len = Math.hypot(dx, dy) || 1
+        const nx = -dy / len
+        const ny = dx / len
+        const bend = (idx % 2 === 0 ? 1 : -1) * Math.min(8, Math.max(4, len * 0.16))
+        const c1x = x1 + dx * 0.33 + nx * bend
+        const c1y = y1 + dy * 0.33 + ny * bend
+        const c2x = x1 + dx * 0.66 - nx * bend
+        const c2y = y1 + dy * 0.66 - ny * bend
+        const color = idx % 2 === 0 ? '#b63237' : '#2c6e49'
+        const stripe = idx % 2 === 0 ? '#f0a6a8' : '#8ed0a9'
+        const d = `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`
+        return (
+          <g key={`snake-${from}-${to}`} className="snl-svg-snake">
+            <path d={d} fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="2.3" strokeLinecap="round" />
+            <path d={d} fill="none" stroke={color} strokeWidth="1.65" strokeLinecap="round" />
+            <path d={d} fill="none" stroke={stripe} strokeWidth="0.55" strokeDasharray="1.8 2.4" strokeLinecap="round" />
+            <circle cx={x1} cy={y1} r="1.95" fill={color} stroke="#ffffff" strokeWidth="0.45" />
+            <circle cx={x1 - 0.6} cy={y1 - 0.45} r="0.38" fill="#1b1f27" />
+            <circle cx={x1 + 0.6} cy={y1 - 0.45} r="0.38" fill="#1b1f27" />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
 
 function squareWorldPos(square: number): [number, number] {
   const { row, col } = squareToGrid(square)
@@ -46,6 +140,85 @@ function createSnakesBoardTexture(presetId: BoardPresetId): THREE.CanvasTexture 
   const tex = new THREE.CanvasTexture(canvas)
   tex.anisotropy = 4
   return tex
+}
+
+const DIE_PIP_POSITIONS: Record<number, Array<[number, number]>> = {
+  1: [[0.5, 0.5]],
+  2: [[0.28, 0.28], [0.72, 0.72]],
+  3: [[0.28, 0.28], [0.5, 0.5], [0.72, 0.72]],
+  4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]],
+  5: [[0.28, 0.28], [0.72, 0.28], [0.5, 0.5], [0.28, 0.72], [0.72, 0.72]],
+  6: [[0.28, 0.24], [0.72, 0.24], [0.28, 0.5], [0.72, 0.5], [0.28, 0.76], [0.72, 0.76]],
+}
+
+// Target Euler angles that rotate each face of BoxGeometry (+x:3, -x:4, +y:1, -y:6, +z:2, -z:5) to face +Y (up)
+const DIE_FACE_UP_ROTATION: Record<number, [number, number, number]> = {
+  1: [0, 0, 0],
+  2: [-Math.PI / 2, 0, 0],
+  3: [0, 0, Math.PI / 2],
+  4: [0, 0, -Math.PI / 2],
+  5: [Math.PI / 2, 0, 0],
+  6: [Math.PI, 0, 0],
+}
+
+function createDieFaceTexture(value: number): THREE.CanvasTexture {
+  const size = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')!
+
+  // Ivory base
+  ctx.fillStyle = '#faf6ee'
+  ctx.fillRect(0, 0, size, size)
+
+  // Subtle recessed rounded border so cube edges read sharply
+  ctx.strokeStyle = 'rgba(74, 53, 37, 0.28)'
+  ctx.lineWidth = 10
+  ctx.strokeRect(10, 10, size - 20, size - 20)
+
+  // Soft inner face highlight
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)'
+  ctx.lineWidth = 4
+  ctx.strokeRect(18, 18, size - 36, size - 36)
+
+  // Pips (classic red dot on 1, dark charcoal on 2-6)
+  const pips = DIE_PIP_POSITIONS[value] ?? []
+  const radius = value === 1 ? 30 : 24
+  for (const [px, py] of pips) {
+    const cx = px * size
+    const cy = py * size
+    ctx.beginPath()
+    ctx.arc(cx, cy + 2, radius, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)'
+    ctx.fill()
+
+    ctx.beginPath()
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+    ctx.fillStyle = value === 1 ? '#b63237' : '#1b1f27'
+    ctx.fill()
+  }
+
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.anisotropy = 4
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+const cachedDieMaterials: THREE.MeshStandardMaterial[] = []
+
+function createDieMaterials(): THREE.MeshStandardMaterial[] {
+  if (cachedDieMaterials.length === 6) return cachedDieMaterials
+  // Three.js BoxGeometry material order: +x, -x, +y, -y, +z, -z (opposite faces sum to 7)
+  const faces = [3, 4, 1, 6, 2, 5]
+  for (const v of faces) {
+    cachedDieMaterials.push(new THREE.MeshStandardMaterial({
+      map: createDieFaceTexture(v),
+      roughness: 0.32,
+      metalness: 0.06,
+    }))
+  }
+  return cachedDieMaterials
 }
 
 function createPawnMesh(color: string): THREE.Mesh {
@@ -159,15 +332,19 @@ function buildSnakesScene(
     ctx.content.add(head)
   })
 
-  // Tumbling 3D die off to the side
+  // Tumbling 3D die off to the side with real pips that lands on the rolled number
   const die = new THREE.Mesh(
-    new THREE.BoxGeometry(0.66, 0.66, 0.66),
-    new THREE.MeshStandardMaterial({ color: 0xfaf6ee, roughness: 0.35 }),
+    new THREE.BoxGeometry(0.86, 0.86, 0.86),
+    createDieMaterials(),
   )
-  die.position.set(BOARD_SIZE / 2 + 0.9, 0.6, 0)
+  const targetRot = DIE_FACE_UP_ROTATION[lastRoll ?? 1] ?? [0, 0, 0]
+  die.position.set(BOARD_SIZE / 2 + 1.0, 0.43, 0)
+  die.rotation.set(targetRot[0], targetRot[1], targetRot[2])
   die.castShadow = true
+  die.receiveShadow = true
   die.userData.dieRoll = lastRoll
-  die.userData.spinTime = lastRoll ? 0.85 : 0
+  die.userData.targetRot = targetRot
+  die.userData.spinTime = lastRoll ? 0.7 : 0
   ctx.content.add(die)
 
   // Glossy lathe pawns with animated hop
@@ -188,14 +365,18 @@ function buildSnakesScene(
 
 export default function SnakesHostView({ game }: { game: GenericPublicState }) {
   const [fallback, setFallback] = useState(false)
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d')
   const prevPosRef = useRef<Record<string, number>>({})
   const data = game.data as {
     presetId: BoardPresetId; positions: Record<string, number>
+    finishedOrder?: string[]
     current: number; lastRoll: number | null; lastMove: string | null
   }
+  const finishedOrder = data.finishedOrder ?? []
   const preset = BOARD_PRESETS[data.presetId]
   const current = game.players[data.current]
   const winner = game.players.find((p) => p.id === game.winnerId)
+  const show2D = fallback || viewMode === '2d'
 
   const update = useCallback((ctx: SceneContext) => {
     buildSnakesScene(ctx, data.presetId, game.players, data.positions, prevPosRef.current, data.lastRoll)
@@ -212,10 +393,17 @@ export default function SnakesHostView({ game }: { game: GenericPublicState }) {
         const dist = Math.hypot(t.x - obj.position.x, t.z - obj.position.z)
         obj.position.y = 0.22 + (dist > 0.05 ? Math.sin(Math.min(1, dist) * Math.PI) * 0.65 : 0)
       }
-      if (typeof obj.userData.spinTime === 'number' && obj.userData.spinTime > 0) {
-        obj.userData.spinTime = Math.max(0, obj.userData.spinTime - dt)
-        obj.rotation.x += dt * 11
-        obj.rotation.y += dt * 9
+      if (typeof obj.userData.spinTime === 'number') {
+        const targetRot = (obj.userData.targetRot as [number, number, number] | undefined) ?? [0, 0, 0]
+        if (obj.userData.spinTime > 0) {
+          obj.userData.spinTime = Math.max(0, obj.userData.spinTime - dt)
+          obj.rotation.x += dt * 13
+          obj.rotation.y += dt * 11
+          obj.position.y = 0.43 + Math.sin(obj.userData.spinTime * Math.PI * 2) * 0.35
+        } else {
+          obj.rotation.set(targetRot[0], targetRot[1], targetRot[2])
+          obj.position.y = 0.43
+        }
       }
     }
   }, [])
@@ -223,44 +411,69 @@ export default function SnakesHostView({ game }: { game: GenericPublicState }) {
   return (
     <section className="generic-game-host" aria-label="Snakes and Ladders board">
       <div className="generic-game-header">
-        <h2>Snakes and Ladders · {preset.label}</h2>
-        <p className="generic-status">
-          {game.phase === 'finished'
-            ? `${winner?.name ?? 'Player'} reached square 100!`
-            : `${current?.name ?? 'Player'}'s turn${data.lastRoll ? ` · Last roll: ${data.lastRoll}` : ''}`}
-        </p>
+        <div>
+          <h2>Snakes and Ladders · {preset.label}</h2>
+          <p className="generic-status">
+            {game.phase === 'finished'
+              ? `${winner?.name ?? 'Player'} won the race!`
+              : `${current?.name ?? 'Player'}'s turn${data.lastRoll ? ` · Last roll: ${data.lastRoll}` : ''}`}
+          </p>
+        </div>
+        {!fallback && (
+          <button
+            type="button"
+            className="button button-secondary snl-view-toggle"
+            onClick={() => setViewMode((m) => (m === '3d' ? '2d' : '3d'))}
+          >
+            {show2D ? '3D board' : '2D board'}
+          </button>
+        )}
       </div>
       <div className="generic-scoreboard">
-        {game.players.map((p, idx) => (
-          <div key={p.id} className={`generic-score-chip${data.current === idx && game.phase === 'playing' ? ' active' : ''}`}>
-            <span><i className="token-dot" style={{ background: p.color }} /> {p.name}</span>
-            <strong>{data.positions[p.id] ?? 1}/100</strong>
-          </div>
-        ))}
+        {game.players.map((p, idx) => {
+          const rank = finishedOrder.indexOf(p.id)
+          return (
+            <div
+              key={p.id}
+              className={`generic-score-chip${data.current === idx && game.phase === 'playing' && rank === -1 ? ' active' : ''}${rank !== -1 ? ' finished' : ''}`}
+            >
+              <span><i className="token-dot" style={{ background: p.color }} /> {p.name}</span>
+              <strong>{rank !== -1 ? `${ordinal(rank + 1)}` : `${data.positions[p.id] ?? 1}/100`}</strong>
+            </div>
+          )
+        })}
       </div>
-      {data.lastMove ? <p className="generic-notice" role="status">{data.lastMove}</p> : null}
-      {fallback ? (
-        <div className="snl-fallback-grid" aria-label="Snakes and Ladders 10 by 10 board">
-          {Array.from({ length: 10 }, (_, row) =>
-            Array.from({ length: 10 }, (_, col) => {
-              const rowFromBottom = 9 - row
-              const sq = rowFromBottom * 10 + (rowFromBottom % 2 === 0 ? col + 1 : 10 - col)
-              const here = game.players.filter((p) => (data.positions[p.id] ?? 1) === sq)
-              return (
-                <div
-                  key={sq}
-                  className={`snl-cell${preset.ladders[sq] ? ' ladder' : ''}${preset.snakes[sq] ? ' snake' : ''}${sq === 100 ? ' goal' : ''}`}
-                >
-                  <small>{sq}</small>
-                  {preset.ladders[sq] ? <span>↗{preset.ladders[sq]}</span> : null}
-                  {preset.snakes[sq] ? <span>↘{preset.snakes[sq]}</span> : null}
-                  <div className="snl-tokens">
-                    {here.map((p) => <i key={p.id} style={{ background: p.color }} title={p.name} />)}
+      {data.lastMove ? (
+        <p className="generic-notice snl-host-move" role="status">
+          {data.lastRoll ? <DieFace2D value={data.lastRoll} size={38} className="snl-host-die-svg" /> : null}
+          <span>{data.lastMove}</span>
+        </p>
+      ) : null}
+      {show2D ? (
+        <div className="snl-fallback-wrap">
+          <div className="snl-fallback-grid" aria-label="Snakes and Ladders 10 by 10 board">
+            {Array.from({ length: 10 }, (_, row) =>
+              Array.from({ length: 10 }, (_, col) => {
+                const rowFromBottom = 9 - row
+                const sq = rowFromBottom * 10 + (rowFromBottom % 2 === 0 ? col + 1 : 10 - col)
+                const here = game.players.filter((p) => (data.positions[p.id] ?? 1) === sq)
+                return (
+                  <div
+                    key={sq}
+                    className={`snl-cell${preset.ladders[sq] ? ' ladder' : ''}${preset.snakes[sq] ? ' snake' : ''}${sq === 100 ? ' goal' : ''}`}
+                  >
+                    <small>{sq}</small>
+                    {preset.ladders[sq] ? <span>↗{preset.ladders[sq]}</span> : null}
+                    {preset.snakes[sq] ? <span>↘{preset.snakes[sq]}</span> : null}
+                    <div className="snl-tokens">
+                      {here.map((p) => <i key={p.id} style={{ background: p.color }} title={p.name} />)}
+                    </div>
                   </div>
-                </div>
-              )
-            }),
-          )}
+                )
+              }),
+            )}
+          </div>
+          <SnakesFallbackOverlay presetId={data.presetId} />
         </div>
       ) : (
         <TabletopFrame

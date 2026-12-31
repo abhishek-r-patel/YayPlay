@@ -9,6 +9,7 @@ import { GamePicker } from './components/lobby/GamePicker'
 import { QuickGameFinder } from './components/lobby/QuickGameFinder'
 import { DisplayPage } from './pages/DisplayPage'
 import { HostPage } from './pages/HostPage'
+import { HostPlayPage } from './pages/HostPlayPage'
 import { JoinPage } from './pages/JoinPage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 import { LegalPage } from './pages/LegalPage'
@@ -17,6 +18,7 @@ import { ProfilePage } from './pages/ProfilePage'
 const routeTitles = {
   home: 'YayPlay | Free browser party games, no download or account',
   host: 'Host a game | YayPlay',
+  hostPlay: 'Host controller | YayPlay',
   join: 'Join a game | YayPlay',
   display: 'Show dashboard | YayPlay',
   leaderboard: 'Hall of Fame | YayPlay',
@@ -141,11 +143,14 @@ function NotFound() {
 export function App() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   const joinMatch = /^\/join\/([^/]+)$/.exec(path)
+  const hostPlayMatch = /^\/host\/play\/([^/]+)$/.exec(path)
   const title = path === '/'
     ? routeTitles.home
     : path === '/host'
       ? routeTitles.host
-      : path === '/join' || joinMatch
+      : hostPlayMatch
+        ? routeTitles.hostPlay
+        : path === '/join' || joinMatch
         ? routeTitles.join
         : path === '/display'
           ? routeTitles.display
@@ -165,6 +170,7 @@ export function App() {
 
   if (path === '/') return <Landing />
   if (path === '/host') return <HostPage />
+  if (hostPlayMatch) return <HostPlayPage roomCode={hostPlayMatch[1]!} />
   if (path === '/join') return <JoinPage initialCode="" />
   if (path === '/display') return <DisplayPage />
   if (path === '/leaderboard') return <LeaderboardPage />
