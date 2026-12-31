@@ -43,7 +43,7 @@ jobs:
         id: migration-preview
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
-          EXPECTED_PENDING_MIGRATION: 20270108000000_yayplay_v16_sneak_peek_game_key.sql
+          EXPECTED_PENDING_MIGRATION: 20270108000000_yayplay_v16_sneak_peek_game_key.sql,20270109000000_yayplay_v17_bomb_defuse_team_result.sql
         run: |
           set -o pipefail
           preview="$RUNNER_TEMP/pending-migrations.txt"

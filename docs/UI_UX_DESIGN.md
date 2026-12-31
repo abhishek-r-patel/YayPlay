@@ -65,6 +65,8 @@ The room code and QR remain available during play. The host page warns that the 
 
 The host's shared board renders public game state. yUno uses its tabletop scene and host display; other playable titles use their game-specific generic host views. The active view may show a turn strip, round/timer, player status, scores and game board. A failed yUno 3D scene shows public text state and an option to return to the lobby; a generic game-view failure shows a notice and return control. These are not universal equivalent 2D game boards.
 
+For team games, the host page replaces the Hall of Fame publish checkbox with a note that team games are not shown there.
+
 The host can end the room through a separate confirmed action. On a host-player seat, private controls can be shown inline or opened in the same browser's `/host/play/:code` controller tab. The separate controller is linked to the host session with a secret URL-fragment key and a `BroadcastChannel`; the public host view does not reveal its private hand.
 
 ## `/display` — Separate public screen
@@ -89,7 +91,7 @@ The page loads published, opted-in results. When data is ready it shows publishe
 
 ## `/profile` — Optional profile and history
 
-Guest play does not require an account. The signed-out page offers Google or email-code sign-in only after the user confirms the displayed 18+ or verifiable parental-consent statement. The signed-in view lets the player save an alias, avatar and color, opt in to future Hall of Fame wins, review personal match history, remove an individual history item, sign out, or withdraw consent and delete profile data. Errors and notices are shown in the page. Account details are explicitly kept off shared TV boards.
+Guest play does not require an account. The signed-out page offers Google or email-code sign-in only after the user confirms the displayed 18+ or verifiable parental-consent statement. The signed-in view lets the player save an alias, avatar and color, opt in to future Hall of Fame wins, review personal match history (team games show "Team won" or "Team lost"), remove an individual history item, sign out, or withdraw consent and delete profile data. Errors and notices are shown in the page. Account details are explicitly kept off shared TV boards.
 
 ## `/privacy`, `/terms` and unavailable routes
 

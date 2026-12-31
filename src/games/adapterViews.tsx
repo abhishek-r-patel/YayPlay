@@ -44,10 +44,12 @@ const BluffHost = lazy(() => import('./bluff-cheat/HostView'))
 const BluffPhone = lazy(() => import('./bluff-cheat/PhoneView'))
 const SneakHost = lazy(() => import('./sneak-peek/HostView'))
 const SneakPhone = lazy(() => import('./sneak-peek/PhoneView'))
+const DefuseHost = lazy(() => import('./bomb-defuse/HostView'))
+const DefusePhone = lazy(() => import('./bomb-defuse/PhoneView'))
 
 export function GenericHostView({ game }: { game: GenericPublicState }) {
   const note = String(game.data.notice ?? game.data.lastMove ?? '').toLowerCase()
-  const isWin = game.phase === 'finished' && game.winnerId !== null
+  const isWin = game.phase === 'finished' && (game.winnerId !== null || game.data.teamWon === true)
   const isSpark = !isWin && /ladder|captured|reached home|blackjack|doubles down|splits|unlocked|completed \d+ box|snapped!|hit & sunk/.test(note)
   const isShake = /snake|bust|forfeited|boom|impact|wrong|eliminated|bluffing!|drank the poisoned|got the poison/.test(note)
   const isBluffWindow = game.gameKey === 'bluff-cheat' && game.data.bluffOpen === true
@@ -95,6 +97,7 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
       case 'battleships': return <BattleshipsHost game={game} />
       case 'bluff-cheat': return <BluffHost game={game} />
       case 'sneak-peek': return <SneakHost game={game} />
+      case 'bomb-defuse': return <DefuseHost game={game} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
@@ -178,6 +181,7 @@ export function GenericPhoneView({
       case 'battleships': return <BattleshipsPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'bluff-cheat': return <BluffPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'sneak-peek': return <SneakPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'bomb-defuse': return <DefusePhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()

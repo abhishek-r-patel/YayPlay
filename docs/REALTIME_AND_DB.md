@@ -82,7 +82,7 @@ If host refresh destroys an in-memory game, explain that the game is lost. Do no
 
 v9 and v14-related SQL extend match settlement to multiple game types. The settlement row is the source of official placements. The host submits match data to a reviewed database function, and the SQL returns an idempotent result for a repeated request.
 
-Draws and solo games can settle with no winner. Disqualified seats and walkovers do not receive public ranking eligibility.
+Draws and solo games can settle with no winner. A team game (Bomb Defuse) settles through `yay_settle_team_match_v17`: every player is a winner or nobody is, the outcome records `teamWon`, personal history is saved and nothing is published to the Hall of Fame. Disqualified seats and walkovers do not receive public ranking eligibility.
 
 ### Personal history
 
@@ -162,6 +162,7 @@ Do not touch unrelated cron jobs or history.
 - v14: profile linking, saved match results and result publish behavior.
 - v15: each finished seat result can be saved to one profile only.
 - v16: adds `sneak-peek` to the game allow-list (written, not applied anywhere).
+- v17: team win/loss settlement for Bomb Defuse, keeps team results off the Hall of Fame and adds `bomb-defuse` to the allow-list (checked on a temporary local database with stand-in tables, not applied anywhere).
 
 v1-v15 are applied to testdb. This says nothing about a live project.
 
@@ -179,4 +180,4 @@ Restore must verify original host, lease, schema, deck, roster and match before 
 - Complete and monitor cleanup jobs without logging names, hands or credentials.
 - Verify the real hosted provider limits and direct-API abuse boundary.
 - Complete multi-device UAT for newer games and games that can stall on disconnect.
-- For the [planned games](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games): each new game ID needs a migration that extends the allow-list, the Bomb Defuse team result needs settlement and history changes (today only a winner or a draw exists), and Doodle Dash needs drawing messages that fit the message limits.
+- For the [planned games](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games): each new game ID needs a migration that extends the allow-list, and Doodle Dash needs drawing messages that fit the message limits.

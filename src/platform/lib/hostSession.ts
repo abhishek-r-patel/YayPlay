@@ -19,7 +19,7 @@ import {
 import type { HostCheckpointPayload } from './hostCheckpoint'
 import {
   closeRoom, disqualifyPlayer, fetchMembers, fetchRoomStandings, heartbeat,
-  returnToLobby, setMatchPublish, setPresence, settleMatch, startRoomGame,
+  returnToLobby, setMatchPublish, setPresence, settleMatch, settleTeamMatch, startRoomGame,
 } from './hostRoom'
 import { isSyncRequest, parseActionEnvelope } from './protocol'
 import { broadcast, channel, displayTopic, ingressTopic, privateTopic, roomTopic, subscribe } from './realtime'
@@ -508,10 +508,11 @@ export class HostSession {
         points: placement.points,
       }
     })
+    const teamWon = this.adapter.teamWon?.(this.adapterState)
     const fingerprintBytes = await crypto.subtle.digest(
       'SHA-256',
       new TextEncoder().encode(JSON.stringify({
-        gameKey: pub.gameKey, gameId: pub.gameId, winnerId, placements, walkover: pub.walkover,
+        gameKey: pub.gameKey, gameId: pub.gameId, winnerId, placements, walkover: pub.walkover, teamWon,
       })),
     )
     const fingerprint = [...new Uint8Array(fingerprintBytes)]
@@ -521,9 +522,13 @@ export class HostSession {
     this.resultError = null
     this.update()
     try {
-      await settleMatch(
-        this.room.id, pub.gameId, winnerParticipantId, placements, fingerprint, pub.walkover, 'standard', pub.gameKey,
-      )
+      if (teamWon === undefined) {
+        await settleMatch(
+          this.room.id, pub.gameId, winnerParticipantId, placements, fingerprint, pub.walkover, 'standard', pub.gameKey,
+        )
+      } else {
+        await settleTeamMatch(this.room.id, pub.gameId, pub.gameKey, teamWon, placements, fingerprint)
+      }
       this.standings = await fetchRoomStandings(this.room)
       this.settledMatches.add(pub.gameId)
       this.revision++

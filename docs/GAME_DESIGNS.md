@@ -15,7 +15,7 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 21 playable games and five Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes a 20-game catalogue (without Sneak Peek, which is built locally) and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 22 playable games and four Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes a 20-game catalogue (without Sneak Peek and Bomb Defuse, which are built locally) and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
@@ -32,7 +32,7 @@ The registry lists 21 playable games and five Coming Soon. “Playable” descri
 | `yuno` | [yUno](GAME_DESIGNS_CARD.md#yuno) | Card | 2–10 | — | Playable |
 | `3d-pictionary` → `shape-and-guess` | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | Creative | 3–8* | 15 min* | Coming Soon |
 | `doodle-dash` | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | Creative | 3–8* | 15 min* | Coming Soon |
-| `bomb-defuse` | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | Party | 2–8* | 10 min* | Coming Soon |
+| `bomb-defuse` | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | Party | 2–8 | 10 min | Playable |
 | `bomb-pass` | [Bomb Pass](GAME_DESIGNS_PARTY.md#bomb-pass) | Party | 2–8 | 5 min | Playable |
 | `bumper-blobs` | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | Party | 2–8* | 8 min* | Coming Soon |
 | `colour-clash` | [Colour Clash](GAME_DESIGNS_PARTY.md#colour-clash) | Party | 2–8 | 5 min | Playable |
@@ -45,7 +45,7 @@ The registry lists 21 playable games and five Coming Soon. “Playable” descri
 | `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable |
 | `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable |
 | `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
-| `—` | **Total** | — | — | — | **21 playable / 5 Coming Soon** |
+| `—` | **Total** | — | — | — | **22 playable / 4 Coming Soon** |
 
 \* Planned values for unbuilt games, not tested in play. The registry does not set them yet, except Doodle Dash. `old → new` shows an ID and name that change when the game is built.
 
@@ -57,7 +57,7 @@ The library's listed durations are estimates, not timers. A blank duration means
 - The host/shared display shows public information. A player's phone receives only its permitted private state, such as its own hand or board. Spectators can watch public information but do not take actions or count in standings.
 - Players take turns only when a game says it is their turn. Timed games use the selected game clock; when time expires, the specific game's documented effect happens. A disconnected player usually keeps their seat; disconnection is not the same as voluntarily leaving. There is no universal disconnect timeout for all games.
 - The host selects a playable game and its available settings in the lobby. Defaults and valid choices belong to each registry entry, and each game applies its own validation. No room-wide kids-mode or generic round/time setting is implied.
-- Each game settles its own points and placements. Points need not share a common scale. Equal scores may tie, finish order may determine ranks, or a game may use a separate winner rule; see the game entry.
+- Each game settles its own points and placements. Points need not share a common scale. Equal scores may tie, finish order may determine ranks, or a game may use a separate winner rule; see the game entry. Bomb Defuse is a team game: everyone wins or loses together.
 - Generic game screens share a TV/host board and a phone controller, with a shared previous/current/next turn strip for turn-based games. A game-specific 3D board may have a simpler 2D fallback; support varies by view. Reduced-motion settings suppress supported scene animation.
 - Personal match history and Hall of Fame results require a linked optional profile. Guest play does not require an account. The history work is on beta and testdb but has not been tried there; see the owning implementation and release documents for status.
 
@@ -83,6 +83,7 @@ All choices below are in `registry.ts`. “Off” means there is no turn deadlin
 | Word Rush | Rounds 3/5/7/10 (default 5); round time 30/45/60/90s (default 60); optional Kids mode |
 | Category Crunch | Rounds 3/5/7/10 (default 5); round time 15/20/30s (default 20); optional Kids mode |
 | Memory Match | Deck Animals/Shapes & Icons (default Animals); board 12/16 cards (default 16); time 60/90/120/180s (default 120) |
+| Bomb Defuse | Bombs 3/5 (default 3); time per bomb 120/180/240s (default 180); difficulty Easy/Normal/Hard (default Normal) |
 | Bomb Pass; Hot Potato Meteor; Pass the Poison; Bluff / Cheat | No lobby settings |
 
 ## Earlier game-name note
@@ -91,4 +92,4 @@ The original app design used “Color Clash Cards” for the UNO-style card game
 
 ## Planned titles
 
-Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess were designed on 2026-12-31 and are not built. Their category guides separate owner decisions from assumptions. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
+Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess were designed on 2026-12-31 and are not built. Their category guides separate owner decisions from assumptions. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).

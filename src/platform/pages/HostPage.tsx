@@ -782,11 +782,15 @@ export function HostPage() {
                 </button>
               </div>
               <p className="host-start-reason" role="status">{startReason}</p>
-              <label className="setting-toggle" title="Guest names, room codes, and hands are never published">
-                <input type="checkbox" checked={publishHallOfFame} disabled={status?.starting}
-                  onChange={(event) => setPublishHallOfFame(event.target.checked)} />
-                Publish opted-in winners to Hall of Fame (guests omitted)
-              </label>
+              {selectedGame?.team ? (
+                <p className="host-start-reason">Team games are not shown on the Hall of Fame.</p>
+              ) : (
+                <label className="setting-toggle" title="Guest names, room codes, and hands are never published">
+                  <input type="checkbox" checked={publishHallOfFame} disabled={status?.starting}
+                    onChange={(event) => setPublishHallOfFame(event.target.checked)} />
+                  Publish opted-in winners to Hall of Fame (guests omitted)
+                </label>
+              )}
               {selectedGame && <GameSettings game={selectedGame} value={gameSettings} onChange={setGameSettings} disabled={status?.starting} />}
             </section>
             <div className="host-game-picker-compact">

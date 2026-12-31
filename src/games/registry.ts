@@ -54,6 +54,8 @@ export type GameEntry = {
   status: 'playable' | 'coming-soon'
   players: string
   duration?: string
+  /** Everyone wins or loses together. */
+  team?: boolean
   settings: ReadonlyArray<GameSettingDefinition>
 }
 
@@ -536,9 +538,44 @@ export const games: GameEntry[] = [
     description: 'Work together under pressure.',
     icon: 'dices',
     accent: 'amber',
-    status: 'coming-soon',
-    players: 'TBD',
-    settings: [],
+    status: 'playable',
+    players: '2–8',
+    duration: '10 min',
+    team: true,
+    settings: [
+      {
+        key: 'bombs',
+        label: 'Bombs',
+        kind: 'select',
+        default: '3',
+        options: [
+          { value: '3', label: '3 bombs' },
+          { value: '5', label: '5 bombs' },
+        ],
+      },
+      {
+        key: 'bombSeconds',
+        label: 'Time per bomb',
+        kind: 'select',
+        default: '180',
+        options: [
+          { value: '120', label: '2 minutes' },
+          { value: '180', label: '3 minutes' },
+          { value: '240', label: '4 minutes' },
+        ],
+      },
+      {
+        key: 'difficulty',
+        label: 'Difficulty',
+        kind: 'select',
+        default: 'normal',
+        options: [
+          { value: 'easy', label: 'Easy (2 modules)' },
+          { value: 'normal', label: 'Normal (3 modules)' },
+          { value: 'hard', label: 'Hard (4 modules)' },
+        ],
+      },
+    ],
   },
   {
     id: 'pass-the-poison',

@@ -2501,6 +2501,23 @@ span.sneak-card { cursor: default; }
 .sneak-seat { flex-direction: column; align-items: center; }
 .sneak-piles { display: flex; gap: 1.25rem; justify-content: center; margin: 0.5rem 0; }
 .sneak-piles > div, .sneak-actions, .sneak-other { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; }
+.defuse-timer { font-size: 3.5rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; margin: 0.25rem 0; }
+.defuse-timer.urgent { color: #dc2626; }
+.defuse-center { text-align: center; }
+.defuse-progress { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; list-style: none; padding: 0; margin: 0.5rem 0; }
+.defuse-module { border: 1px solid var(--border, rgba(148,163,184,0.45)); border-radius: 12px; padding: 0.75rem; margin: 0.75rem 0; text-align: left; }
+.defuse-stack, .defuse-keys { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.defuse-stack { flex-direction: column; align-items: center; }
+.defuse-wire { min-height: 44px; width: 100%; max-width: 260px; border: 2px solid #94a3b8; border-radius: 8px; font-weight: 700; text-align: center; padding: 0.5rem; cursor: pointer; }
+.defuse-wire:disabled { opacity: 0.5; cursor: default; }
+.defuse-wire.red { background: #b91c1c; color: #fff; }
+.defuse-wire.blue { background: #1d4ed8; color: #fff; }
+.defuse-wire.yellow { background: #facc15; color: #111827; }
+.defuse-wire.white { background: #f8fafc; color: #111827; }
+.defuse-wire.black { background: #111827; color: #fff; }
+.defuse-symbol { font-size: 1.75rem; min-width: 56px; min-height: 56px; }
+.defuse-stack input { font-size: 1.5rem; width: 9ch; min-height: 44px; text-align: center; letter-spacing: 0.3em; border: 2px solid #94a3b8; border-radius: 8px; background: #fff; color: #111827; }
+.defuse-module ol { list-style: decimal; padding-left: 1.4rem; margin: 0.5rem 0 0; }
 
 /* Missing .btn-primary alias used by generic game PhoneViews */
 .btn-primary {

@@ -202,6 +202,16 @@ const GUIDES: Record<string, GuideContent> = {
       'Card values: Joker 0, Ace 1, numbers as shown, J/Q/K 10.',
     ],
   },
+  'bomb-defuse': {
+    title: 'How to play Bomb Defuse',
+    players: '2–8 players, one team',
+    steps: [
+      'One player is the defuser and sees the bomb. Everyone else holds pages of the manual.',
+      'Talk it through: describe the bomb, and read out the rule that fits. Do not show your screens.',
+      'Solve every module before the timer runs out. A third mistake sets the bomb off.',
+      'The defuser changes for each bomb. Defuse more than half of the bombs to win.',
+    ],
+  },
 }
 
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {

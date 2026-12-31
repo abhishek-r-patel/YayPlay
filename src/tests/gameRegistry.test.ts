@@ -42,7 +42,7 @@ describe('shared game catalogue', () => {
     ]))
   })
 
-  it('keeps the 21 built games playable under their own IDs and groups every entry', () => {
+  it('keeps the 22 built games playable under their own IDs and groups every entry', () => {
     expect(games.filter((game) => game.status === 'playable').map((game) => game.id))
       .toEqual([
         'battleships',
@@ -56,6 +56,7 @@ describe('shared game catalogue', () => {
         'snap',
         'sneak-peek',
         'yuno',
+        'bomb-defuse',
         'bomb-pass',
         'colour-clash',
         'fib-finder',
@@ -68,7 +69,7 @@ describe('shared game catalogue', () => {
         'word-rush',
       ])
     expect(new Set(games.map((game) => game.id)).size).toBe(games.length)
-    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(5)
+    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(4)
     expect(games.every((game) => categories.includes(game.category))).toBe(true)
     expect(games.every((game) => game.players.length > 0)).toBe(true)
     expect(games.find((game) => game.id === 'yuno')?.settings.map((setting) => setting.key)).toEqual(['matchFormat', 'turnSeconds'])
@@ -85,6 +86,7 @@ describe('shared game catalogue', () => {
       'Card:Snap!',
       'Card:Sneak Peek',
       'Card:yUno',
+      'Party:Bomb Defuse',
       'Party:Bomb Pass',
       'Party:Colour Clash',
       'Party:Fib Finder',
@@ -97,7 +99,6 @@ describe('shared game catalogue', () => {
       'Word:Word Rush',
       'Creative:3D Pictionary',
       'Creative:Doodle Dash',
-      'Party:Bomb Defuse',
       'Party:Bumper Blobs',
       'Party:Mini-Golf Showdown',
     ])

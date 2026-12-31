@@ -31,6 +31,8 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 - [ ] Word Rush waits for all connected finishes or timer end.
 - [ ] Fib Finder choice IDs do not expose the true answer.
 - [ ] Make 21 skips a player with no chips.
+- [ ] Bomb Defuse: phones show the same countdown as the TV, holding and releasing the button on a digit works over mobile data, and manual pages move when a holder disconnects.
+- [ ] Bomb Defuse saves "Team won" or "Team lost" to each linked profile and adds nothing to the Hall of Fame.
 - [ ] Pass the Poison ranks later-eliminated players higher.
 - [ ] Bluff/Cheat, Pass the Poison and timer-off Ludo are accepted with known disconnect limitations documented.
 - [ ] Hall of Fame tied ranks share rank and display-pairing failures show an error.

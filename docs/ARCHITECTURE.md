@@ -100,7 +100,7 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 
 ## Current implementation status
 
-- 21 catalogue entries are marked playable and 5 are Coming Soon. Sneak Peek is built locally and not yet on beta.
+- 22 catalogue entries are marked playable and 4 are Coming Soon. Sneak Peek and Bomb Defuse are built locally and not yet on beta.
 - Host, join, spectators, display, host player, private hands and common Three.js presentation are implemented in local code.
 - Profile, profile-to-seat linking and personal/public result UI are implemented locally.
 - v14 and v15 have local SQL test evidence and are applied to testdb; saved history has not been tried there.
@@ -114,4 +114,4 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 - Complete host-save/recovery only under a new reviewed migration. Rebuild deadlines from saved state, not from refresh assumptions.
 - Complete reverse-QR TV pairing and real-device display authorization if that feature is approved for release.
 - Complete live profile OAuth/OTP smoke testing and production project separation.
-- The [remaining planned games](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games) need a team win/loss result, a small physics module with an aim control, drawing-stream messages and a 3D shape builder. None of these exist yet.
+- The [remaining planned games](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games) need a small physics module with an aim control, drawing-stream messages and a 3D shape builder. None of these exist yet.

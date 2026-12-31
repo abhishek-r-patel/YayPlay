@@ -30,15 +30,15 @@ Device type does not define a role. A phone, laptop or TV may host or play when 
 
 ## Catalogue and game rules
 
-The code catalogue is the source of truth. It currently contains 21 playable games:
+The code catalogue is the source of truth. It currently contains 22 playable games:
 
 - Board: Battleships 2-6, Dots and Boxes 2-4, Four in a Row 2, Ludo Blitz 2-4, Noughts and Crosses 2, Snakes and Ladders 2-6.
 - Card: Bluff / Cheat 2-8, Make 21 2-6, Snap! 2-8, Sneak Peek 2-8, yUno 2-10.
-- Party: Bomb Pass 2-8, Colour Clash 2-8, Fib Finder 2-8, Hot Potato Meteor 2-8, Pass the Poison 2-8, Quiz Show 2-8, Simon Says 2-8.
+- Party: Bomb Defuse 2-8, Bomb Pass 2-8, Colour Clash 2-8, Fib Finder 2-8, Hot Potato Meteor 2-8, Pass the Poison 2-8, Quiz Show 2-8, Simon Says 2-8.
 - Puzzle: Memory Match 1-6.
 - Word: Category Crunch 2-8, Word Rush 2-8.
 
-It contains 5 Coming Soon games: Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess (registry name: 3D Pictionary). They are designed but not built; see the [build plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games). Coming Soon cards must not imply playable logic or screens.
+It contains 4 Coming Soon games: Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess (registry name: 3D Pictionary). They are designed but not built; see the [build plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games). Coming Soon cards must not imply playable logic or screens.
 
 Round counts, timers and presets come from the game registry. Each game gets a rules modal. The host must see only settings that the chosen game supports.
 
@@ -82,6 +82,7 @@ Round counts, timers and presets come from the game registry. Each game gets a r
 - When a match settles, personal history is saved for linked, non-disqualified seats. History errors warn without blocking settlement.
 - Hall of Fame publication requires host publication, player Hall of Fame opt-in, at least two players and no walkover. Solo and draw matches may be in personal history without a winner.
 - Guests never create public Hall of Fame rows.
+- Team games save "team won" or "team lost" to personal history and never appear on the Hall of Fame.
 - Opting out removes already published public rows. Profile erasure is serialized against settlement and removes personal and public profile data.
 - Sign-out unlinks all room seats and must fail visibly rather than claim success if unlinking fails.
 - Publish a clear privacy notice and deletion behavior. India DPDP notice content, including English/Hindi views and 18+ consent/erasure, must stay accurate and reviewed.
@@ -106,7 +107,7 @@ Publication is controlled by the match publish flag and the player's opt-in. It 
 
 - Beta 7ccb106 is deployed and includes the 20 playable and 6 Coming Soon registry entries, profile/history UI and review fixes.
 - v1-v15 are applied to the disposable testdb.
-- Sneak Peek (21st playable game) is built locally; it is not on beta and its v16 migration is not applied.
+- Sneak Peek and Bomb Defuse (the 21st and 22nd playable games) are built locally; they are not on beta and their v16 and v17 migrations are not applied.
 - `npm test` passed 41 files and 228 tests. The build passed with a >500 kB chunk warning.
 - v14 SQL passed 32 temporary local PostgreSQL checks. Saved history has not yet been tried on hosted testdb.
 

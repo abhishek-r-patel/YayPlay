@@ -1,6 +1,7 @@
 import type { GameModule } from './adapter'
 import { battleshipsModule } from './battleships/logic'
 import { bluffCheatModule } from './bluff-cheat/logic'
+import { bombDefuseModule } from './bomb-defuse/logic'
 import { bombPassModule } from './bomb-pass/logic'
 import { categoryCrunchModule } from './category-crunch/logic'
 import { colourClashModule } from './colour-clash/logic'
@@ -41,6 +42,7 @@ export const gameAdapters = new Map<string, GameModule<any>>([
   [battleshipsModule.id, battleshipsModule],
   [bluffCheatModule.id, bluffCheatModule],
   [sneakPeekModule.id, sneakPeekModule],
+  [bombDefuseModule.id, bombDefuseModule],
 ])
 
 export function findGameAdapter(gameKey: string): GameModule<any> | undefined {

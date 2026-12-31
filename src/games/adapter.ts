@@ -64,6 +64,8 @@ export interface GameModule<TState = unknown> {
   getWinnerId(state: TState): string | null
   isWalkover(state: TState): boolean
   getTurnDeadline(state: TState): number | null
+  /** Present only for team games: whether the whole team won. */
+  teamWon?(state: TState): boolean
   getPlacements(state: TState): GamePlacement[]
   publicSnapshot(state: TState): GenericPublicState
   privateSnapshot(state: TState, playerId: string): GenericPrivateState | null
