@@ -116,17 +116,22 @@ Hosted test success is not production success.
 
 ### Pull request CI
 
-[ci.yml](../.github/workflows/ci.yml) runs on pull requests and pushes to `main`:
+[ci.yml](../.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Its jobs are:
 
-- release-path validation only for PRs targeting `beta` or `main`;
-- Gitleaks secret scanning;
-- Node 22.13.1 setup;
-- `npm ci`;
-- `npm run test:migration-target`;
-- `npm run test:release-path`;
-- `npm test`;
-- `npm run build`;
-- Chromium install and `npm run test:e2e`.
+| Job | What it runs |
+| --- | --- |
+| `release-path` | Release-path validation, only for PRs targeting `beta` or `main` |
+| `unit` | Gitleaks secret scan, Node 22.13.1, `npm ci`, `npm run test:migration-target`, `npm run test:release-path`, `npm test`, `npm run build` |
+| `e2e (1/2)`, `e2e (2/2)` | `npm run test:e2e`, split into two shards that run at the same time |
+| `checks` | Passes only when `unit` and every `e2e` shard passed |
+
+`checks` is the name branch protection requires on `beta` and `main`, so keep it and let it depend on every test job.
+
+A *shard* is one slice of the browser tests on its own runner. The tests are in one file, so CI uses `--fully-parallel` to split them test by test, with `--workers=1` so tests inside a shard still run one after another. To add shards, add numbers to `matrix.shard` in the workflow. To repeat one shard locally:
+
+```powershell
+$env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e -- --fully-parallel --workers=1 --shard=1/2
+```
 
 [codeql.yml](../.github/workflows/codeql.yml) analyzes JavaScript/TypeScript on PRs and pushes to `main`/`beta`, and on schedule. Scheduled/weekly CodeQL and CI history are evidence only if they ran against the exact commit under review.
 
@@ -324,6 +329,7 @@ Recorded newest first.
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 2026-12-31 | CI split into two browser-test shards: both shards locally, release-path | Passed: 27 + 26 of 53 tests; 3/3; not yet run on GitHub |
 | 2026-12-31 | Mini-Golf Showdown on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 44 files, 269 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV and phone views checked by screenshot; v18 SQL not run |
 | 2026-12-31 | Bomb Defuse on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 43 files, 245 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, defuser and manual views checked by screenshot; v17 SQL checked on temporary local PostgreSQL with stand-in tables |
 | 2026-12-31 | Sneak Peek (commit `e27db04`): `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 42 files, 234 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV and phone views checked by screenshot; v16 SQL not run |
