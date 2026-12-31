@@ -11,6 +11,7 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
   const code = roomCode.toUpperCase()
   const channelRef = useRef<BroadcastChannel | null>(null)
   const lastSeenRef = useRef<number>(0)
+  const hasSnapshotRef = useRef(false)
   const [snapshot, setSnapshot] = useState<HostPlaySnapshot | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [closed, setClosed] = useState(false)
@@ -27,16 +28,21 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
       const msg = event.data
       if (msg?.type === 'state' && msg.snapshot.roomCode.toUpperCase() === code) {
         lastSeenRef.current = Date.now()
+        hasSnapshotRef.current = true
         setClosed(false)
         setSnapshot(msg.snapshot)
-        setError(msg.snapshot.lastError)
+        if (msg.snapshot.lastError) setError(msg.snapshot.lastError)
       } else if (msg?.type === 'heartbeat' && msg.roomCode.toUpperCase() === code) {
         lastSeenRef.current = Date.now()
         setClosed(false)
+        if (!hasSnapshotRef.current) {
+          ch.postMessage({ type: 'hello' } satisfies HostPlayMessage)
+        }
       } else if (msg?.type === 'error' && msg.roomCode.toUpperCase() === code) {
         lastSeenRef.current = Date.now()
         setError(msg.message)
       } else if (msg?.type === 'closed' && msg.roomCode.toUpperCase() === code) {
+        hasSnapshotRef.current = false
         setClosed(true)
         setSnapshot(null)
         setError(null)
@@ -47,6 +53,7 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
 
     const staleTimer = window.setInterval(() => {
       if (lastSeenRef.current > 0 && Date.now() - lastSeenRef.current > HOST_PLAY_STALE_MS) {
+        hasSnapshotRef.current = false
         setClosed(true)
         setSnapshot(null)
       }

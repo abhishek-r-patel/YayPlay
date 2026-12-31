@@ -123,7 +123,10 @@ export function isLocalPlayersTurn(game: GenericPublicState, playerId: string): 
     const finishedOrder = Array.isArray(game.data.finishedOrder) ? game.data.finishedOrder : []
     if (finishedOrder.includes(playerId)) return false
   }
-  if (typeof game.data.holderId === 'string') {
+  if (
+    (game.gameKey === 'bomb-pass' || game.gameKey === 'hot-potato-meteor') &&
+    typeof game.data.holderId === 'string'
+  ) {
     if (Array.isArray(game.data.aliveIds) && !game.data.aliveIds.includes(playerId)) return false
     return game.data.holderId === playerId
   }

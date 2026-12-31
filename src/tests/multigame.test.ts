@@ -42,6 +42,14 @@ describe('shared platform TurnStrip helper', () => {
     expect(isLocalPlayersTurn(holderState, p3.id)).toBe(false)
     // Dead player never shows active banner even if holderId matched
     expect(isLocalPlayersTurn({ ...holderState, data: { aliveIds: [p1.id], holderId: p2.id } }, p2.id)).toBe(false)
+    // Pass the Poison uses current (target) during choose-accept, not holderId
+    const poisonState = {
+      ...holderState,
+      gameKey: 'pass-the-poison',
+      data: { stage: 'choose-accept', holderId: p1.id, current: 1, aliveIds: [p1.id, p2.id] },
+    }
+    expect(isLocalPlayersTurn(poisonState, p2.id)).toBe(true)
+    expect(isLocalPlayersTurn(poisonState, p1.id)).toBe(false)
   })
 })
 

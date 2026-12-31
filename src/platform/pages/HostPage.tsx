@@ -248,11 +248,6 @@ export function HostPage() {
   }, [room])
 
   useEffect(() => {
-    if (!room || !hostPlayChannel.current || !error) return
-    hostPlayChannel.current.postMessage({ type: 'error', roomCode: room.code, message: error } satisfies HostPlayMessage)
-  }, [room, error])
-
-  useEffect(() => {
     if (!room || !hostPlayChannel.current || !status) return
     const snapshot: HostPlaySnapshot = {
       roomCode: room.code,
@@ -321,7 +316,11 @@ export function HostPage() {
               ? null
               : current)
         },
-        onError: (reason) => { if (mounted.current) setError(reason) },
+        onError: (reason) => {
+          if (!mounted.current) return
+          setError(reason)
+          hostPlayChannel.current?.postMessage({ type: 'error', roomCode: created.code, message: reason } satisfies HostPlayMessage)
+        },
       })
       session.current = active
       await active.connect()
@@ -434,7 +433,11 @@ export function HostPage() {
       }
       active = new HostSession(recovered, {
         onUpdate: (value) => { if (mounted.current) setStatus(value) },
-        onError: (reason) => { if (mounted.current) setError(reason) },
+        onError: (reason) => {
+          if (!mounted.current) return
+          setError(reason)
+          hostPlayChannel.current?.postMessage({ type: 'error', roomCode: recovered.code, message: reason } satisfies HostPlayMessage)
+        },
       })
       session.current = active
       await active.connect()
