@@ -24,6 +24,7 @@ describe('QuickGameFinder', () => {
       'doodle-dash',
       'fib-finder',
       'quiz-show',
+      'shape-and-guess',
       'word-rush',
     ])
 

@@ -2560,10 +2560,27 @@ span.sneak-card { cursor: default; }
 .doodle-tools button[aria-pressed='true'] { outline: 3px solid #facc15; outline-offset: 2px; }
 .doodle-swatch { width: 2.75rem; height: 2.75rem; border: 2px solid #fff; border-radius: 50%; cursor: pointer; }
 .doodle-ink { text-align: center; }
-.doodle-mask { margin: 0.25rem 0; text-align: center; font-size: 1.8rem; font-weight: 700; letter-spacing: 0.3em; white-space: pre-wrap; }
-.doodle-guess { display: flex; gap: 0.5rem; justify-content: center; }
-.doodle-guess input { flex: 1; min-width: 0; max-width: 20rem; padding: 0.6rem 0.8rem; font-size: 1.1rem; border: 2px solid #94a3b8; border-radius: 12px; }
-.doodle-guesses, .doodle-scores { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; justify-content: center; list-style: none; padding: 0; }
+.guess-mask { margin: 0.25rem 0; text-align: center; font-size: 1.8rem; font-weight: 700; letter-spacing: 0.3em; white-space: pre-wrap; }
+.guess-form { display: flex; gap: 0.5rem; justify-content: center; }
+.guess-form input { flex: 1; min-width: 0; max-width: 20rem; padding: 0.6rem 0.8rem; font-size: 1.1rem; border: 2px solid #94a3b8; border-radius: 12px; }
+.guess-list { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; justify-content: center; list-style: none; padding: 0; }
+.shape-scene { width: 100%; max-width: 40rem; height: 20rem; margin: 0.5rem auto; }
+.generic-game-host .shape-scene { max-width: 64rem; height: clamp(20rem, 56vh, 40rem); }
+.shape-builder .shape-scene { height: 13rem; }
+.shape-flat { display: flex; gap: 0.75rem; justify-content: center; }
+.shape-flat figure { flex: 1; max-width: 18rem; margin: 0; text-align: center; }
+.shape-flat svg { width: 100%; background: #e2e8f0; border-radius: 12px; }
+.shape-builder { width: 100%; }
+.shape-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; justify-content: center; margin: 0.5rem 0; }
+.shape-tools button { min-width: 0; min-height: 2.75rem; }
+.shape-tools .button { padding: 0.35rem 0.7rem; }
+.shape-tools button[aria-pressed='true'] { outline: 3px solid #facc15; outline-offset: 2px; }
+.shape-swatch { width: 2.75rem; height: 2.75rem; border: 2px solid #fff; border-radius: 50%; cursor: pointer; }
+.shape-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; max-width: 24rem; margin: 0 auto; }
+.shape-grid button { aspect-ratio: 1; padding: 0; font-size: 1.4rem; line-height: 1; background: #cbd5e1; border: 2px solid #64748b; border-radius: 6px; cursor: pointer; text-shadow: 0 0 2px #000; }
+/* A dashed edge marks squares that already have something lower down. */
+.shape-grid button.has-below { background: #94a3b8; border-style: dashed; border-color: #1f1b16; }
+.shape-count { text-align: center; }
 .golf-card { overflow-x: auto; }
 .golf-card table { margin: 0.5rem auto; border-collapse: collapse; }
 .golf-card th, .golf-card td { padding: 0.25rem 0.6rem; border: 1px solid rgba(148,163,184,0.45); text-align: center; }

@@ -19,11 +19,11 @@ Status meanings: **planned** = approved scope not started; **in progress** = bra
 
 [PR #30](https://github.com/abhishek-r-patel/YayPlay/pull/30) merged into `beta` as `7ccb106` on 2026-12-31. It brought review fixes, the v14 and v15 migrations and a larger Quiz Show and Fib Finder question set. Vercel reported the `beta-yayplay` deployment complete, and both migrations were then applied to testdb.
 
-Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs and then Doodle Dash were built locally on one branch, `feature/new-games`, where later games will also be built. None is on `beta`, and their v16 to v20 migrations are not applied to testdb. The code now has 25 playable titles and 1 Coming Soon title:
+Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and then Shape & Guess were built locally on one branch, `feature/new-games`. None is on `beta`, and their v16 to v21 migrations are not applied to testdb. The code now has 26 playable titles and no Coming Soon titles:
 
 - Board: Battleships, Dots and Boxes, Four in a Row, Ludo Blitz, Noughts and Crosses, Snakes and Ladders
 - Card: Bluff / Cheat, Make 21, Snap!, Sneak Peek, yUno
-- Creative: Doodle Dash
+- Creative: Doodle Dash, Shape & Guess
 - Party: Bomb Defuse, Bomb Pass, Bumper Blobs, Colour Clash, Fib Finder, Hot Potato Meteor, Mini-Golf Showdown, Pass the Poison, Quiz Show, Simon Says
 - Puzzle: Memory Match
 - Word: Category Crunch, Word Rush
@@ -39,17 +39,16 @@ The v14 migration adds draws and solo results, profile-to-seat linking, personal
 These items need work or owner approval before they are treated as complete.
 
 1. **Test history end to end on beta.** Use synthetic profiles and rooms to verify single-use profile links, forward-only linking, settlement, draws, solo games, opt-out, erasure and sign-out unlinking.
-2. **Release the five new games.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16 to v20. Merge to `beta`, apply all five to testdb straight after (finished matches of these games cannot settle without them), then play them on real devices.
+2. **Release the six new games.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16 to v21. Merge to `beta`, apply all six to testdb straight after (finished matches of these games cannot settle without them), then play them on real devices.
 3. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
-5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
-6. **Build the last game, Shape & Guess.** It is designed, not built; follow [the plan below](#plan-for-the-remaining-games).
+5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, the Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
 
 No hosted migration, push, deployment or merge is authorized by this document. Each commit, push, pull request, merge, migration and deployment requires separate explicit owner approval.
 
 ## Plan for the remaining games
 
-Six games were planned with the owner on 2026-12-31. Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs and Doodle Dash are built locally; Shape & Guess is not built. Detailed rules live in the category guides; anything marked *(assumption)* there was proposed in planning and can be changed before building.
+Six games were planned with the owner on 2026-12-31 and all six are now built locally. Detailed rules live in the category guides. The decisions and order below are kept as a record.
 
 ### Owner decisions
 
@@ -64,8 +63,8 @@ Six games were planned with the owner on 2026-12-31. Sneak Peek, Bomb Defuse, Mi
 | Mini-Golf | 2–8 players; take turns; 18 holes, play 3, 6, 9 or 18 |
 | Bumper Blobs | 2–8 players; knocked-out players become ghosts that nudge a living blob; 3, 5 or 7 rounds |
 | Doodle Dash | Each player draws 1, 2 or 3 times; 60/80/100 seconds; artist gets the average of guessers' points |
-| Shape & Guess | Shapes snap to a grid; size and colour choices |
-| Words | The owner asked for a recommendation; 300 shared words are planned |
+| Shape & Guess | Shapes snap to a grid; size and colour choices; the full kit (7 shapes, 8×8×8, 3 sizes, 8 colours, 40 shapes) built in one go; 100 seconds by default; flat view without 3D |
+| Words | 300 words shared by Doodle Dash and Shape & Guess |
 
 ### Build order
 
@@ -76,7 +75,7 @@ Six games were planned with the owner on 2026-12-31. Sneak Peek, Bomb Defuse, Mi
 | 3 | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | **Built locally.** Added a small physics module, the aim control and 18 courses | — |
 | 4 | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | **Built locally.** Added blob-to-blob bouncing; shares the aim controls and replay with Mini-Golf | Step 3 |
 | 5 | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | **Built locally.** Added stream actions for drawing, a 300-word list, guessing and scoring | — |
-| 6 | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | 3D builder and viewer. Rename `3d-pictionary` | Step 5 |
+| 6 | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | **Built locally.** Added the 3D builder and viewer; moved the shared guessing rules to their own folder; renamed `3d-pictionary` | Step 5 |
 
 ### Standard steps for every new game
 
@@ -100,9 +99,8 @@ Six games were planned with the owner on 2026-12-31. Sneak Peek, Bomb Defuse, Mi
 - Mini-Golf was built with the proposed rules, accepted by the owner on 2026-12-31; see [the built rules](GAME_DESIGNS_PARTY.md#mini-golf-showdown). A disconnected player still gets the full 30 seconds each shot; shorten this if it feels slow in play.
 - Bumper Blobs was built with the proposed rules, accepted by the owner on 2026-12-31, and the owner chose the ghost nudge; see [the built rules](GAME_DESIGNS_PARTY.md#bumper-blobs). The limit on combined ghost pushes was added during the build; tune it after real play.
 - Doodle Dash was built with the proposed rules, accepted by the owner on 2026-12-31; wrong guesses show on the TV (not in Kids mode) and near misses are told privately. The drawing has an ink limit so it fits one message; raise or lower it after real play. See [the built rules](GAME_DESIGNS_CREATIVE.md#doodle-dash).
-- Confirm or change the items marked *(assumption)* before building Shape & Guess.
+- Shape & Guess was built with the owner's choices; see [the built rules](GAME_DESIGNS_CREATIVE.md#shape--guess). The builder has not been tried on a real small phone, where the artist has to scroll; shorten it if that gets in the way.
 - Check that the new names are free to use (part of the P14 legal review).
-- Shape & Guess feels usable on small phones only after a prototype; try the builder first.
 
 ## Goal and boundaries
 

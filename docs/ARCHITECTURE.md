@@ -100,7 +100,7 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 
 ## Current implementation status
 
-- 25 catalogue entries are marked playable and 1 is Coming Soon. Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs and Doodle Dash are built locally and not yet on beta.
+- All 26 catalogue entries are marked playable. Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess are built locally and not yet on beta.
 - Host, join, spectators, display, host player, private hands and common Three.js presentation are implemented in local code.
 - Profile, profile-to-seat linking and personal/public result UI are implemented locally.
 - v14 and v15 have local SQL test evidence and are applied to testdb; saved history has not been tried there.
@@ -114,4 +114,4 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 - Complete host-save/recovery only under a new reviewed migration. Rebuild deadlines from saved state, not from refresh assumptions.
 - Complete reverse-QR TV pairing and real-device display authorization if that feature is approved for release.
 - Complete live profile OAuth/OTP smoke testing and production project separation.
-- The [last planned game](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games), Shape & Guess, needs a 3D shape builder, which does not exist yet. Doodle Dash sends its drawing with [stream actions](REALTIME_AND_DB.md#message-limits-and-failures), an optional `isStreamAction` on a game module. Mini-Golf and Bumper Blobs have their own small physics files and share the [aim controls](../src/games/AimControls.tsx) and [movement replay](../src/games/useFrameIndex.ts).
+- Doodle Dash and Shape & Guess share one [guessing game](../src/games/guessing/logic.ts): each supplies how the artist's work changes and travels. Both send it with [stream actions](REALTIME_AND_DB.md#message-limits-and-failures), an optional `isStreamAction` on a game module. Mini-Golf and Bumper Blobs have their own small physics files and share the [aim controls](../src/games/AimControls.tsx) and [movement replay](../src/games/useFrameIndex.ts).

@@ -7,6 +7,7 @@ import { bombPassModule } from './bomb-pass/logic'
 import { categoryCrunchModule } from './category-crunch/logic'
 import { colourClashModule } from './colour-clash/logic'
 import { doodleDashModule } from './doodle-dash/logic'
+import { shapeAndGuessModule } from './shape-and-guess/logic'
 import { dotsAndBoxesModule } from './dots-and-boxes/logic'
 import { fibFinderModule } from './fib-finder/logic'
 import { fourInARowModule } from './four-in-a-row/logic'
@@ -49,6 +50,7 @@ export const gameAdapters = new Map<string, GameModule<any>>([
   [miniGolfModule.id, miniGolfModule],
   [bumperBlobsModule.id, bumperBlobsModule],
   [doodleDashModule.id, doodleDashModule],
+  [shapeAndGuessModule.id, shapeAndGuessModule],
 ])
 
 export function findGameAdapter(gameKey: string): GameModule<any> | undefined {

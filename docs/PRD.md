@@ -30,16 +30,16 @@ Device type does not define a role. A phone, laptop or TV may host or play when 
 
 ## Catalogue and game rules
 
-The code catalogue is the source of truth. It currently contains 25 playable games:
+The code catalogue is the source of truth. It currently contains 26 playable games:
 
 - Board: Battleships 2-6, Dots and Boxes 2-4, Four in a Row 2, Ludo Blitz 2-4, Noughts and Crosses 2, Snakes and Ladders 2-6.
 - Card: Bluff / Cheat 2-8, Make 21 2-6, Snap! 2-8, Sneak Peek 2-8, yUno 2-10.
-- Creative: Doodle Dash 3-8.
+- Creative: Doodle Dash 3-8, Shape & Guess 3-8.
 - Party: Bomb Defuse 2-8, Bomb Pass 2-8, Bumper Blobs 2-8, Colour Clash 2-8, Fib Finder 2-8, Hot Potato Meteor 2-8, Mini-Golf Showdown 2-8, Pass the Poison 2-8, Quiz Show 2-8, Simon Says 2-8.
 - Puzzle: Memory Match 1-6.
 - Word: Category Crunch 2-8, Word Rush 2-8.
 
-It contains 1 Coming Soon game: Shape & Guess (registry name: 3D Pictionary). It is designed but not built; see the [build plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games). Coming Soon cards must not imply playable logic or screens.
+It contains no Coming Soon games at present. If one is added, its card must not imply playable logic or screens.
 
 Round counts, timers and presets come from the game registry. Each game gets a rules modal. The host must see only settings that the chosen game supports.
 
@@ -108,8 +108,8 @@ Publication is controlled by the match publish flag and the player's opt-in. It 
 
 - Beta 7ccb106 is deployed and includes the 20 playable and 6 Coming Soon registry entries, profile/history UI and review fixes.
 - v1-v15 are applied to the disposable testdb.
-- Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs and Doodle Dash (the 21st to 25th playable games) are built locally; they are not on beta and their v16 to v20 migrations are not applied.
-- `npm test` passed 41 files and 228 tests. The build passed with a >500 kB chunk warning.
+- Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess (the 21st to 26th playable games) are built locally; they are not on beta and their v16 to v21 migrations are not applied.
+- `npm test` passed 47 files and 293 tests. The build passed with a >500 kB chunk warning.
 - v14 SQL passed 32 temporary local PostgreSQL checks. Saved history has not yet been tried on hosted testdb.
 
 ## Open items

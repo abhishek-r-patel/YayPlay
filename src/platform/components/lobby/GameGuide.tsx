@@ -242,6 +242,16 @@ const GUIDES: Record<string, GuideContent> = {
       'Faster correct guesses score more. The artist scores the average of what the guessers earned. The most points wins.',
     ],
   },
+  'shape-and-guess': {
+    title: 'How to play Shape & Guess',
+    players: '3–8 players',
+    steps: [
+      'Take turns as the artist. Pick 1 of 3 words within 10 seconds, then build it from 3D shapes without letters or numbers.',
+      'Choose a shape, size and colour, set the height, then tap the floor plan to place it. You can use up to 40 shapes.',
+      'Everyone else types guesses. Spelling must match; you are told privately if you are one letter off.',
+      'Faster correct guesses score more. The artist scores the average of what the guessers earned. The most points wins.',
+    ],
+  },
 }
 
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {

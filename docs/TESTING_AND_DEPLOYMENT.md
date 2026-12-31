@@ -214,9 +214,9 @@ Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.y
 - limits the branch to `beta`;
 - uses the `beta-testdb` environment;
 - validates the pinned testdb project ref;
-- expects exactly `20270108000000_yayplay_v16_sneak_peek_game_key.sql`, `20270109000000_yayplay_v17_bomb_defuse_team_result.sql`, `20270110000000_yayplay_v18_mini_golf_game_key.sql`, `20270111000000_yayplay_v19_bumper_blobs_game_key.sql` and `20270112000000_yayplay_v20_doodle_dash_game_key.sql` in its preview allow-list, and stops before applying anything if the preview differs.
+- expects exactly `20270108000000_yayplay_v16_sneak_peek_game_key.sql`, `20270109000000_yayplay_v17_bomb_defuse_team_result.sql`, `20270110000000_yayplay_v18_mini_golf_game_key.sql`, `20270111000000_yayplay_v19_bumper_blobs_game_key.sql`, `20270112000000_yayplay_v20_doodle_dash_game_key.sql` and `20270113000000_yayplay_v21_shape_and_guess_game_key.sql` in its preview allow-list, and stops before applying anything if the preview differs.
 
-The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration. v16 to v20 have not been applied yet.
+The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration. v16 to v21 have not been applied yet.
 
 **History check (2026-12-31).** testdb had v1-v13 applied, and the stored SQL matched the repo files (ignoring comments, spacing and semicolons). v9-v13 had been applied outside this workflow and were recorded under different version numbers, which would have stopped `supabase db push`. With owner approval, those five rows in `supabase_migrations.schema_migrations` were relabelled to the repo file versions. No schema or game data changed. The old and new versions were:
 
@@ -329,7 +329,7 @@ Recorded newest first.
 
 | Date | Check | Result |
 | --- | --- | --- |
-| 2026-12-31 | Doodle Dash on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 46 files, 290 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, artist and guesser views checked by screenshot; v20 SQL not run |
+| 2026-12-31 | Shape & Guess on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 47 files, 293 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, builder, guesser and no-3D views checked by screenshot; v21 SQL not run |
 | 2026-12-31 | Bumper Blobs on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 45 files, 278 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, aiming and ghost views checked by screenshot; v19 SQL not run |
 | 2026-12-31 | CI split into two browser-test shards: both shards locally, release-path | Passed: 27 + 26 of 53 tests; 3/3; not yet run on GitHub |
 | 2026-12-31 | Mini-Golf Showdown on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 44 files, 269 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV and phone views checked by screenshot; v18 SQL not run |

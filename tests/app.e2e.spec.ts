@@ -103,16 +103,15 @@ test('local fonts load and app pages have no em dashes', async ({ page }) => {
 
 test('home shows the merged catalogue and an honest Hall of Fame preview', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.game-tile')).toHaveCount(25)
-  await expect(page.locator('.badge').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(25)
+  await expect(page.locator('.game-tile')).toHaveCount(26)
+  await expect(page.locator('.badge').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(26)
   await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(0)
   const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'yUno', exact: true }) })
   await expect(yuno).toHaveCount(1)
   await expect(yuno).toContainText('PLAYABLE NOW')
   await expect(page.locator('.game-tile').filter({ hasText: 'Colour Clash' })).toHaveCount(1)
-  await page.getByRole('button', { name: 'Coming soon (1)' }).click()
-  await expect(page.locator('.game-tile')).toHaveCount(1)
-  await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Coming soon (0)' }).click()
+  await expect(page.locator('.game-tile')).toHaveCount(0)
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Games' }).click()
   await expect(page).toHaveURL(/#games$/)
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Hall of Fame' }).click()
@@ -123,8 +122,9 @@ test('home shows the merged catalogue and an honest Hall of Fame preview', async
 })
 
 test('game artwork falls back when missing and non-clickable cards have no hover lift or border change', async ({ page }) => {
+  // No coming-soon cards exist now, so their greyed-out styling is not exercised here.
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.route('**/game-art/3d-pictionary.webp', (route) => route.fulfill({ status: 404 }))
+  await page.route('**/game-art/shape-and-guess.webp', (route) => route.fulfill({ status: 404 }))
   await page.route('**/game-art/yuno.jpg', (route) => route.fulfill({
     contentType: 'image/svg+xml',
     body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="450"><rect width="1200" height="450" fill="#00a492"/></svg>',
@@ -137,27 +137,12 @@ test('game artwork falls back when missing and non-clickable cards have no hover
   await expect(customArtwork).toBeVisible()
   await expect.poll(() => customArtwork.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBe(1200)
-  await page.getByRole('button', { name: 'Coming soon (1)' }).click()
-  const comingSoon = page.locator('.game-tile-coming-soon').filter({
-    has: page.getByRole('heading', { name: '3D Pictionary', exact: true }),
+  const missingArtwork = page.locator('.game-tile').filter({
+    has: page.getByRole('heading', { name: 'Shape & Guess', exact: true }),
   })
-  await comingSoon.scrollIntoViewIfNeeded()
-  await expect(comingSoon.locator('.game-artwork-image')).toHaveAttribute('src', /\/game-art\/default-creative\.svg$/)
-  await expect(comingSoon.getByRole('button')).toHaveCount(0)
-  await expect(comingSoon.getByRole('link')).toHaveCount(0)
-  await expect(comingSoon.locator('.game-artwork-image')).toHaveCSS('filter', 'grayscale(1)')
-  await expect(comingSoon.locator('.game-icon')).toHaveCSS('filter', 'grayscale(1)')
-  await expect(comingSoon.locator('.game-category')).toHaveCSS('color', 'rgb(180, 176, 166)')
-  await expect(comingSoon.locator('h4')).toHaveCSS('color', 'rgb(245, 242, 235)')
-  const beforeComingSoon = await comingSoon.evaluate((card) => ({
-    transform: getComputedStyle(card).transform,
-    borderColor: getComputedStyle(card).borderColor,
-  }))
-  await comingSoon.hover()
-  await expect(comingSoon).toHaveCSS('transform', beforeComingSoon.transform)
-  await expect(comingSoon).toHaveCSS('border-color', beforeComingSoon.borderColor)
+  await missingArtwork.scrollIntoViewIfNeeded()
+  await expect(missingArtwork.locator('.game-artwork-image')).toHaveAttribute('src', /\/game-art\/default-creative\.svg$/)
 
-  await page.getByRole('button', { name: 'Playable now (25)' }).click()
   await expect(yuno.locator('.game-artwork-image')).toHaveCSS('filter', 'none')
   await expect(yuno.locator('.game-icon')).toHaveCSS('filter', 'none')
 
@@ -182,7 +167,7 @@ test('game icons load and fall back to category or built-in icons', async ({ pag
   await expect(customIcon).toHaveAttribute('src', /\/game-icons\/yuno\.png$/)
   await expect.poll(() => customIcon.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(512)
 
-  await page.getByRole('button', { name: 'Playable now (25)' }).click()
+  await page.getByRole('button', { name: 'Playable now (26)' }).click()
   const battleships = page.locator('.game-tile').filter({
     has: page.getByRole('heading', { name: 'Battleships', exact: true }),
   })
@@ -368,9 +353,9 @@ test('homepage uses a platform-wide hero and keeps availability clear', async ({
   await expect(image).toHaveAttribute('alt', '')
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).not.toContainText('Test build')
-  await expect(page.locator('.game-tile').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(25)
-  await page.getByRole('button', { name: 'Coming soon (1)' }).click()
-  await expect(page.locator('.game-tile').filter({ hasText: 'COMING SOON' })).toHaveCount(1)
+  await expect(page.locator('.game-tile').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(26)
+  await page.getByRole('button', { name: 'Coming soon (0)' }).click()
+  await expect(page.locator('.game-tile').filter({ hasText: 'COMING SOON' })).toHaveCount(0)
 })
 
 test('homepage header and footer use the approved credit layout on phone and desktop', async ({ page }) => {
@@ -982,7 +967,7 @@ test('homepage shows agreed clarity copy and a phone-only How to play shortcut',
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await expect(page.getByText(
-    'Play 25 party, card, board, and word games with friends on the couch or in another city.',
+    'Play 26 party, card, board, and word games with friends on the couch or in another city.',
   )).toBeVisible()
   await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).toBeVisible()
 

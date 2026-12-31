@@ -15,7 +15,7 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 25 playable games and one Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes a 20-game catalogue (without Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs and Doodle Dash, which are built locally) and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 26 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes a 20-game catalogue (without Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess, which are built locally) and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
@@ -30,8 +30,8 @@ The registry lists 25 playable games and one Coming Soon. “Playable” describ
 | `make-21` | [Make 21](GAME_DESIGNS_CARD.md#make-21) | Card | 2–6 | 10 min | Playable |
 | `snap` | [Snap!](GAME_DESIGNS_CARD.md#snap) | Card | 2–8 | 5 min | Playable |
 | `yuno` | [yUno](GAME_DESIGNS_CARD.md#yuno) | Card | 2–10 | — | Playable |
-| `3d-pictionary` → `shape-and-guess` | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | Creative | 3–8* | 15 min* | Coming Soon |
 | `doodle-dash` | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | Creative | 3–8 | 15 min | Playable |
+| `shape-and-guess` | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | Creative | 3–8 | 15 min | Playable |
 | `bomb-defuse` | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | Party | 2–8 | 10 min | Playable |
 | `bomb-pass` | [Bomb Pass](GAME_DESIGNS_PARTY.md#bomb-pass) | Party | 2–8 | 5 min | Playable |
 | `bumper-blobs` | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | Party | 2–8 | 5–15 min | Playable |
@@ -45,9 +45,7 @@ The registry lists 25 playable games and one Coming Soon. “Playable” describ
 | `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable |
 | `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable |
 | `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
-| `—` | **Total** | — | — | — | **25 playable / 1 Coming Soon** |
-
-\* Planned values for unbuilt games, not tested in play. The registry does not set them yet. `old → new` shows an ID and name that change when the game is built.
+| `—` | **Total** | — | — | — | **26 playable** |
 
 The library's listed durations are estimates, not timers. A blank duration means that the registry does not provide an estimate.
 
@@ -87,6 +85,7 @@ All choices below are in `registry.ts`. “Off” means there is no turn deadlin
 | Mini-Golf Showdown | Holes 3/6/9/18 (default 3); 30 seconds per shot (fixed) |
 | Bumper Blobs | Rounds 3/5/7 (default 3); 15 seconds to aim (fixed) |
 | Doodle Dash | Turns each 1/2/3 (default 1); drawing time 60/80/100s (default 80); optional Kids mode |
+| Shape & Guess | Turns each 1/2/3 (default 1); building time 60/80/100s (default 100); optional Kids mode |
 | Bomb Pass; Hot Potato Meteor; Pass the Poison; Bluff / Cheat | No lobby settings |
 
 ## Earlier game-name note
@@ -95,4 +94,4 @@ The original app design used “Color Clash Cards” for the UNO-style card game
 
 ## Planned titles
 
-Shape & Guess was designed on 2026-12-31 and is not built. Its category guide separates owner decisions from assumptions. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
+No designed game is waiting to be built. New ideas are added here after planning with the owner.

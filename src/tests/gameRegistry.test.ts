@@ -28,7 +28,7 @@ const originalGames = [
   'Bomb Defuse',
   'Pass the Poison',
   'Mini-Golf Showdown',
-  '3D Pictionary',
+  'Shape & Guess',
   'Ludo Blitz',
 ]
 
@@ -42,7 +42,7 @@ describe('shared game catalogue', () => {
     ]))
   })
 
-  it('keeps the 25 built games playable under their own IDs and groups every entry', () => {
+  it('keeps the 26 built games playable under their own IDs and groups every entry', () => {
     expect(games.filter((game) => game.status === 'playable').map((game) => game.id))
       .toEqual([
         'battleships',
@@ -57,6 +57,7 @@ describe('shared game catalogue', () => {
         'sneak-peek',
         'yuno',
         'doodle-dash',
+        'shape-and-guess',
         'bomb-defuse',
         'bomb-pass',
         'bumper-blobs',
@@ -72,7 +73,7 @@ describe('shared game catalogue', () => {
         'word-rush',
       ])
     expect(new Set(games.map((game) => game.id)).size).toBe(games.length)
-    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(1)
+    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(0)
     expect(games.every((game) => categories.includes(game.category))).toBe(true)
     expect(games.every((game) => game.players.length > 0)).toBe(true)
     expect(games.find((game) => game.id === 'yuno')?.settings.map((setting) => setting.key)).toEqual(['matchFormat', 'turnSeconds'])
@@ -90,6 +91,7 @@ describe('shared game catalogue', () => {
       'Card:Sneak Peek',
       'Card:yUno',
       'Creative:Doodle Dash',
+      'Creative:Shape & Guess',
       'Party:Bomb Defuse',
       'Party:Bomb Pass',
       'Party:Bumper Blobs',
@@ -103,7 +105,6 @@ describe('shared game catalogue', () => {
       'Puzzle:Memory Match',
       'Word:Category Crunch',
       'Word:Word Rush',
-      'Creative:3D Pictionary',
     ])
   })
 })

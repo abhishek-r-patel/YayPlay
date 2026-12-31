@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { GamePlayer } from '../games/adapter'
 import { applyOps, decodePoints, encodePoints, inkUsed, MAX_INK, unpackStrokes, type DrawOp, type PackedStroke } from '../games/doodle-dash/drawing'
-import { ARTIST_AWAY_MS, CHOOSE_MS, doodleDashModule as game, oneLetterOff, REVEAL_MS, type DoodleState } from '../games/doodle-dash/logic'
-import { KID_WORDS, OTHER_WORDS } from '../games/doodle-dash/words'
+import { ARTIST_AWAY_MS, CHOOSE_MS, oneLetterOff, REVEAL_MS } from '../games/guessing/logic'
+import { KID_WORDS, OTHER_WORDS } from '../games/guessing/words'
+import { doodleDashModule as game, type DoodleState } from '../games/doodle-dash/logic'
 
 const players = (count: number, name = 'Player'): GamePlayer[] =>
   Array.from({ length: count }, (_, i) => ({
@@ -44,16 +45,16 @@ describe('doodle dash drawing', () => {
     const ops = Array.from({ length: 100 }, (_, i) => line([200, 100], i))
     for (let batch = 0; batch < 4; batch++) state = act(state, 0, { type: 'draw', ops }).state
     for (let i = 0; i < 6; i++) state = act(state, 1, { type: 'guess', text: 'w'.repeat(40) }).state
-    expect(inkUsed(state.strokes)).toBeLessThanOrEqual(MAX_INK)
+    expect(inkUsed(state.art)).toBeLessThanOrEqual(MAX_INK)
     const message = {
       v: 1, roomId: crypto.randomUUID(), event: 'game:public_state', state: game.publicSnapshot(state),
     }
     expect(new TextEncoder().encode(JSON.stringify(message)).length).toBeLessThan(8192)
 
     const long = act(drawing(), 0, { type: 'draw', ops: [line(Array.from({ length: 3200 }, () => 9))] }).state
-    expect(inkUsed(long.strokes)).toBe(MAX_INK)
-    const packed = game.publicSnapshot(long).data.strokes as PackedStroke[]
-    expect(unpackStrokes(packed)[0]!.points).toEqual(long.strokes[0]!.points)
+    expect(inkUsed(long.art)).toBe(MAX_INK)
+    const packed = game.publicSnapshot(long).data.art as PackedStroke[]
+    expect(unpackStrokes(packed)[0]!.points).toEqual(long.art[0]!.points)
   })
 })
 
@@ -75,7 +76,7 @@ describe('doodle dash rules', () => {
 
   it('picks a word after 10 seconds and shows one letter at half time', () => {
     let state = game.advanceClock(start(), CHOOSE_MS).state
-    expect(state.stage).toBe('draw')
+    expect(state.stage).toBe('make')
     state = game.advanceClock(state, state.deadline! - state.turnMs / 2).state
     expect(state.hint).not.toBeNull()
     const mask = game.publicSnapshot(state).data.mask as string
@@ -91,7 +92,7 @@ describe('doodle dash rules', () => {
     // 75 from one guesser, 0 from the other.
     expect(state.scores).toEqual([38, 75, 0])
     state = game.advanceClock(state, 80_000 + REVEAL_MS).state
-    expect(state).toMatchObject({ stage: 'choose', turn: 1, strokes: [] })
+    expect(state).toMatchObject({ stage: 'choose', turn: 1, art: [] })
   })
 
   it('ends the turn once everyone has guessed, with a 20 point minimum', () => {
@@ -119,7 +120,7 @@ describe('doodle dash rules', () => {
     let state = act(drawing(), 1, { type: 'guess', text: 'ice cream' }, 8000).state
     state = game.setConnection(state, state.players[0]!.id, false, 10_000)
     state = game.setConnection(state, state.players[1]!.id, false, 10_000)
-    expect(game.advanceClock(state, 10_000 + ARTIST_AWAY_MS - 1).state.stage).toBe('draw')
+    expect(game.advanceClock(state, 10_000 + ARTIST_AWAY_MS - 1).state.stage).toBe('make')
     state = game.advanceClock(state, 10_000 + ARTIST_AWAY_MS).state
     expect(state.stage).toBe('reveal')
     expect(state.scores).toEqual([0, 90, 0])

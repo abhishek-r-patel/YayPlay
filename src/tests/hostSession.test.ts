@@ -395,7 +395,7 @@ describe('authoritative host session', () => {
       await vi.waitFor(() => expect(fake.sent.length).toBeGreaterThan(0))
       await new Promise((resolve) => setTimeout(resolve, 20))
       expect(fake.sent.map((item) => item.event)).toEqual(['game:public_state'])
-      expect(fake.sent[0]!.payload).toMatchObject({ state: { data: { strokes: [[0, 1, btoa('\x01\x02')]] } } })
+      expect(fake.sent[0]!.payload).toMatchObject({ state: { data: { art: [[0, 1, btoa('\x01\x02')]] } } })
       expect(errors).toEqual([])
     } finally {
       await host.disconnect(false)

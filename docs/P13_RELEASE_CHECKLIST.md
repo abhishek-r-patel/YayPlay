@@ -36,6 +36,7 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 - [ ] Mini-Golf: drag and button aiming work on a small phone, the ball rolls on the TV and phones at the same time, and a finished match saves to history.
 - [ ] Bumper Blobs: with 4 or more phones, aims stay hidden until launch, the launch plays smoothly on the TV and phones, a ghost can nudge, and a finished match saves to history.
 - [ ] Doodle Dash: lines drawn with a finger appear on the TV and other phones within about a second, the word stays hidden from guessers, a near miss is shown only to that player, a refresh mid-turn keeps the drawing, and a finished match saves to history.
+- [ ] Shape & Guess: the artist can build comfortably on a small phone, the sculpture appears on the TV and other phones within about a second, the word stays hidden from guessers, a refresh mid-turn keeps the sculpture, and a finished match saves to history.
 - [ ] Pass the Poison ranks later-eliminated players higher.
 - [ ] Bluff/Cheat, Pass the Poison and timer-off Ludo are accepted with known disconnect limitations documented.
 - [ ] Hall of Fame tied ranks share rank and display-pairing failures show an error.
