@@ -81,3 +81,7 @@ owning documents when behavior or verification changes.
 - Follow the checks, deployment verification and recovery guidance in
   [testing and deployment](docs/TESTING_AND_DEPLOYMENT.md#commit-and-release-workflow).
   Stop and report failures or missing required checks; do not weaken safeguards.
+- Before merging any PR to `beta` or `main`, wait for `Greptile Review` and
+  `Greptile Security` to finish and read the PR's actual review comments
+  (`pulls/<n>/comments`), not just the check badge. Stop and report any
+  unresolved P0/P1 blockers or security findings before merging.

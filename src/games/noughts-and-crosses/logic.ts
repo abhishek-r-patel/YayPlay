@@ -83,7 +83,7 @@ export const noughtsModule: GameModule<NoughtsState> = {
     if (state.phase !== 'playing') {
       return { state, status: 'rejected', reason: 'The game has already finished.' }
     }
-    if (state.roundPauseUntil !== null && now < state.roundPauseUntil) {
+    if (state.roundPauseUntil !== null) {
       return { state, status: 'rejected', reason: 'Next round is starting in a moment.' }
     }
     if (!isRecord(rawAction) || rawAction.type !== 'claim') {

@@ -4,13 +4,16 @@ import { GenericPhoneView } from '../../games/adapterViews'
 import PhoneView from '../../games/yuno/PhoneView'
 import { Brand } from '../components/Brand'
 import { ThemeControl } from '../components/ThemeControl'
-import { openHostPlayChannel } from '../lib/hostPlayBridge'
+import { HOST_PLAY_STALE_MS, openHostPlayChannel } from '../lib/hostPlayBridge'
 import type { HostPlayMessage, HostPlaySnapshot } from '../lib/hostPlayBridge'
 
 export function HostPlayPage({ roomCode }: { roomCode: string }) {
   const code = roomCode.toUpperCase()
   const channelRef = useRef<BroadcastChannel | null>(null)
+  const lastSeenRef = useRef<number>(0)
   const [snapshot, setSnapshot] = useState<HostPlaySnapshot | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [closed, setClosed] = useState(false)
   const [unsupported, setUnsupported] = useState(false)
 
   useEffect(() => {
@@ -23,17 +26,44 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
     const handleMessage = (event: MessageEvent<HostPlayMessage>) => {
       const msg = event.data
       if (msg?.type === 'state' && msg.snapshot.roomCode.toUpperCase() === code) {
+        lastSeenRef.current = Date.now()
+        setClosed(false)
         setSnapshot(msg.snapshot)
+        setError(msg.snapshot.lastError)
+      } else if (msg?.type === 'heartbeat' && msg.roomCode.toUpperCase() === code) {
+        lastSeenRef.current = Date.now()
+        setClosed(false)
+      } else if (msg?.type === 'error' && msg.roomCode.toUpperCase() === code) {
+        lastSeenRef.current = Date.now()
+        setError(msg.message)
+      } else if (msg?.type === 'closed' && msg.roomCode.toUpperCase() === code) {
+        setClosed(true)
+        setSnapshot(null)
+        setError(null)
       }
     }
     ch.addEventListener('message', handleMessage)
     ch.postMessage({ type: 'hello' } satisfies HostPlayMessage)
+
+    const staleTimer = window.setInterval(() => {
+      if (lastSeenRef.current > 0 && Date.now() - lastSeenRef.current > HOST_PLAY_STALE_MS) {
+        setClosed(true)
+        setSnapshot(null)
+      }
+    }, 1500)
+
     return () => {
+      window.clearInterval(staleTimer)
       ch.removeEventListener('message', handleMessage)
       ch.close()
       channelRef.current = null
     }
   }, [code])
+
+  const sendAction = (msg: HostPlayMessage) => {
+    setError(null)
+    channelRef.current?.postMessage(msg)
+  }
 
   return (
     <main className="page phone-page host-play-page">
@@ -44,10 +74,32 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
           <ThemeControl />
         </div>
       </header>
+      {error && (
+        <div className="notice" role="alert">
+          <p>{error}</p>
+          <button type="button" className="button button-secondary" onClick={() => setError(null)}>Dismiss</button>
+        </div>
+      )}
       {unsupported ? (
         <section className="notice" role="alert">
           <p>This browser does not support BroadcastChannel for same-browser player tabs.</p>
           <a className="button button-secondary" href="/host"><ArrowLeft aria-hidden="true" />Back to host</a>
+        </section>
+      ) : closed ? (
+        <section className="phone-room">
+          <Gamepad2 aria-hidden="true" />
+          <h1>Host tab disconnected</h1>
+          <p>The host tab for room <strong>{code}</strong> was closed or ended the room. Reopen the host tab or return to <strong>/host</strong>.</p>
+          <div className="confirm-dialog-actions">
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => channelRef.current?.postMessage({ type: 'hello' } satisfies HostPlayMessage)}
+            >
+              Reconnect
+            </button>
+            <a className="button button-primary" href="/host"><ArrowLeft aria-hidden="true" />Back to host</a>
+          </div>
         </section>
       ) : !snapshot ? (
         <section className="phone-room">
@@ -74,7 +126,7 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
             privateState={snapshot.genericLocalPrivate ?? null}
             playerId={snapshot.localPlayerId}
             disabled={snapshot.localPending || !snapshot.connected}
-            onAction={(payload) => channelRef.current?.postMessage({ type: 'action-generic', payload } satisfies HostPlayMessage)}
+            onAction={(payload) => sendAction({ type: 'action-generic', payload })}
           />
         </div>
       ) : snapshot.game ? (
@@ -85,7 +137,7 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
             playerId={snapshot.localPlayerId}
             connected={snapshot.connected}
             pending={snapshot.localPending}
-            onAction={(action) => channelRef.current?.postMessage({ type: 'action-yuno', action } satisfies HostPlayMessage)}
+            onAction={(action) => sendAction({ type: 'action-yuno', action })}
           />
         </div>
       ) : (

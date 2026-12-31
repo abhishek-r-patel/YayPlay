@@ -56,6 +56,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
   const appearanceDialog = useRef<HTMLDialogElement>(null)
   const [editColor, setEditColor] = useState(avatarColors[0]!.value)
   const [editAvatarId, setEditAvatarId] = useState<AvatarId>(DEFAULT_AVATAR_ID)
+  const [appearanceError, setAppearanceError] = useState<string | null>(null)
   const [soundEnabled, setSoundEnabled] = useState(() => readSoundEnabled())
 
   useWakeLock(Boolean(participant))
@@ -220,13 +221,14 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
     if (!participant) return
     setEditColor(participant.color)
     setEditAvatarId(participant.avatarId)
+    setAppearanceError(null)
     appearanceDialog.current?.showModal()
   }
 
   const saveAppearance = async () => {
     if (!participant || !session.current || busy) return
     setBusy(true)
-    setError(null)
+    setAppearanceError(null)
     try {
       const updated = await updateMemberAppearance(session.current.roomId, editColor, editAvatarId)
       const nextParticipant: Participant = { ...participant, color: updated.color, avatarId: updated.avatarId }
@@ -238,7 +240,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
       session.current.requestSync()
       appearanceDialog.current?.close()
     } catch (reason) {
-      setError(errorText(reason))
+      setAppearanceError(errorText(reason))
     } finally {
       setBusy(false)
     }
@@ -465,6 +467,7 @@ export function JoinPage({ initialCode }: { initialCode: string }) {
         <button type="button" className="button button-secondary avatar-drawer-close"
           onClick={() => appearanceDialog.current?.close()}><X aria-hidden="true" />Close</button>
       </div>
+      {appearanceError && <p className="notice" role="alert">{appearanceError}</p>}
       <PlayerDetails
         name={participant.name}
         color={editColor}

@@ -21,6 +21,27 @@ describe('shared platform TurnStrip helper', () => {
     expect(turnNeighbors(players3, 0, 1)).toEqual({ prev: p3, current: p1, next: p2 })
     expect(turnNeighbors(players3, 0, -1)).toEqual({ prev: p2, current: p1, next: p3 })
     expect(turnNeighbors(players2, 0, 1)).toEqual({ prev: p2, current: p1, next: p2 })
+    // Skip finished player Alice (p1) when Cara (p3) is playing -> next is Bob (p2)
+    expect(turnNeighbors(players3, 2, 1, [p1.id])).toEqual({ prev: p2, current: p3, next: p2 })
+  })
+
+  it('detects active turn for holderId games (Bomb Pass / Hot Potato Meteor)', () => {
+    const holderState = {
+      gameKey: 'bomb-pass',
+      gameId: 'bp-1',
+      version: 1,
+      phase: 'playing' as const,
+      players: players3,
+      winnerId: null,
+      walkover: false,
+      turnDeadline: null,
+      data: { aliveIds: [p1.id, p2.id], holderId: p2.id },
+    }
+    expect(isLocalPlayersTurn(holderState, p2.id)).toBe(true)
+    expect(isLocalPlayersTurn(holderState, p1.id)).toBe(false)
+    expect(isLocalPlayersTurn(holderState, p3.id)).toBe(false)
+    // Dead player never shows active banner even if holderId matched
+    expect(isLocalPlayersTurn({ ...holderState, data: { aliveIds: [p1.id], holderId: p2.id } }, p2.id)).toBe(false)
   })
 })
 
@@ -64,6 +85,8 @@ describe('Noughts and Crosses', () => {
     expect(isLocalPlayersTurn(noughtsModule.publicSnapshot(s), p1.id)).toBe(false)
     expect(isLocalPlayersTurn(noughtsModule.publicSnapshot(s), p2.id)).toBe(false)
     expect(noughtsModule.dispatch(s, p2.id, { type: 'claim', cell: 5 }, 2000).status).toBe('rejected')
+    // Even after roundPauseUntil elapses, reject until advanceClock clears the board (prevents double-counting)
+    expect(noughtsModule.dispatch(s, p1.id, { type: 'claim', cell: 5 }, 1000 + ROUND_PAUSE_MS + 500).status).toBe('rejected')
     expect(noughtsModule.advanceClock(s, 1000 + ROUND_PAUSE_MS - 1).changed).toBe(false)
 
     // After pause elapses, round 2 starts with cleared board and O going first
