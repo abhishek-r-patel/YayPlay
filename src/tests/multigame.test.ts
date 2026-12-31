@@ -4,7 +4,8 @@ import { findGame } from '../games/registry'
 import { fourInARowModule } from '../games/four-in-a-row/logic'
 import { ludoBlitzModule } from '../games/ludo-blitz/logic'
 import { handTotal, isNaturalBlackjack, make21Module } from '../games/make-21/logic'
-import { noughtsModule } from '../games/noughts-and-crosses/logic'
+import { noughtsModule, ROUND_PAUSE_MS } from '../games/noughts-and-crosses/logic'
+import { isLocalPlayersTurn } from '../games/adapterViews'
 import { snakesModule, squareToGrid } from '../games/snakes-and-ladders/logic'
 import { turnNeighbors } from '../platform/components/TurnStrip'
 import type { GamePlayer } from '../games/adapter'
@@ -44,6 +45,52 @@ describe('Noughts and Crosses', () => {
     s = noughtsModule.dispatch(s, p1.id, { type: 'claim', cell: 2 }, 5).state
     expect(s.phase).toBe('finished')
     expect(s.winnerId).toBe(p1.id)
+    expect(s.roundPauseUntil).toBeNull()
+  })
+
+  it('pauses between Best of 3 rounds, blocks moves during pause, and advances via advanceClock', () => {
+    let s = noughtsModule.createState('g1-bo3', players2, { bestOf: '3', turnSeconds: 'off' }, 0)
+    // Win round 1 for p1 (0, 1, 2)
+    s = noughtsModule.dispatch(s, p1.id, { type: 'claim', cell: 0 }, 1).state
+    s = noughtsModule.dispatch(s, p2.id, { type: 'claim', cell: 3 }, 2).state
+    s = noughtsModule.dispatch(s, p1.id, { type: 'claim', cell: 1 }, 3).state
+    s = noughtsModule.dispatch(s, p2.id, { type: 'claim', cell: 4 }, 4).state
+    s = noughtsModule.dispatch(s, p1.id, { type: 'claim', cell: 2 }, 1000).state
+
+    expect(s.phase).toBe('playing')
+    expect(s.round).toBe(1)
+    expect(s.winningLine).toEqual([0, 1, 2])
+    expect(s.roundPauseUntil).toBe(1000 + ROUND_PAUSE_MS)
+    expect(isLocalPlayersTurn(noughtsModule.publicSnapshot(s), p1.id)).toBe(false)
+    expect(isLocalPlayersTurn(noughtsModule.publicSnapshot(s), p2.id)).toBe(false)
+    expect(noughtsModule.dispatch(s, p2.id, { type: 'claim', cell: 5 }, 2000).status).toBe('rejected')
+    expect(noughtsModule.advanceClock(s, 1000 + ROUND_PAUSE_MS - 1).changed).toBe(false)
+
+    // After pause elapses, round 2 starts with cleared board and O going first
+    const advanced = noughtsModule.advanceClock(s, 1000 + ROUND_PAUSE_MS)
+    expect(advanced.changed).toBe(true)
+    expect(advanced.state.round).toBe(2)
+    expect(advanced.state.board.every((c) => c === null)).toBe(true)
+    expect(advanced.state.winningLine).toBeNull()
+    expect(advanced.state.roundPauseUntil).toBeNull()
+    expect(advanced.state.current).toBe(1)
+    expect(isLocalPlayersTurn(noughtsModule.publicSnapshot(advanced.state), p2.id)).toBe(true)
+  })
+
+  it('pauses after a draw in Best of 3 before advancing', () => {
+    let s = noughtsModule.createState('g1-draw', players2, { bestOf: '3', turnSeconds: 'off' }, 0)
+    // X O X / X X O / O X O -> draw
+    const moves: Array<[string, number]> = [
+      [p1.id, 0], [p2.id, 1], [p1.id, 2],
+      [p2.id, 5], [p1.id, 3], [p2.id, 6],
+      [p1.id, 4], [p2.id, 8], [p1.id, 7],
+    ]
+    moves.forEach(([id, cell], i) => {
+      s = noughtsModule.dispatch(s, id, { type: 'claim', cell }, i + 1).state
+    })
+    expect(s.phase).toBe('playing')
+    expect(s.lastRoundWinnerId).toBe('draw')
+    expect(s.roundPauseUntil).toBe(9 + ROUND_PAUSE_MS)
   })
 })
 
@@ -77,11 +124,46 @@ describe('Snakes and Ladders', () => {
     s = snakesModule.dispatch(s, p1.id, { type: 'roll', _testRoll: 4 }, 2).state
     expect(s.positions[p1.id]).toBe(98)
 
-    // Exact 100 wins
+    // Exact 100 wins in 2-player match
     s = { ...s, current: 0, positions: { ...s.positions, [p1.id]: 98 } }
     s = snakesModule.dispatch(s, p1.id, { type: 'roll', _testRoll: 2 }, 3).state
     expect(s.phase).toBe('finished')
     expect(s.winnerId).toBe(p1.id)
+    expect(s.finishedOrder).toEqual([p1.id])
+  })
+
+  it('continues 3+ player match until one player remains and skips finished players', () => {
+    let s = snakesModule.createState('g3-multi', players3, { boardPreset: 'classic', turnSeconds: '30' }, 0)
+    // p1 reaches 100 -> finishes 1st, game continues, turn moves to p2
+    s = { ...s, current: 0, positions: { ...s.positions, [p1.id]: 98, [p2.id]: 96, [p3.id]: 40 } }
+    s = snakesModule.dispatch(s, p1.id, { type: 'roll', _testRoll: 2 }, 10).state
+    expect(s.phase).toBe('playing')
+    expect(s.finishedOrder).toEqual([p1.id])
+    expect(s.current).toBe(1)
+    expect(isLocalPlayersTurn(snakesModule.publicSnapshot(s), p1.id)).toBe(false)
+    expect(snakesModule.dispatch(s, p1.id, { type: 'roll', _testRoll: 1 }, 11).status).toBe('rejected')
+
+    // Turn skip via advanceClock from p3 skips finished p1 and lands on p2
+    s = { ...s, current: 2, turnDeadline: 20 }
+    const skipped = snakesModule.advanceClock(s, 25)
+    expect(skipped.changed).toBe(true)
+    expect(skipped.state.current).toBe(1)
+    s = skipped.state
+
+    // p2 reaches 100 -> only p3 left -> game ends, p1 is winner, placements are p1, p2, p3
+    s = snakesModule.dispatch(s, p2.id, { type: 'roll', _testRoll: 4 }, 30).state
+    expect(s.phase).toBe('finished')
+    expect(s.winnerId).toBe(p1.id)
+    expect(s.finishedOrder).toEqual([p1.id, p2.id])
+    expect(snakesModule.getPlacements(s).map((p) => p.playerId)).toEqual([p1.id, p2.id, p3.id])
+  })
+
+  it('rebinds player id inside finishedOrder on seat recovery', () => {
+    const newId = '00000000-0000-0000-0000-000000000099'
+    let s = snakesModule.createState('g3-rebind', players3, { boardPreset: 'classic', turnSeconds: 'off' }, 0)
+    s = { ...s, finishedOrder: [p1.id] }
+    s = snakesModule.rebindPlayer!(s, p1.id, newId)
+    expect(s.finishedOrder).toEqual([newId])
   })
 })
 

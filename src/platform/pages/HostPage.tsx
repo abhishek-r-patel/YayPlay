@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowLeft, Clipboard, Eye, EyeOff, Lock, Play, Plus, Tv, Unlock, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
+import { ArrowLeft, Clipboard, ExternalLink, Eye, EyeOff, Lock, Play, Plus, Tv, Unlock, UserRoundMinus, UserRoundPlus, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { type PublicGame } from '../../games/yuno/types'
 import { findGame } from '../../games/registry'
@@ -29,6 +29,8 @@ import {
 } from '../lib/hostCheckpoint'
 import type { LoadedCheckpoint } from '../lib/hostCheckpoint'
 import { approveDisplayPairing, closeRoom, createHostRoom, createPlayingHostRoom, kickMember, setHostSeat, setRoomLock } from '../lib/hostRoom'
+import { openHostPlayChannel } from '../lib/hostPlayBridge'
+import type { HostPlayMessage, HostPlaySnapshot } from '../lib/hostPlayBridge'
 import { HostSession } from '../lib/hostSession'
 import type { HostStatus } from '../lib/hostSession'
 import { playSound, readSoundEnabled, saveSoundEnabled } from '../lib/sound'
@@ -87,6 +89,9 @@ export function HostPage() {
   const [hostColor, setHostColor] = useState(avatarColors[0]!.value)
   const [hostAvatarId, setHostAvatarId] = useState<AvatarId>(DEFAULT_AVATAR_ID)
   const [revealHand, setRevealHand] = useState(false)
+  const [showInlineGenericPad, setShowInlineGenericPad] = useState(false)
+  const hostPlayChannel = useRef<BroadcastChannel | null>(null)
+  const latestHostStatus = useRef<HostStatus | null>(null)
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null)
   const [gameSettings, setGameSettings] = useState<GameSettingsValue>({})
   const [publishHallOfFame, setPublishHallOfFame] = useState(true)
@@ -189,6 +194,67 @@ export function HostPage() {
   }, [])
 
   useEffect(() => setRevealHand(false), [status?.game?.gameId])
+
+  useEffect(() => {
+    latestHostStatus.current = status
+  }, [status])
+
+  useEffect(() => {
+    if (!room) {
+      hostPlayChannel.current?.close()
+      hostPlayChannel.current = null
+      return
+    }
+    const ch = openHostPlayChannel(room.code)
+    if (!ch) return
+    hostPlayChannel.current = ch
+    const sendSnapshot = (current: HostStatus | null) => {
+      if (!current) return
+      const snapshot: HostPlaySnapshot = {
+        roomCode: room.code,
+        connected: current.connected,
+        localPlayerId: current.localPlayerId ?? null,
+        localPending: current.localPending ?? false,
+        game: current.game ?? null,
+        localHand: current.localHand ?? null,
+        genericGame: current.genericGame ?? null,
+        genericLocalPrivate: current.genericLocalPrivate ?? null,
+      }
+      ch.postMessage({ type: 'state', snapshot } satisfies HostPlayMessage)
+    }
+    const onMessage = (event: MessageEvent<HostPlayMessage>) => {
+      const msg = event.data
+      if (msg?.type === 'hello') {
+        sendSnapshot(latestHostStatus.current)
+      } else if (msg?.type === 'action-yuno') {
+        session.current?.dispatchLocal(msg.action)
+      } else if (msg?.type === 'action-generic') {
+        session.current?.dispatchGenericLocal(msg.payload)
+      }
+    }
+    ch.addEventListener('message', onMessage)
+    sendSnapshot(latestHostStatus.current)
+    return () => {
+      ch.removeEventListener('message', onMessage)
+      ch.close()
+      if (hostPlayChannel.current === ch) hostPlayChannel.current = null
+    }
+  }, [room])
+
+  useEffect(() => {
+    if (!room || !hostPlayChannel.current || !status) return
+    const snapshot: HostPlaySnapshot = {
+      roomCode: room.code,
+      connected: status.connected,
+      localPlayerId: status.localPlayerId ?? null,
+      localPending: status.localPending ?? false,
+      game: status.game ?? null,
+      localHand: status.localHand ?? null,
+      genericGame: status.genericGame ?? null,
+      genericLocalPrivate: status.genericLocalPrivate ?? null,
+    }
+    hostPlayChannel.current.postMessage({ type: 'state', snapshot } satisfies HostPlayMessage)
+  }, [room, status])
 
   useEffect(() => {
     inviteCopyAttempt.current += 1
@@ -471,13 +537,27 @@ export function HostPage() {
           </GenericTableBoundary>
           {status.localPlayerId ? (
             <div className="host-local-controller">
-              <GenericPhoneView
-                game={status.genericGame}
-                privateState={status.genericLocalPrivate ?? null}
-                playerId={status.localPlayerId}
-                disabled={status.localPending || !status.connected}
-                onAction={(payload) => session.current?.dispatchGenericLocal(payload)}
-              />
+              <div className="host-play-tab-bar">
+                <span>Play on a separate tab so your controls stay off the big screen.</span>
+                <div className="confirm-dialog-actions">
+                  <a className="button button-primary" href={`/host/play/${room.code}`} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink aria-hidden="true" />Open player tab
+                  </a>
+                  <button type="button" className="button button-secondary" onClick={() => setShowInlineGenericPad((v) => !v)}>
+                    {showInlineGenericPad ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                    {showInlineGenericPad ? 'Hide inline pad' : 'Show here'}
+                  </button>
+                </div>
+              </div>
+              {showInlineGenericPad && (
+                <GenericPhoneView
+                  game={status.genericGame}
+                  privateState={status.genericLocalPrivate ?? null}
+                  playerId={status.localPlayerId}
+                  disabled={status.localPending || !status.connected}
+                  onAction={(payload) => session.current?.dispatchGenericLocal(payload)}
+                />
+              )}
             </div>
           ) : null}
         </section>
@@ -525,12 +605,17 @@ export function HostPage() {
         {status.localPlayerId && <section className="host-private-controls">
           <div className="host-private-heading">
             <div><h2>Your hand</h2></div>
-            <button type="button" className="button button-secondary" onClick={() => setRevealHand((value) => !value)}>
-              {revealHand ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
-              {revealHand ? 'Hide hand' : 'Reveal hand'}
-            </button>
+            <div className="confirm-dialog-actions">
+              <a className="button button-primary" href={`/host/play/${room.code}`} target="_blank" rel="noopener noreferrer">
+                <ExternalLink aria-hidden="true" />Open player tab
+              </a>
+              <button type="button" className="button button-secondary" onClick={() => setRevealHand((value) => !value)}>
+                {revealHand ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                {revealHand ? 'Hide hand' : 'Reveal hand'}
+              </button>
+            </div>
           </div>
-          <p>Keep this device private. Switching away hides your hand again.</p>
+          <p>Open your hand in a separate tab, or keep this device private. Switching away hides it again.</p>
           {revealHand && <PhoneView game={status.game} hand={status.localHand} playerId={status.localPlayerId}
             connected={status.connected} pending={status.localPending} onAction={(action) => session.current?.dispatchLocal(action)} />}
         </section>}

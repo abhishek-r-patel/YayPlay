@@ -41,11 +41,32 @@ export type SnakesState = {
   turnDurationMs: number | null
   turnDeadline: number | null
   positions: Record<string, number>
+  finishedOrder: string[]
   current: number
   lastRoll: number | null
   lastMove: string | null
   winnerId: string | null
   walkover: boolean
+}
+
+function ordinal(n: number): string {
+  const mod100 = n % 100
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`
+  switch (n % 10) {
+    case 1: return `${n}st`
+    case 2: return `${n}nd`
+    case 3: return `${n}rd`
+    default: return `${n}th`
+  }
+}
+
+function nextActiveIndex(players: GamePlayer[], fromIdx: number, finishedOrder: string[]): number {
+  const finished = new Set(finishedOrder)
+  for (let step = 1; step <= players.length; step++) {
+    const idx = (fromIdx + step) % players.length
+    if (!finished.has(players[idx]!.id)) return idx
+  }
+  return fromIdx
 }
 
 function rollDie(): number {
@@ -86,6 +107,7 @@ export const snakesModule: GameModule<SnakesState> = {
       turnDurationMs,
       turnDeadline: turnDurationMs ? now + turnDurationMs : null,
       positions,
+      finishedOrder: [],
       current: 0,
       lastRoll: null,
       lastMove: 'Everyone starts on square 1.',
@@ -130,18 +152,48 @@ export const snakesModule: GameModule<SnakesState> = {
       note += ` → moved to ${to}.`
     }
 
+    const finishedOrder = state.finishedOrder ?? []
+    if (finishedOrder.includes(active.id)) {
+      return { state, status: 'rejected', reason: 'You have already finished this race.' }
+    }
     const positions = { ...state.positions, [active.id]: to }
     if (to === 100) {
+      const nextFinished = [...finishedOrder, active.id]
+      const remaining = state.players.filter((p) => !nextFinished.includes(p.id))
+      const rankLabel = ordinal(nextFinished.length)
+      if (state.players.length <= 2 || remaining.length <= 1) {
+        const winnerId = nextFinished[0] ?? active.id
+        const lastPlayer = remaining[0]
+        const finishMessage = state.players.length <= 2
+          ? `${active.name} rolled ${roll} and reached 100! ${active.name} wins!`
+          : `${active.name} finished ${rankLabel}!${lastPlayer ? ` ${lastPlayer.name} is last.` : ''} Game over!`
+        return {
+          state: {
+            ...state,
+            version: state.version + 1,
+            phase: 'finished',
+            positions,
+            finishedOrder: nextFinished,
+            lastRoll: roll,
+            lastMove: finishMessage,
+            winnerId,
+            turnDeadline: null,
+          },
+          status: 'accepted',
+          reason: null,
+        }
+      }
+      const nextIdx = nextActiveIndex(state.players, state.current, nextFinished)
       return {
         state: {
           ...state,
           version: state.version + 1,
-          phase: 'finished',
           positions,
+          finishedOrder: nextFinished,
           lastRoll: roll,
-          lastMove: `${active.name} rolled ${roll} and reached 100!`,
-          winnerId: active.id,
-          turnDeadline: null,
+          lastMove: `${active.name} rolled ${roll}, reached 100 and finished ${rankLabel}! ${remaining.length} players left.`,
+          current: nextIdx,
+          turnDeadline: state.turnDurationMs ? now + state.turnDurationMs : null,
         },
         status: 'accepted',
         reason: null,
@@ -155,7 +207,7 @@ export const snakesModule: GameModule<SnakesState> = {
         positions,
         lastRoll: roll,
         lastMove: note,
-        current: (state.current + 1) % state.players.length,
+        current: nextActiveIndex(state.players, state.current, finishedOrder),
         turnDeadline: state.turnDurationMs ? now + state.turnDurationMs : null,
       },
       status: 'accepted',
@@ -168,11 +220,12 @@ export const snakesModule: GameModule<SnakesState> = {
       return { state, changed: false }
     }
     const active = state.players[state.current]
+    const finishedOrder = state.finishedOrder ?? []
     return {
       state: {
         ...state,
         version: state.version + 1,
-        current: (state.current + 1) % state.players.length,
+        current: nextActiveIndex(state.players, state.current, finishedOrder),
         turnDeadline: state.turnDurationMs ? now + state.turnDurationMs : null,
         lastMove: `${active?.name ?? 'Player'} ran out of time — turn skipped.`,
       },
@@ -194,6 +247,7 @@ export const snakesModule: GameModule<SnakesState> = {
       ...state,
       players: state.players.map((p) => (p.id === previousId ? { ...p, id: nextId } : p)),
       positions,
+      finishedOrder: (state.finishedOrder ?? []).map((id) => (id === previousId ? nextId : id)),
       winnerId: state.winnerId === previousId ? nextId : state.winnerId,
     }
   },
@@ -207,8 +261,16 @@ export const snakesModule: GameModule<SnakesState> = {
   getTurnDeadline: (s) => s.turnDeadline,
 
   getPlacements(state: SnakesState): GamePlacement[] {
-    const sorted = [...state.players].sort((a, b) => (state.positions[b.id] ?? 1) - (state.positions[a.id] ?? 1))
-    return sorted.map((p, idx) => ({
+    const finishedOrder = state.finishedOrder ?? []
+    const finishedSet = new Set(finishedOrder)
+    const finishedPlayers = finishedOrder
+      .map((id) => state.players.find((p) => p.id === id))
+      .filter((p): p is GamePlayer => Boolean(p))
+    const unfinished = state.players
+      .filter((p) => !finishedSet.has(p.id))
+      .sort((a, b) => (state.positions[b.id] ?? 1) - (state.positions[a.id] ?? 1))
+    const ordered = [...finishedPlayers, ...unfinished]
+    return ordered.map((p, idx) => ({
       playerId: p.id,
       placement: idx + 1,
       disqualified: false,
@@ -229,6 +291,7 @@ export const snakesModule: GameModule<SnakesState> = {
       data: {
         presetId: state.presetId,
         positions: state.positions,
+        finishedOrder: state.finishedOrder ?? [],
         current: state.current,
         lastRoll: state.lastRoll,
         lastMove: state.lastMove,

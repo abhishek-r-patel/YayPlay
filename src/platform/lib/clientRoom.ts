@@ -63,6 +63,10 @@ export function forgetParticipant(): void {
   sessionStorage.removeItem(SESSION_KEY)
 }
 
+export function saveParticipant(participant: Participant): void {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(participant))
+}
+
 export async function joinRoom(input: {
   roomCode: string
   name: string
@@ -199,4 +203,24 @@ export async function roomAvailable(roomId: string): Promise<boolean> {
   if (error) throw new Error(error.message)
   if (typeof data !== 'boolean') throw new Error('The server returned an invalid room status.')
   return data
+}
+
+export async function updateMemberAppearance(
+  roomId: string,
+  color: string,
+  avatarId: AvatarId,
+): Promise<{ color: string; avatarId: AvatarId }> {
+  if (!UUID.test(roomId) || !COLOR.test(color) || !isAvatarId(avatarId)) {
+    throw new Error('Choose a valid color and avatar.')
+  }
+  const { data, error } = await getSupabase().rpc('yay_update_appearance_v12', {
+    p_room_id: roomId,
+    p_color: color,
+    p_avatar_id: avatarId,
+  })
+  if (error) throw new Error(error.message)
+  if (isRecord(data) && data.ok === false) {
+    throw new Error(typeof data.reason === 'string' ? data.reason : 'Could not update appearance.')
+  }
+  return { color, avatarId }
 }

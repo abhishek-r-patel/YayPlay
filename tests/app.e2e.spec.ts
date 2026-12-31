@@ -1080,9 +1080,11 @@ test('recovery code copy handles success, failure, and unavailable clipboard wit
     body: `
       export function readParticipant() { return null }
       export function forgetParticipant() {}
+      export function saveParticipant() {}
       export function createRecoveryCode() { return 'RECOV234' }
       export async function requestSeat() {}
       export async function roomAvailable() { return true }
+      export async function updateMemberAppearance(_roomId, color, avatarId) { return { color, avatarId } }
       export async function joinRoom() {
         return {
           room: { id: 'room-1', code: 'ABC234' },
@@ -1421,9 +1423,11 @@ test('join form validates invalid room code and empty name before joining', asyn
     body: `
       export function readParticipant() { return null }
       export function forgetParticipant() {}
+      export function saveParticipant() {}
       export function createRecoveryCode() { return 'RECOV234' }
       export async function requestSeat() {}
       export async function roomAvailable() { return true }
+      export async function updateMemberAppearance(_roomId, color, avatarId) { return { color, avatarId } }
       export async function joinRoom({ roomCode, name }) {
         if (!roomCode || roomCode.length !== 6) throw new Error('Enter the 6-character room code.')
         if (!name || !name.trim()) throw new Error('Enter your player name.')
@@ -1535,9 +1539,11 @@ test('phone live game shell uses 100dvh layout and opens Key and Menu drawers cl
     body: `
       export function readParticipant() { return null }
       export function forgetParticipant() {}
+      export function saveParticipant() {}
       export function createRecoveryCode() { return 'RECOV234' }
       export async function requestSeat() {}
       export async function roomAvailable() { return true }
+      export async function updateMemberAppearance(_roomId, color, avatarId) { return { color, avatarId } }
       export async function joinRoom() {
         return {
           room: { id: '11111111-1111-4111-8111-111111111111', code: 'ABC234' },
