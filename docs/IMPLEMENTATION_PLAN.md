@@ -17,7 +17,7 @@ Status meanings: **planned** = approved scope not started; **in progress** = bra
 
 ## Where we are now
 
-The current feature branch is `fix/review-findings-and-docs-refresh`. It contains review fixes, a draft v14 migration and a larger Quiz Show and Fib Finder question set, committed on the branch. It is not pushed, merged or deployed.
+[PR #30](https://github.com/abhishek-r-patel/YayPlay/pull/30) merged into `beta` as `7ccb106` on 2026-12-31. It brought review fixes, the v14 and v15 migrations and a larger Quiz Show and Fib Finder question set. Vercel reported the `beta-yayplay` deployment complete, and both migrations were then applied to testdb.
 
 The code now has 20 playable titles and 6 Coming Soon titles:
 
@@ -29,22 +29,19 @@ The code now has 20 playable titles and 6 Coming Soon titles:
 
 The canonical player ranges and settings are in [src/games/registry.ts](../src/games/registry.ts), and the `playable`/`coming-soon` split there wins over older catalogue text.
 
-The latest beta branch reference in the fact sheet is `8930628`, after PRs #25-#29. It contains the merged UX refresh and batch-3 games. PR #29 allows conventional branch prefixes into beta. `main`/live production promotion remains open.
+`beta` also carries the earlier UX refresh and batch-3 games from PRs #25-#29. `main`/live production promotion remains open.
 
-The branch's v14 migration adds draws and solo results, profile-to-seat linking, personal history, publication, Hall of Fame rows and audit handling. It is a draft and is **not applied** to any hosted database. The matching client code is on this branch. The migration must be applied before the matching client is deployed, otherwise settled matches between those steps receive no history.
+The v14 migration adds draws and solo results, profile-to-seat linking, personal history, publication, Hall of Fame rows and audit handling. v15 lets a finished seat result be saved to one profile only. Both are **applied to testdb**, not to any live project. The beta client deployed a few minutes before the migrations ran, so a match settled in that gap has no history.
 
 ## Open work and next steps
 
 These items need work or owner approval before they are treated as complete.
 
-1. **Push and open the beta pull request.** Local checks pass (see the verification record). The push and the pull request each need the owner's approval.
-2. **Migration workflow: updated on this branch.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects only v14 and v15 (v15 lets a finished seat result be saved to one profile only), and testdb's v9-v13 history labels were corrected (see the [history check](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)). The workflow has not been run; it takes effect once merged to `beta`.
-3. **Owner review of v14.** Review the SQL, app compatibility, the profile-link flow, publication rules, result retention and forward-only rollback before any hosted change.
-4. **Apply v14 to testdb only after approval.** Run the disposable testdb migration first, then deploy the matching client. Never deploy the client before v14.
-5. **Test history end to end.** Use synthetic profiles and rooms to verify single-use profile links, forward-only linking, settlement, draws, solo games, opt-out, erasure and sign-out unlinking.
-6. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery. This branch has no hosted verification claim.
-7. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
-8. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
+1. **Test history end to end on beta.** Use synthetic profiles and rooms to verify single-use profile links, forward-only linking, settlement, draws, solo games, opt-out, erasure and sign-out unlinking.
+2. **Set the next migration before adding one.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) still lists v14 and v15, which are now applied, so update `EXPECTED_PENDING_MIGRATION` with the next migration.
+3. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery.
+4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
+5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
 
 No hosted migration, push, deployment or merge is authorized by this document. Each commit, push, pull request, merge, migration and deployment requires separate explicit owner approval.
 
@@ -122,7 +119,7 @@ The P10-P12 screens and tables reached beta earlier, but a review on this branch
 - P11: forward-only seat/profile linking, personal history, opt-in, erasure and sign-out unlinking.
 - P12: host publish choice, profile opt-in, settlement history, public Hall of Fame data and latest-100 display grouping.
 
-The exact RPC names and table behavior are in `20270106000000_yayplay_v14_results_history.sql`. These additions are **built locally**, not deployed or hosted-verified.
+The exact RPC names and table behavior are in `20270106000000_yayplay_v14_results_history.sql`. These additions are **on beta/testdb** (`7ccb106`), but the history flow has not been tried there yet.
 
 ### P13-P14: verification and legal readiness
 
@@ -196,6 +193,8 @@ Newest records first.
 
 | Date | Scope | Result |
 | --- | --- | --- |
+| 2026-12-31 | testdb: v14 and v15 applied through `Migrate beta testdb` ([run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/52961119968)) | **Passed:** both versions recorded and the v15 column present; history flow not yet exercised |
+| 2026-12-31 | PR #30 head 5c98d47: CI, CodeQL, Greptile Review and Security | **Passed** |
 | 2026-12-31 | This branch: `npm test` | **Passed:** 41 test files, 228 tests |
 | 2026-12-31 | This branch: `npm run build` | **Passed:** TypeScript and Vite production build; build warns about chunks larger than 500 kB |
 | 2026-12-31 | This branch: `npm run test:migration-target` | **Passed:** 10/10 safeguard tests |
@@ -214,7 +213,7 @@ A passing isolated browser test proves UI behavior in that test environment. It 
 - Battleships has no manual ship placement.
 - Simon Says reveals the sequence in public state. That is required for shared presentation and may expose it to browser tooling.
 - The daily cleanup-history job's first scheduled run on testdb has not been confirmed, and cleanup monitoring is still open.
-- E2E and unit checks do not cover the hosted v14 migration, live OAuth/OTP, real mobile data or physical devices.
+- E2E and unit checks do not cover saved history on hosted testdb, live OAuth/OTP, real mobile data or physical devices.
 - Live beta multi-device UAT, profile smoke testing, Grievance Officer email, real-device acceptance and `main` promotion remain open.
 - P09 same-host recovery is not implemented.
 - The old public-results data can include fabricated rows and must not be assumed clean or retroactively verified.

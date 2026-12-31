@@ -70,7 +70,7 @@ A TV or laptop can show `/display`, but play does not require a separate display
 | Service | Purpose | Current status |
 | --- | --- | --- |
 | Supabase Auth | Anonymous room sessions and optional profile sign-in | Anonymous Auth is in use. Profile auth is implemented locally and needs live smoke testing. |
-| Supabase Postgres | Room, membership, settlement, history and profile functions | v1-v13 applied to testdb; v14 is draft and unapplied. |
+| Supabase Postgres | Room, membership, settlement, history and profile functions | v1-v15 applied to testdb. |
 | Supabase Realtime Broadcast | Transient public and private live state | Private topics use RLS/private channel checks. Live authorization coverage remains open. |
 | Cloudflare Turnstile | Limit automated account creation | Real Turnstile remains for main/live. Disposable beta testdb CAPTCHA is disabled behind the beta gate. |
 | Vercel Middleware | Closed-beta website password gate | Server-only gate is used for beta. It does not protect direct Supabase API calls or replace RLS. |
@@ -94,7 +94,7 @@ Full technical event shapes and SQL rules are owned by [REALTIME_AND_DB.md](REAL
 - `src/platform/components/three/` owns shared 3D presentation and private hand rendering as needed.
 - `src/tests/` owns unit and mocked room tests.
 - `tests/` owns integration and browser tests.
-- `supabase/migrations/` owns immutable SQL migrations plus the draft v14 migration.
+- `supabase/migrations/` owns immutable SQL migrations.
 
 A game-specific implementation owns rules and state. Shared platform code owns room lifecycle, display, controllers and transport. Reuse existing patterns instead of copying controls or transport logic between games.
 
@@ -103,13 +103,13 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 - 20 catalogue entries are marked playable and 6 are Coming Soon.
 - Host, join, spectators, display, host player, private hands and common Three.js presentation are implemented in local code.
 - Profile, profile-to-seat linking and personal/public result UI are implemented locally.
-- v14 has local SQL test evidence but is draft and unapplied.
-- Beta 8930628 is a branch fact, not a claim that the current branch is deployed.
+- v14 and v15 have local SQL test evidence and are applied to testdb; saved history has not been tried there.
+- Beta 7ccb106 is deployed to `beta-yayplay`; main/live is not.
 - Live OAuth/OTP, real-device display, multi-device games and hosted authorization remain open.
 
 ## Open architecture work
 
-- Apply v14 only with an owner-approved migration, and never deploy the matching client before v14 is hosted.
+- Apply migrations to any other project only with owner approval, before the matching client.
 - Add or improve hosted authorization tests for private channels and stale subscriptions.
 - Complete host-save/recovery only under a new reviewed migration. Rebuild deadlines from saved state, not from refresh assumptions.
 - Complete reverse-QR TV pairing and real-device display authorization if that feature is approved for release.
