@@ -29,7 +29,7 @@ import {
 } from '../lib/hostCheckpoint'
 import type { LoadedCheckpoint } from '../lib/hostCheckpoint'
 import { approveDisplayPairing, closeRoom, createHostRoom, createPlayingHostRoom, kickMember, setHostSeat, setRoomLock } from '../lib/hostRoom'
-import { openHostPlayChannel } from '../lib/hostPlayBridge'
+import { HOST_PLAY_HEARTBEAT_MS, openHostPlayChannel } from '../lib/hostPlayBridge'
 import type { HostPlayMessage, HostPlaySnapshot } from '../lib/hostPlayBridge'
 import { HostSession } from '../lib/hostSession'
 import type { HostStatus } from '../lib/hostSession'
@@ -215,6 +215,7 @@ export function HostPage() {
         connected: current.connected,
         localPlayerId: current.localPlayerId ?? null,
         localPending: current.localPending ?? false,
+        lastError: null,
         game: current.game ?? null,
         localHand: current.localHand ?? null,
         genericGame: current.genericGame ?? null,
@@ -234,7 +235,12 @@ export function HostPage() {
     }
     ch.addEventListener('message', onMessage)
     sendSnapshot(latestHostStatus.current)
+    const heartbeatTimer = window.setInterval(() => {
+      ch.postMessage({ type: 'heartbeat', roomCode: room.code, ts: Date.now() } satisfies HostPlayMessage)
+    }, HOST_PLAY_HEARTBEAT_MS)
     return () => {
+      window.clearInterval(heartbeatTimer)
+      ch.postMessage({ type: 'closed', roomCode: room.code } satisfies HostPlayMessage)
       ch.removeEventListener('message', onMessage)
       ch.close()
       if (hostPlayChannel.current === ch) hostPlayChannel.current = null
@@ -248,6 +254,7 @@ export function HostPage() {
       connected: status.connected,
       localPlayerId: status.localPlayerId ?? null,
       localPending: status.localPending ?? false,
+      lastError: null,
       game: status.game ?? null,
       localHand: status.localHand ?? null,
       genericGame: status.genericGame ?? null,
@@ -309,7 +316,11 @@ export function HostPage() {
               ? null
               : current)
         },
-        onError: (reason) => { if (mounted.current) setError(reason) },
+        onError: (reason) => {
+          if (!mounted.current) return
+          setError(reason)
+          hostPlayChannel.current?.postMessage({ type: 'error', roomCode: created.code, message: reason } satisfies HostPlayMessage)
+        },
       })
       session.current = active
       await active.connect()
@@ -422,7 +433,11 @@ export function HostPage() {
       }
       active = new HostSession(recovered, {
         onUpdate: (value) => { if (mounted.current) setStatus(value) },
-        onError: (reason) => { if (mounted.current) setError(reason) },
+        onError: (reason) => {
+          if (!mounted.current) return
+          setError(reason)
+          hostPlayChannel.current?.postMessage({ type: 'error', roomCode: recovered.code, message: reason } satisfies HostPlayMessage)
+        },
       })
       session.current = active
       await active.connect()

@@ -4,6 +4,7 @@ export function turnNeighbors(
   players: GamePlayer[],
   currentIndex: number,
   direction: 1 | -1 = 1,
+  skipIds: string[] = [],
 ): { prev: GamePlayer | null; current: GamePlayer | null; next: GamePlayer | null } {
   const n = players.length
   if (n === 0 || currentIndex < 0 || currentIndex >= n) {
@@ -11,13 +12,24 @@ export function turnNeighbors(
   }
   const current = players[currentIndex] ?? null
   if (n === 1) return { prev: null, current, next: null }
-  const prevIdx = (currentIndex - direction + n) % n
-  const nextIdx = (currentIndex + direction + n) % n
-  return {
-    prev: players[prevIdx] ?? null,
-    current,
-    next: players[nextIdx] ?? null,
+  const skip = new Set(skipIds)
+  let prev: GamePlayer | null = null
+  let next: GamePlayer | null = null
+  for (let step = 1; step < n; step++) {
+    const candidate = players[(currentIndex - direction * step + n * step) % n]
+    if (candidate && !skip.has(candidate.id)) {
+      prev = candidate
+      break
+    }
   }
+  for (let step = 1; step < n; step++) {
+    const candidate = players[(currentIndex + direction * step + n * step) % n]
+    if (candidate && !skip.has(candidate.id)) {
+      next = candidate
+      break
+    }
+  }
+  return { prev, current, next }
 }
 
 export function TurnStrip({
@@ -26,15 +38,17 @@ export function TurnStrip({
   direction = 1,
   lastAction,
   finished = false,
+  skipIds,
 }: {
   players: GamePlayer[]
   currentIndex: number
   direction?: 1 | -1
   lastAction?: string | null
   finished?: boolean
+  skipIds?: string[]
 }) {
   if (finished || players.length === 0) return null
-  const { prev, current, next } = turnNeighbors(players, currentIndex, direction)
+  const { prev, current, next } = turnNeighbors(players, currentIndex, direction, skipIds)
   if (!current) return null
 
   return (

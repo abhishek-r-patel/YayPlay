@@ -58,6 +58,9 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
         : -1
   const direction = game.data.direction === -1 ? -1 : 1
   const lastAction = typeof game.data.lastRoll === 'number' ? `Rolled ${game.data.lastRoll}` : null
+  const skipIds = game.gameKey === 'snakes-and-ladders' && Array.isArray(game.data.finishedOrder)
+    ? (game.data.finishedOrder as string[])
+    : undefined
 
   const hostRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -105,6 +108,7 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
         direction={direction}
         lastAction={lastAction}
         finished={game.phase === 'finished'}
+        skipIds={skipIds}
       />
       <Suspense fallback={<p role="status">Loading game board…</p>}>{view}</Suspense>
     </div>
@@ -118,6 +122,13 @@ export function isLocalPlayersTurn(game: GenericPublicState, playerId: string): 
   if (game.gameKey === 'snakes-and-ladders') {
     const finishedOrder = Array.isArray(game.data.finishedOrder) ? game.data.finishedOrder : []
     if (finishedOrder.includes(playerId)) return false
+  }
+  if (
+    (game.gameKey === 'bomb-pass' || game.gameKey === 'hot-potato-meteor') &&
+    typeof game.data.holderId === 'string'
+  ) {
+    if (Array.isArray(game.data.aliveIds) && !game.data.aliveIds.includes(playerId)) return false
+    return game.data.holderId === playerId
   }
   const currentIndex = typeof game.data.current === 'number'
     ? game.data.current

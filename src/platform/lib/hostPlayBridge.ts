@@ -7,6 +7,7 @@ export type HostPlaySnapshot = {
   connected: boolean
   localPlayerId: string | null
   localPending: boolean
+  lastError: string | null
   game: PublicGame | null
   localHand: PrivateHand | null
   genericGame: GenericPublicState | null
@@ -15,9 +16,77 @@ export type HostPlaySnapshot = {
 
 export type HostPlayMessage =
   | { type: 'hello' }
+  | { type: 'heartbeat'; roomCode: string; ts: number }
+  | { type: 'closed'; roomCode: string }
+  | { type: 'error'; roomCode: string; message: string }
   | { type: 'state'; snapshot: HostPlaySnapshot }
   | { type: 'action-yuno'; action: GameAction }
   | { type: 'action-generic'; payload: unknown }
+
+export type HostPlayViewState = {
+  snapshot: HostPlaySnapshot | null
+  error: string | null
+  closed: boolean
+  lastSeen: number
+}
+
+export const HOST_PLAY_HEARTBEAT_MS = 2000
+export const HOST_PLAY_STALE_MS = 6500
+
+export function initialHostPlayState(): HostPlayViewState {
+  return { snapshot: null, error: null, closed: false, lastSeen: 0 }
+}
+
+export function isConnectionWarning(message: string): boolean {
+  return /room connection|interrupted|reconnecting/i.test(message)
+}
+
+export function applyHostPlayMessage(
+  state: HostPlayViewState,
+  msg: HostPlayMessage,
+  roomCode: string,
+  now: number,
+): { state: HostPlayViewState; requestSnapshot: boolean } {
+  const code = roomCode.toUpperCase()
+  if (msg.type === 'state' && msg.snapshot.roomCode.toUpperCase() === code) {
+    let error = state.error
+    if (msg.snapshot.lastError) {
+      error = msg.snapshot.lastError
+    } else if (msg.snapshot.connected && error && isConnectionWarning(error)) {
+      error = null
+    }
+    return {
+      state: { snapshot: msg.snapshot, error, closed: false, lastSeen: now },
+      requestSnapshot: false,
+    }
+  }
+  if (msg.type === 'heartbeat' && msg.roomCode.toUpperCase() === code) {
+    return {
+      state: { ...state, closed: false, lastSeen: now },
+      requestSnapshot: state.snapshot === null,
+    }
+  }
+  if (msg.type === 'error' && msg.roomCode.toUpperCase() === code) {
+    return {
+      state: { ...state, error: msg.message, lastSeen: now },
+      requestSnapshot: false,
+    }
+  }
+  if (msg.type === 'closed' && msg.roomCode.toUpperCase() === code) {
+    return {
+      state: { snapshot: null, error: null, closed: true, lastSeen: state.lastSeen },
+      requestSnapshot: false,
+    }
+  }
+  return { state, requestSnapshot: false }
+}
+
+export function applyHostPlayStale(state: HostPlayViewState, now: number): HostPlayViewState {
+  if (state.lastSeen > 0 && now - state.lastSeen > HOST_PLAY_STALE_MS) {
+    return { ...state, snapshot: null, closed: true }
+  }
+  return state
+}
 
 export function hostPlayChannelName(roomCode: string): string {
   return `yayplay-host-play:${roomCode.toUpperCase()}`
