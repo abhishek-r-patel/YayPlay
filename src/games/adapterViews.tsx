@@ -48,6 +48,8 @@ const DefuseHost = lazy(() => import('./bomb-defuse/HostView'))
 const DefusePhone = lazy(() => import('./bomb-defuse/PhoneView'))
 const GolfHost = lazy(() => import('./mini-golf-showdown/HostView'))
 const GolfPhone = lazy(() => import('./mini-golf-showdown/PhoneView'))
+const BumperHost = lazy(() => import('./bumper-blobs/HostView'))
+const BumperPhone = lazy(() => import('./bumper-blobs/PhoneView'))
 
 export function GenericHostView({ game }: { game: GenericPublicState }) {
   const note = String(game.data.notice ?? game.data.lastMove ?? '').toLowerCase()
@@ -101,6 +103,7 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
       case 'sneak-peek': return <SneakHost game={game} />
       case 'bomb-defuse': return <DefuseHost game={game} />
       case 'mini-golf-showdown': return <GolfHost game={game} />
+      case 'bumper-blobs': return <BumperHost game={game} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
@@ -187,6 +190,7 @@ export function GenericPhoneView({
       case 'sneak-peek': return <SneakPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'bomb-defuse': return <DefusePhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'mini-golf-showdown': return <GolfPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'bumper-blobs': return <BumperPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()

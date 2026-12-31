@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GenericPublicState } from '../adapter'
+import { AimControls } from '../AimControls'
 import { useSecondsLeft } from '../useSecondsLeft'
 import CourseView, { type GolfData } from './CourseView'
 import { COURSES, type Point } from './courses'
@@ -21,23 +22,12 @@ function AimPad({
     () => (Math.round((Math.atan2(cup.y - from.y, cup.x - from.x) * 180) / Math.PI) + 360) % 360,
   )
   const [power, setPower] = useState(50)
-  const turn = (by: number) => setAngle((value) => (value + by + 360) % 360)
 
   return (
     <>
       <CourseView game={game} aim={{ from, angle, power }} onAim={setAngle} />
       <p>Drag on the course to aim, or use the buttons.</p>
-      <div className="golf-controls">
-        <button type="button" className="button button-secondary" aria-label="Turn aim left 10 degrees" onClick={() => turn(-10)}>⟲ 10°</button>
-        <button type="button" className="button button-secondary" aria-label="Turn aim left 2 degrees" onClick={() => turn(-2)}>⟲ 2°</button>
-        <output aria-label="Aim angle">{angle}°</output>
-        <button type="button" className="button button-secondary" aria-label="Turn aim right 2 degrees" onClick={() => turn(2)}>⟳ 2°</button>
-        <button type="button" className="button button-secondary" aria-label="Turn aim right 10 degrees" onClick={() => turn(10)}>⟳ 10°</button>
-      </div>
-      <label className="golf-power">
-        Power {power}
-        <input type="range" min={1} max={100} value={power} onChange={(event) => setPower(Number(event.target.value))} />
-      </label>
+      <AimControls angle={angle} power={power} onAngle={setAngle} onPower={setPower} />
       <button
         type="button"
         className="button button-primary"

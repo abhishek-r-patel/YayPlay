@@ -34,6 +34,7 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 - [ ] Bomb Defuse: phones show the same countdown as the TV, holding and releasing the button on a digit works over mobile data, and manual pages move when a holder disconnects.
 - [ ] Bomb Defuse saves "Team won" or "Team lost" to each linked profile and adds nothing to the Hall of Fame.
 - [ ] Mini-Golf: drag and button aiming work on a small phone, the ball rolls on the TV and phones at the same time, and a finished match saves to history.
+- [ ] Bumper Blobs: with 4 or more phones, aims stay hidden until launch, the launch plays smoothly on the TV and phones, a ghost can nudge, and a finished match saves to history.
 - [ ] Pass the Poison ranks later-eliminated players higher.
 - [ ] Bluff/Cheat, Pass the Poison and timer-off Ludo are accepted with known disconnect limitations documented.
 - [ ] Hall of Fame tied ranks share rank and display-pairing failures show an error.

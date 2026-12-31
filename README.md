@@ -7,7 +7,7 @@ The app uses a trusted host browser for game rules and state, separate phone con
 ## Current status
 
 - Beta 7ccb106 (PR #30: review fixes, saved results and more quiz questions) is deployed to `beta-yayplay`.
-- The code registry has 23 playable games and 3 Coming Soon games. Sneak Peek, Bomb Defuse and Mini-Golf Showdown, the newest three, are built locally and not yet on beta. The other three are designed, not built; see the [build plan](docs/IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
+- The code registry has 24 playable games and 2 Coming Soon games. Sneak Peek, Bomb Defuse, Mini-Golf Showdown and Bumper Blobs, the newest four, are built locally and not yet on beta. The other two are designed, not built; see the [build plan](docs/IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
 - v1-v15 are applied to the approved disposable `yayplay-testdb` project. Saved results have not yet been tried on the live beta site.
 - `main`, live production and public acceptance are open.
 

@@ -164,6 +164,7 @@ Do not touch unrelated cron jobs or history.
 - v16: adds `sneak-peek` to the game allow-list (written, not applied anywhere).
 - v17: team win/loss settlement for Bomb Defuse, keeps team results off the Hall of Fame and adds `bomb-defuse` to the allow-list (checked on a temporary local database with stand-in tables, not applied anywhere).
 - v18: adds `mini-golf-showdown` to the game allow-list (written, not applied anywhere).
+- v19: adds `bumper-blobs` to the game allow-list (written, not applied anywhere).
 
 v1-v15 are applied to testdb. This says nothing about a live project.
 

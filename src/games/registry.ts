@@ -503,9 +503,22 @@ export const games: GameEntry[] = [
     description: 'A colorful collision course.',
     icon: 'circle-dot',
     accent: 'green',
-    status: 'coming-soon',
-    players: 'TBD',
-    settings: [],
+    status: 'playable',
+    players: '2–8',
+    duration: '5–15 min',
+    settings: [
+      {
+        key: 'rounds',
+        label: 'Rounds',
+        kind: 'select',
+        default: '3',
+        options: [
+          { value: '3', label: '3 rounds' },
+          { value: '5', label: '5 rounds' },
+          { value: '7', label: '7 rounds' },
+        ],
+      },
+    ],
   },
   {
     id: 'hot-potato-meteor',

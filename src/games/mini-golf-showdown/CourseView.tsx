@@ -1,5 +1,6 @@
-import { useEffect, useState, type PointerEvent } from 'react'
+import type { PointerEvent } from 'react'
 import type { GenericPublicState } from '../adapter'
+import { useFrameIndex } from '../useFrameIndex'
 import { COURSES, COURSE_HEIGHT, COURSE_WIDTH, type Point } from './courses'
 import type { GolfStage } from './logic'
 import { BALL_RADIUS, CUP_RADIUS, SAMPLE_MS } from './physics'
@@ -17,26 +18,6 @@ export type GolfData = {
   notice: string
 }
 
-/** Where the rolling ball is now; null once it has stopped. */
-function useRollingBall(shot: number, path: Point[]): Point | null {
-  const [frame, setFrame] = useState({ shot: -1, index: 0 })
-  const length = path.length
-  useEffect(() => {
-    if (length === 0 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setFrame({ shot, index: length })
-      return
-    }
-    const start = Date.now()
-    const timer = window.setInterval(() => {
-      const index = Math.floor((Date.now() - start) / SAMPLE_MS)
-      setFrame({ shot, index })
-      if (index >= length) window.clearInterval(timer)
-    }, SAMPLE_MS)
-    return () => window.clearInterval(timer)
-  }, [shot, length])
-  return path[frame.shot === shot ? frame.index : 0] ?? null
-}
-
 export default function CourseView({
   game,
   aim,
@@ -48,7 +29,8 @@ export default function CourseView({
 }) {
   const data = game.data as GolfData
   const course = COURSES[data.hole]!
-  const rolling = useRollingBall(data.shot, data.path)
+  // Null once the ball has stopped.
+  const rolling = data.path[useFrameIndex(data.shot, data.path.length, SAMPLE_MS)] ?? null
 
   const point = (event: PointerEvent<SVGSVGElement>) => {
     if (!aim || !onAim) return

@@ -222,6 +222,16 @@ const GUIDES: Record<string, GuideContent> = {
       'The fewest total strokes wins.',
     ],
   },
+  'bumper-blobs': {
+    title: 'How to play Bumper Blobs',
+    players: '2–8 players',
+    steps: [
+      'Aim your blob and set the power in secret. You have 15 seconds. No choice means you stay still.',
+      'Everyone launches at once. Blobs knocked off the platform are out, and the platform shrinks after every turn.',
+      'When you are out you can still nudge a living blob each turn.',
+      'Each round scores 1 point for every blob you outlast, plus 2 for the last survivors. The most points wins.',
+    ],
+  },
 }
 
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {

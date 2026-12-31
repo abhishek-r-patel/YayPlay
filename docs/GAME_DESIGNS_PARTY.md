@@ -186,24 +186,22 @@ Balls do not collide with each other.
 
 **Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v18 migration is not applied to testdb, and it has not been played on real devices.
 
-## Coming-soon party titles
+## Bumper Blobs
 
-This one is designed but not built. Points marked *(assumption)* were proposed during planning and not chosen by the owner; change them freely before building. Everything else was decided by the owner on 2026-12-31. Build order and shared platform work are in the [implementation plan](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games).
+**Goal and players.** 2–8 players. Knock the other blobs off the platform and stay on the longest.
 
-### Bumper Blobs
+**Setup and round flow.** Aim then launch, not a live joystick. Each turn every player has 15 seconds to set a direction and power in secret, or to choose **Stay still**. When everyone has chosen, all blobs launch together and bounce off each other. A blob whose centre leaves the platform is out. The platform then shrinks by 8%, and a blob left outside the new edge is out too. A dashed ring shows that next edge while you aim. A round ends when one blob or none is left, or after 10 turns.
 
-**Goal and players.** 2–8 players. Be the last blob on the platform.
+A knocked-out player becomes a ghost. Each turn a ghost picks a living blob and one of 8 directions to give it a small push, or skips. Several ghosts pushing the same blob add up only to a fixed limit, so ghosts can tip a close call but cannot fling a blob from the middle.
 
-**Setup and round flow.** Aim then launch, not a live joystick. Each turn every player secretly sets a direction and power, then all blobs launch together and bounce off each other. A blob knocked off the platform is out. The platform shrinks after every turn. A knocked-out player becomes a ghost who gives one small push from the edge each turn, so nobody sits idle. *(assumption)* 15 seconds to aim; the platform shrinks 8% each turn; after 10 turns any survivors share the round.
+**Screens.** Shared display: the platform, the blobs, the launch as it happens, who has locked in (not what they chose) and the scores. Phone: drag on the platform or use the turn buttons to aim, a power slider, **Lock in launch** and **Stay still**. A ghost's phone shows the living players and an 8-arrow pad.
 
-**Screens.** Shared display: the platform, blobs and the animated launch, plus who has locked an aim (not the aim itself). Phone: drag to aim, a power control that also works without dragging, and a small view of the platform.
+**Scoring and placement.** In each round a player scores one point for every blob they outlasted. The blobs that lasted longest get 2 more. Blobs that fall on the same turn score the same. Most points after the last round wins; equal totals share rank. A unique highest total is the winner.
 
-**Scoring and placement.** *(assumption)* In each round a player scores one point for every blob they outlasted, plus 2 for winning the round. Most points after the last round wins; equal totals share rank.
+**Settings.** Rounds 3/5/7 (default 3).
 
-**Settings.** *(assumption)* Rounds 3/5/7 (default 3).
+**Timeouts and disconnects.** No aim in time means the blob stays still (it can still be bumped). The game does not wait for disconnected players.
 
-**Timeouts and disconnects.** *(assumption)* No aim in time means the blob stays still (it can still be bumped). The same applies to a disconnected player, so the match never stalls.
+**Content.** None. The movement is in [physics.ts](../src/games/bumper-blobs/physics.ts); the host computes each launch and sends the paths, which other screens replay.
 
-**Content.** None. Builds on the [Mini-Golf physics](../src/games/mini-golf-showdown/physics.ts), adding ball-to-ball bouncing.
-
-**Status and limits.** Coming Soon; designed, not built.
+**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v19 migration is not applied to testdb, and it has not been played on real devices.

@@ -379,13 +379,13 @@ describe('batch-3 HostView & PhoneView SSR smoke checks', () => {
   })
 })
 
-describe('all 23 playable games registry & adapter smoke check', () => {
+describe('all 24 playable games registry & adapter smoke check', () => {
   it('verifies every playable game in registry.ts is registered and passes lifecycle invariants', () => {
     const playable = games.filter((g) => g.status === 'playable')
-    expect(playable).toHaveLength(23)
+    expect(playable).toHaveLength(24)
 
     const adapted = playable.filter((g) => g.id !== 'yuno')
-    expect(adapted).toHaveLength(22)
+    expect(adapted).toHaveLength(23)
 
     for (const entry of adapted) {
       const mod = gameAdapters.get(entry.id)
