@@ -310,7 +310,7 @@ Recorded newest first.
 
 | Date | Check | Result |
 | --- | --- | --- |
-| 2026-12-31 | `npm test` on branch | Passed: 41 files, 227 tests |
+| 2026-12-31 | `npm test` on branch | Passed: 41 files, 228 tests |
 | 2026-12-31 | `npm run build` on branch | Passed; one bundle/chunk warning for Three.js/index chunks above 500 kB |
 | 2026-12-31 | `npm run test:migration-target` | Passed: 10/10 |
 | 2026-12-31 | `npm run test:release-path` | Passed: 3/3 |

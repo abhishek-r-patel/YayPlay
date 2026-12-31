@@ -17,7 +17,7 @@ Status meanings: **planned** = approved scope not started; **in progress** = bra
 
 ## Where we are now
 
-The current feature branch is `fix/review-findings-and-docs-refresh`. It contains review fixes and a draft v14 migration, committed on the branch. It is not pushed, merged or deployed.
+The current feature branch is `fix/review-findings-and-docs-refresh`. It contains review fixes, a draft v14 migration and a larger Quiz Show and Fib Finder question set, committed on the branch. It is not pushed, merged or deployed.
 
 The code now has 20 playable titles and 6 Coming Soon titles:
 
@@ -158,6 +158,10 @@ This branch adds the following review fixes:
 - Host-player private URLs require `#k=`. Without the host secret key, the page says to open it from the host page.
 - Non-yUno settlement failures show a pending notice with Retry.
 
+### Question content expansion
+
+At the owner's request, Quiz Show grew from 36 to 300 questions (100 per pack) and Fib Finder from 20 to 100 prompts. The content stays bundled in the app. Tests check counts, repeated questions and four distinct quiz options; they cannot check that an answer is true, and the facts have not been checked against sources. Current counts are in [GAME_DESIGNS_PARTY.md](GAME_DESIGNS_PARTY.md).
+
 ## This branch's v14 and review fixes
 
 ### Profile linking and history
@@ -192,7 +196,7 @@ Newest records first.
 
 | Date | Scope | Result |
 | --- | --- | --- |
-| 2026-12-31 | This branch: `npm test` | **Passed:** 41 test files, 227 tests |
+| 2026-12-31 | This branch: `npm test` | **Passed:** 41 test files, 228 tests |
 | 2026-12-31 | This branch: `npm run build` | **Passed:** TypeScript and Vite production build; build warns about chunks larger than 500 kB |
 | 2026-12-31 | This branch: `npm run test:migration-target` | **Passed:** 10/10 safeguard tests |
 | 2026-12-31 | This branch: `npm run test:release-path` | **Passed:** 3/3 safeguard tests |
@@ -209,7 +213,6 @@ A passing isolated browser test proves UI behavior in that test environment. It 
 - Word Rush and Category Crunch do not verify that an answer belongs to the chosen category.
 - Battleships has no manual ship placement.
 - Simon Says reveals the sequence in public state. That is required for shared presentation and may expose it to browser tooling.
-- Quiz Show's kids mode plus Pop Culture pack contains only 9 questions, so a 10-round request produces 9.
 - The daily cleanup-history job's first scheduled run on testdb has not been confirmed, and cleanup monitoring is still open.
 - E2E and unit checks do not cover the hosted v14 migration, live OAuth/OTP, real mobile data or physical devices.
 - Live beta multi-device UAT, profile smoke testing, Grievance Officer email, real-device acceptance and `main` promotion remain open.

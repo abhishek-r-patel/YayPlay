@@ -16,9 +16,9 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 **Timeouts and disconnects.** The question settles at the timer; unanswered players get zero. A disconnected player does not block settlement. Reveal remains until any player advances it; there is no reveal timer.
 
-**Content.** 36 four-choice questions: 12 in each of the three packs. Kid-safe counts are 10 General, 9 Pop Culture & Tech and 10 Science & Geography. Mixed kids mode therefore has 29 questions. The total rounds are capped at the available selected questions: with Kids mode and Pop Culture & Tech, a 10-round request becomes 9.
+**Content.** 300 four-choice questions: 100 in each of the three packs. Kid-safe counts are 81 General, 67 Pop Culture & Tech and 54 Science & Geography, so Mixed kids mode has 202 and every pack can fill a 10-round game. Questions are picked at random for each match; a later match can repeat them. They are bundled in the app, so someone inspecting browser developer tools can read the answers.
 
-**Status and limits.** Playable. **Built difference:** the old design listed 24 questions; the built source contains 36. The selected pack and Kids mode can reduce the requested round count.
+**Status and limits.** Playable. **Built difference:** the old design listed 24 questions; the built source contains 300.
 
 ## Colour Clash
 
@@ -70,7 +70,7 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 **Timeouts and disconnects.** Writing timeout opens voting with the fibs submitted so far; voting timeout settles votes received so far. Disconnected players do not pause either timer. There is no turn-based disconnect rule.
 
-**Content.** 20 question/true-answer prompts. One is marked not kid-safe; the Kids mode pool has 19.
+**Content.** 100 question/true-answer prompts, picked at random for each match. 12 are marked not kid-safe; the Kids mode pool has 88.
 
 **Status and limits.** Playable. Choice IDs are assigned after shuffling, so the phone cannot identify the truth from the choice ID. No human moderation or category-fit check is present for authored fibs.
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { findGameAdapter } from '../games/adapters'
 import { bombPassModule } from '../games/bomb-pass/logic'
 import { colourClashModule, scoreClash } from '../games/colour-clash/logic'
-import { fibFinderModule } from '../games/fib-finder/logic'
+import { FIB_PROMPTS, fibFinderModule } from '../games/fib-finder/logic'
 import { meteorModule } from '../games/hot-potato-meteor/logic'
 import { quizShowModule } from '../games/quiz-show/logic'
 import { QUIZ_QUESTIONS } from '../games/quiz-show/questions'
@@ -41,8 +41,24 @@ describe('party & word 7-game batch', () => {
     expect(adv.state.stage).toBe('input')
   })
 
-  it('Quiz Show ships 36 questions across 3 packs and settles cleanly', () => {
-    expect(QUIZ_QUESTIONS).toHaveLength(36)
+  it('ships well-formed, unrepeated quiz and fib content', () => {
+    for (const pack of ['general', 'pop-tech', 'science-geo']) {
+      expect(QUIZ_QUESTIONS.filter((q) => q.pack === pack)).toHaveLength(100)
+    }
+    expect(new Set(QUIZ_QUESTIONS.map((q) => q.id)).size).toBe(300)
+    expect(new Set(QUIZ_QUESTIONS.map((q) => q.prompt.toLowerCase())).size).toBe(300)
+    for (const q of QUIZ_QUESTIONS) {
+      expect(new Set(q.options.map((o) => o.toLowerCase())).size, q.id).toBe(4)
+      expect([0, 1, 2, 3], q.id).toContain(q.correctIndex)
+    }
+    expect(new Set(FIB_PROMPTS.map((p) => p.question.toLowerCase())).size).toBe(100)
+    for (const p of FIB_PROMPTS) {
+      // A player's fib is capped at 60 characters, so a longer truth would stand out.
+      expect(p.truth.length, p.question).toBeLessThanOrEqual(60)
+    }
+  })
+
+  it('Quiz Show settles cleanly', () => {
     let s = quizShowModule.createState('qs1', players, { pack: 'mixed', rounds: '3', roundSeconds: '20' }, 0)
     const q = s.questions[0]!
     s = quizShowModule.dispatch(s, p1.id, { type: 'answer', choice: q.correctIndex }, 2000).state
