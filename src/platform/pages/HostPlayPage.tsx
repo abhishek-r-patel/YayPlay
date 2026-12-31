@@ -4,17 +4,18 @@ import { GenericPhoneView } from '../../games/adapterViews'
 import PhoneView from '../../games/yuno/PhoneView'
 import { Brand } from '../components/Brand'
 import { ThemeControl } from '../components/ThemeControl'
-import { HOST_PLAY_STALE_MS, openHostPlayChannel } from '../lib/hostPlayBridge'
-import type { HostPlayMessage, HostPlaySnapshot } from '../lib/hostPlayBridge'
+import {
+  applyHostPlayMessage,
+  applyHostPlayStale,
+  initialHostPlayState,
+  openHostPlayChannel,
+} from '../lib/hostPlayBridge'
+import type { HostPlayMessage, HostPlayViewState } from '../lib/hostPlayBridge'
 
 export function HostPlayPage({ roomCode }: { roomCode: string }) {
   const code = roomCode.toUpperCase()
   const channelRef = useRef<BroadcastChannel | null>(null)
-  const lastSeenRef = useRef<number>(0)
-  const hasSnapshotRef = useRef(false)
-  const [snapshot, setSnapshot] = useState<HostPlaySnapshot | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [closed, setClosed] = useState(false)
+  const [view, setView] = useState<HostPlayViewState>(initialHostPlayState)
   const [unsupported, setUnsupported] = useState(false)
 
   useEffect(() => {
@@ -26,37 +27,20 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
     channelRef.current = ch
     const handleMessage = (event: MessageEvent<HostPlayMessage>) => {
       const msg = event.data
-      if (msg?.type === 'state' && msg.snapshot.roomCode.toUpperCase() === code) {
-        lastSeenRef.current = Date.now()
-        hasSnapshotRef.current = true
-        setClosed(false)
-        setSnapshot(msg.snapshot)
-        if (msg.snapshot.lastError) setError(msg.snapshot.lastError)
-      } else if (msg?.type === 'heartbeat' && msg.roomCode.toUpperCase() === code) {
-        lastSeenRef.current = Date.now()
-        setClosed(false)
-        if (!hasSnapshotRef.current) {
+      if (!msg || typeof msg !== 'object') return
+      setView((current) => {
+        const result = applyHostPlayMessage(current, msg, code, Date.now())
+        if (result.requestSnapshot) {
           ch.postMessage({ type: 'hello' } satisfies HostPlayMessage)
         }
-      } else if (msg?.type === 'error' && msg.roomCode.toUpperCase() === code) {
-        lastSeenRef.current = Date.now()
-        setError(msg.message)
-      } else if (msg?.type === 'closed' && msg.roomCode.toUpperCase() === code) {
-        hasSnapshotRef.current = false
-        setClosed(true)
-        setSnapshot(null)
-        setError(null)
-      }
+        return result.state
+      })
     }
     ch.addEventListener('message', handleMessage)
     ch.postMessage({ type: 'hello' } satisfies HostPlayMessage)
 
     const staleTimer = window.setInterval(() => {
-      if (lastSeenRef.current > 0 && Date.now() - lastSeenRef.current > HOST_PLAY_STALE_MS) {
-        hasSnapshotRef.current = false
-        setClosed(true)
-        setSnapshot(null)
-      }
+      setView((current) => applyHostPlayStale(current, Date.now()))
     }, 1500)
 
     return () => {
@@ -68,9 +52,11 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
   }, [code])
 
   const sendAction = (msg: HostPlayMessage) => {
-    setError(null)
+    setView((current) => ({ ...current, error: null }))
     channelRef.current?.postMessage(msg)
   }
+
+  const { snapshot, error, closed } = view
 
   return (
     <main className="page phone-page host-play-page">
@@ -84,7 +70,13 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
       {error && (
         <div className="notice" role="alert">
           <p>{error}</p>
-          <button type="button" className="button button-secondary" onClick={() => setError(null)}>Dismiss</button>
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => setView((current) => ({ ...current, error: null }))}
+          >
+            Dismiss
+          </button>
         </div>
       )}
       {unsupported ? (
