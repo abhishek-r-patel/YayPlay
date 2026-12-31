@@ -5,16 +5,29 @@ import { isAllowedReleasePath } from './check-release-path.mjs'
 
 const repository = 'abhishek-r-patel/YayPlay'
 
-test('allows same-repository feature branches into beta', () => {
-  assert.equal(
-    isAllowedReleasePath({
-      baseRef: 'beta',
-      headRef: 'feature/yuno-beta-ready',
-      baseRepository: repository,
-      headRepository: repository,
-    }),
-    true,
-  )
+test('allows same-repository conventional branches into beta', () => {
+  for (const headRef of [
+    'feature/yuno-beta-ready',
+    'fix/greptile-pr26-findings',
+    'docs/update-rules',
+    'chore/bump-deps',
+    'refactor/turn-strip',
+    'test/host-play-bridge',
+    'perf/cache-die-textures',
+    'ci/release-path',
+    'hotfix/urgent-fix',
+    'style/button-spacing',
+  ]) {
+    assert.equal(
+      isAllowedReleasePath({
+        baseRef: 'beta',
+        headRef,
+        baseRepository: repository,
+        headRepository: repository,
+      }),
+      true,
+    )
+  }
 })
 
 test('allows only beta into main', () => {
