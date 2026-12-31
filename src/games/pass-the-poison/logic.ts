@@ -211,19 +211,18 @@ export const passThePoisonModule: GameModule<PoisonState> = {
   getTurnDeadline: (s) => s.turnDeadline,
 
   getPlacements(state): GamePlacement[] {
-    const sorted = [...state.players].sort((a, b) => (state.lives[b.id] ?? 0) - (state.lives[a.id] ?? 0))
-    let rank = 1
-    return sorted.map((p, idx) => {
-      const life = state.lives[p.id] ?? 0
-      const prevLife = idx > 0 ? (state.lives[sorted[idx - 1]!.id] ?? 0) : life
-      if (idx > 0 && life < prevLife) rank = idx + 1
-      return {
-        playerId: p.id,
-        placement: rank,
-        disqualified: false,
-        points: life * 100,
-      }
-    })
+    // Survivors rank above the eliminated; among the eliminated, lasting longer ranks higher.
+    const standing = (id: string) => {
+      const outAt = state.eliminated.indexOf(id)
+      return outAt >= 0 ? outAt : state.players.length + (state.lives[id] ?? 0)
+    }
+    const sorted = [...state.players].sort((a, b) => standing(b.id) - standing(a.id))
+    return sorted.map((p) => ({
+      playerId: p.id,
+      placement: 1 + sorted.filter((o) => standing(o.id) > standing(p.id)).length,
+      disqualified: false,
+      points: (state.lives[p.id] ?? 0) * 100,
+    }))
   },
 
   publicSnapshot(state): GenericPublicState {

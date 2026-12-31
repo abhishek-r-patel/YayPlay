@@ -26,7 +26,7 @@ export default function FibHostView({ game }: { game: GenericPublicState }) {
         {data.choices.length > 0 && (
           <div className="quiz-options-grid">
             {data.choices.map((c) => (
-              <div key={c.id} className={`quiz-opt${data.truth && c.id === 'truth' ? ' is-correct' : ''}`}>{c.text}</div>
+              <div key={c.id} className={`quiz-opt${c.text === data.truth ? ' is-correct' : ''}`}>{c.text}</div>
             ))}
           </div>
         )}

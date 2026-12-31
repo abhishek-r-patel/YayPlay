@@ -237,14 +237,15 @@ export const fibFinderModule: GameModule<FibState> = {
 
 function startVoting(state: FibState, now: number): FibState {
   const prompt = state.prompts[state.round - 1]!
-  const items: FibChoice[] = [
-    { id: 'truth', text: prompt.truth, authorId: 'truth' },
-    ...Object.entries(state.fibs).map(([authorId, text], idx) => ({ id: `fib-${idx}`, text, authorId })),
+  const items: Array<Omit<FibChoice, 'id'>> = [
+    { text: prompt.truth, authorId: 'truth' },
+    ...Object.entries(state.fibs).map(([authorId, text]) => ({ text, authorId })),
   ]
+  // Ids are assigned after shuffling so phones cannot tell which choice is true.
   return {
     ...state,
     stage: 'voting',
-    choices: shuffle(items),
+    choices: shuffle(items).map((item, index) => ({ ...item, id: `choice-${index}` })),
     votes: {},
     turnDeadline: now + 30000,
     notice: 'Spot the truth! Vote for the real answer.',

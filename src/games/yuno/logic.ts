@@ -481,6 +481,15 @@ export function expireChallenge(state: GameState, now: number): GameState {
 export function tick(state: GameState, now: number): GameState {
   const challenge = expireChallenge(state, now)
   if (challenge !== state) return challenge
+  if (state.phase === 'draw-choice') {
+    if (state.disconnectDeadline === null || now < state.disconnectDeadline) return state
+    const kept = structuredClone(state)
+    kept.drawnChoice = null
+    advance(kept)
+    beginTurn(kept, now)
+    kept.version++
+    return kept
+  }
   if (state.phase !== 'turn') return state
   if ((state.turnDeadline === null || now < state.turnDeadline) &&
       (state.disconnectDeadline === null || now < state.disconnectDeadline)) return state
@@ -499,6 +508,10 @@ export function setPlayerConnection(state: GameState, playerId: string, connecte
   if (current.players[index]!.connected === connected) return current
   const next = structuredClone(current)
   next.players[index]!.connected = connected
+  if (next.phase === 'draw-choice') {
+    const chooserAway = !next.players[next.current]!.connected && next.players.some((player) => player.connected)
+    next.disconnectDeadline = chooserAway ? next.disconnectDeadline ?? now + DISCONNECT_MS : null
+  }
   if (next.phase === 'turn') {
     if (index === next.current) {
       if (connected) {
@@ -587,14 +600,16 @@ export function finalPlacements(state: GameState): Array<{
   if (state.phase !== 'finished' || state.winnerId === null) {
     throw new Error('The match has not finished with a winner.')
   }
+  // A quick-game winner can tie on zero points, so the winner is ranked first explicitly.
+  const rankPoints = (id: string) => id === state.winnerId ? Number.POSITIVE_INFINITY : state.scores[id] ?? 0
   const eligible = state.players
     .filter((player) => !state.dqPlayerIds.includes(player.id))
-    .sort((left, right) => (state.scores[right.id] ?? 0) - (state.scores[left.id] ?? 0))
+    .sort((left, right) => rankPoints(right.id) - rankPoints(left.id))
   const placementByPlayer = new Map<string, number>()
   let previousPoints: number | null = null
   let rank = 0
   eligible.forEach((player, index) => {
-    const points = state.scores[player.id] ?? 0
+    const points = rankPoints(player.id)
     if (previousPoints !== points) rank = index + 1
     previousPoints = points
     placementByPlayer.set(player.id, rank)

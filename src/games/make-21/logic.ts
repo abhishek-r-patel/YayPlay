@@ -312,7 +312,7 @@ export const make21Module: GameModule<Make21State> = {
         const c2 = drawCard(deck); deck = c2.deck
         const cards = [c1.card, c2.card]
         const betAmt = hands[p.id]?.[0]?.bet ?? 0
-        const status: HandStatus = isNaturalBlackjack(cards) ? 'blackjack' : 'playing'
+        const status: HandStatus = betAmt === 0 ? 'stand' : isNaturalBlackjack(cards) ? 'blackjack' : 'playing'
         dealtHands[p.id] = [{ cards, bet: betAmt, status }]
       }
       const d1 = drawCard(deck); deck = d1.deck

@@ -35,6 +35,7 @@ export type WordRushState = {
   turnDeadline: number | null
   prompts: WordPrompt[]
   submissions: Record<string, string[]>
+  done?: string[]
   lastUnique: Record<string, string[]>
   scores: Record<string, number>
   winnerId: string | null
@@ -132,6 +133,7 @@ export const wordRushModule: GameModule<WordRushState> = {
           round: nextRound,
           stage: 'typing',
           submissions: {},
+          done: [],
           lastUnique: {},
           turnDeadline: now + state.roundSeconds * 1000,
           notice: `Type unique words starting with ${state.prompts[nextRound - 1]!.letter}!`,
@@ -163,7 +165,11 @@ export const wordRushModule: GameModule<WordRushState> = {
     }
 
     if (rawAction.type === 'finish-round' && state.stage === 'typing') {
-      return { state: settleWordRush({ ...state, version: state.version + 1 }), status: 'accepted', reason: null }
+      // One player finishing must not cut off the others' time.
+      const done = [...new Set([...(state.done ?? []), actorId])]
+      const next = { ...state, version: state.version + 1, done }
+      const everyoneDone = state.players.every((p) => !p.connected || done.includes(p.id))
+      return { state: everyoneDone ? settleWordRush(next) : next, status: 'accepted', reason: null }
     }
 
     return { state, status: 'rejected', reason: 'Invalid action.' }
@@ -191,6 +197,7 @@ export const wordRushModule: GameModule<WordRushState> = {
       players: state.players.map((p) => (p.id === previousId ? { ...p, id: nextId } : p)),
       scores,
       submissions: subs,
+      done: state.done?.map((id) => (id === previousId ? nextId : id)),
       winnerId: state.winnerId === previousId ? nextId : state.winnerId,
     }
   },
@@ -230,6 +237,7 @@ export const wordRushModule: GameModule<WordRushState> = {
         prompt,
         wordCounts: Object.fromEntries(state.players.map((p) => [p.id, (state.submissions[p.id] ?? []).length])),
         revealUnique: state.stage === 'reveal' ? state.lastUnique : null,
+        doneIds: state.done ?? [],
         scores: state.scores,
         notice: state.notice,
       },
