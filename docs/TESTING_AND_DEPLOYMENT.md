@@ -325,13 +325,13 @@ Recorded newest first.
 | Date | Check | Result |
 | --- | --- | --- |
 | 2026-12-31 | `Migrate beta testdb` [run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/52961119968) | Passed: v14 and v15 applied and recorded on testdb |
-| 2026-12-31 | `npm test` on branch | Passed: 41 files, 228 tests |
-| 2026-12-31 | `npm run build` on branch | Passed; one bundle/chunk warning for Three.js/index chunks above 500 kB |
+| 2026-12-31 | `npm test` for PR #30 | Passed: 41 files, 228 tests |
+| 2026-12-31 | `npm run build` for PR #30 | Passed; one bundle/chunk warning for Three.js/index chunks above 500 kB |
 | 2026-12-31 | `npm run test:migration-target` | Passed: 10/10 |
 | 2026-12-31 | `npm run test:release-path` | Passed: 3/3 |
 | 2026-12-31 | `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm run test:e2e` | Passed: 53/53 isolated Chromium tests |
 | 2026 | v14 temporary local Postgres 17 SQL checks | Reported: 32/32 checks with stubbed Supabase functions; hosted Supabase not run |
-| 2026-12-30 | beta 8930628 before this branch | Reported: 217 tests; build; migration 10/10; release 3/3; E2E 53/53 |
+| 2026-12-30 | beta 8930628 before PR #30 | Reported: 217 tests; build; migration 10/10; release 3/3; E2E 53/53 |
 | 2026-12-30 | beta 72d6cac | Reported: 36/36 files, 189 tests; build; migration 10/10; release 3/3; E2E 53/53 |
 
 Current open verification:
