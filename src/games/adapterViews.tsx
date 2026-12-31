@@ -50,9 +50,12 @@ const GolfHost = lazy(() => import('./mini-golf-showdown/HostView'))
 const GolfPhone = lazy(() => import('./mini-golf-showdown/PhoneView'))
 const BumperHost = lazy(() => import('./bumper-blobs/HostView'))
 const BumperPhone = lazy(() => import('./bumper-blobs/PhoneView'))
+const DoodleHost = lazy(() => import('./doodle-dash/HostView'))
+const DoodlePhone = lazy(() => import('./doodle-dash/PhoneView'))
 
 export function GenericHostView({ game }: { game: GenericPublicState }) {
-  const note = String(game.data.notice ?? game.data.lastMove ?? '').toLowerCase()
+  // Drawing notices quote the secret word, which must not set off effects meant for game events.
+  const note = game.gameKey === 'doodle-dash' ? '' : String(game.data.notice ?? game.data.lastMove ?? '').toLowerCase()
   const isWin = game.phase === 'finished' && (game.winnerId !== null || game.data.teamWon === true)
   const isSpark = !isWin && /ladder|captured|reached home|blackjack|doubles down|splits|unlocked|completed \d+ box|snapped!|hit & sunk/.test(note)
   const isShake = /snake|bust|forfeited|boom|impact|wrong|eliminated|bluffing!|drank the poisoned|got the poison/.test(note)
@@ -104,6 +107,7 @@ export function GenericHostView({ game }: { game: GenericPublicState }) {
       case 'bomb-defuse': return <DefuseHost game={game} />
       case 'mini-golf-showdown': return <GolfHost game={game} />
       case 'bumper-blobs': return <BumperHost game={game} />
+      case 'doodle-dash': return <DoodleHost game={game} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
@@ -132,6 +136,7 @@ export function isLocalPlayersTurn(game: GenericPublicState, playerId: string): 
   if (game.gameKey === 'noughts-and-crosses' && game.data.roundPauseUntil != null) return false
   if (game.gameKey === 'bluff-cheat' && game.data.bluffOpen === true) return false
   if (game.gameKey === 'mini-golf-showdown' && game.data.stage !== 'aim') return false
+  if (game.gameKey === 'doodle-dash' && game.data.stage === 'reveal') return false
   if (game.gameKey === 'snakes-and-ladders') {
     const finishedOrder = Array.isArray(game.data.finishedOrder) ? game.data.finishedOrder : []
     if (finishedOrder.includes(playerId)) return false
@@ -191,6 +196,7 @@ export function GenericPhoneView({
       case 'bomb-defuse': return <DefusePhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'mini-golf-showdown': return <GolfPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'bumper-blobs': return <BumperPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'doodle-dash': return <DoodlePhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()

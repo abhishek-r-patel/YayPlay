@@ -208,10 +208,22 @@ export const games: GameEntry[] = [
     description: 'Draw on your phone while everyone else guesses.',
     icon: 'pen-tool',
     accent: 'teal',
-    status: 'coming-soon',
+    status: 'playable',
     players: '3–8',
     duration: '15 min',
-    settings: [],
+    settings: [
+      { key: 'turns', label: 'Turns each', kind: 'select', default: '1', options: [
+        { value: '1', label: '1 drawing each' },
+        { value: '2', label: '2 drawings each' },
+        { value: '3', label: '3 drawings each' },
+      ] },
+      { key: 'turnSeconds', label: 'Drawing time', kind: 'select', default: '80', options: [
+        { value: '60', label: '60 seconds' },
+        { value: '80', label: '80 seconds' },
+        { value: '100', label: '100 seconds' },
+      ] },
+      { key: 'kidsMode', label: 'Kids mode', kind: 'boolean', enabledLabel: 'Kid-safe words, no guesses on TV', default: false, hasSafeContent: true },
+    ],
   },
   {
     id: 'four-in-a-row',

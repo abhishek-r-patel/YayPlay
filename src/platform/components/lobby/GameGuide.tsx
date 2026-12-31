@@ -232,6 +232,16 @@ const GUIDES: Record<string, GuideContent> = {
       'Each round scores 1 point for every blob you outlast, plus 2 for the last survivors. The most points wins.',
     ],
   },
+  'doodle-dash': {
+    title: 'How to play Doodle Dash',
+    players: '3–8 players',
+    steps: [
+      'Take turns as the artist. Pick 1 of 3 words within 10 seconds, then draw it on your phone without letters or numbers.',
+      'Everyone else types guesses. Spelling must match; spaces, capitals and punctuation do not matter. You are told privately if you are one letter off.',
+      'The word length is shown, and one letter appears at half time.',
+      'Faster correct guesses score more. The artist scores the average of what the guessers earned. The most points wins.',
+    ],
+  },
 }
 
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {

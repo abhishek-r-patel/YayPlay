@@ -74,7 +74,9 @@ Application budgets include:
 
 These are app budgets, not provider guarantees. Supabase and Turnstile limits, payload counting and connection counts remain deployment concerns. Do not rely on client limits alone.
 
-The host coalesces intermediate UI work but sends a matching private snapshot for every authoritative game version. A player retries an unconfirmed action with the same action ID up to three times, then offers manual retry. Backoff and jitter remain verification targets, not a claim of unlimited delivery.
+The host coalesces intermediate UI work but sends a matching private snapshot for every authoritative game version, except for stream actions (below). A player retries an unconfirmed action with the same action ID up to three times, then offers manual retry. Backoff and jitter remain verification targets, not a claim of unlimited delivery.
+
+**Stream actions (drawing).** A game can mark a frequent action as a stream. So far only Doodle Dash does, for its drawing batches. For these the host skips the database member check, the `room:action_result` reply and the lobby, standings and private messages, and sends only `game:public_state`. The artist's phone batches lines into at most 2 messages a second. Membership is still checked against the host's current member list, which refreshes every 10 seconds. A batch is not retried, so a lost one leaves a gap in the drawing until the artist draws it again.
 
 If host refresh destroys an in-memory game, explain that the game is lost. Do not silently fabricate recovery. Authorization, subscription or quota failures must produce a visible error.
 
@@ -165,6 +167,7 @@ Do not touch unrelated cron jobs or history.
 - v17: team win/loss settlement for Bomb Defuse, keeps team results off the Hall of Fame and adds `bomb-defuse` to the allow-list (checked on a temporary local database with stand-in tables, not applied anywhere).
 - v18: adds `mini-golf-showdown` to the game allow-list (written, not applied anywhere).
 - v19: adds `bumper-blobs` to the game allow-list (written, not applied anywhere).
+- v20: adds `doodle-dash` to the game allow-list (written, not applied anywhere).
 
 v1-v15 are applied to testdb. This says nothing about a live project.
 
@@ -182,4 +185,5 @@ Restore must verify original host, lease, schema, deck, roster and match before 
 - Complete and monitor cleanup jobs without logging names, hands or credentials.
 - Verify the real hosted provider limits and direct-API abuse boundary.
 - Complete multi-device UAT for newer games and games that can stall on disconnect.
-- For the [planned games](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games): each new game ID needs a migration that extends the allow-list, and Doodle Dash needs drawing messages that fit the message limits.
+- For the [planned game](IMPLEMENTATION_PLAN.md#plan-for-the-remaining-games): each new game ID needs a migration that extends the allow-list.
+- Check Doodle Dash drawing over mobile data on real devices.

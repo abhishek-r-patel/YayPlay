@@ -306,7 +306,8 @@ export class HostSession {
           if (action.action.type === 'GAME_ACTION') {
             const genericAction = action.action
             this.schedule(async () => {
-              await this.refreshMembers()
+              const stream = this.adapter?.isStreamAction?.(genericAction.payload) === true
+              if (!stream) await this.refreshMembers()
               const current = this.members.find((entry) => entry.id === member.id)
               if (!current || !this.adapter || this.adapterState === null) return
               if (current.role !== 'player') return
@@ -317,6 +318,10 @@ export class HostSession {
               const outcome = this.adapter.dispatch(this.adapterState, current.id, genericAction.payload, Date.now())
               this.seenAdapterActions.add(dedupeKey)
               this.adapterState = outcome.state
+              if (stream) {
+                if (outcome.status === 'accepted') await this.publish('stream')
+                return
+              }
               const output = this.outbound.get(current.id)
               if (output) await broadcast(output, 'room:action_result', {
                 v: 1, roomId: this.room.id, event: 'room:action_result', gameId: action.gameId,
@@ -390,11 +395,18 @@ export class HostSession {
     }
   }
 
-  private async publish(mode: 'all' | 'lobby' | 'public' = 'all'): Promise<void> {
+  private async publish(mode: 'all' | 'lobby' | 'public' | 'stream' = 'all'): Promise<void> {
     if (this.closed) return
     if (this.adapter && this.adapterState !== null) {
       await this.openHands()
       const pub = this.adapter.publicSnapshot(this.adapterState)
+      if (mode === 'stream') {
+        await broadcast(this.publicChannel, 'game:public_state', {
+          v: 1, roomId: this.room.id, event: 'game:public_state', state: pub,
+        })
+        this.update()
+        return
+      }
       if (pub.phase === 'finished') await this.settleFinishedGeneric(pub)
       const broadcasts: Array<Promise<void>> = [
         broadcast(this.publicChannel, 'room:lobby_state', {
@@ -697,6 +709,14 @@ export class HostSession {
       }
       const member = this.members.find((entry) => entry.id === this.room.hostUserId)
       if (!member || member.role !== 'player') throw new Error('The host player seat is not available.')
+      if (this.adapter.isStreamAction?.(payload)) {
+        // A batch arriving just after the turn ended is simply dropped.
+        const streamed = this.adapter.dispatch(this.adapterState, member.id, payload, Date.now())
+        if (streamed.status === 'rejected') return
+        this.adapterState = streamed.state
+        await this.publish('stream')
+        return
+      }
       this.localPending = true
       this.update()
       try {

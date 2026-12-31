@@ -6,6 +6,7 @@ import { bumperBlobsModule } from './bumper-blobs/logic'
 import { bombPassModule } from './bomb-pass/logic'
 import { categoryCrunchModule } from './category-crunch/logic'
 import { colourClashModule } from './colour-clash/logic'
+import { doodleDashModule } from './doodle-dash/logic'
 import { dotsAndBoxesModule } from './dots-and-boxes/logic'
 import { fibFinderModule } from './fib-finder/logic'
 import { fourInARowModule } from './four-in-a-row/logic'
@@ -47,6 +48,7 @@ export const gameAdapters = new Map<string, GameModule<any>>([
   [bombDefuseModule.id, bombDefuseModule],
   [miniGolfModule.id, miniGolfModule],
   [bumperBlobsModule.id, bumperBlobsModule],
+  [doodleDashModule.id, doodleDashModule],
 ])
 
 export function findGameAdapter(gameKey: string): GameModule<any> | undefined {

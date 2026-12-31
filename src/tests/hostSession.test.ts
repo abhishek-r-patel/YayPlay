@@ -368,6 +368,40 @@ describe('authoritative host session', () => {
     }
   })
 
+  it('sends only the public picture for a drawing batch', async () => {
+    vi.stubGlobal('window', globalThis)
+    const room = { id: crypto.randomUUID(), code: 'ABC234' }
+    fake.gameId = crypto.randomUUID()
+    for (const name of ['Alex', 'Sam', 'Kai']) {
+      fake.members.push({ id: crypto.randomUUID(), name, color: '#b71c1c', avatarId: '01-cat', role: 'player', requestedRole: 'player', connected: true })
+    }
+    const errors: string[] = []
+    const host = new HostSession(room, { onUpdate: () => {}, onError: (error) => errors.push(error) })
+    try {
+      await host.connect()
+      host.start('doodle-dash', {})
+      await vi.waitFor(() => expect(fake.sent.some((item) => item.event === 'game:public_state')).toBe(true))
+      const artist = fake.members[0]!
+      const input = fake.channels.get(`room:${room.code}:${room.id}:in:${artist.id}`)!
+      const send = (payload: Record<string, unknown>) => input.emit('game:action', {
+        v: 1, roomId: room.id, event: 'game:action', gameId: fake.gameId, actionId: crypto.randomUUID(), expectedVersion: 0,
+        action: { type: 'GAME_ACTION', gameKey: 'doodle-dash', payload: { turn: 0, ...payload } },
+      })
+      send({ type: 'choose', index: 0 })
+      await vi.waitFor(() => expect(fake.sent.some((item) => item.event === 'room:action_result')).toBe(true))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      fake.sent.length = 0
+      send({ type: 'draw', ops: [{ op: 'line', id: 1, color: 0, width: 1, points: btoa('\x01\x02') }] })
+      await vi.waitFor(() => expect(fake.sent.length).toBeGreaterThan(0))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      expect(fake.sent.map((item) => item.event)).toEqual(['game:public_state'])
+      expect(fake.sent[0]!.payload).toMatchObject({ state: { data: { strokes: [[0, 1, btoa('\x01\x02')]] } } })
+      expect(errors).toEqual([])
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
   it('uses a separate display channel and never opens a display action or hand topic', async () => {
     vi.stubGlobal('window', globalThis)
     const displayId = crypto.randomUUID()

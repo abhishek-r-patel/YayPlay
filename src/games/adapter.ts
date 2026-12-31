@@ -67,6 +67,11 @@ export interface GameModule<TState = unknown> {
   /** Present only for team games: whether the whole team won. */
   teamWon?(state: TState): boolean
   getPlacements(state: TState): GamePlacement[]
+  /**
+   * Marks frequent actions, such as drawing, that change public state only. The host then skips
+   * the member refresh, the action result and the lobby, standings and private broadcasts.
+   */
+  isStreamAction?(payload: unknown): boolean
   publicSnapshot(state: TState): GenericPublicState
   privateSnapshot(state: TState, playerId: string): GenericPrivateState | null
   parsePublicState(raw: unknown): GenericPublicState

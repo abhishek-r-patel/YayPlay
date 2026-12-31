@@ -21,6 +21,7 @@ describe('QuickGameFinder', () => {
     expect(kidsGames.map((game) => game.id).sort()).toEqual([
       'category-crunch',
       'colour-clash',
+      'doodle-dash',
       'fib-finder',
       'quiz-show',
       'word-rush',

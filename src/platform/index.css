@@ -2550,6 +2550,20 @@ span.sneak-card { cursor: default; }
 .blob-targets button[aria-pressed='true'] { outline: 3px solid #facc15; }
 .blob-arrows { display: grid; grid-template-columns: repeat(3, 4rem); justify-content: center; gap: 0.3rem; margin-bottom: 0.5rem; }
 .blob-arrows button { min-width: 0; padding: 0.4rem; font-size: 1.6rem; }
+/* The drawing is always on white paper so every ink colour shows in both themes. */
+.doodle-sketch { display: block; width: 100%; max-width: 40rem; margin: 0.5rem auto; aspect-ratio: 4 / 3; background: #fff; border: 3px solid rgba(148,163,184,0.7); border-radius: 12px; }
+.doodle-pad { width: 100%; }
+.doodle-surface { max-width: 40rem; margin: 0 auto; touch-action: none; cursor: crosshair; user-select: none; }
+.doodle-surface .doodle-sketch { margin: 0; pointer-events: none; }
+.doodle-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.5rem 0; }
+.doodle-tools button { min-width: 0; }
+.doodle-tools button[aria-pressed='true'] { outline: 3px solid #facc15; outline-offset: 2px; }
+.doodle-swatch { width: 2.75rem; height: 2.75rem; border: 2px solid #fff; border-radius: 50%; cursor: pointer; }
+.doodle-ink { text-align: center; }
+.doodle-mask { margin: 0.25rem 0; text-align: center; font-size: 1.8rem; font-weight: 700; letter-spacing: 0.3em; white-space: pre-wrap; }
+.doodle-guess { display: flex; gap: 0.5rem; justify-content: center; }
+.doodle-guess input { flex: 1; min-width: 0; max-width: 20rem; padding: 0.6rem 0.8rem; font-size: 1.1rem; border: 2px solid #94a3b8; border-radius: 12px; }
+.doodle-guesses, .doodle-scores { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; justify-content: center; list-style: none; padding: 0; }
 .golf-card { overflow-x: auto; }
 .golf-card table { margin: 0.5rem auto; border-collapse: collapse; }
 .golf-card th, .golf-card td { padding: 0.25rem 0.6rem; border: 1px solid rgba(148,163,184,0.45); text-align: center; }
