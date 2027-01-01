@@ -10,10 +10,13 @@ const TURN_PAGE_MS = 5000
 export default function WordReviewPanel({
   players,
   review,
+  more = false,
   onHostAction,
 }: {
   players: GamePlayer[]
   review: ReviewItem[]
+  /** Further words wait behind these, so confirming shows them instead of scoring. */
+  more?: boolean
   /** Only the host screen passes this; other screens see the list without controls. */
   onHostAction?: (action: unknown) => void
 }) {
@@ -73,7 +76,7 @@ export default function WordReviewPanel({
       )}
       {onHostAction && (
         <button type="button" className="button button-primary" onClick={() => onHostAction({ type: 'confirm' })}>
-          Score the round
+          {more ? 'Check more words' : 'Score the round'}
         </button>
       )}
     </section>

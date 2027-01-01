@@ -205,6 +205,7 @@ Do not touch unrelated cron jobs or history.
 - v21: adds `shape-and-guess` to the game allow-list (written, not applied anywhere).
 - v22: 24-hour room lease, kept player seats and an explicit leave call (checked on a temporary local database with stand-in tables, not applied anywhere).
 - v23: host-approved seat claims and code-free client join (local build; hosted application and activation remain pending).
+- `20270115010000` team wins follow-up: Bomb Defuse team wins no longer add to a room's win count (checked on a temporary local database, not applied anywhere).
 - v24: legacy recovery retirement draft, deliberately outside automatic migrations until old clients retire and the owner separately approves.
 
 v1-v15 are applied to testdb. This says nothing about a live project.
@@ -214,7 +215,7 @@ v1-v15 are applied to testdb. This says nothing about a live project.
 The host saves one copy of the running match per room in `yay_checkpoints` (v6), for every game. It exists so a page refresh does not lose the match. It is not sent over Realtime.
 
 - **What is saved.** The full game state, including private hands, plus the game key and settings, save time and the seat-to-result mapping. The [privacy page](../src/platform/pages/LegalPage.tsx) tells players this. Only functions that check the room host can reach it.
-- **When.** At most about every two seconds for adapter games, and on each change for yUno. Writes run in order. A failed save does not interrupt play.
+- **When.** At most about every two seconds for adapter games, and on each change for yUno. While an adapter game waits without a new move the saved time is refreshed every ten seconds, so a restore does not add the whole wait back to its timers. Writes run in order. A failed save does not interrupt play.
 - **Limits.** 64 KB per copy. Doodle Dash and Shape & Guess leave the drawing out, so a resumed turn starts blank.
 - **Restore.** The host page restores the match by itself after a refresh, before it announces anything, so phones stay in the game. It claims a new host generation, so an old tab can no longer save, moves every timer forward by the time the host was gone, and updates who is connected. In the lobby or on a result screen there is no saved copy, so the room opens at the lobby.
 - **Clearing.** The copy is deleted after the result is saved and when the room returns to the lobby.

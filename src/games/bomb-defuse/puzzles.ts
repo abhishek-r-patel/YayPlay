@@ -32,7 +32,11 @@ const BUTTON_LABELS: readonly ButtonLabel[] = ['PRESS', 'HOLD', 'STOP', 'GO']
 const LAMP_DIGITS: Record<LampColour, number> = { red: 7, green: 2, blue: 5 }
 
 export function randomInt(max: number): number {
-  return crypto.getRandomValues(new Uint32Array(1))[0]! % max
+  // Redraw values from the uneven tail, which would favour low numbers.
+  const limit = 0x1_0000_0000 - (0x1_0000_0000 % max)
+  let value = crypto.getRandomValues(new Uint32Array(1))[0]!
+  while (value >= limit) value = crypto.getRandomValues(new Uint32Array(1))[0]!
+  return value % max
 }
 
 function pick<T>(items: readonly T[]): T {

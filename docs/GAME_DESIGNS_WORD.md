@@ -20,7 +20,7 @@ The lists are in [wordLists.ts](../src/games/wordLists.ts). They are not complet
 
 **Scoring and placement.** Inputs are trimmed, converted to lowercase and must contain 1–32 English letters beginning with the required letter. Repeated submissions by the same player count once. Each different word submitted by exactly one player earns that player 100 points once it passes the list or host check; duplicates earn 0 to everyone who submitted them. Total points decide placement; ties share a rank. The game has a unique winner only when the top total is not tied.
 
-**Settings.** Rounds 3/5/7/10 (default 5); timer 30/45/60/90 seconds (default 60); optional Kids mode (off by default).
+**Settings.** Rounds 3/5/7/10 (default 5); timer 30/45/60/90 seconds (default 60); optional Kids mode (off by default). Each player can add up to 20 words a round. A long list of words to check reaches the host 40 at a time, each set with its own minute.
 
 **Timeouts and disconnects.** When the timer expires, the round settles using entries received so far; missing entries score zero. Disconnected players do not have to mark done for the connected players to finish, but the timer still bounds the round. A reveal lasts 8 seconds. Rejoining can rebind the player's submissions and score.
 

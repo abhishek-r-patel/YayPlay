@@ -9,7 +9,7 @@ export default function WordRushHostView({ game, onHostAction }: { game: Generic
     stage: 'typing' | 'review' | 'reveal'; round: number; totalRounds: number
     prompt: WordPrompt; wordCounts: Record<string, number>
     revealUnique: Record<string, string[]> | null
-    review: ReviewItem[] | null; doneIds?: string[]
+    review: ReviewItem[] | null; moreToCheck?: boolean; doneIds?: string[]
     scores: Record<string, number>; notice: string | null
   }
 
@@ -26,7 +26,11 @@ export default function WordRushHostView({ game, onHostAction }: { game: Generic
         return { value: data.scores[p.id] ?? 0, detail: `${words} ${words === 1 ? 'word' : 'words'}${done ? ' · done ✓' : ''}`, active: done }
       }}
     >
-      {data.review ? <WordReviewPanel players={game.players} review={data.review} onHostAction={onHostAction} /> : (
+      {data.review ? (
+        // A new set of words starts again at its first page.
+        <WordReviewPanel key={`${data.review[0]?.playerId}:${data.review[0]?.word}`} players={game.players}
+          review={data.review} more={data.moreToCheck} onHostAction={onHostAction} />
+      ) : (
         <div className="big-board">
           <div className="word-prompt">
             <span className="wr-letter-badge">{data.prompt.letter}</span>

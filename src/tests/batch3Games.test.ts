@@ -80,6 +80,33 @@ describe('batch-3 games', () => {
     expect(s.lastUnique.p1).toEqual(['cwaffle'])
   })
 
+  it('word-rush keeps a long word list inside one room update', () => {
+    const players = Array.from({ length: 8 }, (_, i) => ({
+      id: crypto.randomUUID(), name: `Player number ${i + 1}`, color: '#0ea5e9', avatarId: '01-cat', connected: true,
+    }))
+    let s = wordRushModule.createState('wr3', players, { rounds: '3' }, 0)
+    s = { ...s, prompts: s.prompts.map(() => ({ category: 'Animals', letter: 'C', kidSafe: true })) }
+    const word = (p: number, n: number) => `c${'q'.repeat(29)}${'abcdefgh'[p]}${'abcdefghijklmnopqrst'[n]}`
+    for (const [p, player] of players.entries()) {
+      for (let n = 0; n < 20; n++) s = wordRushModule.dispatch(s, player.id, { type: 'add-word', word: word(p, n) }, 10).state
+    }
+    expect(wordRushModule.dispatch(s, players[0]!.id, { type: 'add-word', word: 'cat' }, 10).status).toBe('rejected')
+
+    const size = () => new TextEncoder().encode(JSON.stringify(wordRushModule.publicSnapshot(s))).length
+    s = wordRushModule.advanceClock(s, s.turnDeadline!).state
+    let pages = 0
+    while (s.stage === 'review') {
+      expect(size()).toBeLessThan(7500)
+      s = wordRushModule.hostAction!(s, { type: 'judge', index: 0, accepted: true }, 20).state
+      s = wordRushModule.hostAction!(s, { type: 'confirm' }, 30).state
+      pages++
+    }
+    expect(pages).toBe(4)
+    expect(size()).toBeLessThan(7500)
+    // One accepted word from every page counts.
+    expect(Object.values(s.scores).reduce((sum, value) => sum + value, 0)).toBe(400)
+  })
+
   it('memory-match isolates private layouts and scores pairs', () => {
     const s = memoryMatchModule.createState('mm1', twoPlayers, { deck: 'animals', boardSize: '12', roundSeconds: '120' }, 0)
     const pub = memoryMatchModule.publicSnapshot(s)

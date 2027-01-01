@@ -8,7 +8,12 @@ const fake = vi.hoisted(() => {
       this.handlers.set(`${type}:${filter.event}`, callback)
       return this
     }
-    presenceState() { return {} }
+    present = false
+    presenceState(): Record<string, unknown> { return this.present ? { phone: [] } : {} }
+    sync(present: boolean) {
+      this.present = present
+      this.handlers.get('presence:sync')?.({ payload: null })
+    }
     emit(event: string, payload: unknown) { this.handlers.get(`broadcast:${event}`)?.({ payload }) }
   }
   return {
@@ -153,6 +158,35 @@ describe('away players and resume', () => {
       expect(data(statuses.at(-1)).current).toBe(0)
       offset = 61_000
       await vi.waitFor(() => expect(data(statuses.at(-1)).current).toBe(1))
+    } finally {
+      clock.mockRestore()
+      await host.disconnect(false)
+    }
+  })
+
+  it('marks a returning player as back even when rejoining already marked them connected', async () => {
+    const { room, host, statuses } = await startFourInARow()
+    const member = fake.members[0]!
+    const phone = fake.channels.get(`room:${room.code}:${room.id}:in:${member.id}`)!
+    const seat = () => statuses.at(-1)?.genericGame?.players.find((player) => player.id === member.id)
+    try {
+      phone.sync(false)
+      await vi.waitFor(() => expect(seat()?.connected).toBe(false))
+      member.connected = true
+      phone.sync(true)
+      await vi.waitFor(() => expect(seat()?.connected).toBe(true))
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
+  it('refreshes the saved time while a match waits without a new move', async () => {
+    const { host } = await startFourInARow()
+    const realNow = Date.now.bind(Date)
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => realNow() + 11_000)
+    try {
+      await vi.waitFor(() => expect(fake.saved).toHaveLength(2))
+      expect(Number(fake.saved[1]!.savedAt) - Number(fake.saved[0]!.savedAt)).toBeGreaterThan(9000)
     } finally {
       clock.mockRestore()
       await host.disconnect(false)

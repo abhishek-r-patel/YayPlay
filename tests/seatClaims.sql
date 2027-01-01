@@ -356,6 +356,25 @@ select public.test_assert(
       and profile_user_id = '00000000-0000-0000-0000-000000000100'),
   'linked profile continues to resolve through the preserved recovery lineage'
 );
+insert into public.yay_matches(id, room_id, game_id, fingerprint, outcome, settled_at)
+values (
+  '30000000-0000-0000-0000-000000000002',
+  '10000000-0000-0000-0000-000000000001',
+  'bomb-defuse', 'team-fingerprint', '{"teamWon": true}'::jsonb, now()
+);
+insert into public.yay_match_players(
+  match_id, participant_id, name, color, placement, is_winner, points, avatar_id
+)
+values (
+  '30000000-0000-0000-0000-000000000002',
+  '20000000-0000-0000-0000-000000000001',
+  'Rose', '#AA1122', 1, true, 300, '01-cat'
+);
+select public.test_auth('00000000-0000-0000-0000-000000000001');
+select public.test_assert(
+  (public.yay_room_standings_v4('10000000-0000-0000-0000-000000000001')->0->>'wins')::integer = 1,
+  'a team win does not add to the room win count'
+);
 select public.test_auth('00000000-0000-0000-0000-000000000003');
 select public.test_assert(
   not (public.yay_check_seat_claim_v23(

@@ -54,6 +54,7 @@ type Listeners = { onUpdate: (status: HostStatus) => void; onError: (message: st
 
 export const AWAY_SKIP_MS = 60_000
 const CHECKPOINT_EVERY_MS = 2000
+const CHECKPOINT_REFRESH_MS = 10_000
 // Puts a resumed game ahead of anything players saw after the last save, so they accept it.
 const RESUME_VERSION_JUMP = 1000
 
@@ -268,7 +269,9 @@ export class HostSession {
     if (!this.adapter || this.adapterState === null) return
     const version = this.adapter.getVersion(this.adapterState)
     const now = Date.now()
-    if (version <= this.lastSavedVersion || now - this.lastSavedAt < CHECKPOINT_EVERY_MS) return
+    // Timers run without a new version, and a restore counts on from savedAt, so refresh it too.
+    const wait = version > this.lastSavedVersion ? CHECKPOINT_EVERY_MS : CHECKPOINT_REFRESH_MS
+    if (now - this.lastSavedAt < wait) return
     if (this.adapter.getPhase(this.adapterState) === 'finished') return
     const payload: HostCheckpointPayload = {
       ...this.matchPayload()!,
@@ -449,13 +452,19 @@ export class HostSession {
           // A player who left is already gone from the room, so check before recording it.
           await this.refreshMembers()
           const current = this.members.find((entry) => entry.id === member.id)
-          if (!current || current.connected === present) return
-          await setPresence(this.room.id, member.id, present)
-          await this.refreshMembers()
-          if (this.authority?.snapshot().players.some((player) => player.id === member.id)) {
+          if (!current) return
+          // Rejoining can mark the member connected before presence arrives, so check the game seat too.
+          const players = this.authority?.snapshot().players ??
+            (this.adapter && this.adapterState !== null ? this.adapter.getPlayers(this.adapterState) : [])
+          const seat = players.find((player) => player.id === member.id)
+          if (current.connected === present && (!seat || seat.connected === present)) return
+          if (current.connected !== present) {
+            await setPresence(this.room.id, member.id, present)
+            await this.refreshMembers()
+          }
+          if (seat && this.authority) {
             this.authority.setConnection(member.id, present, Date.now())
-          } else if (this.adapter && this.adapterState !== null &&
-              this.adapter.getPlayers(this.adapterState).some((player) => player.id === member.id)) {
+          } else if (seat && this.adapter && this.adapterState !== null) {
             this.adapterState = this.adapter.setConnection(this.adapterState, member.id, present, Date.now())
           }
           await this.publish()

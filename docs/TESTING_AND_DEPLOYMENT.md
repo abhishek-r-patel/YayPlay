@@ -219,7 +219,7 @@ Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.y
 - limits the branch to `beta`;
 - uses the `beta-testdb` environment;
 - validates the pinned testdb project ref;
-- expects exactly `20270108000000_yayplay_v16_sneak_peek_game_key.sql`, `20270109000000_yayplay_v17_bomb_defuse_team_result.sql`, `20270110000000_yayplay_v18_mini_golf_game_key.sql`, `20270111000000_yayplay_v19_bumper_blobs_game_key.sql`, `20270112000000_yayplay_v20_doodle_dash_game_key.sql`, `20270113000000_yayplay_v21_shape_and_guess_game_key.sql`, `20270114000000_yayplay_v22_keep_rooms_and_seats.sql` and `20270115000000_yayplay_v23_seat_claims.sql` in its preview allow-list, and stops before applying anything if the preview differs.
+- expects exactly `20270108000000_yayplay_v16_sneak_peek_game_key.sql`, `20270109000000_yayplay_v17_bomb_defuse_team_result.sql`, `20270110000000_yayplay_v18_mini_golf_game_key.sql`, `20270111000000_yayplay_v19_bumper_blobs_game_key.sql`, `20270112000000_yayplay_v20_doodle_dash_game_key.sql`, `20270113000000_yayplay_v21_shape_and_guess_game_key.sql`, `20270114000000_yayplay_v22_keep_rooms_and_seats.sql` and `20270115000000_yayplay_v23_seat_claims.sql` and `20270115010000_yayplay_team_wins_standings.sql` in its preview allow-list, and stops before applying anything if the preview differs.
 
 The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration. v16 to v23 have not been applied to hosted testdb yet.
 

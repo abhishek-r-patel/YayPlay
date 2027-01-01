@@ -30,7 +30,10 @@ export type WordRushState = {
   version: number
   phase: 'playing' | 'finished'
   stage: 'typing' | 'review' | 'reveal'
+  /** The words the host is judging now; `reviewed` and `reviewQueue` hold the other pages. */
   review?: ReviewItem[]
+  reviewed?: ReviewItem[]
+  reviewQueue?: ReviewItem[]
   players: GamePlayer[]
   totalRounds: number
   roundSeconds: number
@@ -59,6 +62,10 @@ function pickPrompts(kidsMode: boolean, count: number): WordPrompt[] {
   }
   return pool.slice(0, Math.min(count, pool.length))
 }
+
+// Both limits keep the shared screen's update within the 8 KB message size.
+const MAX_WORDS = 20
+const REVIEW_PAGE = 40
 
 export function normalizeWord(word: string): string {
   return word.trim().toLowerCase()
@@ -163,6 +170,9 @@ export const wordRushModule: GameModule<WordRushState> = {
       if (existing.includes(rawWord)) {
         return { state, status: 'rejected', reason: 'You already submitted that word.' }
       }
+      if (existing.length >= MAX_WORDS) {
+        return { state, status: 'rejected', reason: `That is ${MAX_WORDS} words, the most for one round.` }
+      }
       return {
         state: {
           ...state,
@@ -185,12 +195,12 @@ export const wordRushModule: GameModule<WordRushState> = {
     return { state, status: 'rejected', reason: 'Invalid action.' }
   },
 
-  hostAction(state, rawAction) {
+  hostAction(state, rawAction, now) {
     const action = state.phase === 'playing' && state.stage === 'review' ? parseReviewAction(rawAction, state.review!.length) : null
     if (!action) return { state, status: 'rejected', reason: 'There is nothing to check.' }
     const next = { ...state, version: state.version + 1 }
     return {
-      state: action.type === 'confirm' ? finishWordRush(next) : { ...next, review: judge(state.review!, action) },
+      state: action.type === 'confirm' ? nextReviewPage(next, now) : { ...next, review: judge(state.review!, action) },
       status: 'accepted',
       reason: null,
     }
@@ -221,6 +231,8 @@ export const wordRushModule: GameModule<WordRushState> = {
       submissions: subs,
       done: state.done?.map((id) => (id === previousId ? nextId : id)),
       review: state.review?.map((item) => (item.playerId === previousId ? { ...item, playerId: nextId } : item)),
+      reviewed: state.reviewed?.map((item) => (item.playerId === previousId ? { ...item, playerId: nextId } : item)),
+      reviewQueue: state.reviewQueue?.map((item) => (item.playerId === previousId ? { ...item, playerId: nextId } : item)),
       winnerId: state.winnerId === previousId ? nextId : state.winnerId,
     }
   },
@@ -261,6 +273,7 @@ export const wordRushModule: GameModule<WordRushState> = {
         wordCounts: Object.fromEntries(state.players.map((p) => [p.id, (state.submissions[p.id] ?? []).length])),
         revealUnique: state.stage === 'reveal' ? state.lastUnique : null,
         review: state.stage === 'review' ? state.review : null,
+        moreToCheck: (state.reviewQueue?.length ?? 0) > 0,
         doneIds: state.done ?? [],
         scores: state.scores,
         notice: state.notice,
@@ -279,15 +292,30 @@ function settleWordRush(state: WordRushState, now: number): WordRushState {
   return {
     ...state,
     stage: 'review',
-    review: unlisted,
+    review: unlisted.slice(0, REVIEW_PAGE),
+    reviewed: [],
+    reviewQueue: unlisted.slice(REVIEW_PAGE),
     turnDeadline: now + REVIEW_MS,
     notice: 'The host is checking words that are not on the list.',
   }
 }
 
+function nextReviewPage(state: WordRushState, now: number): WordRushState {
+  const queue = state.reviewQueue ?? []
+  if (queue.length === 0) return finishWordRush(state)
+  return {
+    ...state,
+    review: queue.slice(0, REVIEW_PAGE),
+    reviewed: [...(state.reviewed ?? []), ...state.review!],
+    reviewQueue: queue.slice(REVIEW_PAGE),
+    turnDeadline: now + REVIEW_MS,
+    notice: 'More words to check.',
+  }
+}
+
 function finishWordRush(state: WordRushState): WordRushState {
   const { unique, delta } = scoreWordRush(state.submissions, state.prompts[state.round - 1]!)
-  for (const item of state.review ?? []) {
+  for (const item of [...(state.reviewed ?? []), ...(state.review ?? [])]) {
     if (!item.accepted) continue
     unique[item.playerId] = [...(unique[item.playerId] ?? []), item.word]
     delta[item.playerId] = (delta[item.playerId] ?? 0) + 100
