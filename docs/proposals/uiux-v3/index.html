@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YayPlay v3: every game on TV and phone</title>
+<style>
+@font-face { font-family: Fredoka; src: url(../../../src/platform/fonts/Fredoka.ttf); font-weight: 300 700; }
+@font-face { font-family: Nunito; src: url(../../../src/platform/fonts/Nunito.ttf); font-weight: 200 1000; }
+:root { --bg: #efe9dc; --card: #faf6ee; --ink: #221e19; --muted: #5f584d; --line: #d4c8b4; --teal: #0b7f71; --on-teal: #fff; --soft: #dcebe4; --case: #22252b; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #13161b; --card: #1b1f27; --ink: #f5f2eb; --muted: #b4b0a6; --line: #323946; --teal: #0fa695; --on-teal: #041815; --soft: #173631; --case: #000; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.05rem/1.5 Nunito, system-ui, sans-serif; }
+h1, h2, h3 { margin: 0; font-family: Fredoka, system-ui, sans-serif; line-height: 1.15; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); } h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); } p { margin: 0; }
+main, header { width: min(1500px, 100% - 2rem); margin-inline: auto; }
+header { display: grid; gap: .5rem; padding: 2rem 0 1rem; } header p { max-width: 62rem; color: var(--muted); }
+section { padding: 1.5rem 0 2rem; } section > p { max-width: 62rem; margin: .4rem 0 1rem; color: var(--muted); }
+button { min-height: 44px; padding: .4rem .9rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--card); color: var(--ink); font: 700 1rem Nunito, system-ui, sans-serif; cursor: pointer; }
+button:focus-visible, summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+button[aria-pressed=true], button[aria-current=true] { border-color: var(--teal); background: var(--teal); color: var(--on-teal); }
+button:disabled { opacity: .45; cursor: default; }
+.viewer { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.games { display: grid; gap: .3rem; max-height: 46rem; overflow-y: auto; padding: .25rem; }
+.games h3 { margin: .6rem 0 .1rem; color: var(--muted); font-size: 1rem; } .games button { min-height: 40px; text-align: left; }
+.panel { display: grid; gap: 1rem; min-width: 0; }
+.top { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; } .top h2 { flex: 1; min-width: 14rem; } .top small { color: var(--muted); font: 700 1rem Nunito, sans-serif; }
+.controls { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; } .controls > div { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; } .controls span { color: var(--muted); font-weight: 800; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17.5rem); gap: 1.5rem; align-items: start; }
+.stage.side { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+figure { display: grid; gap: .5rem; margin: 0; } figcaption { color: var(--muted); font-weight: 700; text-align: center; }
+.tv, .phone { overflow: hidden; background: var(--case); box-shadow: 0 14px 34px rgb(0 0 0 / .28); }
+.tv { padding: .7rem .7rem 1rem; border-radius: 1rem; } .phone { padding: .55rem; border-radius: 1.9rem; }
+.tv img, .phone img { display: block; width: 100%; height: auto; } .tv img { border-radius: .35rem; aspect-ratio: 16/9; } .phone img { border-radius: 1.4rem; aspect-ratio: 390/844; } .side .phone img { aspect-ratio: 844/390; }
+.how { padding: 1rem 1.2rem; border: 2px solid var(--teal); border-radius: 1rem; background: var(--soft); } .how ol { margin: .4rem 0 0; padding-left: 1.4rem; } .how li { margin: .25rem 0; }
+.note { color: var(--muted); font-weight: 700; }
+.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr)); gap: 1.5rem; } .pair { display: grid; gap: .5rem; } .pair > div { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.pair .tv { padding: .35rem .35rem .5rem; border-radius: .6rem; }
+.shots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; align-items: end; } .shots .wide { grid-column: span 6; } .shots .tall { grid-column: span 2; }
+table { width: 100%; border-collapse: collapse; background: var(--card); } th, td { padding: .6rem .8rem; border: 1px solid var(--line); text-align: left; vertical-align: top; } .scroll { overflow-x: auto; }
+@media (max-width: 1000px) { .viewer { grid-template-columns: minmax(0, 1fr); } .games { display: flex; flex-wrap: wrap; max-height: 13rem; } .games h3 { width: 100%; } .shots .wide { grid-column: span 12; } .shots .tall { grid-column: span 4; } }
+@media (max-width: 700px) { .stage, .stage.side { grid-template-columns: minmax(0, 1fr); } .stage .phone { width: min(100%, 17.5rem); margin-inline: auto; } .stage.side .phone { width: 100%; } .shots .tall { grid-column: span 6; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>YayPlay v3: every game on TV and phone</h1>
+  <p>These are pictures of the real app on 1 January 2027, not drawings. This version is not on the live site yet. All 26 games are here, with sample players and answers. TV pictures are 1280×720 and phone pictures are 390×844. Nothing scrolls while a game is running.</p>
+</header>
+<main>
+  <section aria-labelledby="viewer-title">
+    <h2 id="viewer-title">Look at any game</h2>
+    <p>Pick a game, then switch between 3D and 2D, playing and game over. The left and right arrow keys move between games.</p>
+    <div class="viewer">
+      <nav class="games" id="games" aria-label="Games"></nav>
+      <div class="panel">
+        <div class="top"><h2 id="name"></h2><button type="button" id="prev">← Previous</button><button type="button" id="next">Next →</button></div>
+        <div class="controls" id="controls"></div>
+        <div class="stage" id="stage">
+          <figure><div class="tv"><img id="tv" alt=""></div><figcaption id="tv-note"></figcaption></figure>
+          <figure><div class="phone"><img id="phone" alt=""></div><figcaption id="phone-note"></figcaption></figure>
+        </div>
+        <div class="how"><h3 id="how-title"></h3><ol id="steps"></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="pairs-title">
+    <h2 id="pairs-title">3D and 2D side by side</h2>
+    <p>A TV starts in 3D. If 3D is missing or slow it changes to 2D by itself, and one button switches it by hand. Both show the same game. The other 15 games are flat on every TV, so they have nothing to lose.</p>
+    <div class="pairs" id="pairs"></div>
+  </section>
+
+  <section aria-labelledby="start-title">
+    <h2 id="start-title">Starting a game night</h2>
+    <p>New in this version: <strong>How to play</strong> is always visible beside the game list, and it changes as you move through the games.</p>
+    <div class="shots"><figure class="wide"><div class="tv"><img loading="lazy" width="1280" height="720" src="screens/page-home-tv.webp" alt="Home on a TV"></div><figcaption>Home on a TV</figcaption></figure><figure class="wide"><div class="tv"><img loading="lazy" width="1280" height="720" src="screens/page-pair-tv.webp" alt="Connecting a TV: scan, no typing"></div><figcaption>Connecting a TV: scan, no typing</figcaption></figure><figure class="wide"><div class="tv"><img loading="lazy" width="1280" height="720" src="screens/page-lobby-tv.webp" alt="The room, the game list and How to play"></div><figcaption>The room, the game list and How to play</figcaption></figure><figure class="wide"><div class="tv"><img loading="lazy" width="1280" height="720" src="screens/page-lobby-chosen-tv.webp" alt="A game chosen, ready to start"></div><figcaption>A game chosen, ready to start</figcaption></figure><figure class="tall"><div class="phone"><img loading="lazy" width="390" height="844" src="screens/page-home-phone.webp" alt="Home on a phone"></div><figcaption>Home on a phone</figcaption></figure><figure class="tall"><div class="phone"><img loading="lazy" width="390" height="844" src="screens/page-join-phone.webp" alt="Joining"></div><figcaption>Joining</figcaption></figure><figure class="tall"><div class="phone"><img loading="lazy" width="390" height="844" src="screens/page-lobby-phone.webp" alt="Joined and waiting"></div><figcaption>Joined and waiting</figcaption></figure><figure class="tall"><div class="phone"><img loading="lazy" width="390" height="844" src="screens/page-lobby-chosen-phone.webp" alt="Hosting from a phone"></div><figcaption>Hosting from a phone</figcaption></figure></div>
+  </section>
+
+  <section aria-labelledby="during-title">
+    <h2 id="during-title">During and after a game</h2>
+    <p>The next round starts by itself after 8 seconds, and only the host can skip the wait. Rules and Leave are one tap away in every game.</p>
+    <div class="shots"><figure class="wide"><div class="tv"><img loading="lazy" width="1280" height="720" src="screens/page-round-end-tv.webp" alt="Round over, with the host bar"></div><figcaption>Round over, with the host bar</figcaption></figure><figure class="wide"><div class="tv"><img loading="lazy" width="1280" height="720" src="screens/page-play-again-tv.webp" alt="Game over, with Play again ready"></div><figcaption>Game over, with Play again ready</figcaption></figure><figure class="wide"><div class="tv"><img loading="lazy" width="1280" height="720" src="screens/page-dark-tv.webp" alt="The dark look"></div><figcaption>The dark look</figcaption></figure><figure class="tall"><div class="phone"><img loading="lazy" width="390" height="844" src="screens/page-round-end-phone.webp" alt="Your own result"></div><figcaption>Your own result</figcaption></figure><figure class="tall"><div class="phone"><img loading="lazy" width="390" height="844" src="screens/page-rules-phone.webp" alt="Rules"></div><figcaption>Rules</figcaption></figure><figure class="tall"><div class="phone"><img loading="lazy" width="390" height="844" src="screens/page-menu-phone.webp" alt="Menu"></div><figcaption>Menu</figcaption></figure></div>
+  </section>
+
+  <section aria-labelledby="changed-title">
+    <h2 id="changed-title">What changed since the first preview</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Area</th><th>Before</th><th>Now</th></tr></thead>
+      <tbody>
+        <tr><td>TV screen</td><td>A narrow column in the middle, small text, scrolling on smaller TVs</td><td>The whole screen is used, text grows with the TV, nothing scrolls</td></tr>
+        <tr><td>Phone</td><td>Long pages, and boards that did not fit</td><td>One screen per game, upright or sideways</td></tr>
+        <tr><td>No 3D</td><td>Some games were hard or impossible to follow</td><td>Every 3D game has a full 2D board</td></tr>
+        <tr><td>Results</td><td>Phones did not say who was right or who won</td><td>Each phone shows that player's own result and place</td></tr>
+        <tr><td>Rules</td><td>Behind a button</td><td>Beside the game list, and one tap away during a game</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+const GAMES = {"bluff-cheat": {"name": "Bluff / Cheat", "category": "Card", "players": "2–8", "time": "10 min", "steps": ["Play 1–4 cards face down claiming the rotating target rank (A → 2 → … → K).", "Opponents have 6 seconds to call BLUFF! If caught lying, the player takes the pile; if wrong, the caller takes it.", "First player to empty their hand and survive the final bluff call wins!"], "tv3d": false, "end3d": false, "phone3d": false}, "make-21": {"name": "Make 21", "category": "Card", "players": "2–6", "time": "10 min", "steps": ["Place your virtual play-money bet (10–200 chips). No real money is used.", "Beat the dealer without going over 21. Number cards are face value, J/Q/K = 10, Ace = 1 or 11.", "Actions: Hit (draw), Stand (hold), Double Down (double bet, 1 card), Split (matching pairs).", "Natural Blackjack (Ace + 10-value on initial 2 cards) pays 3:2. Dealer stands on all 17s.", "Push ties return your bet. Highest chip stack after the final round wins."], "tv3d": true, "end3d": true, "phone3d": false}, "snap": {"name": "Snap!", "category": "Card", "players": "2–8", "time": "5 min", "steps": ["Cards auto-deal from a 52-card deck onto the center pile.", "When two consecutive cards share the same rank, hit SNAP! within 2.2 seconds to claim the whole pile.", "No penalty for false snaps. Most claimed cards when the deck runs out wins!"], "tv3d": false, "end3d": false, "phone3d": false}, "sneak-peek": {"name": "Sneak Peek", "category": "Card", "players": "2–8", "time": "8 min a round", "steps": ["You get 4 face-down cards and may look at your bottom two once. Lowest total wins.", "On your turn, draw and then swap or discard, or take the top discard in place of one of your cards.", "Discard a drawn 7/8 to peek at your card, 9/10 at another’s, J/Q to swap blind, K to look and swap.", "Call “last round” instead of drawing; everyone else gets one more turn. Not the single lowest? Add 10.", "Card values: Joker 0, Ace 1, numbers as shown, J/Q/K 10."], "tv3d": false, "end3d": false, "phone3d": false}, "yuno": {"name": "yUno", "category": "Card", "players": "2–10", "time": "", "steps": ["Start with 7 cards each. Match the active color, number, or symbol, or play a Wild.", "Action cards: Skip misses a turn, Reverse flips direction, Draw Two adds 2 cards.", "Wild Draw Four: A correct challenge makes the player who played it draw four; an incorrect challenge makes the challenger draw six.", "Call Last Card with 1 card left before the next player moves, or others can Catch you for +2.", "Formats: Classic 500 (multi-round), Quick game (1 round), or Full podium (continuous to last)."], "tv3d": true, "end3d": false, "phone3d": true}, "battleships": {"name": "Battleships", "category": "Board", "players": "2–6", "time": "10 min", "steps": ["Each captain places a secret fleet on a 7×7 grid, or places it randomly. After 60 seconds it is placed for you.", "Fire at opponent grids on your turn. Every HIT grants an immediate bonus shot!", "Last fleet afloat wins 100 pts; non-winners score 10 pts per intact ship cell."], "tv3d": false, "end3d": false, "phone3d": false}, "dots-and-boxes": {"name": "Dots and Boxes", "category": "Board", "players": "2–4", "time": "10 min", "steps": ["Take turns drawing one line between adjacent dots on a 3×3, 4×4, or 5×5 box grid.", "Completing a box claims it for 1 point and grants an extra turn immediately.", "Optional turn timer auto-draws a random open edge if time expires. Most boxes wins!"], "tv3d": false, "end3d": false, "phone3d": false}, "four-in-a-row": {"name": "Four in a Row", "category": "Board", "players": "2", "time": "5–10 min", "steps": ["Take turns dropping a disc into one of seven columns on the 7×6 rack.", "Discs fall to the lowest open slot in that column.", "Connect four discs horizontally, vertically, or diagonally to win the round.", "Best of 1 (default), Best of 3, or Best of 5 series with optional turn timer."], "tv3d": true, "end3d": true, "phone3d": false}, "ludo-blitz": {"name": "Ludo Blitz", "category": "Board", "players": "2–4", "time": "10–20 min", "steps": ["Choose Blitz (2 tokens, fast) or Classic (4 tokens) and First to finish or Full podium.", "Roll a 6 to move a token out of the yard. Gain a bonus turn on a 6, capture, or reaching Home.", "Three consecutive 6s forfeit your turn. Safe ★ star tiles and home columns block captures.", "No blocking towers allowed. Entering Home requires an exact roll."], "tv3d": true, "end3d": true, "phone3d": false}, "noughts-and-crosses": {"name": "Noughts and Crosses", "category": "Board", "players": "2", "time": "5 min", "steps": ["Player 1 is X and Player 2 is O. Take turns claiming any empty square on the 3×3 board.", "Line up three of your marks horizontally, vertically, or diagonally to win the round.", "Best of 1 (default), Best of 3, or Best of 5 series available in the lobby.", "If the board fills with no line, the round ends in a draw."], "tv3d": true, "end3d": true, "phone3d": false}, "snakes-and-ladders": {"name": "Snakes and Ladders", "category": "Board", "players": "2–6", "time": "15 min", "steps": ["Everyone starts on square 1 and takes turns rolling one die.", "Landing at the bottom of a ladder climbs straight up; a snake head slides down.", "Pick from 3 preset boards in the lobby: Classic 10×10, Turbo Climbers, or Snake Gauntlet.", "You must roll the exact number to land on square 100; overshooting leaves you in place."], "tv3d": true, "end3d": true, "phone3d": false}, "bomb-defuse": {"name": "Bomb Defuse", "category": "Party", "players": "2–8", "time": "10 min", "steps": ["One player is the defuser and sees the bomb. Everyone else holds pages of the manual.", "Talk it through: describe the bomb, and read out the rule that fits. Do not show your screens.", "Solve every module before the timer runs out. A third mistake sets the bomb off.", "The defuser changes for each bomb. Defuse more than half of the bombs to win."], "tv3d": false, "end3d": false, "phone3d": false}, "bomb-pass": {"name": "Bomb Pass", "category": "Party", "players": "2–8", "time": "5 min", "steps": ["If you hold the bomb, complete the 3-tap defuse combo to unlock Pass.", "Tap any surviving player to throw the bomb before the hidden fuse explodes.", "Last survivor standing wins!"], "tv3d": true, "end3d": true, "phone3d": false}, "bumper-blobs": {"name": "Bumper Blobs", "category": "Party", "players": "2–8", "time": "5–15 min", "steps": ["Aim your blob and set the power in secret. You have 15 seconds. No choice means you stay still.", "Everyone launches at once. Blobs knocked off the platform are out, and the platform shrinks after every turn.", "When you are out you can still nudge a living blob each turn.", "Each round scores 1 point for every blob you outlast, plus 2 for the last survivors. The most points wins."], "tv3d": false, "end3d": false, "phone3d": false}, "colour-clash": {"name": "Colour Clash", "category": "Party", "players": "2–8", "time": "5 min", "steps": ["Read the colour word on screen, ignore what it says, and tap the INK colour.", "Rounds 1–3 use 4 colour-blind-safe shapes; rounds 4+ escalate to 6 colours.", "Faster right answers earn more points (max 25–100). Wrong taps cost -25 (0 in Kids mode)."], "tv3d": true, "end3d": true, "phone3d": false}, "fib-finder": {"name": "Fib Finder", "category": "Party", "players": "2–8", "time": "5 min", "steps": ["Phase 1: Write a sneaky fake answer (exact matches to the real answer are rejected).", "Phase 2: Vote for the real answer among everyone’s shuffled fibs (no voting your own).", "Score +10 for finding the truth, plus +10 for every player fooled by your fib."], "tv3d": false, "end3d": false, "phone3d": false}, "hot-potato-meteor": {"name": "Hot Potato Meteor", "category": "Party", "players": "2–8", "time": "5 min", "steps": ["Solve the quick 3-choice mini-prompt to fling the glowing meteor Left or Right.", "Heat and spin speed escalate after every impact. Last survivor wins!"], "tv3d": true, "end3d": true, "phone3d": false}, "mini-golf-showdown": {"name": "Mini-Golf Showdown", "category": "Party", "players": "2–8", "time": "5–30 min", "steps": ["Take turns. On your phone, aim and set the power, then hit the ball. You have 30 seconds.", "Walls and bumpers bounce the ball and sand slows it. Water costs a penalty stroke and you shoot again from the same spot.", "Running out of time costs a stroke. A hole ends for you after 8 strokes.", "The fewest total strokes wins."], "tv3d": false, "end3d": false, "phone3d": false}, "pass-the-poison": {"name": "Pass the Poison", "category": "Party", "players": "2–8", "time": "8 min", "steps": ["Everyone starts with 3 lives. The holder picks a player, then secretly gives them the poison or a safe cup.", "That player drinks it, or swaps the two cups.", "Whoever drinks poison loses 1 life. Last survivor standing wins!"], "tv3d": false, "end3d": false, "phone3d": false}, "quiz-show": {"name": "Quiz Show", "category": "Party", "players": "2–8", "time": "10–20 min", "steps": ["Pick a trivia pack (General, Pop Culture & Tech, Science & Geography, or Mixed).", "Tap the right answer on your phone before time runs out for 100 + speed bonus points."], "tv3d": false, "end3d": false, "phone3d": false}, "simon-says": {"name": "Simon Says", "category": "Party", "players": "2–8", "time": "5 min", "steps": ["Watch the glowing pad pattern play on the TV (starts at 3 pads, grows +1 each round).", "Your buttons unlock after playback ends. Repeat the exact sequence and tap Submit.", "Score 10 points for every correct pad in your opening run."], "tv3d": true, "end3d": true, "phone3d": false}, "category-crunch": {"name": "Category Crunch", "category": "Word", "players": "2–8", "time": "6 min", "steps": ["One category and starting letter appear. Submit a single unique word that starts with that letter.", "Matching words cancel out (0 points). Every unique answer scores +10 points!", "Answers on the built-in list count straight away. The host accepts or rejects any other unique answer within 60 seconds; answers not accepted score nothing."], "tv3d": false, "end3d": false, "phone3d": false}, "word-rush": {"name": "Word Rush", "category": "Word", "players": "2–8", "time": "10 min", "steps": ["A category and starting letter appear. Type as many matching words as you can before time expires.", "Duplicates cancel out (0 points for everyone who typed it). Each unique word scores +100.", "Words on the built-in list count straight away. The host accepts or rejects any other unique word within 60 seconds; words not accepted score nothing."], "tv3d": false, "end3d": false, "phone3d": false}, "doodle-dash": {"name": "Doodle Dash", "category": "Creative", "players": "3–8", "time": "15 min", "steps": ["Take turns as the artist. Pick 1 of 3 words within 10 seconds, then draw it on your phone without letters or numbers.", "Everyone else types guesses. Spelling must match; spaces, capitals and punctuation do not matter. You are told privately if you are one letter off.", "The word length is shown, and one letter appears at half time.", "Faster correct guesses score more. The artist scores the average of what the guessers earned. The most points wins."], "tv3d": false, "end3d": false, "phone3d": false}, "shape-and-guess": {"name": "Shape & Guess", "category": "Creative", "players": "3–8", "time": "15 min", "steps": ["Take turns as the artist. Pick 1 of 3 words within 10 seconds, then build it from 3D shapes without letters or numbers.", "Choose a shape, size and colour, set the height, then tap the floor plan to place it. You can use up to 40 shapes.", "Everyone else types guesses. Spelling must match; you are told privately if you are one letter off.", "Faster correct guesses score more. The artist scores the average of what the guessers earned. The most points wins."], "tv3d": true, "end3d": true, "phone3d": true}, "memory-match": {"name": "Memory Match", "category": "Puzzle", "players": "1–6", "time": "5 min", "steps": ["Everyone races on the same shuffled card layout from their own phone.", "Flip two cards to match pairs. Score 100 per pair, +500 for clearing the board, plus a move efficiency bonus."], "tv3d": false, "end3d": false, "phone3d": false}}
+const keys = Object.keys(GAMES)
+const $ = (id) => document.getElementById(id)
+const state = { game: keys.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'ludo-blitz', moment: 'play', view: '3d', hold: 'up' }
+const CHOICES = {
+  view: ['Board', [['3d', '3D'], ['2d', '2D']]],
+  moment: ['Moment', [['play', 'Playing'], ['wait', 'Another player'], ['end', 'Game over']]],
+  hold: ['Phone', [['up', 'Upright'], ['side', 'Sideways']]],
+}
+const button = (text, click) => { const el = document.createElement('button'); el.type = 'button'; el.textContent = text; el.onclick = click; return el }
+const set = (change) => { Object.assign(state, change); draw() }
+const step = (by) => set({ game: keys[(keys.indexOf(state.game) + by + keys.length) % keys.length] })
+
+let group = ''
+for (const key of keys) {
+  if (GAMES[key].category !== group) { group = GAMES[key].category; const h = document.createElement('h3'); h.textContent = group; $('games').append(h) }
+  const el = button(GAMES[key].name, () => set({ game: key })); el.dataset.game = key; $('games').append(el)
+}
+for (const [field, [label, options]] of Object.entries(CHOICES)) {
+  const row = document.createElement('div'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', label)
+  const title = document.createElement('span'); title.textContent = label; row.append(title)
+  for (const [value, text] of options) { const el = button(text, () => set({ [field]: value })); el.dataset.field = field; el.dataset.value = value; row.append(el) }
+  $('controls').append(row)
+}
+for (const key of keys.filter((k) => GAMES[k].tv3d)) {
+  const pair = document.createElement('div'); pair.className = 'pair'
+  pair.innerHTML = `<h3>${GAMES[key].name}</h3><div>${['3d', '2d'].map((view) => `<figure><div class="tv"><img loading="lazy" width="1280" height="720" src="screens/${key}-tv-play-${view}.webp" alt="${GAMES[key].name} on a TV in ${view.toUpperCase()}"></div><figcaption>${view.toUpperCase()}</figcaption></figure>`).join('')}</div>`
+  $('pairs').append(pair)
+}
+
+function draw() {
+  const game = GAMES[state.game], end = state.moment === 'end'
+  const tv3d = state.view === '3d' && (end ? game.end3d : game.tv3d), phone3d = state.view === '3d' && game.phone3d
+  // Sideways pictures exist for the player whose turn it is.
+  const side = state.hold === 'side' && state.moment === 'play'
+  $('name').innerHTML = `${game.name} <small>${game.players} players${game.time ? ' · ' + game.time : ''}</small>`
+  $('tv').src = `screens/${state.game}-tv-${end ? 'end' : 'play'}-${tv3d ? '3d' : '2d'}.webp`
+  $('tv').alt = `${game.name} on a TV in ${tv3d ? '3D' : '2D'}, ${end ? 'game over' : 'playing'}`
+  $('tv-note').textContent = `TV · ${tv3d ? '3D' : '2D'}${state.view === '3d' && !tv3d ? (game.tv3d ? ' (this screen has no 3D part)' : ' (this game is flat on every TV)') : ''}`
+  $('phone').src = `screens/${state.game}-phone-${side ? 'side' : state.moment}-${phone3d ? '3d' : '2d'}.webp`
+  $('phone').alt = `${game.name} on a phone, ${end ? 'game over' : state.moment === 'wait' ? 'seen by another player' : 'for the player about to move'}`
+  $('phone-note').textContent = `Phone · ${phone3d ? '3D' : '2D'}`
+  $('stage').classList.toggle('side', side)
+  $('how-title').textContent = `How to play ${game.name}`
+  $('steps').replaceChildren(...game.steps.map((text) => { const li = document.createElement('li'); li.textContent = text; return li }))
+  document.querySelectorAll('[data-game]').forEach((el) => el.setAttribute('aria-current', el.dataset.game === state.game))
+  document.querySelectorAll('[data-field]').forEach((el) => {
+    el.setAttribute('aria-pressed', state[el.dataset.field] === el.dataset.value)
+    el.disabled = (el.dataset.value === '3d' && !game.tv3d) || (el.dataset.value === 'side' && state.moment !== 'play')
+  })
+  history.replaceState(null, '', '#' + state.game)
+}
+$('prev').onclick = () => step(-1)
+$('next').onclick = () => step(1)
+addEventListener('keydown', (event) => { if (event.key === 'ArrowLeft') step(-1); if (event.key === 'ArrowRight') step(1) })
+draw()
+</script>
+</body>
+</html>
