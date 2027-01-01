@@ -1,5 +1,6 @@
 -- Disposable testdb only: synthetic fixtures and all writes roll back.
 begin;
+select set_config('yayplay.testdb_verification', :'testdb_verification', true);
 
 do $$
 begin
