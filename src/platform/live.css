@@ -191,6 +191,7 @@
 .tambola-calm-timer { display: inline-grid; width: 2rem; height: 2rem; place-items: center; border: 2px solid var(--teal); border-radius: 50%; color: var(--teal); font: 900 .75rem/1 Nunito, sans-serif; }
 .tambola-host-board { position: relative; width: 100%; height: 100%; min-height: 0; }
 .tambola-host-board .stage-scene, .tambola-host-board > .tambola-board { position: absolute; inset: 0 0 3.5rem; }
+.tambola-host-board > .tambola-board { height: auto; }
 .tambola-summary { position: absolute; right: .35rem; bottom: .3rem; left: .35rem; display: grid; gap: .2rem; z-index: 1; padding: .3rem .5rem; border: 1px solid var(--border); border-radius: .65rem; background: color-mix(in srgb, var(--surface) 94%, transparent); font-size: .78rem; font-weight: 900; }
 .tambola-summary > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .2rem; }
 .tambola-summary i { overflow: hidden; color: var(--muted); font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
