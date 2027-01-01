@@ -10,6 +10,9 @@ begin
   if to_regprocedure('public.yay_join_room_v24(text,text,text,text,text)') is null then
     raise exception 'Apply v24 before verifying post-retirement profile history';
   end if;
+  if not exists(select 1 from supabase_migrations.schema_migrations where version = '20270117000000') then
+    raise exception 'Apply v25 profile table permissions before verifying history';
+  end if;
   if has_function_privilege('authenticated', 'public.yay_recover_player_v3(text,text,text)', 'execute')
       or has_function_privilege('authenticated', 'public.yay_recover_player_v4(text,text,text)', 'execute')
       or has_function_privilege('authenticated', 'public.yay_join_room_v2(text,text,text,text)', 'execute')
@@ -22,6 +25,9 @@ begin
   end if;
 end;
 $$;
+
+select version from supabase_migrations.schema_migrations
+  where version in ('20270116000000', '20270117000000') order by version;
 
 create function pg_temp.history_assert(p_ok boolean, p_message text) returns void
 language plpgsql as $$
@@ -66,6 +72,7 @@ declare
   v_placements jsonb;
   v_outcome jsonb;
   v_failed boolean;
+  v_public_count integer;
 begin
   foreach v_case in array array['normal', 'draw', 'solo', 'walkover', 'disqualified']
   loop
@@ -101,6 +108,19 @@ begin
     end;
     perform pg_temp.history_assert(v_failed, 'profile-link token cannot be reused');
     reset role;
+    if v_case = 'normal' then
+      perform pg_temp.history_identity(v_player, true);
+      set local role authenticated;
+      v_failed := false;
+      begin
+        insert into public.yay_profiles(user_id, alias) values (v_player, 'Guest profile');
+      exception when insufficient_privilege then
+        if sqlerrm not like '%row-level security%' then raise; end if;
+        v_failed := true;
+      end;
+      perform pg_temp.history_assert(v_failed, 'anonymous room identity cannot create a profile');
+      reset role;
+    end if;
 
     if v_case <> 'solo' then
       perform pg_temp.history_identity(v_other, true);
@@ -159,9 +179,43 @@ begin
     set local role authenticated;
     perform pg_temp.history_assert(
       not exists(select 1 from public.yay_personal_results where id = v_result), 'other profile cannot read history');
+    if v_case = 'normal' then
+      perform pg_temp.history_assert(
+        not exists(select 1 from public.yay_profiles where user_id = v_profile), 'other profile cannot read profile data');
+      update public.yay_profiles set alias = 'Changed by stranger' where user_id = v_profile;
+    end if;
     perform pg_temp.history_identity(v_profile, false);
     perform pg_temp.history_assert(
       (select count(*) from public.yay_personal_results where id = v_result) = 1, 'owner can read history');
+    if v_case = 'normal' then
+      perform pg_temp.history_assert(
+        (select alias = 'Synthetic history' from public.yay_profiles where user_id = v_profile),
+        'other profile cannot update owner data');
+      insert into public.yay_profiles(user_id, alias, color, avatar_id, leaderboard_opt_in)
+        values (v_profile, 'Updated history', '#123ABC', '08-star', true)
+        on conflict (user_id) do update set alias = excluded.alias;
+      perform pg_temp.history_assert(
+        (select alias = 'Updated history' from public.yay_profiles where user_id = v_profile),
+        'owner profile upsert can update its existing row');
+      v_failed := false;
+      begin
+        update public.yay_personal_results set score = 999 where id = v_result;
+      exception when insufficient_privilege then v_failed := true;
+      end;
+      perform pg_temp.history_assert(v_failed, 'owner cannot directly change recorded results');
+      v_failed := false;
+      begin
+        update public.yay_public_results set alias = 'Direct write' where match_key = v_match::text;
+      exception when insufficient_privilege then v_failed := true;
+      end;
+      perform pg_temp.history_assert(v_failed, 'client cannot directly change published results');
+      reset role;
+      set local role anon;
+      select count(*) into v_public_count from public.yay_public_results where match_key = v_match::text;
+      reset role;
+      perform pg_temp.history_assert(v_public_count = 1, 'guest can read the published Hall of Fame');
+      set local role authenticated;
+    end if;
     if v_case in ('draw', 'solo') then
       perform pg_temp.history_assert(
         (select not is_winner from public.yay_personal_results where id = v_result), 'draw/solo result has no winner');

@@ -45,7 +45,7 @@ Approval takes the asking identity's existing join advisory lock before the room
 
 Transfer preserves the member and existing participant/history lineage, updates its current identity and `recovered_from`, and invalidates the old recovery verifier. Existing host rebinding retains hands and scores. New RPCs return seat details, never hands or profile credentials; a stale approval is not usable after the seat moves again.
 
-**Activation and retirement are separate.** The return flow is on unless `VITE_CODELESS_RETURN_ENABLED=false`. Before v24, v23 keeps old clients compatible and internally creates an opaque legacy verifier without returning it. On 2027-01-01 the owner confirmed all old beta/testdb tabs closed or refreshed and approved retirement there only. The [v24 migration](../supabase/migrations/20270116000000_yayplay_v24_retire_place_codes.sql) is prepared, not yet applied. Its transaction requires `yayplay.retire_place_codes=confirmed-old-clients-retired`; it revokes old joins/recovery (including direct v2 joins), clears verifiers and keeps new v23 joins/claims and lineage. A constraint forbids old in-flight requests recreating verifiers. The confirmation setting is an operator guard, not independent evidence that devices updated. Flag-off clients are incompatible after retirement.
+**Activation and retirement are separate.** The return flow is on unless `VITE_CODELESS_RETURN_ENABLED=false`. Before v24, v23 keeps old clients compatible and internally creates an opaque legacy verifier without returning it. On 2027-01-01 the owner confirmed all old beta/testdb tabs closed or refreshed and approved retirement there only. The [v24 migration](../supabase/migrations/20270116000000_yayplay_v24_retire_place_codes.sql) was applied in [the corrected migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53165329448). Its transaction requires `yayplay.retire_place_codes=confirmed-old-clients-retired`; it revokes old joins/recovery (including direct v2 joins), clears verifiers and keeps new v23 joins/claims and lineage. A constraint forbids old in-flight requests recreating verifiers. The confirmation setting is an operator guard, not independent evidence that devices updated. Flag-off clients are incompatible after retirement.
 
 ## Room lifecycle
 
@@ -206,9 +206,10 @@ Do not touch unrelated cron jobs or history.
 - v22: 24-hour room lease, kept player seats and an explicit leave call.
 - v23: host-approved seat claims and code-free client join.
 - `20270115010000` team wins follow-up: Bomb Defuse team wins no longer add to a room's win count.
-- v24: guarded legacy recovery retirement, approved for testdb after the owner confirmed old clients retired; prepared but not yet applied.
+- v24: guarded legacy recovery retirement, applied to testdb after the owner confirmed old clients retired.
+- v25: explicit profile/history table permissions, prepared after hosted verification exposed a missing profile INSERT grant; not yet applied.
 
-v1-v23 and the team-wins follow-up are applied to testdb. This says nothing about a live project.
+v1-v24 and the team-wins follow-up are applied to testdb. v25 grants authenticated profiles only SELECT/INSERT/UPDATE on their owner-protected profile rows and SELECT on owner-protected history, and gives guests/authenticated clients SELECT on published Hall of Fame rows. Result writes remain server-only; no row-level policy changes. This says nothing about a live project.
 
 ## Host save and restore
 
@@ -220,7 +221,7 @@ The host saves one copy of the running match per room in `yay_checkpoints` (v6),
 - **Restore.** The host page restores the match by itself after a refresh, before it announces anything, so phones stay in the game. It claims a new host generation, so an old tab can no longer save, moves every timer forward by the time the host was gone, and updates who is connected. In the lobby or on a result screen there is no saved copy, so the room opens at the lobby.
 - **Clearing.** The copy is deleted after the result is saved and when the room returns to the lobby.
 
-The sign-in and hint now survive closing a tab on the same device. A new `/host` tab asks before restoring; a refresh restores automatically. Reopening on another device or clearing browser data still cannot restore the host. Storage blocked by the browser may also lose recovery. Recent action IDs are not saved. Because the room lease is 24 hours, a copy can stay that long if the host disappears mid-game. Resume has unit tests and simulated browser checks but has not been tried against hosted testdb.
+The sign-in and hint now survive closing a tab on the same device. A new `/host` tab asks before restoring; a refresh restores automatically. Reopening on another device or clearing browser data still cannot restore the host. Storage blocked by the browser may also lose recovery. Recent action IDs are not saved. Because the room lease is 24 hours, a copy can stay that long if the host disappears mid-game. The hosted Chromium return test verifies a saved yUno match and unchanged private hand after closing/reopening the host on the same browser. Physical-device coverage remains open.
 
 ## Open database and Realtime work
 

@@ -6,10 +6,10 @@ The app uses a trusted host browser for game rules and state, separate phone con
 
 ## Current status
 
-- Beta 16ecb39 (PR #32: six more games, family-night UI/UX fixes, longer room and seat retention and return without a code) is deployed to `beta-yayplay` (2027-01-01).
+- Beta 84bd3d8 (PR #35, following the games/UI/UX release in PR #32 and retirement work in PR #34) is deployed to `beta-yayplay` (2027-01-01).
 - The code registry has 26 playable games and no Coming Soon games. The newest six are Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess; see the [implementation plan](docs/IMPLEMENTATION_PLAN.md#open-work-and-next-steps).
 - The [UI preview](docs/proposals/uiux-v3/index.html) shows the current TV and phone screens. Real TV and phone checks are still open.
-- v1-v23 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project. Saved results have not yet been tried on the live beta site.
+- v1-v24 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project. Hosted history verification found missing profile permissions; v25 is prepared and tested locally, not applied. Google/email profile sign-in on beta is still open.
 - `main`, live production and public acceptance are open.
 
 ## Quick start
@@ -47,7 +47,7 @@ The verify guide lists browser prerequisites, local hosted tests and release gat
 
 The local same-device return build remembers your seat after closing a tab. Reopen the room link to return automatically, or use **Back to room** on home or `/join`. **Not you?** forgets the saved player without removing their old seat. A reopened `/host` asks **Go back to room**; refreshing still restores automatically. Host, player and TV sign-ins stay separate, with one active tab per role and **Use this tab instead** to switch. Device details expire after 24 hours without use; blocked storage may remember only the current tab.
 
-The build adds **I was already playing** for another phone: pick your name and ask the host to let you back in. Approval keeps your cards, score and linked profile; the old phone cannot join twice. Requests last three minutes, not rooms or seats. Host approval works on the host page or its private player tab, never the TV board. It is **on by default** and needs migration v23 on the backend; build with `VITE_CODELESS_RETURN_ENABLED=false` to go back to place codes. Final database cleanup is a separately guarded draft, not an automatic migration. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md#get-back-in-without-a-code).
+The build adds **I was already playing** for another phone: pick your name and ask the host to let you back in. Approval keeps your cards, score and linked profile; the old phone cannot join twice. Requests last three minutes, not rooms or seats. Host approval works on the host page or its private player tab, never the TV board. It is **on by default** and needs migration v23 on the backend. Old place-code recovery is retired on beta/testdb with v24; `VITE_CODELESS_RETURN_ENABLED=false` is compatible only with backends that have not retired it. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md#get-back-in-without-a-code).
 
 The footer can link to an optional owner support page. Supporting the project is optional. Hosting, joining and playing remain free.
 

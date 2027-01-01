@@ -12,9 +12,6 @@ begin
 end;
 $$;
 
--- Match Supabase's public-table defaults; migrations explicitly revoke private table access.
-alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
-
 create schema auth;
 create schema realtime;
 create schema cron;
