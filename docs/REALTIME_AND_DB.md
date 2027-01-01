@@ -17,11 +17,35 @@ Applied migrations are immutable. Add a new migration rather than editing an app
 
 ## Identity and access
 
-Each browser tab creates an anonymous Supabase identity unless it also uses the separate profile client. Session storage preserves the anonymous room session across reload; losing it can lose the seat.
+The browser remembers one anonymous Supabase identity per role under `yayplay.auth.host`, `yayplay.auth.player` and `yayplay.auth.display`. `localStorage` survives tab closure; blocked storage falls back to `sessionStorage`, then memory, with a warning. An existing tab's old Supabase session moves once to that tab's role key; profile sessions are never copied. Saved player seats and host/TV hints also use device storage with a last-used time. After 24 hours without use, the sign-in and related hint/seat are cleared together when next read. Leave/end, removal and room closure clear the relevant local credentials. **Not you?** signs out locally without calling the leave function, so the old player's seat and private hand stay in the room.
+
+Web Locks permits one running tab per role, with BroadcastChannel takeover and a fallback election when Web Locks is unavailable. Host, player and display identities remain distinct on one laptop; a second player must use another browser or a private window. A profile client stays separate. These changes need no new migration; hosted room retention still depends on v22.
 
 A profile client is isolated from the room anonymous client. Profile auth supports Google and email code flows. A profile does not replace or inherit a room seat by nickname, local storage or avatar.
 
 Postgres functions bind membership to `auth.uid()`. Names and client-supplied IDs are not authorization. The browser receives the public publishable/anon key. The service-role key is never shipped or logged.
+
+### Returning on another phone
+
+The local [v23 migration](../supabase/migrations/20270115000000_yayplay_v23_seat_claims.sql) adds `yay_seat_claims`. RLS is enabled and public, anonymous and authenticated callers have no direct table access. Rows and decisions are deleted with their room. Only registered anonymous identities use the player RPCs; host RPCs additionally require the room's host identity.
+
+| RPC | Purpose |
+| --- | --- |
+| `yay_away_seats_v23(p_code)` | List away saved player seats, including waiting players, but not voluntary watchers, displays, the host, disqualified, removed or left seats |
+| `yay_request_seat_v23(p_code, p_player_id)` | Ask for a specific existing seat |
+| `yay_check_seat_claim_v23(p_claim_id)` | Read only the caller's request and approved membership |
+| `yay_cancel_seat_claim_v23(p_claim_id)` | Cancel a waiting request; preserve an approval that already won the race |
+| `yay_seat_requests_v23(p_room_id)` | List waiting requests for the authorized host |
+| `yay_answer_seat_claim_v23(p_room_id, p_claim_id, p_allow)` | Refuse or recheck and atomically transfer a seat |
+| `yay_join_room_v23(p_code, p_name, p_color, p_role, p_avatar_id)` | Join without a client recovery credential, using the authoritative room contract |
+
+Requests move from pending to approved, refused, cancelled or expired. Three-minute expiry is enforced on access, not by a new cron job. There is one pending request per asking anonymous identity globally, three per room, and no further requests after two host refusals for that identity in that room. These are identity limits, not proof of a physical phone: clearing browser data can create a fresh identity. Host recognition is the final check. Room and seat retention remain unchanged.
+
+Approval takes the asking identity's existing join advisory lock before the room lock, then rechecks the claim and member. It requires an open room, an eligible away seat and an asker with no membership or host removal. Locked rooms permit returning to existing seats, not new admission. Concurrent approvals, old-owner rejoining first and the asker acquiring another seat cannot produce two owners. Legacy joins mark a returning member connected while still holding the room lock; an insert guard rejects identities in another member's `recovery_lineage`.
+
+Transfer preserves the member and existing participant/history lineage, updates its current identity and `recovered_from`, and invalidates the old recovery verifier. Existing host rebinding retains hands and scores. New RPCs return seat details, never hands or profile credentials; a stale approval is not usable after the seat moves again.
+
+**Activation and retirement are separate.** `VITE_CODELESS_RETURN_ENABLED` defaults off. v23 keeps old clients compatible and the new join internally creates an opaque legacy verifier without returning it. The [v24 draft](../scripts/20270116000000_yayplay_v24_retire_place_codes.sql) is outside the migration directory: do not move or apply it before separate approval confirms all old clients retired. Its transaction requires `yayplay.retire_place_codes=confirmed-old-clients-retired`; it revokes old joins/recovery, clears verifiers and keeps new joins/claims and lineage. The confirmation setting is an operator guard, not independent evidence that devices updated.
 
 ## Room lifecycle
 
@@ -29,9 +53,19 @@ Postgres functions bind membership to `auth.uid()`. Names and client-supplied ID
 2. The database creates a room UUID and binds the host identity. A fresh code retries collisions up to ten times.
 3. Join validates code, role, name, avatar and room availability. Existing membership reconnects to the same seat; a name or copied player ID cannot reclaim it.
 4. Membership tracks connected state and requested role. Player and spectator limits include queued requests.
-5. Lobby disconnections keep a place for 60 seconds. Disconnected game players retain the seat and hand for the current game. Returning to lobby releases disconnected game-player seats.
-6. The host lease renews every 30 seconds and expires after five minutes. After a refresh, the same host can restore the match from its [saved copy](#host-save-and-restore) while the lease lasts.
+5. A dropped player keeps the seat, in the lobby and in a game, until they leave (`yay_leave_room_v22`) or the host removes them. A player who is away when a game starts becomes a waiting requester and is seated again for the next game. A player who leaves during a game is removed on the return to the lobby. Watchers and displays away for 30 minutes are cleared.
+6. The host lease renews every 30 seconds and lasts 24 hours, so a room survives a locked phone or a long break. After a refresh, the host page returns to the same room and restores any match from its [saved copy](#host-save-and-restore).
+
+Rules 5 and 6 need the v22 migration. Before it, the lease is five minutes and a dropped lobby seat lasts 60 seconds.
 7. Cleanup removes expired rooms and eligible inactive identities under bounded retention rules. Cleanup is not a host-transfer mechanism.
+
+### Staying connected
+
+- **Weak connections.** Opening or joining a room keeps trying for 30 seconds before it shows an error.
+- **Broken links.** The Realtime library repairs short breaks. After 12 seconds, or 3 seconds after a phone wakes, the phone, display or host page builds a new connection and takes the same seat, retrying up to every 30 seconds. It stops only when the room is gone, locked to newcomers or the player was removed.
+- **Hidden host tab.** Browsers slow timers in a hidden tab to about once a minute. The host's timers and the Realtime heartbeat run in a web worker, which is not slowed. A locked phone still pauses everything, so the game waits until the host returns.
+- **One player's fault stays theirs.** A player's broken channel is reopened without marking the room as disconnected.
+- **Update numbers.** Each host session starts its lobby revision from the clock, so phones accept updates from a refreshed host page.
 
 ## Private and public Realtime topics
 
@@ -78,7 +112,7 @@ The host coalesces intermediate UI work but sends a matching private snapshot fo
 
 **Stream actions (drawing and building).** A game can mark a frequent action as a stream. Doodle Dash does this for its drawing batches and Shape & Guess for its sculpture. For these the host skips the database member check, the `room:action_result` reply and the lobby, standings and private messages, and sends only `game:public_state`. The artist's phone batches lines into at most 2 messages a second. Membership is still checked against the host's current member list, which refreshes every 10 seconds. A batch is not retried, so a lost one leaves a gap in the drawing until the artist draws it again. Shape & Guess sends the whole sculpture each time, so the next change repairs a lost message.
 
-If host refresh destroys an in-memory game, explain that the game is lost. Do not silently fabricate recovery. Authorization, subscription or quota failures must produce a visible error.
+If a host refresh finds no saved copy, open the room at the lobby. Do not silently fabricate recovery. Authorization, subscription or quota failures must produce a visible error.
 
 ## Settlements and history
 
@@ -169,6 +203,9 @@ Do not touch unrelated cron jobs or history.
 - v19: adds `bumper-blobs` to the game allow-list (written, not applied anywhere).
 - v20: adds `doodle-dash` to the game allow-list (written, not applied anywhere).
 - v21: adds `shape-and-guess` to the game allow-list (written, not applied anywhere).
+- v22: 24-hour room lease, kept player seats and an explicit leave call (checked on a temporary local database with stand-in tables, not applied anywhere).
+- v23: host-approved seat claims and code-free client join (local build; hosted application and activation remain pending).
+- v24: legacy recovery retirement draft, deliberately outside automatic migrations until old clients retire and the owner separately approves.
 
 v1-v15 are applied to testdb. This says nothing about a live project.
 
@@ -176,13 +213,13 @@ v1-v15 are applied to testdb. This says nothing about a live project.
 
 The host saves one copy of the running match per room in `yay_checkpoints` (v6), for every game. It exists so a page refresh does not lose the match. It is not sent over Realtime.
 
-- **What is saved.** The full game state, including private hands, plus the game key, save time and the seat-to-result mapping. Only functions that check the room host can reach it.
+- **What is saved.** The full game state, including private hands, plus the game key and settings, save time and the seat-to-result mapping. The [privacy page](../src/platform/pages/LegalPage.tsx) tells players this. Only functions that check the room host can reach it.
 - **When.** At most about every two seconds for adapter games, and on each change for yUno. Writes run in order. A failed save does not interrupt play.
 - **Limits.** 64 KB per copy. Doodle Dash and Shape & Guess leave the drawing out, so a resumed turn starts blank.
-- **Restore.** The host is asked to **Resume match** or **End room**. Resume claims a new host generation, so an old tab can no longer save, moves every timer forward by the time the host was gone, and updates who is connected.
+- **Restore.** The host page restores the match by itself after a refresh, before it announces anything, so phones stay in the game. It claims a new host generation, so an old tab can no longer save, moves every timer forward by the time the host was gone, and updates who is connected. In the lobby or on a result screen there is no saved copy, so the room opens at the lobby.
 - **Clearing.** The copy is deleted after the result is saved and when the room returns to the lobby.
 
-Limits to know: the sign-in and room hint live in the tab's session storage, so closing the tab cannot be undone. Recent action IDs are not saved. No schema change was needed for this. Resume has unit tests but has not been tried against hosted testdb.
+The sign-in and hint now survive closing a tab on the same device. A new `/host` tab asks before restoring; a refresh restores automatically. Reopening on another device or clearing browser data still cannot restore the host. Storage blocked by the browser may also lose recovery. Recent action IDs are not saved. Because the room lease is 24 hours, a copy can stay that long if the host disappears mid-game. Resume has unit tests and simulated browser checks but has not been tried against hosted testdb.
 
 ## Open database and Realtime work
 

@@ -19,7 +19,7 @@ Status meanings: **planned** = approved scope not started; **in progress** = bra
 
 [PR #30](https://github.com/abhishek-r-patel/YayPlay/pull/30) merged into `beta` as `7ccb106` on 2026-12-31. It brought review fixes, the v14 and v15 migrations and a larger Quiz Show and Fib Finder question set. Vercel reported the `beta-yayplay` deployment complete, and both migrations were then applied to testdb.
 
-Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and then Shape & Guess were built locally on one branch, `feature/new-games`. None is on `beta`, and their v16 to v21 migrations are not applied to testdb. The code now has 26 playable titles and no Coming Soon titles:
+Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and then Shape & Guess were built locally on one branch, `feature/new-games`, followed by the family-night UI/UX fixes, longer room and seat retention and return without a code. None is on `beta`, and the v16 to v23 migrations are not applied to testdb. The code now has 26 playable titles and no Coming Soon titles:
 
 - Board: Battleships, Dots and Boxes, Four in a Row, Ludo Blitz, Noughts and Crosses, Snakes and Ladders
 - Card: Bluff / Cheat, Make 21, Snap!, Sneak Peek, yUno
@@ -39,12 +39,209 @@ The v14 migration adds draws and solo results, profile-to-seat linking, personal
 These items need work or owner approval before they are treated as complete.
 
 1. **Test history end to end on beta.** Use synthetic profiles and rooms to verify single-use profile links, forward-only linking, settlement, draws, solo games, opt-out, erasure and sign-out unlinking.
-2. **Release the six new games.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16 to v21. Merge to `beta`, apply all six to testdb straight after (finished matches of these games cannot settle without them), then play them on real devices.
+2. **Release the six new games.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16 to v23. Merge to `beta`, apply all eight to testdb straight after (finished matches of these games cannot settle without v16 to v21, rooms and seats still time out without v22, and the switched-off return flow needs v23), then play them on real devices.
 3. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, the Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
+6. **Check the family-night UI/UX fixes on real devices.** See [Family-night UI/UX fixes](#family-night-uiux-fixes). All 28 are built and tested locally. They still need the owner's review and a check on the owner's real TVs and phones.
+7. **Replace the place code.** See [Get back in without a code](#get-back-in-without-a-code). Steps A to C are built and tested locally. The new return flow is switched off by default, so the place code remains until real-device acceptance, activation and retirement.
 
 No hosted migration, push, deployment or merge is authorized by this document. Each commit, push, pull request, merge, migration and deployment requires separate explicit owner approval.
+
+## Family-night UI/UX fixes
+
+**Status: all 28 items built locally on 2027-01-01. Committed on `feature/new-games` only; not pushed or deployed, and nothing has been tried on a real TV or phone.** The "Problem" column keeps what the audit found. Test results are in the [verification record](TESTING_AND_DEPLOYMENT.md#verification-record).
+
+The goal is a game night that children, adults and older people can follow on an Android TV, Google TV, Fire TV or Hisense VIDAA screen, with Android phones and iPhones as controllers.
+
+The findings come from an audit on 2026-12-31. The real host, TV and phone pages ran together in Chromium against a simulated server. All 26 games were started and tapped through twice, once with 3D on and once with 3D off. No physical TV or phone was used.
+
+### Batch 1: repairs
+
+| ID | Problem | Fix | Done when |
+| --- | --- | --- | --- |
+| UX-01 | **Done locally.** Simon Says crashed the TV and phones to a blank page. Commit `aa168cf` had dropped `submittedIds` from `publicSnapshot` in [logic.ts](../src/games/simon-says/logic.ts), but both views still read it. On this branch only, not `beta` | `submittedIds` is sent again; the pattern stays hidden while players repeat it | A test renders both views from the real public snapshot at every stage |
+| UX-02 | **Done locally.** Memory Match shows one card per row, about 7 phone screens for 16 cards. `.mm-grid` in [index.css](../src/platform/index.css) has no columns. Also on `beta` | Use 4 columns, or 3 for 12 cards if that reads better | All cards fit a 360×740 phone without scrolling |
+| UX-03 | **Done locally.** Four in a Row hides its top rows on the TV in 3D | Move the camera in [HostView.tsx](../src/games/four-in-a-row/HostView.tsx) to fit the whole rack | All 6 rows and a falling disc are visible |
+| UX-04 | **Done locally.** **Four in a Row cannot be played without 3D.** The 2D board shrinks to a small blue square because `.c4-fallback-board` has no width | Give it a full width; `.simon-fallback-grid` had the same fault and is already fixed | The 7×6 board is large and readable with 3D off |
+| UX-05 | **Done locally.** If a TV drops 3D mid-game, the board goes blank and stays blank. Only yUno recovers; [TabletopFrame.tsx](../src/platform/components/three/TabletopFrame.tsx) does not listen for `webglcontextlost` | Listen for it and switch to 2D, as yUno's `TableScene` does | Forcing the loss in a browser test shows the 2D board |
+| UX-06 | **Done locally.** With 3D off, Bomb Pass and Hot Potato Meteor show the holder or heat in cream text on a cream card (`.cc-fallback-word`) | Set a dark text colour | The text passes 4.5:1 contrast in both themes |
+| UX-07 | **Done locally.** Buttons such as Stand, I'm done and the Ludo tokens look like plain text. `btn-secondary` has no style. Affects Bomb Pass, Fib Finder, Hot Potato Meteor, Ludo Blitz, Make 21, Simon Says and Word Rush. Also on `beta` | Style it like the shared secondary button | Every action looks tappable and is at least 44px high |
+| UX-08 | **Done locally.** "Connected" covers player names in the host lobby ("Gr…") | Fix the row layout in [PlayerList.tsx](../src/platform/components/lobby/PlayerList.tsx); show a status dot, with words only when disconnected | A 24-character name is readable at 1280×720 |
+| UX-09 | **Done locally.** "YOUR TURN!" shows for one player while everyone places ships in Battleships, even after locking in | Exclude the placing stage from the turn banner on phones and TV | No turn banner until the battle starts |
+| UX-10 | **Done locally.** White text on the yellow quiz answer has 2.2:1 contrast; the red answer has 4.4:1 | Use dark text on yellow and a slightly darker red | All answers pass 4.5:1 |
+| UX-28 | **Done locally.** Simon Says started its first pattern before a slow TV had loaded the board, so 2 seconds of delay hid 2 of the 3 pads. Its boards also ran off short screens | A 5-second get-ready countdown before the first pattern; the 3D and 2D boards shrink on short screens | All 3 pads show with the board 4 seconds late; all four pads fit at 960×540, 1280×720 and 1920×1080, in 3D and 2D |
+
+### Batch 2: TV layout and 2D for every TV
+
+| ID | Problem | Fix | Done when |
+| --- | --- | --- | --- |
+| UX-11 | **Done locally.** At 1920×1080, 89–98% of the text is under 24px, in a narrow centre column | Add a TV layout that scales with the screen and uses its full width, keeping a safe margin at each edge. Built with 2.5%, so that the boards stay large | Game text is at least 28px at 1080p and 14px at 960×540 |
+| UX-12 | **Done locally.** At 960×540 every game scrolls and many boards are mostly hidden | Fit each live game to one screen: a slim header, the board first, scores beside it | No live game scrolls at 960×540, 1280×720 or 1920×1080, in 3D or 2D |
+| UX-13 | **Done locally.** Ten games show an empty 3D table: Battleships, Bluff / Cheat, Category Crunch, Dots and Boxes, Fib Finder, Memory Match, Pass the Poison, Snap!, Sneak Peek and Word Rush | Remove it and give the space to the real content | No empty table; those games no longer load 3D |
+| UX-14 | **Done locally.** A TV with slow 3D stays in 3D. Only Snakes and Ladders has a 2D switch, and it is not remembered | Add one shared 3D/2D choice for every 3D game, saved on that device, and switch to 2D when drawing stays slow | The choice survives a reload; a slow device changes to 2D by itself |
+| UX-15 | **Done locally.** Ludo Blitz has no 2D board, only text such as "T1: Yard · T2: 3" | Draw a flat 2D Ludo board with tokens, safe stars and home columns | The game can be followed from the TV with 3D off |
+| UX-16 | **Done locally.** Shape & Guess is 1048px wide on a 960px screen, and yUno's phone screen runs past the right edge with longer names | Fix both overflows | No sideways scrolling at 960px or 360px wide |
+| UX-17 | **Done locally.** Older TV browsers may not run the build, which targets about Chrome 111. Some older VIDAA firmware is reported to use Chrome 77 | Test the owner's TVs first. Then choose: support older browsers, or show a clear "use a different device" message | Every owner TV either works or shows the message, never a blank page |
+
+Audit results with 3D off, before these fixes: Noughts and Crosses, Snakes and Ladders, Colour Clash, yUno and Shape & Guess have working 2D views. Make 21 and Quiz Show lose only decoration. Bomb Defuse, Mini-Golf, Bumper Blobs and Doodle Dash never use 3D. Simon Says has a working 2D view since UX-28.
+
+### Batch 3: clear and fun
+
+| ID | Problem | Fix | Done when |
+| --- | --- | --- | --- |
+| UX-18 | **Done locally.** 25 games are silent although the button says "Sound on". Vibration is never used | Play the existing sounds for turn, action, right, wrong and win in the shared game screens; add vibration on phones that allow it | Every game has turn and win sounds; mute stops all of it |
+| UX-19 | **Done locally.** Countdowns are hidden in Quiz Show, Colour Clash, Word Rush, Category Crunch, Memory Match and Simon Says, in the bluff-call window, and when an optional turn timer is on | Show one shared countdown on the TV and phones. Keep the Bomb Pass and Meteor fuses secret | No visible stage ends without a countdown |
+| UX-20 | **Done locally.** Phones do not say whether a quiz answer was right, and most winners see no clear "You won!" | Show a large right/wrong result with points, then a shared finish screen with places | Each player can tell their own result from their phone alone |
+| UX-21 | **Done locally.** Any player can tap "Next round" and rush the others. Colour Clash, Fib Finder, Make 21, Quiz Show, Simon Says and Word Rush also wait forever for that tap | Needs the owner decision below | Rounds move on without a tap and nobody can skip a result early |
+| UX-22 | **Done locally.** Only yUno has another-round controls; the other 25 games offer only "Back to lobby" | Add **Play again** with the same players and settings, beside **Choose another game** | One press starts a rematch and room wins carry on |
+
+### Batch 4: easy for everyone
+
+| ID | Problem | Fix | Done when |
+| --- | --- | --- | --- |
+| UX-23 | **Done locally.** In 25 games the phone has only Sync: no Menu, Leave or Rules | Give every game yUno's phone menu and a Rules button | A player can read the rules and leave during any game |
+| UX-24 | **Done locally.** Choosing a game by remote took 59 focus steps to reach Quiz Show and 56 back to Start | Smaller cards, arrow-key movement, and Start beside the chosen game | Any game can be started in 15 presses or fewer after filtering |
+| UX-25 | **Done locally.** Technical words: Show dashboard, Sync, Recover seat, Private seat recovery code, Spectator, Host only | Use everyday words, such as "Use this as the TV screen", "Refresh", "Get my place back" and "Just watch" | The owner approved the word list on 2027-01-01 |
+| UX-26 | **Done locally.** The phone home page highlights "Show dashboard" | Highlight "Join a game" on phones and the TV choice on large screens | Checked at phone and TV sizes |
+| UX-27 | **Done locally.** The TV connection page puts typing a code first and the QR option below the screen edge | Show the pairing QR first, with typing as the second choice | The QR is visible without scrolling at 960×540 |
+
+### Added to this work
+
+- **No scrolling and no wasted space on phones as well as the TV.** Every live game fits one screen at 360×640, 390×844 and 844×390. This came from a separate owner request.
+- **Privacy page.** The English and Hindi text now says that a saved match, including card hands, is kept so a room can recover, and when it is deleted.
+
+### Owner decisions (2027-01-01)
+
+| Decision | Answer |
+| --- | --- |
+| Who controls "Next round"? | It moves on after 8 seconds; only the host can skip |
+| Which view should a TV start with? | 3D, changing to 2D by itself when slow, with a button remembered on that device |
+| Everyday words (UX-25) | Approved |
+| TVs too old to run the app (UX-17) | Show a clear message instead of supporting old browsers |
+| Commits | None until the owner asks |
+
+### Still to check or decide
+
+- Open the app on the owner's Hisense TV, Fire TV, Android or Google TV, iPhone and Android phone. Stand-ins used so far: Safari's engine for the iPhone, and a browser slowed down 20 times for a weak TV, which changed to 2D by itself after 12 to 19 seconds. A really old browser could not be downloaded here, so its message has only been tested by making the browser check fail. See the [P13 checklist](P13_RELEASE_CHECKLIST.md).
+- Apply v22 to testdb after the merge to `beta`. Until then rooms and seats there still time out.
+
+### Follow-up (2027-01-01)
+
+- **How to play beside the game list.** The owner asked for the rules to be visible on the host page, not behind a button.
+- **Words to check.** The list now turns pages instead of scrolling, including on a phone.
+- **New preview.** [uiux-v3](proposals/uiux-v3/index.html) shows every game on TV and phone, in 3D and 2D, using pictures of the real app. It replaces [multigame-v1](proposals/multigame-v1/index.html) as the reference; the older previews are kept as history.
+- **Found and fixed on the way.** The room page opened scrolled down after Create room or Join room, room details poked out of their box on a 960-wide TV, the writing on the 3D Make 21 table was sideways, the two drawing games ended on an empty board, and a TV needing seconds per picture never changed to 2D. The pretend dice in the layout test never let a Ludo token out, so busy and finished Ludo boards are now tested too.
+
+## Get back in without a code
+
+**Status: full local build complete and verified, committed on `feature/new-games` only; not pushed or deployed.** Step A remains active locally. Steps B and C are built behind `VITE_CODELESS_RETURN_ENABLED`, **off by default**; v24 retirement is a tested draft outside automatic migrations. The owner approved building all local code now while keeping activation, real-device acceptance and irreversible cleanup gated. This replaces the earlier restriction on starting step C, not the release safeguards. No push, hosted migration or deployment is authorized.
+
+**Latest verification:** 372 unit/component tests, production build and TypeScript (existing >500 kB chunk warning), 134 isolated Chromium tests, 19 WebKit return cases, 10 migration-target and 3 release-path checks. Two isolated PostgreSQL tests applied the real v1-v23 migrations and exercised permissions, limits, competing approvals, old-owner returns and guarded v24 retirement with post-retirement joins/claims. Their Auth, Realtime and cron scaffolding is synthetic, not hosted Supabase verification. All owned test clusters were stopped and removed. Real Android/iPhone/TV acceptance remains open.
+
+**Problem before step A.** Rooms and seats now last ([v22](#rooms-and-seats-no-longer-time-out)), but the phone's sign-in lived only in its browser tab. Closing the tab lost the seat unless the player saved the eight-character place code, and people forgot it. Closing the host tab lost access to the match. Step A addresses same-device reopening; the gated full build now adds different-device return.
+
+**Goal.** Nobody has to remember anything:
+
+| Situation | What happens |
+| --- | --- |
+| Same phone, tab closed | The phone remembers. Opening the room link puts the player back in their seat |
+| Different phone, or browser data cleared | The player taps **I was already playing** and picks their name. The host taps **Let them back in** |
+| Host closed the tab on the same device | `/host` offers **Go back to room** and restores the running match |
+
+The place code is removed once the first two work.
+
+### Step A: remember the seat on this device
+
+No database change. It can be released by itself.
+
+**Done locally:** SEAT-01 to SEAT-06. Role-separated sign-ins, seats and host/TV hints survive tab closure. Matching player room links return automatically; home and `/join` offer a choice. A new host tab asks before restoring, while a refresh returns automatically. Web Locks prevents duplicate role tabs; BroadcastChannel supplies takeover and fallback. Forgetting, removal, closure and 24-hour inactivity clear the relevant credentials, without freeing the old seat on **Not you?**. Both privacy languages and the host warning match this behavior.
+
+**Alternatives considered:** reuse the existing join/checkpoint restore with browser storage and locks, rather than a new service or migration. Locks cover the whole role, a stricter boundary than one room, because the browser remembers only one player seat. Host, player and TV roles can each have a tab. Private hands are not saved in player browser storage.
+
+**Verification:** `npm test` passed 359 tests; `npm run build` passed with the existing >500 kB chunk warning; the full isolated Chromium suite passed 128 tests; `npx playwright test seatReturn --browser=webkit` passed all 13 return cases. These cover blocked/quota-limited storage, one-time migration, role separation, exact 24-hour expiry, tab takeover, host refresh/reopening, TV reopening, **Not you?**, leave, room closure/removal, and returning with yUno and Bluff / Cheat private hands. Earlier startup races and outdated test mocks were fixed, not bypassed. No hosted or real-device checks ran. The hosted room-retention prerequisite remains v22; step A adds no migration.
+
+| ID | Work | Done when |
+| --- | --- | --- |
+| SEAT-01 | In [supabase.ts](../src/platform/lib/supabase.ts), keep the anonymous sign-in in `localStorage` under a separate key for each role: host, player and display. Separate keys matter because one laptop often hosts in one tab and shows the TV page in another, and the database refuses a host who is also a player or display. Fall back to `sessionStorage`, then memory, when storage is blocked. Move an existing tab's sign-in across once, so an update does not drop anyone mid-game | Host, TV and player tabs work together in one browser; a blocked-storage browser can still play |
+| SEAT-02 | Keep the saved seat ([clientRoom.ts](../src/platform/lib/clientRoom.ts)) in `localStorage` with the time it was last used. Opening `/join/CODE` for that room returns to the seat by itself. Opening `/join` or the home page offers **Back to room ABC234 as Mia**, with **Not you?** beside it | Close the tab, scan the QR again, and the same seat, cards and score are back |
+| SEAT-03 | Keep the host's room hint ([hostCheckpoint.ts](../src/platform/lib/hostCheckpoint.ts)) in `localStorage`. A refresh still returns by itself. A new tab asks: **Go back to room** or **End it and start a new one**, so an old room never opens as a surprise. Reuse the existing restore | Close the host tab mid-game, reopen `/host`, and the match continues with the same players |
+| SEAT-04 | Allow one active tab per role and room, using the Web Locks API. A second tab says **Already open in another tab** and offers **Use this tab instead**, which stops the first. Two host tabs would otherwise both run the game, and two player tabs would share one seat. Without Web Locks, use `BroadcastChannel` | Two host tabs never run one room; the chosen tab wins |
+| SEAT-05 | Forget the sign-in and seat when the player leaves, taps **Not you?**, is removed, the room is closed, or 24 hours have passed. **Not you?** keeps the old seat in the room and starts a new sign-in | The next person on a shared tablet does not become the last player |
+| SEAT-06 | Update the text that says closing the host tab ends the match, and the English and Hindi privacy page: the temporary sign-in and seat stay on the device until the player leaves, the room closes or 24 hours pass | Both languages match what the code does |
+
+### Step B: "I was already playing"
+
+Uses the new local migration `20270115000000_yayplay_v23_seat_claims.sql`. v22 is unchanged by this phase.
+
+**Built locally: SEAT-07 to SEAT-12.** [v23](../supabase/migrations/20270115000000_yayplay_v23_seat_claims.sql), [seatClaims.ts](../src/platform/lib/seatClaims.ts), [SeatReturn.tsx](../src/platform/components/lobby/SeatReturn.tsx) and [SeatRequests.tsx](../src/platform/components/lobby/SeatRequests.tsx) implement the server checks, player screens and host prompts. The join, host and host-player pages and their private bridge reuse existing sessions and game rebinding. Existing browser mocks were updated for the shared join parser; the legacy suite still passes.
+
+**Alternatives considered:** server-authorized transfer instead of trusting a name; existing RPC polling and the private host-player bridge instead of another Realtime channel. Waiting players count as saved player seats, not voluntary watchers. All joins and approvals take the same caller-then-room locks, and a returning old owner marks the seat connected before approval can proceed. **Join as someone new** forgets the moved identity first.
+
+**Files:** created the four files above and [seatClaims.test.ts](../src/tests/seatClaims.test.ts), [seatClaims.e2e.spec.ts](../tests/seatClaims.e2e.spec.ts), [seatClaims.setup.sql](../tests/seatClaims.setup.sql), [seatClaims.sql](../tests/seatClaims.sql), [seatClaims.database.test.ts](../tests/seatClaims.database.test.ts). Updated `src/platform/lib/clientRoom.ts`, `src/platform/lib/hostPlayBridge.ts`, `src/platform/pages/JoinPage.tsx`, `src/platform/pages/HostPage.tsx`, `src/platform/pages/HostPlayPage.tsx`, `src/platform/live.css`, `src/tests/clientRoom.test.ts`, `src/tests/hostPlayBridge.test.ts`, `tests/roomScreens.ts` and `tests/app.e2e.spec.ts`. `.github/workflows/migrate-testdb.yml` adds v23 only to the beta migration preview allow-list; no workflow was run.
+
+**How it works**
+
+1. On the join page the player enters the room code and taps **I was already playing**.
+2. They see names and avatars of away saved players, four per page, and pick theirs. This includes players waiting for the next game, not voluntary watchers. Connected players, displays, removed/disqualified/left players and the host's own seat are never listed.
+3. The phone shows **Ask the host to let you back in**, with Cancel, and checks every 2.5 seconds, as display pairing does. The request ends after 3 minutes.
+4. The host page, and the host's own player tab when open, shows **Grandma Rose wants to come back. Is it them?** with **Let them back in** and **No**. It plays a sound, works with a remote, does not pause the game and never appears on the TV page.
+5. On approval the seat moves to the new phone with its cards, score, room wins and linked profile. The old phone is signed out of that seat.
+
+| ID | Work | Done when |
+| --- | --- | --- |
+| SEAT-07 | v23 table `yay_seat_claims`: room, asking user, wanted seat, status, created and expiry times. Row-level security on and no direct access, like the other room tables. Rows go with the room | Only the functions below can read or write it |
+| SEAT-08 | v23 functions. For the player: list away seats, ask, check, cancel. For the host: list waiting requests, answer. The answer checks again, under a lock, that the room is open, the seat is still away and not disqualified, and the asker has no seat and was not removed. It then moves the seat exactly as `yay_recover_player_v4` does, so the existing `rebindPlayer` code in all 26 games keeps working | Approving twice, two people asking for one seat, or the owner returning first never gives a seat to the wrong person |
+| SEAT-09 | Stop an old phone from joining twice. Today a phone whose seat has moved reconnects by itself and would be added as a new player. v23 makes the join function refuse a user ID found in another seat's `recovery_lineage`, with a clear reason. The phone then shows **Your place moved to another phone** and offers **I was already playing** or **Join as someone new** | Waking the old phone never creates a duplicate player |
+| SEAT-10 | Limits against pranks: one open request per anonymous identity, three per room, and no more requests from an identity the host has refused twice. Asking works in a locked room, because the seat already exists; joining as someone new still does not | Pending requests are bounded, and a stranger cannot enter a locked room without host approval; clearing browser data is not a physically verified-phone limit |
+| SEAT-11 | Join-page screens for picking a name, waiting, refused and timed out. When nobody is away, say **Everyone is still connected. Wait a minute and try again**, because a dead phone takes a moment to show as away | Each screen fits a 360×640 phone without scrolling |
+| SEAT-12 | Host prompt on the host page and a new message in [hostPlayBridge.ts](../src/platform/lib/hostPlayBridge.ts) for the host's player tab. The host page asks for waiting requests every 5 seconds while the room is open | The host can answer during any game from either place |
+
+### Step C: remove the place code
+
+Activate only after steps A and B work on real phones and v23 is applied to the approved backend.
+
+**Approved local-build change:** build the remaining code now, but keep deployed activation behind those gates. `VITE_CODELESS_RETURN_ENABLED` is a build-time switch, not a runtime permission or a new configuration system. It must be exactly `true`; absent or false retains legacy behavior. An approved disposable test build with v23 is needed for real-phone acceptance before enabling it in a deployed release.
+
+**Built locally: SEAT-13 and SEAT-15; SEAT-14 prepared and tested, not activated.** The enabled join flow never sends or saves a client recovery credential, strips an older saved one, and removes its panel/copy controls and entry mode. Guides and Terms match the selected build. The [v24 draft](../scripts/20270116000000_yayplay_v24_retire_place_codes.sql) stays in `scripts/`, outside migration discovery, so it cannot accidentally run alongside v23. It requires an explicit old-clients-retired confirmation before revoking old calls, clearing verifiers and keeping code-free joins/claims. Do not move it into migrations or apply it without separate approval after every old client retires.
+
+**Alternatives considered:** prepare guarded retirement SQL separately instead of auto-applying a breaking migration; retain the existing client compatibility branch until activation rather than silently falling back when v23 is missing. The new flow shows a service-update error if activated against an unapplied backend.
+
+**Files:** created the v24 draft; updated `src/games/yuno/YunoGuide.tsx`, `src/platform/pages/LegalPage.tsx`, `README.md` and the owning PRD, architecture, database, UI, card/shared game guides, testing guide and P13 checklist. The legacy strings below remain rollout history or the explicitly off-by-default compatibility branch until its retirement gate.
+
+| ID | Work | Done when |
+| --- | --- | --- |
+| SEAT-13 | In the enabled build, remove **Get my place back**, **My place code**, the copy button and the saved code. Until SEAT-14, v23 generates the opaque legacy verifier server-side; the client never sends, receives or keeps it | No enabled screen mentions a code other than room and TV codes |
+| SEAT-14 | In a later migration, once no phone runs the old app: stop access to `yay_recover_player_v3` and `v4`, clear the stored code checks and stop requiring the code to join. Keep `recovered_from` and `recovery_lineage`, which step B uses | Old recovery calls are refused; joining and step B still work |
+| SEAT-15 | Update [PRD.md](PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [REALTIME_AND_DB.md](REALTIME_AND_DB.md), [UI_UX_DESIGN.md](UI_UX_DESIGN.md), [the yUno guide](GAME_DESIGNS_CARD.md), [testing](TESTING_AND_DEPLOYMENT.md), the [P13 checklist](P13_RELEASE_CHECKLIST.md) and the Terms | Remaining recovery-code mentions are rollout history or the explicit flag-off compatibility branch, not guidance for the enabled build |
+
+### Decisions needed before building
+
+All five recommendations below were accepted by the owner. The full gated local build was subsequently requested and approved after a fresh plan review. Approval is not release approval.
+
+| Decision | Recommendation |
+| --- | --- |
+| Is one player per browser acceptable? Two people could no longer play from two tabs of one browser; they would use two browsers or a private window | Yes. Each person normally has a phone |
+| Should the seat reopen by itself, or ask first? | By itself from the room link; ask from the home page or `/join` |
+| Should the host approve every return on a different phone? | Yes. Names are visible to everyone, so a name alone must not open someone's cards |
+| Remove the place code completely? | Yes, after steps A and B are proven on real phones |
+| Release as one change or three? | Three. Step A alone fixes the likeliest case and needs no migration |
+
+### Checks
+
+- **Unit tests:** storage fallback and the one-time move, separate keys for each role, forgetting after 24 hours, and the one-tab rule.
+- **SQL tests** on a temporary local database: every case in SEAT-08 to SEAT-10, plus expired rooms, linked profiles and who may call each function.
+- **Browser tests** with simulated host, TV and phones: close and reopen each page in the lobby, mid-game and on a result screen; change phone mid-game with a private hand in yUno and one other game; wake the old phone afterwards.
+- **Real devices:** Android Chrome, iPhone Safari, and a laptop running the host and TV pages together. Include a phone with its battery removed or switched off, and measure how long it takes to show as away.
+- Hosted tests already use a separate browser context for each person, so step A should not break them.
+
+### Limits
+
+- Moving the **host** to another device is not included. If the host's device dies, the match ends; the running game and its saved copy belong to that device's sign-in.
+- A private window forgets everything when closed. A QR scanner that opens its own browser counts as a different phone. Both use step B.
+- No new dependency or paid service is needed. Requests use database calls, not Realtime messages.
+- Request limits apply to anonymous identities, not physically verified phones. Clearing browser data can create a fresh identity; the host must recognize who is asking.
+- **Still gated:** approved hosted application of v16-v23, real-phone/TV acceptance, deployed activation of the new UI, retirement of old clients and separate v24 approval. No local pass replaces those checks.
 
 ## Plan for the remaining games
 
@@ -135,7 +332,7 @@ The decisions below are owner-locked. The first list records the durable platfor
 - yUno uses the 108-card rules and private Wild Draw Four challenge behavior recorded in [GAME_DESIGNS_CARD.md](GAME_DESIGNS_CARD.md).
 - yUno challenge and recovery behavior, including the owner-selected successful-challenge turn transition, is implemented and not reopened unless a later owner decision says so.
 - The UI direction is **3D Tactile Tabletop Realism**: Walnut Dark and Sunlit Light, 49 flat tintable SVG avatars, tactile cards and Three.js scenes with a 2D fallback.
-- The shared catalogue, shared settings, generic game adapter and shared TabletopFrame/TurnStrip/Confetti components are approved for implemented games.
+- The shared catalogue, shared settings, generic game adapter and shared TabletopFrame and Confetti components are approved for implemented games.
 - The 49 owner-supplied avatar set stays validated against migration and runtime IDs.
 - The original “Arcade at Night” and premium yUno card concept remain visual baselines. “3D Tactile Tabletop Realism” supersedes the earlier card concept as the current UI direction.
 - The earlier no-database constraint is superseded by the owner-approved Supabase architecture.
@@ -258,12 +455,28 @@ Once all 26 games were built, the owner chose to fix the known gaps before relea
 
 A fix found on the way: a resumed yUno match could not record its result for the right players.
 
+### Rooms and seats no longer time out
+
+Players reported frequent timeouts on the host and player screens, and could not rejoin after a refresh (2026-12-31). The owner chose: rooms stay open for 24 hours after the host was last seen, and a dropped player keeps the seat until they leave or the host removes them. **Built locally;** the v22 migration is not applied anywhere.
+
+| Cause | Fix |
+| --- | --- |
+| A host refresh in the lobby or on a result screen forgot the room | The host page returns to the room by itself |
+| After a refresh, a host who also plays lost their seat and phones ignored the next game | The host seat is kept, and lobby updates carry on from the clock |
+| A hidden host tab was slowed to one update a minute, so its player tab said the host had gone | Host timers and the heartbeat run in a web worker |
+| The room closed after five minutes without the host; lobby seats after 60 seconds | v22: 24 hours; seats kept |
+| One failed connection attempt was final, and a closed channel never reopened | 30 seconds of patience when joining, then automatic reconnecting |
+| Nothing but the timeout freed a seat | **Leave room** frees it at once |
+
+See [staying connected](REALTIME_AND_DB.md#staying-connected). Still to do: try it on real phones and TVs with testdb.
+
 ## Verification record
 
 Newest records first.
 
 | Date | Scope | Result |
 | --- | --- | --- |
+| 2026-12-31 | UI/UX audit at `aa168cf`: all 26 games on simulated host, TV and phone screens in Chromium, with 3D on and off | **Issues found:** 27 items, UX-01 to UX-27; Simon Says crashed in both runs. Not real-device or hosted verification |
 | 2026-12-31 | testdb: v14 and v15 applied through `Migrate beta testdb` ([run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/52961119968)) | **Passed:** both versions recorded and the v15 column present; history flow not yet exercised |
 | 2026-12-31 | PR #30 head 5c98d47: CI, CodeQL, Greptile Review and Security | **Passed** |
 | 2026-12-31 | PR #30 work: `npm test` | **Passed:** 41 test files, 228 tests |
@@ -279,7 +492,8 @@ A passing isolated browser test proves UI behavior in that test environment. It 
 
 ## Risks and known limits
 
-- A match cannot be resumed after the host tab is closed, and resume has not been tried on hosted testdb.
+- On a TV without 3D, Four in a Row cannot be played and Ludo Blitz has no board; see UX-04 and UX-15.
+- A match resumes only on the same host device and browser, and resume has not been tried on hosted testdb.
 - The word lists are not complete; the host decides unlisted answers, including their own if they also play.
 - Simon Says sends the sequence during playback for the shared screen, so browser tooling can still record it then.
 - The daily cleanup-history job's first scheduled run on testdb has not been confirmed, and cleanup monitoring is still open.

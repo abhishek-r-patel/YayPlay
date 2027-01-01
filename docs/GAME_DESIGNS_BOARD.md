@@ -8,7 +8,7 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Setup and turn flow.** The game starts with an empty 7-column by 6-row board. Players alternate turns, dropping one disc into a column that is not full. In a series, a won board clears immediately for the next round; first to the required majority wins the match. A full board with no line is a draw.
 
-**Screens.** The shared host/TV board shows the falling discs, winning line, active player, round and match wins. If WebGL is unavailable, a flat 7×6 board is shown. The phone shows seven labeled column buttons, disables full columns and explains whose turn it is.
+**Screens.** The shared host/TV board shows the falling discs, winning line, active player, round and match wins. The 2D version is a flat 7×6 board. The phone shows the live board; each column is one large button, and full columns are disabled.
 
 **Scoring and placement.** In Best of 1, a win gives 500 points and a draw gives both players first place with 0 points. In Best of 3/5, placement follows the match winner; points are the number of boards won (not 500 per round). A drawn board adds no win.
 
@@ -44,7 +44,7 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Setup and turn flow.** X and O alternate claiming empty cells on a 3×3 grid. A round ends when someone makes three in a row or the board fills. For a multi-round series, the winning line or draw stays visible for four seconds, then the board clears and the starting player alternates. A move during that pause is rejected.
 
-**Screens.** The host/TV shows the 3D tiles and X/O marks, round score, current player and a winning-line highlight; a readable 2D grid appears if WebGL fails. The phone shows a labeled 3×3 set of buttons and the same four-second round pause.
+**Screens.** The host/TV shows the 3D tiles and X/O marks, round score, current player and a winning-line highlight; the 2D version is a flat grid. The phone shows a labeled 3×3 set of buttons and the same four-second round pause.
 
 **Scoring and placement.** In Best of 1, the winner gets 1 point; a drawn game gives each player 1 point and a shared first place. In Best of 3/5, match placement follows who reaches the required majority and points are round wins.
 
@@ -62,7 +62,7 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Setup and turn flow.** Each player starts on square 1. On your turn roll one six-sided die and move forward. Landing on a ladder climbs to its top; landing on a snake slides to its tail. You need an exact roll to reach 100; an overshoot leaves you in place. With 2 players the first to 100 ends the game. With 3–6, record finish order and keep playing until only one player has not finished.
 
-**Screens.** The host/TV shows a 10×10 board, tokens, preset snakes and ladders, last roll, standings and a 3D die. The host can switch between the Three.js board and a 2D SVG board. The phone shows the player's position, preset name, die result and Roll button.
+**Screens.** The host/TV shows a 10×10 board, tokens, preset snakes and ladders, last roll, standings and a 3D die. The 2D version is a flat board with the same snakes and ladders. The phone shows that flat board, the player's square, how far is left, the die and the Roll button.
 
 **Scoring and placement.** Finish order determines placement. In a multi-player race, players not yet at 100 are ordered by current square. Only the winner receives 1 point; others receive 0.
 
@@ -98,7 +98,7 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Setup and turn flow.** The default Blitz mode gives each player two tokens; Classic gives four. Roll a six to bring a token out of the yard. Select one legal token to move. Rolling a six, capturing an opponent or reaching home grants another turn, unless all your tokens are home. Three consecutive sixes forfeit the turn. Star tiles and home lanes are safe. A token must reach home on an exact roll. First-to-finish ends when a player gets every token home; Full podium continues until one non-finished, non-quit player remains.
 
-**Screens.** The host/TV shows a 3D cross-shaped board, colored pieces, distinct seat shapes, turn and roll, home counts and notices. Its fallback lists each token's yard/track/home position. The phone shows the die result, Roll button and one button per token, enabled only for legal moves.
+**Screens.** The host/TV shows a 3D cross-shaped board, colored pieces, distinct seat shapes, turn and roll, home counts and notices. The 2D version is a flat board with the yards, track, safe stars, home columns and every token. The phone shows that flat board, the die and the Roll button; after a roll, one button per token appears, enabled only for legal moves.
 
 **Scoring and placement.** First-to-finish awards 1 point to the winner and 0 to others. Full podium awards `player count − rank` points; voluntary leavers are disqualified and receive 0. Finished players rank by finish order; remaining players are ordered by total token progress, then disqualified players.
 

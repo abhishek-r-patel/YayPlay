@@ -6,7 +6,7 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 **Goal and players.** Choose the correct answer to each four-option trivia question as quickly as possible. 2–8 players.
 
-**Setup and round flow.** The host chooses a pack or Mixed, number of rounds and seconds per question. Each player can answer once. A question is revealed when all players answer or its timer expires; any player can advance from the reveal to the next question. The game ends after the available selected questions are used.
+**Setup and round flow.** The host chooses a pack or Mixed, number of rounds and seconds per question. Each player can answer once. A question is revealed when all players answer or its timer expires; the next question follows after 8 seconds. The game ends after the available selected questions are used.
 
 **Screens.** The shared board shows question, four options, countdown, answer progress, scores and the correct answer during reveal. Each phone is a four-button buzzer labeled A–D, with current score and question count.
 
@@ -14,7 +14,7 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 **Settings.** Pack: Mixed (default), General, Pop Culture & Tech, Science & Geography. Rounds: 3/5/7/10 (default 5). Time per question: 15/20/30 seconds (default 20). Kids mode uses only questions marked safe.
 
-**Timeouts and disconnects.** The question settles at the timer; unanswered players get zero. A disconnected player does not block settlement. Reveal remains until any player advances it; there is no reveal timer.
+**Timeouts and disconnects.** The question settles at the timer; unanswered players get zero. A disconnected player does not block settlement. The reveal lasts 8 seconds.
 
 **Content.** 300 four-choice questions: 100 in each of the three packs. Kid-safe counts are 81 General, 67 Pop Culture & Tech and 54 Science & Geography, so Mixed kids mode has 202 and every pack can fill a 10-round game. Questions are picked at random for each match; a later match can repeat them. They are bundled in the app, so someone inspecting browser developer tools can read the answers.
 
@@ -24,7 +24,7 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 **Goal and players.** Tap the ink color, ignoring the word printed in a different color. 2–8 players.
 
-**Setup and round flow.** The game generates all prompts before starting. Each player submits one answer per round; the first is final. Rounds 1–3 offer four colors; from round 4 onward, all six are active. All answers settle when everyone responds or the round timer expires. Players advance to the next round from the reveal screen.
+**Setup and round flow.** The game generates all prompts before starting. Each player submits one answer per round; the first is final. Rounds 1–3 offer four colors; from round 4 onward, all six are active. All answers settle when everyone responds or the round timer expires. The next round starts 8 seconds after the reveal.
 
 **Screens.** The shared host/TV shows the mismatched word and ink, prompt number, answer progress, scores and reveal. Each phone offers large named color buttons with distinct shapes.
 
@@ -42,25 +42,25 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 **Goal and players.** Watch the colored-pad sequence and reproduce as much of its beginning as possible. 2–8 players.
 
-**Setup and round flow.** The first random sequence has three pads. Each round adds one pad. The host plays it back at 0.8 seconds per pad; then players enter a sequence on their phones and submit once. The round ends when all players submit or 15 seconds after playback begins. A player may enter up to two extra taps; only the correct starting run scores.
+**Setup and round flow.** The first random sequence has three pads. Each round adds one pad. Before the first sequence only, a 5-second **Get ready** countdown gives a slow TV time to load the board. The host plays the sequence back at 0.8 seconds per pad; then players enter it on their phones and submit once. The round ends when all players submit or 15 seconds after playback ends. A player may enter up to two extra taps; only the correct starting run scores.
 
-**Screens.** The host/TV lights the four pads in sequence and shows round, player scores and who has submitted. Phones have four named, shape-marked pad buttons, an entered-sequence preview, Clear and Submit. A reveal page lets a player start the next round.
+**Screens.** The host/TV counts down, then lights the four pads in sequence and shows round, player scores and who has submitted. Phones have four named, shape-marked pad buttons, an entered-sequence preview, Clear and Submit. After a round each phone shows its own points, and the next pattern starts after 8 seconds.
 
 **Scoring and placement.** 10 points for each consecutive correct pad from the beginning of the submitted sequence; a wrong tap ends the scored prefix. Total points determine placement; equal totals tie.
 
 **Settings.** Number of rounds: 3/5/7/10 (default 5). No timer setting.
 
-**Timeouts and disconnects.** Playback time is included in the 15-second response timer, so the effective entry time is 15 seconds after the sequence starts, not an extra 15 after playback. Missing submissions score zero. A disconnected player does not block the timer.
+**Timeouts and disconnects.** Players have 15 seconds to enter the sequence after playback ends. Missing submissions score zero. A disconnected player does not block the timer.
 
 **Content.** A random four-pad sequence generated for each match, growing from length 3 by one each round; no prompt deck.
 
-**Status and limits.** Playable. **Built difference:** the shared screen needs the sequence to animate it, so phones also receive it during playback; it is removed while players repeat it. Someone watching browser developer tools during playback can still record it.
+**Status and limits.** Playable. **Built difference:** the shared screen needs the sequence to animate it, so phones also receive it during playback; it is left out during the countdown and while players repeat it. Someone watching browser developer tools during playback can still record it.
 
 ## Fib Finder
 
 **Goal and players.** Write a convincing false answer, then identify the real answer. 2–8 players.
 
-**Setup and round flow.** Each round has a writing phase and a voting phase. Players submit one fib (maximum 60 characters); the real answer is rejected if the normalized text matches it. After all fibs arrive or 45 seconds passes, the real answer and submitted fibs are shuffled and votes open for 30 seconds. You cannot vote for your own fib. A missing fib or vote is skipped when the phase settles. The next round begins from the reveal control.
+**Setup and round flow.** Each round has a writing phase and a voting phase. Players submit one fib (maximum 60 characters); the real answer is rejected if the normalized text matches it. After all fibs arrive or 45 seconds passes, the real answer and submitted fibs are shuffled and votes open for 30 seconds. You cannot vote for your own fib. A missing fib or vote is skipped when the phase settles. The next round begins 8 seconds after the reveal.
 
 **Screens.** The shared screen shows the question, writing/voting progress and shuffled choices; reveal shows the correct answer and points. Phones show a text box while writing and the shuffled answers while voting.
 
@@ -114,15 +114,15 @@ This document describes the party games in `src/games/registry.ts`. The [catalog
 
 **Goal and players.** Outlast the other players by offering covered cups and avoiding poison. 2–8 players.
 
-**Setup and round flow.** Each player starts with three lives. The holder secretly chooses a target (any other living player) and whether to Pass or Keep the poison. The target then chooses Accept & Drink or Swap / Reject. The chosen combination determines who loses one life: if Pass was chosen, Accept hurts the target and Swap hurts the holder; if Keep was chosen, Accept hurts the holder and Swap hurts the target. At zero lives, a player is eliminated. After a drink, the next living player after the holder becomes the new holder. Continue until one player remains.
+**Setup and round flow.** Each player starts with three lives. The holder secretly chooses a target (any other living player) and whether to give them the poison or a safe cup. The target then chooses **Drink it** or **Swap the cups**. Whoever ends up drinking the poison loses one life: if the target was given the poison, drinking hurts the target and swapping hurts the holder; if the holder kept it, drinking hurts the holder and swapping hurts the target. At zero lives, a player is eliminated. After a drink, the next living player after the holder becomes the new holder. Continue until one player remains.
 
-**Screens.** The shared host/TV shows two covered cups, the holder/target, stage, lives, round and elimination state; it does not show the poison choice. The holder's private phone selects a target and Pass/Keep. The target phone offers Accept or Swap. The holder's phone privately reminds them of their selection after the offer. Other players see the public state only.
+**Screens.** The shared host/TV shows two covered cups, the holder/target, stage, lives, round and elimination state; it does not show the poison choice. The holder's private phone picks a player and which cup they get. The target's phone offers **Drink it** or **Swap the cups**. The holder's phone privately reminds them of their selection after the offer. Other players see the public state only.
 
 **Scoring and placement.** Placement favors survivors, then the player who lasted longer among eliminated players. Game points equal remaining lives times 100 (initially 300); this is not a one-point winner-only score.
 
 **Settings.** None.
 
-**Timeouts and disconnects.** There is no action timer. For an [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games) the host chooses at random: Pass or Keep for the holder (the target stays as selected), Accept or Swap for the target. The choice can cost a life.
+**Timeouts and disconnects.** There is no action timer. For an [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games) the host chooses at random: poison or safe cup for the holder (the target stays as selected), drink or swap for the target. The choice can cost a life.
 
 **Content.** Two covered-cup outcomes represented by a secret Pass/Keep choice; three lives per player. No prompt pack.
 
@@ -145,7 +145,7 @@ Each bomb carries 2–4 of these modules, picked at random. Every module has exa
 
 Holding the button uses two taps, **Start holding** and **Release now**, so nobody has to keep a finger pressed. The host accepts the time shown on the phone if it is within 3 seconds of the host's own clock, to allow for network delay.
 
-**Screens.** Shared display: timer, mistakes, which modules are solved, each bomb's result and the team score, but no puzzle detail. Defuser's phone: the bomb and its controls. Other phones: their manual pages only. The four pages are split between connected manual holders; one holder gets all four, and with more than four holders some pages are held twice.
+**Screens.** Shared display: timer, mistakes, which modules are solved, each bomb's result and the team score, but no puzzle detail. Defuser's phone: one part of the bomb at a time, with tabs for the others. Other phones: their manual pages only, one tab each. The four pages are split between connected manual holders; one holder gets all four, and with more than four holders some pages are held twice.
 
 **Scoring and placement.** Each defused bomb scores 100 plus one point per whole second left, and every player gets the same points. The team wins if it defuses more than half of the bombs. The result is saved as **team won** or **team lost** in personal history. Team games do not appear on the Hall of Fame and do not add to the room's win count.
 

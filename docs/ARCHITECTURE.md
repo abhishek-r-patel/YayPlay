@@ -12,7 +12,7 @@ Product behavior is in [PRD.md](PRD.md). Data and authorization rules are in [RE
 - **Player browser:** Joins a seat and sends player actions. It receives public state and only its own authorized private state.
 - **Spectator browser:** Receives public state and may request public sync. It has no private hand or game action authority.
 - **Display browser:** `/display` receives public state for a TV or laptop. It has no player or host controls.
-- **Supabase Auth:** Supplies an anonymous identity per browser tab and a separate profile identity for optional permanent accounts.
+- **Supabase Auth:** Supplies a device-remembered anonymous identity per role (host, player and display), and a separate profile identity for optional permanent accounts.
 - **Supabase Postgres:** Reserves room codes, manages memberships, leases and settlement/history functions, and enforces RLS.
 - **Supabase Realtime:** Carries transient public and private Broadcast messages. It is not a durable game or history store.
 - **Vercel:** Hosts the static app and closed-beta gate. It is not the game server.
@@ -24,9 +24,9 @@ Product behavior is in [PRD.md](PRD.md). Data and authorization rules are in [RE
 | `/` | Launcher, catalogue and how-to sections | Public platform entry. |
 | `/host` | Create and run a room | Host authority and optional host player controller. |
 | `/join` | Join, spectator and seat recovery flow | Manual code entry and camera QR scan. |
-| `/join/:code` | Pre-fill the join flow | QR links fill the code but do not submit automatically. |
-| `/host/play` or host play view | Host-private player controller | Shown only after explicit Host & Play action. |
-| `/display` | Shared public dashboard | Display-only server membership and public state. |
+| `/join/:code` | Pre-fill or return to the join flow | QR links automatically return an existing, matching device seat; a new player still submits the form. |
+| `/host/play` or host play view | Host-private player controller | Shown only after the host chooses to play. |
+| `/display` | Shared public TV screen | Display-only server membership and public state. |
 | `/profile` | Optional account, linking and private history | Isolated profile auth session. |
 | `/leaderboard` | Hall of Fame | Latest eligible public match rows. |
 | `/privacy`, `/terms` | Legal and privacy information | English/Hindi privacy notice where applicable. |
@@ -34,9 +34,11 @@ Product behavior is in [PRD.md](PRD.md). Data and authorization rules are in [RE
 
 Navigation is not membership. A route does not grant room or private-channel access. Supabase identity and server-managed room membership decide what a client can receive.
 
+`RoomTabGate` mounts only one `/host`, `/join` or `/display` page per role in a browser. Web Locks owns the role until page cleanup; BroadcastChannel provides takeover and is the fallback when Web Locks is absent. **Use this tab instead** unmounts the old page before releasing ownership, stopping host timers and player actions. Role-wide locking is deliberately stricter than per-room locking because only one seat is remembered per browser. Host, player and display tabs do not block one another. A browser with neither API cannot safely open these screens.
+
 ## Runtime flow
 
-1. A browser creates or receives an anonymous Supabase identity and stores its session in browser session storage.
+1. A browser creates or receives an anonymous Supabase identity and stores its session in role-specific `localStorage`, falling back to tab storage, then memory when blocked. A tab's legacy sign-in moves across once. Device sign-in and seat/hint are forgotten after 24 hours without use, on explicit leave/end, on player removal or room closure; **Not you?** forgets only this device's player credentials, keeping the old room seat.
 2. A host calls a database function to reserve a unique six-character code and room UUID.
 3. A joining browser validates code and requested role, then a database function binds membership to `auth.uid()`.
 4. The host subscribes to public and private topics. The database/RLS/Realtime policies authorize membership and direction.
@@ -44,6 +46,16 @@ Navigation is not membership. A route does not grant room or private-channel acc
 6. The host publishes public snapshots and matching private snapshots to each authorized player.
 7. Animation and presentation never decide outcomes. A full snapshot or reconnect sync replaces stale presentation state.
 8. At settlement, the database records room/match result rows and optional profile history. The host also saves a copy of the running match so it can be resumed after a refresh; see [host save and restore](REALTIME_AND_DB.md#host-save-and-restore).
+
+### Gated return on another phone
+
+`VITE_CODELESS_RETURN_ENABLED` is a build-time switch, off unless exactly `true`. It enables [SeatReturn](../src/platform/components/lobby/SeatReturn.tsx), host approval and the code-free join contract, and hides the legacy recovery UI. It does not grant database access or substitute for the release gates.
+
+New phone -> validated [seatClaims.ts](../src/platform/lib/seatClaims.ts) RPC -> private `yay_seat_claims` row -> host's five-second poll -> approval RPC -> locked member transfer -> existing `HostSession` member refresh and game `rebindPlayer` -> authorized private controller. The phone checks every 2.5 seconds. RPC errors stay visible; a failed cancellation does not pretend the request ended.
+
+The [SeatRequests](../src/platform/components/lobby/SeatRequests.tsx) prompt is shared by the host and [HostPlayPage](../src/platform/pages/HostPlayPage.tsx). Their existing secret-fragment BroadcastChannel carries requests and answers, but only the host's server-authorized RPC can move a seat. The TV never receives this packet. Snapshots preserve pending prompts, and a lost host clears them. Approval never pauses the game.
+
+Legacy joins and approvals use the same caller-then-room lock order. A returning old owner marks the seat connected before approval can proceed. Lineage prevents an old identity becoming a duplicate member. Starting as someone new first forgets that identity. The migration keeps v3/v4 compatibility until the separately guarded retirement draft is approved; see [database behavior](REALTIME_AND_DB.md#returning-on-another-phone).
 
 ## Trust boundaries
 

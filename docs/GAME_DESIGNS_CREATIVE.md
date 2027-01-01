@@ -15,7 +15,7 @@ This document describes the Creative games listed in the app registry. The [cata
 
 Guessing ignores capitals, spaces and punctuation and otherwise needs the exact word. A guess one letter off (one letter changed, missing or extra) tells only that player "Very close!". The artist cannot guess, and a correct guesser cannot score twice.
 
-**Screens.** Shared display: the drawing, the masked word, the timer, the last 6 wrong guesses and who has guessed. Near misses and guesses that contain the word are never shown, and Kids mode shows no guesses at all. Artist's phone: the word, a drawing pad with 6 colours, 3 line widths, undo, clear and an "ink left" meter. Other phones: the drawing, the masked word and a guess box.
+**Screens.** Shared display: the drawing, the masked word, the timer, the last 3 wrong guesses and who has guessed. Near misses and guesses that contain the word are never shown, and Kids mode shows no guesses at all. Artist's phone: the word, a drawing pad with 6 colours, 3 line widths, undo, clear and an "ink left" meter. Other phones: the drawing, the masked word and a guess box.
 
 **Scoring and placement.** A correct guess scores `100 × time left ÷ turn time`, never less than 20. The artist gets the average over everyone who could guess, counting 0 for those who did not, so clear drawings pay more. Highest total wins; equal totals share rank.
 
