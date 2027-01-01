@@ -243,3 +243,153 @@ Players tap a prize to claim it. The host checks the claim against the called nu
 **Content.** Tickets and the call order are generated at random. There is no prompt pack.
 
 **Status and limits.** Built locally and covered by rule and layout tests; the v26 migration and beta merge are pending. On a 360-pixel phone each ticket square is about 38 pixels wide, so real small-phone checks remain open. This is the first game using the shared stage layout with 10 players.
+
+## Raja Mantri Chor Sipahi
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** The paper-chit game: the Mantri tries to find the Chor. 4–10 players.
+
+**Setup and round flow.** Everyone opens a secret chit (8 seconds). The shared display then shows who the Raja and the Mantri are; everyone else is a suspect. Suspects talk, and can tap a ready-made line such as "It wasn't me!" to show it. The Mantri has 15 seconds to name as many suspects as there are Chors. All chits open for 8 seconds, then the next round starts. Each player is Raja, and Mantri, the same number of times.
+
+| Players | Chors | Stake for each Chor |
+| --- | ---: | ---: |
+| 4–5 | 1 | 800 |
+| 6–8 | 2 | 400 |
+| 9–10 | 3 | 300 |
+
+**Witness.** With 5 or more players, one Sipahi secretly learns who one Chor is. The display never says who the witness is.
+
+**Screens.** The shared display shows 3D folded chits that open on the table, or a flat 2D version, with the talk lines and scores. Phones show the player's own chit, hidden until they hold a button.
+
+**Scoring and placement.** Raja 1,000 and Sipahi 500 each round. The Mantri earns the stake for each Chor caught; a Chor who escapes earns that stake instead, and a caught Chor earns 0. The highest total wins; equal totals share rank.
+
+**Settings.** Times as Raja 1/2/3 (default 2); talk time 15/30/45 seconds (default 30); Witness On/Off (default On).
+
+**Timeouts and disconnects.** If the Mantri does not choose in time, or is away, the host chooses at random.
+
+**Content.** A short list of original talk lines.
+
+## Filmy Charades
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Act out a Bollywood film name without speaking. 3–10 players. People in different homes need their own video call.
+
+**Setup and turn flow.** The actor gets 10 seconds to pick 1 of 3 films, and may press **Show 3 others** once per turn. With no pick, the host picks one of the three. In Mixed, the three are one Easy, one Medium and one Hard. The shared display shows a blank for each word and the timer. When someone says a word correctly, the actor taps it and it appears. When someone says the whole name, the actor taps **Got it** and chooses who guessed it. At half time the display shows the film's decade. The answer stays up for 6 seconds, and during that time the host can cancel the points.
+
+**Screens.** The shared display is 2D only, because there is no board. It never shows the film name early. The actor's phone shows the name and its words; other phones show the blanks and scores.
+
+**Scoring and placement.** The actor and the guesser each get 20–100 points, falling with time, plus 10 for a Medium film or 20 for a Hard one. Nobody scores if time runs out. Most points wins; equal totals share rank.
+
+**Settings.** Level Easy/Medium/Hard/Mixed (default Mixed); Kids mode (default Off); turns each 1/2/3 (default 1); time 60/90/120 seconds (default 90).
+
+**Timeouts and disconnects.** An actor who is away for 15 seconds is skipped.
+
+**Content.** 1,500 Hindi film names in English letters: 400 Easy, 500 Medium and 600 Hard, with at least 100 in each marked for Kids mode. Easy means very well known, short and simple to act. Hard means long, abstract or less familiar. Names have at most 8 words. Adult titles and dubbed South Indian films are left out. The game uses names only: no posters, photos, songs or dialogue.
+
+**No repeats in a session.** A film that has been acted does not come back until the room ends, even after **Play again**, another game or a host refresh. A film that was offered but not picked can return. If a level runs out, its oldest films return first.
+
+## Night in the Village
+
+**Planned, not built.** Rules approved on 2027-01-02. It depends on side results in the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Find the bandits (*Daku*) hiding in the village, or rob it without being caught. 5–10 players. There is no gore: people are robbed and leave the village.
+
+| Players | Daku | Detective | Doctor | Villagers |
+| --- | ---: | ---: | ---: | ---: |
+| 5–6 | 1 | 1 | 1 | 2–3 |
+| 7–8 | 2 | 1 | 1 | 3–4 |
+| 9–10 | 3 | 1 | 1 | 4–5 |
+
+**Setup and round flow.** Everyone sees their role for 10 seconds.
+
+1. **Night, 25 seconds.** The Daku choose someone to rob and can see each other's choice; a tie is settled at random. The Detective checks one person. The Doctor protects one person, but not the same one two nights running. Villagers answer a harmless question, so that tapping gives nobody away.
+2. **Morning.** The display says what happened. Nobody is robbed on the first night.
+3. **Talk, then vote.** Voting is secret until its 20 seconds end. The most votes sends that player out; a tie sends nobody. Most players can agree to vote early.
+
+The village wins when every Daku is out. The Daku win when they equal the number of other players.
+
+**Players who are out** secretly guess a Daku each day for bonus points. They are never shown secret roles.
+
+**Screens.** The shared display shows a 3D village that changes from night to day, or a flat 2D version. It never shows a hidden role. Phones show the player's role only while a button is held.
+
+**Scoring and placement.** The winning side shares first place and the other side shares second. Winning earns 100 points, still being in the village 20, each vote for a Daku 10, and each correct guess after leaving 5.
+
+**Settings.** Talk time 60/90/120/180 seconds (default 90); show a player's role when they leave On/Off (default On).
+
+**Timeouts and disconnects.** Nothing waits. A missing player's action or vote is skipped.
+
+**Content.** Original story lines and harmless questions.
+
+## On the Same Page
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Guess where a clue sits on a scale, such as cheap to expensive. 3–10 players.
+
+**Setup and turn flow.** The clue-giver secretly sees a point from 0 to 100 and has 45 seconds to type a clue. Everyone else has 30 seconds to mark the scale. The answer shows for 6 seconds. A clue has at most 40 letters, no numbers, and none of the words on the scale.
+
+**Screens.** The shared display shows a large dial in 3D or 2D, and everyone's marks at the reveal. Phones show a slider with fine adjustment buttons.
+
+**Scoring and placement.** Within 5 earns 40 points, within 12 earns 30, and within 20 earns 20. The clue-giver earns the rounded average of the guessers. Most points wins; equal totals share rank.
+
+**Settings.** Clues each 1/2/3 (default 1); Kids mode (default Off).
+
+**Timeouts and disconnects.** A clue-giver who is away or gives no clue is skipped. Missing marks score 0.
+
+**Content.** 100 original scales, each marked for Kids mode or not.
+
+## Who's Most Likely To?
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Vote for the friend who best fits a prompt, and try to agree with the group. 3–10 players.
+
+**Setup and round flow.** Everyone has 20 seconds to vote in secret, and cannot vote for themselves. The result shows for 8 seconds. Each player can skip one prompt per game, and the display does not say who did.
+
+**Screens.** The shared display is 2D only. It shows the prompt, how many people have voted, and then only the top name or names. It never shows full totals or who voted for whom.
+
+**Scoring and placement.** 10 points for voting with the biggest group; in a tie, every tied group scores. Most points wins; equal totals share rank.
+
+**Settings.** Prompts 5/10/15 (default 10); Kids mode (default Off).
+
+**Timeouts and disconnects.** A missing vote scores 0 and nothing waits.
+
+**Content.** 150 kind, original prompts. Nothing about looks, money, religion, politics or relationships.
+
+## Funny Answers
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Write the funniest answer to a silly prompt. 3–8 players.
+
+**Setup and round flow.** Everyone answers the same prompt in 60 seconds, using up to 80 letters. Answers then appear without names, and everyone has 20 seconds to vote for one that is not their own. Results show for 8 seconds. The host can hide a rude answer, which then cannot win votes.
+
+**Screens.** The shared display is 2D only and shows the prompt, the answers and then the names and votes. Phones have one text box, then the voting buttons.
+
+**Scoring and placement.** 100 points a vote. Most points wins; equal totals share rank.
+
+**Settings.** Rounds 3/5/7 (default 5). There is no Kids mode, because typed answers cannot be promised to be safe.
+
+**Timeouts and disconnects.** Missing answers and votes are skipped. A round with fewer than 2 answers moves on without voting.
+
+**Content.** 200 original prompts. The game is close to Fib Finder, so it is built late.
+
+## Where in India?
+
+**Planned, not built.** Rules approved on 2027-01-02. **Blocked:** do not start until the map has passed a legal check, because India has rules about how its borders are shown. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Mark a place on a map as closely as possible. 2–8 players.
+
+**Setup and round flow.** Everyone gets the same place and 20 seconds. Tap the map, then adjust with arrow buttons. The answer and everyone's marks show for 6 seconds.
+
+**Screens.** The shared display shows the map in 3D or 2D. Phones show a flat map.
+
+**Scoring and placement.** 100 points within 25 km, falling evenly to 0 at 800 km, plus up to 20 for speed when within 200 km. Most points wins; equal totals share rank.
+
+**Settings.** Places 5/10/15 (default 10); level Easy/Hard (default Easy).
+
+**Timeouts and disconnects.** A missing mark scores 0 and nothing waits.
+
+**Content.** 200 places: cities, monuments, rivers and other landmarks.

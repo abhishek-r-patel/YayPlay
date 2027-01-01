@@ -174,3 +174,106 @@ A card that moves money between players takes only what a player has, so it neve
 **Content.** One board and 18 cards, all original; each mix uses 16 of them. No auctions or mortgages in the first version.
 
 **Status and limits.** Built locally. Both Khabar mixes and all player counts are covered by 5,000 automatic ending-game tests; real-device play and the owner’s balance review remain open. The name still needs a trademark register search.
+
+## Carrom
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Flick the striker to pocket coins and score the most points. 2–4 players, each for themselves. This is the points game; classic black against white, and pairs, may come later.
+
+| Coin | Number | Points |
+| --- | ---: | ---: |
+| Black | 9 | 10 |
+| White | 9 | 20 |
+| Queen | 1 | 50 |
+
+**Setup and turn flow.** Coins start in the centre, and each player has one side of the board. Slide the striker along your line, aim, set the power and shoot. Pocketing a coin gives another shot; missing ends the turn.
+
+- **Queen.** After pocketing her, pocket another coin on the same shot or your next one. Otherwise she returns to the centre. If no other coin is left, she counts at once.
+- **Foul.** Pocketing the striker ends the turn. Coins pocketed on that shot, and one coin you already had, return to the centre.
+- **End.** The board is clear, or everyone has used their turns.
+
+**Screens.** The shared display shows a 3D wooden board with sliding coins, or a flat 2D board. Each phone turns the flat board so that the player's side is at the bottom, and uses the shared aim and power controls.
+
+**Scoring and placement.** Points are the value of coins held. The highest total wins; equal totals share rank.
+
+**Settings.** Turns each 8/12/20 (default 12); aiming line On/Off (default On).
+
+**Timeouts and disconnects.** 30 seconds a shot, then the turn passes. An away player's turn is skipped.
+
+**Content.** One board. The host works out each shot and sends the paths, which other screens replay.
+
+## Liar's Dice
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Bluff about hidden dice and be the last player with any left. 2–6 players.
+
+**Setup and turn flow.** Everyone rolls their dice in secret. The first player is random; later rounds start with whoever lost a die, or the next player if they are out. On your turn, raise the bid or call **Liar!** A raise is more dice of any number, or the same count of a higher number. A bid cannot be more than all the dice in play. After a call, all dice show for 6 seconds. If the bid was true the caller loses a die; otherwise the bidder does.
+
+**Ones.** With the setting on, 1s count as any number and bids use 2–6 only.
+
+**Screens.** The shared display shows 3D cups and dice, or a flat 2D version, with the bid and how many dice each player has. Phones show only the player's own dice.
+
+**Scoring and placement.** 1 point for each player outlasted. The last player with dice wins.
+
+**Settings.** Dice each 3/5 (default 3); 1s count as any number On/Off (default On); turn timer Off/30/60 seconds (default 30).
+
+**Timeouts and disconnects.** The host makes the smallest possible raise, or calls Liar if no raise is possible.
+
+**Content.** None.
+
+## Five Dice
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Roll the best combinations and fill the score sheet. 2–8 players.
+
+**Setup and round flow.** There are 12 rounds and everyone plays at the same time. Roll five dice up to 3 times, keeping any you like, then fill one open box. A box can be filled with 0. The round moves on when everyone is done or time runs out.
+
+| Box | Score |
+| --- | --- |
+| Ones to Sixes (6 boxes) | Total of that number |
+| Four the Same | Total of those four dice |
+| Full House (3 + 2) | Total of all dice |
+| Small Straight (1–5), Big Straight (2–6) | 30 each |
+| Five the Same | 50 |
+| Anything | Total of all dice |
+
+Five of one number is not a Full House.
+
+**Screens.** The shared display shows the 3D dice of whoever just finished, or a flat 2D version, and the running totals. Phones show the player's dice and score sheet.
+
+**Scoring and placement.** The highest total wins; equal totals share rank.
+
+**Settings.** Seconds a round 30/45/60 (default 45).
+
+**Timeouts and disconnects.** The host fills the open box that scores most. If nothing scores, it puts 0 in the lowest-value open box.
+
+**Content.** None. The host rolls the dice.
+
+## Railway Routes
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Claim railway tracks between Indian cities and finish secret journeys. 2–5 players.
+
+**Setup and turn flow.** Each player gets 28 carriages (18 in Short), 4 cards and 3 secret journeys, and keeps at least 2 journeys. On your turn do one thing:
+
+- draw 2 cards, from the 5 face up or the pile. Taking a face-up "any colour" card counts as both;
+- claim a track by playing that many cards of its colour; or
+- take 3 new journeys and keep at least 1.
+
+When someone has 2 or fewer carriages, every player, including them, gets one more turn.
+
+**Cards and board.** 7 colours with 12 cards each, plus 12 "any colour" cards. About 40 tracks, each 1–5 carriages long, join 24 cities: Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Jaipur, Ahmedabad, Pune, Goa, Kochi, Lucknow, Varanasi, Patna, Bhopal, Nagpur, Bhubaneswar, Visakhapatnam, Guwahati, Amritsar, Chandigarh, Udaipur, Madurai and Surat. One player owns each track. The board is a railway-style diagram without an outline of India.
+
+**Screens.** The shared display shows the 3D or flat 2D board, tracks, carriages left and public scores. Phones show the private cards and journeys, a small board, and only the tracks the player can claim now.
+
+**Scoring and placement.** Tracks of length 1–5 score 1, 3, 5, 8 or 12. A finished journey adds its 4–18 points; an unfinished one takes them away. The longest unbroken line adds 10, shared in full by ties. The highest total wins; equal totals share rank.
+
+**Settings.** Game Short/Full (default Full); turn timer Off/60/90 seconds (default 60).
+
+**Timeouts and disconnects.** The host draws 2 cards from the pile.
+
+**Content.** One original board and its journey cards. The rules text, layout, names and art must be our own.

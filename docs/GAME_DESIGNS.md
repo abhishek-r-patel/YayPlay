@@ -104,4 +104,23 @@ The original app design used “Color Clash Cards” for the UNO-style card game
 
 ## Planned titles
 
-No game is waiting to be built. Tambola and City Maharaja are now in the catalogue and counts above; they await only beta release and hosted migration application. Add new ideas here only after planning with the owner.
+Tambola and City Maharaja are now in the catalogue and counts above; they await only beta release and hosted migration application. Add new ideas here only after planning with the owner.
+
+The 14 games below have approved rules but are not built, so they are not in the catalogue or counts. Their categories may change when the picker is regrouped. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+| ID | Game | Category | Players |
+| --- | --- | --- | ---: |
+| `raja-mantri-chor-sipahi` | [Raja Mantri Chor Sipahi](GAME_DESIGNS_PARTY.md#raja-mantri-chor-sipahi) | Party | 4–10 |
+| `filmy-charades` | [Filmy Charades](GAME_DESIGNS_PARTY.md#filmy-charades) | Party | 3–10 |
+| `liars-dice` | [Liar's Dice](GAME_DESIGNS_BOARD.md#liars-dice) | Board | 2–6 |
+| `carrom` | [Carrom](GAME_DESIGNS_BOARD.md#carrom) | Board | 2–4 |
+| `five-dice` | [Five Dice](GAME_DESIGNS_BOARD.md#five-dice) | Board | 2–8 |
+| `on-the-same-page` | [On the Same Page](GAME_DESIGNS_PARTY.md#on-the-same-page) | Party | 3–10 |
+| `most-likely-to` | [Who's Most Likely To?](GAME_DESIGNS_PARTY.md#whos-most-likely-to) | Party | 3–10 |
+| `hidden-word-race` | [Hidden Word Race](GAME_DESIGNS_WORD.md#hidden-word-race) | Word | 2–8 |
+| `call-break` | [Call Break](GAME_DESIGNS_CARD.md#call-break) | Card | 4 |
+| `night-in-the-village` | [Night in the Village](GAME_DESIGNS_PARTY.md#night-in-the-village) | Party | 5–10 |
+| `secret-word-teams` | [Secret Word Teams](GAME_DESIGNS_WORD.md#secret-word-teams) | Word | 4–10 |
+| `funny-answers` | [Funny Answers](GAME_DESIGNS_PARTY.md#funny-answers) | Party | 3–8 |
+| `railway-routes` | [Railway Routes](GAME_DESIGNS_BOARD.md#railway-routes) | Board | 2–5 |
+| `where-in-india` | [Where in India?](GAME_DESIGNS_PARTY.md#where-in-india) | Party | 2–8 |

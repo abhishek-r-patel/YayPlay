@@ -47,6 +47,7 @@ These items need work or owner approval before they are treated as complete.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, the Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
 6. **Check the family-night UI/UX fixes on real devices.** See [Family-night UI/UX fixes](#family-night-uiux-fixes). All 28 are built, tested and on `beta`. They still need the owner's review and a check on the owner's real TVs and phones.
 7. **Build Tambola, then City Maharaja.** The rules are approved; building has not started. See [Next two games](#next-two-games-tambola-and-city-maharaja).
+8. **Build the next 14 games.** The rules are approved; building has not started. See [Next 14 games](#next-14-games).
 
 **Completed on beta/testdb:** [Get back in without a code](#get-back-in-without-a-code), v24 place-code retirement and v25 profile permissions. PR #36 behavior revision `3d396ce` is deployed. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both ledger entries and rolled back profile/history fixtures; both post-retirement hosted browser tests passed.
 
@@ -333,6 +334,81 @@ A web search on 2027-01-02 found no game called City Maharaja. That is not legal
 - In the 3D view: pieces settle correctly with reduced motion, and losing 3D mid-game changes to 2D without losing play.
 - The game picker still meets its remote-control press limit with one more Party and one more Board game.
 - `npm test`, `npm run build`, the migration and release-path checks, and the full browser suite. Automated checks do not replace TAMB-06 and CITY-08.
+
+## Next 14 games
+
+**Status: planned.** The owner approved these rules on 2027-01-02. No code, migration, content list or artwork exists yet, and each build needs the owner's go-ahead. Every game can be built on its own, apart from the dependencies below. Full rules are in the category guides, linked in the table.
+
+### Shared steps
+
+| ID | Work | Needed by | Done when |
+| --- | --- | --- | --- |
+| PICK-01 | Regroup the game picker. The app would have 42 games, and Party alone would grow from 11 to 18. Proposed new groups: Dice and Talking | Before a new game breaks the remote-control press limit in [layout.e2e.spec.ts](../tests/layout.e2e.spec.ts) | Any game still starts within 15 presses; the owner approves the groups |
+| SIDE-01 | Save results for two sides: a new settlement function with several winners, and the matching history | Night in the Village, Secret Word Teams | Database tests pass for valid and invalid sides; existing results are unchanged |
+| SIDE-02 | Show side results: "You won!" for the whole winning side, room wins for each winner, and no Hall of Fame entry | Same | Host, phone and history screens are tested |
+
+Today a match can save one winner, a draw, or everyone winning or losing together. It cannot save one side winning and the other losing.
+
+### Build order
+
+Play-test with family after each group before starting the next.
+
+| Group | ID | Game and rules | Game key | Players | Size | Work specific to this game |
+| --- | --- | --- | --- | ---: | --- | --- |
+| A | RAJA | [Raja Mantri Chor Sipahi](GAME_DESIGNS_PARTY.md#raja-mantri-chor-sipahi) | `raja-mantri-chor-sipahi` | 4–10 | Small | Fair role rotation; witness |
+| A | FILM | [Filmy Charades](GAME_DESIGNS_PARTY.md#filmy-charades) | `filmy-charades` | 3–10 | Small | 1,500 films; no repeats in a room |
+| A | LIAR | [Liar's Dice](GAME_DESIGNS_BOARD.md#liars-dice) | `liars-dice` | 2–6 | Small | Private dice; smallest legal raise |
+| B | CARR | [Carrom](GAME_DESIGNS_BOARD.md#carrom) | `carrom` | 2–4 | Medium | New physics for 20 pieces; packed paths |
+| B | FIVE | [Five Dice](GAME_DESIGNS_BOARD.md#five-dice) | `five-dice` | 2–8 | Small | Everyone rolls at once; box scoring |
+| B | PAGE | [On the Same Page](GAME_DESIGNS_PARTY.md#on-the-same-page) | `on-the-same-page` | 3–10 | Small | 100 scales; clue checks |
+| C | MOST | [Who's Most Likely To?](GAME_DESIGNS_PARTY.md#whos-most-likely-to) | `most-likely-to` | 3–10 | Small | 150 kind prompts; private skip |
+| C | HIDE | [Hidden Word Race](GAME_DESIGNS_WORD.md#hidden-word-race) | `hidden-word-race` | 2–8 | Small | 1,000 words; repeated-letter marking |
+| C | CALL | [Call Break](GAME_DESIGNS_CARD.md#call-break) | `call-break` | 4 | Medium | Legal-card rules; scores in tenths |
+| D | NITE | [Night in the Village](GAME_DESIGNS_PARTY.md#night-in-the-village) | `night-in-the-village` | 5–10 | Medium | After SIDE-02; role balance |
+| D | TEAM | [Secret Word Teams](GAME_DESIGNS_WORD.md#secret-word-teams) | `secret-word-teams` | 4–10 | Medium | After SIDE-02; teams and secret map |
+| E | FUNY | [Funny Answers](GAME_DESIGNS_PARTY.md#funny-answers) | `funny-answers` | 3–8 | Small | 200 prompts; host can hide an answer |
+| E | RAIL | [Railway Routes](GAME_DESIGNS_BOARD.md#railway-routes) | `railway-routes` | 2–5 | Large | Original board; longest line; balance |
+| E | WHER | [Where in India?](GAME_DESIGNS_PARTY.md#where-in-india) | `where-in-india` | 2–8 | Medium | **Blocked** until the map passes a legal check |
+
+### Steps for each game
+
+Use the game's ID with these step numbers, such as RAJA-01. Follow the [existing patterns](#existing-patterns-to-follow) used for Tambola and City Maharaja.
+
+| Step | Work | Done when |
+| --- | --- | --- |
+| 01 | A migration adds the game key, using the next free number when the build starts | Safeguard tests pass; it is applied to testdb before the game is merged |
+| 02 | Rules in the game's own folder, and any content list | Unit tests cover scoring, ties, every ending, timeouts and an away player at every stage |
+| 03 | Shared screen: 3D with a full 2D version, or 2D only where the rules say so | Every stage fits a 960×540 TV with the most players |
+| 04 | Phone screen | Every stage fits 360×640 and 844×390 without scrolling |
+| 05 | Registration, rules popup, documents and existing tests | `npm test`, `npm run build`, the migration and release-path checks and the full browser suite pass |
+| 06 | Family play test on real phones and a TV | Owner accepts |
+
+Each game has its own pull requests: the migration first, then the game.
+
+### Extra checks
+
+- **Secrets.** For every game with private roles, dice, cards, words or maps, a test proves that no other player's private state and no public state contains them.
+- **Filmy Charades.** Acted films do not return after **Play again**, another game or a host refresh, and a new room starts fresh. Every list entry is unique, at most 8 words long, and has a level and decade.
+- **Carrom.** No piece leaves the board or overlaps another at rest. The busiest shot stays under the 8 KiB message limit.
+- **Call Break.** Across thousands of dealt hands there is always at least one legal card, and each deal has 13 tricks.
+- **Night in the Village and Railway Routes.** At least 1,000 automatic games for each player count; the owner reviews the balance.
+- **Railway Routes.** Every city can be reached, and every journey can be finished.
+
+### Traps to avoid
+
+- **The host's own secrets.** When the host also plays, **Show my controls** puts private controls beside the shared board. Games with secret roles, words or maps need a clear warning to use another phone or the separate controller tab.
+- **No repeats needs new storage.** Each match starts with fresh state, so Filmy Charades must keep its acted films on the host device for the room, and clear them when the room ends.
+- **The film list is large.** Rules load with the app, so measure the download size and load the list only when needed.
+- **Carrom cannot reuse the old physics as it is.** Mini-Golf moves one ball with walls, and Bumper Blobs moves equal pieces without walls. Carrom needs both, plus pockets and a heavier striker. Send only the pieces that moved.
+- **Saved points cannot be negative.** Call Break and Railway Routes must rank on the real total and save at least 0.
+- **Typed text reaches the TV** in Funny Answers, On the Same Page and Secret Word Teams. Keep length limits, and let the host remove it.
+- **Exact player count.** Starting Call Break with more than 4 connected players is refused, so the lobby must say why.
+
+### Content and names
+
+- **Films.** Start from Wikidata, whose data is free to reuse (CC0), ordered by how widely each film is covered. Add good ideas from charades lists, but make our own selection. Remove films that are not Bollywood, English translations of names, repeated names and adult titles. The owner reviews the whole Kids mode list and about 50 films from each level.
+- **All other lists** are original and get an owner review before release.
+- **Names are working titles.** None has been checked against trademark registers. Check each before its migration, because the key is saved with results. Film names and the map are part of the P14 legal review.
 
 ## Plan for the remaining games
 
