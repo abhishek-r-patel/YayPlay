@@ -1,4 +1,4 @@
-import { isRecord, parseTurnMs } from '../adapter'
+import { expireTurn, isRecord, parseTurnMs } from '../adapter'
 import type { DispatchOutcome, GameModule, GamePlacement, GamePlayer, GenericPublicState } from '../adapter'
 import type { GameSettings } from '../registry'
 
@@ -345,6 +345,8 @@ export const ludoBlitzModule: GameModule<LudoState> = {
       changed: true,
     }
   },
+
+  skipAway: (state, playerId, now) => expireTurn(ludoBlitzModule.advanceClock, state, playerId, now),
 
   setConnection(state, playerId, connected) {
     return { ...state, players: state.players.map((p) => (p.id === playerId ? { ...p, connected } : p)) }

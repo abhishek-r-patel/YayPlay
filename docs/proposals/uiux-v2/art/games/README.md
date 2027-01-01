@@ -27,7 +27,7 @@ All images match the approved **Walnut Wood / Charcoal Wool Felt / Brass / Matte
 11. `snap` — Two overlapping vintage-matte playing card piles with a brass hand-bell
 12. `make-21` — Classic walnut card-shoe & stacked linen cards with ceramic chips on felt
 13. `bluff-cheat` — Face-down stack of linen cards under warm side spotlight on felt
-14. `cabo` — Four crisp face-down cream-bordered cards in a 2×2 grid on wool felt
+14. `sneak-peek` — Four crisp face-down cream-bordered cards in a 2×2 grid on wool felt
 15. `bumper-blobs` — Glossy colored ceramic marbles colliding inside a wooden ring arena
 16. `hot-potato-meteor` — Hand-painted ceramic sphere resting in a brass cradle with warm lighting
 17. `bomb-pass` — Vintage matte-black & brass clockwork toy timer on dark walnut wood

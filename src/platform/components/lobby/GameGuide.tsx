@@ -102,6 +102,7 @@ const GUIDES: Record<string, GuideContent> = {
     steps: [
       'A category and starting letter appear. Type as many matching words as you can before time expires.',
       'Duplicates cancel out (0 points for everyone who typed it). Each unique word scores +100.',
+      'Words on the built-in list count straight away. The host accepts or rejects any other unique word within 60 seconds; words not accepted score nothing.',
     ],
   },
   'fib-finder': {
@@ -136,6 +137,7 @@ const GUIDES: Record<string, GuideContent> = {
     steps: [
       'One category and starting letter appear. Submit a single unique word that starts with that letter.',
       'Matching words cancel out (0 points). Every unique answer scores +10 points!',
+      'Answers on the built-in list count straight away. The host accepts or rejects any other unique answer within 60 seconds; answers not accepted score nothing.',
     ],
   },
   'memory-match': {
@@ -168,8 +170,8 @@ const GUIDES: Record<string, GuideContent> = {
     title: 'How to play Pass the Poison',
     players: '2–8 players',
     steps: [
-      'Everyone starts with 3 lives. The holder secretly chooses to Pass or Keep the poisoned cup.',
-      'The target player chooses to Accept (drink) or Swap/Reject back to the holder.',
+      'Everyone starts with 3 lives. The holder picks a player, then secretly gives them the poison or a safe cup.',
+      'That player drinks it, or swaps the two cups.',
       'Whoever drinks poison loses 1 life. Last survivor standing wins!',
     ],
   },
@@ -177,7 +179,7 @@ const GUIDES: Record<string, GuideContent> = {
     title: 'How to play Battleships',
     players: '2–6 players',
     steps: [
-      'Each captain has a secret fleet placed on a 7×7 grid (choose a preset in the lobby).',
+      'Each captain places a secret fleet on a 7×7 grid, or places it randomly. After 60 seconds it is placed for you.',
       'Fire at opponent grids on your turn. Every HIT grants an immediate bonus shot!',
       'Last fleet afloat wins 100 pts; non-winners score 10 pts per intact ship cell.',
     ],
@@ -191,6 +193,88 @@ const GUIDES: Record<string, GuideContent> = {
       'First player to empty their hand and survive the final bluff call wins!',
     ],
   },
+  'sneak-peek': {
+    title: 'How to play Sneak Peek',
+    players: '2–8 players',
+    steps: [
+      'You get 4 face-down cards and may look at your bottom two once. Lowest total wins.',
+      'On your turn, draw and then swap or discard, or take the top discard in place of one of your cards.',
+      'Discard a drawn 7/8 to peek at your card, 9/10 at another’s, J/Q to swap blind, K to look and swap.',
+      'Call “last round” instead of drawing; everyone else gets one more turn. Not the single lowest? Add 10.',
+      'Card values: Joker 0, Ace 1, numbers as shown, J/Q/K 10.',
+    ],
+  },
+  'bomb-defuse': {
+    title: 'How to play Bomb Defuse',
+    players: '2–8 players, one team',
+    steps: [
+      'One player is the defuser and sees the bomb. Everyone else holds pages of the manual.',
+      'Talk it through: describe the bomb, and read out the rule that fits. Do not show your screens.',
+      'Solve every module before the timer runs out. A third mistake sets the bomb off.',
+      'The defuser changes for each bomb. Defuse more than half of the bombs to win.',
+    ],
+  },
+  'mini-golf-showdown': {
+    title: 'How to play Mini-Golf Showdown',
+    players: '2–8 players',
+    steps: [
+      'Take turns. On your phone, aim and set the power, then hit the ball. You have 30 seconds.',
+      'Walls and bumpers bounce the ball and sand slows it. Water costs a penalty stroke and you shoot again from the same spot.',
+      'Running out of time costs a stroke. A hole ends for you after 8 strokes.',
+      'The fewest total strokes wins.',
+    ],
+  },
+  'bumper-blobs': {
+    title: 'How to play Bumper Blobs',
+    players: '2–8 players',
+    steps: [
+      'Aim your blob and set the power in secret. You have 15 seconds. No choice means you stay still.',
+      'Everyone launches at once. Blobs knocked off the platform are out, and the platform shrinks after every turn.',
+      'When you are out you can still nudge a living blob each turn.',
+      'Each round scores 1 point for every blob you outlast, plus 2 for the last survivors. The most points wins.',
+    ],
+  },
+  'doodle-dash': {
+    title: 'How to play Doodle Dash',
+    players: '3–8 players',
+    steps: [
+      'Take turns as the artist. Pick 1 of 3 words within 10 seconds, then draw it on your phone without letters or numbers.',
+      'Everyone else types guesses. Spelling must match; spaces, capitals and punctuation do not matter. You are told privately if you are one letter off.',
+      'The word length is shown, and one letter appears at half time.',
+      'Faster correct guesses score more. The artist scores the average of what the guessers earned. The most points wins.',
+    ],
+  },
+  'shape-and-guess': {
+    title: 'How to play Shape & Guess',
+    players: '3–8 players',
+    steps: [
+      'Take turns as the artist. Pick 1 of 3 words within 10 seconds, then build it from 3D shapes without letters or numbers.',
+      'Choose a shape, size and colour, set the height, then tap the floor plan to place it. You can use up to 40 shapes.',
+      'Everyone else types guesses. Spelling must match; you are told privately if you are one letter off.',
+      'Faster correct guesses score more. The artist scores the average of what the guessers earned. The most points wins.',
+    ],
+  },
+}
+
+function Steps({ guide }: { guide: GuideContent }) {
+  return <ol className="guide-steps">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+}
+
+/** The same rules as the pop-up, shown in the page beside the game list. */
+export function HowToPlay({ gameId }: { gameId: string | null }) {
+  const guide = gameId ? GUIDES[gameId] : undefined
+  return (
+    <section className="how-to-play" aria-label="How to play">
+      {guide ? <>
+        <h3>{guide.title}</h3>
+        <p>{guide.players}</p>
+        <Steps guide={guide} />
+      </> : <>
+        <h3>How to play</h3>
+        <p>Choose a game to see how it is played.</p>
+      </>}
+    </section>
+  )
 }
 
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {
@@ -232,9 +316,7 @@ export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?:
           <X aria-hidden="true" />Close
         </button>
       </div>
-      <ol className="guide-steps">
-        {guide.steps.map((step, idx) => <li key={idx}>{step}</li>)}
-      </ol>
+      <Steps guide={guide} />
     </dialog>
   </>
 }

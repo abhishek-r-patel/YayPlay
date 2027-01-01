@@ -209,6 +209,13 @@ export const bluffCheatModule: GameModule<BluffState> = {
     }
   },
 
+  // The call window already closes by itself, so only the player about to lay cards can stall.
+  skipAway(state, playerId) {
+    const active = state.players[state.current]
+    if (state.phase !== 'playing' || state.lastPlay || active?.id !== playerId) return null
+    return advanceAfterPlay({ ...state, version: state.version + 1 }, `${active.name} is away — turn skipped. `)
+  },
+
   setConnection(state, playerId, connected) {
     return { ...state, version: state.version + 1, players: state.players.map((p) => (p.id === playerId ? { ...p, connected } : p)) }
   },

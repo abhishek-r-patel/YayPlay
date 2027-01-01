@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GenericPublicState } from '../adapter'
+import { PhonePad } from '../layout'
 import type { WordPrompt } from './logic'
 
 export default function WordRushPhoneView({
@@ -15,7 +16,7 @@ export default function WordRushPhoneView({
 }) {
   const [word, setWord] = useState('')
   const data = game.data as {
-    stage: 'typing' | 'reveal'; round: number; totalRounds: number
+    stage: 'typing' | 'review' | 'reveal'; round: number; totalRounds: number
     prompt: WordPrompt; wordCounts: Record<string, number>; scores: Record<string, number>; notice: string | null
     doneIds?: string[]
   }
@@ -29,35 +30,24 @@ export default function WordRushPhoneView({
   }
 
   return (
-    <section className="generic-phone-pad" aria-label="Word Rush controls">
-      <div className="generic-phone-head">
-        <strong>{data.prompt.category} ({data.prompt.letter})</strong>
-        <span>{data.scores[playerId] ?? 0} pts</span>
+    <PhonePad label="Word Rush controls" title={`Round ${data.round} of ${data.totalRounds}`} info={`${data.scores[playerId] ?? 0} points`}>
+      {data.stage === 'typing' && !done ? (
+        <form onSubmit={(e) => { e.preventDefault(); submit() }} className="wr-form">
+          <input type="text" maxLength={32} value={word} placeholder={`Starts with ${data.prompt.letter}…`} aria-label="Your word" autoComplete="off"
+            disabled={disabled} onChange={(e) => setWord(e.target.value)} />
+          <button type="submit" className="button button-primary" disabled={disabled || !word.trim()}>Add</button>
+        </form>
+      ) : null}
+      <div className="word-prompt">
+        <span className="wr-letter-badge">{data.prompt.letter}</span>
+        <h3>{data.prompt.category}</h3>
+        <p>{data.stage === 'review' ? 'The host is checking words…' : `You have sent ${data.wordCounts[playerId] ?? 0} words`}</p>
       </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
       {data.stage === 'typing' ? (
-        <>
-          <form onSubmit={(e) => { e.preventDefault(); submit() }} className="wr-form">
-            <input
-              type="text"
-              maxLength={32}
-              value={word}
-              placeholder={`Starts with ${data.prompt.letter}…`}
-              disabled={disabled}
-              onChange={(e) => setWord(e.target.value)}
-            />
-            <button type="submit" className="btn-primary" disabled={disabled || !word.trim()}>Add</button>
-          </form>
-          <p className="generic-status">Submitted: {data.wordCounts[playerId] ?? 0} words</p>
-          <button type="button" className="btn-secondary" disabled={disabled || done} onClick={() => onAction({ type: 'finish-round' })}>
-            {done ? 'Waiting for the others…' : 'I’m done'}
-          </button>
-        </>
-      ) : game.phase === 'playing' ? (
-        <button type="button" className="btn-primary generic-big-action" disabled={disabled} onClick={() => onAction({ type: 'next-round' })}>
-          Next round
+        <button type="button" className="button button-secondary big-action" disabled={disabled || done} onClick={() => onAction({ type: 'finish-round' })}>
+          {done ? 'Waiting for the others…' : 'I’m done'}
         </button>
       ) : null}
-    </section>
+    </PhonePad>
   )
 }

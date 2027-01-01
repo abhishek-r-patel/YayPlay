@@ -21,14 +21,14 @@ const referenceGames = [
 
 const originalGames = [
   'Bluff / Cheat',
-  'Cabo',
+  'Sneak Peek',
   'Bumper Blobs',
   'Hot Potato Meteor',
   'Bomb Pass',
   'Bomb Defuse',
   'Pass the Poison',
   'Mini-Golf Showdown',
-  '3D Pictionary',
+  'Shape & Guess',
   'Ludo Blitz',
 ]
 
@@ -42,7 +42,7 @@ describe('shared game catalogue', () => {
     ]))
   })
 
-  it('keeps the 20 built games playable under their own IDs and groups every entry', () => {
+  it('keeps the 26 built games playable under their own IDs and groups every entry', () => {
     expect(games.filter((game) => game.status === 'playable').map((game) => game.id))
       .toEqual([
         'battleships',
@@ -54,11 +54,17 @@ describe('shared game catalogue', () => {
         'bluff-cheat',
         'make-21',
         'snap',
+        'sneak-peek',
         'yuno',
+        'doodle-dash',
+        'shape-and-guess',
+        'bomb-defuse',
         'bomb-pass',
+        'bumper-blobs',
         'colour-clash',
         'fib-finder',
         'hot-potato-meteor',
+        'mini-golf-showdown',
         'pass-the-poison',
         'quiz-show',
         'simon-says',
@@ -67,7 +73,7 @@ describe('shared game catalogue', () => {
         'word-rush',
       ])
     expect(new Set(games.map((game) => game.id)).size).toBe(games.length)
-    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(6)
+    expect(games.filter((game) => game.status === 'coming-soon')).toHaveLength(0)
     expect(games.every((game) => categories.includes(game.category))).toBe(true)
     expect(games.every((game) => game.players.length > 0)).toBe(true)
     expect(games.find((game) => game.id === 'yuno')?.settings.map((setting) => setting.key)).toEqual(['matchFormat', 'turnSeconds'])
@@ -82,23 +88,23 @@ describe('shared game catalogue', () => {
       'Card:Bluff / Cheat',
       'Card:Make 21',
       'Card:Snap!',
+      'Card:Sneak Peek',
       'Card:yUno',
+      'Creative:Doodle Dash',
+      'Creative:Shape & Guess',
+      'Party:Bomb Defuse',
       'Party:Bomb Pass',
+      'Party:Bumper Blobs',
       'Party:Colour Clash',
       'Party:Fib Finder',
       'Party:Hot Potato Meteor',
+      'Party:Mini-Golf Showdown',
       'Party:Pass the Poison',
       'Party:Quiz Show',
       'Party:Simon Says',
       'Puzzle:Memory Match',
       'Word:Category Crunch',
       'Word:Word Rush',
-      'Card:Cabo',
-      'Creative:3D Pictionary',
-      'Creative:Doodle Dash',
-      'Party:Bomb Defuse',
-      'Party:Bumper Blobs',
-      'Party:Mini-Golf Showdown',
     ])
   })
 })

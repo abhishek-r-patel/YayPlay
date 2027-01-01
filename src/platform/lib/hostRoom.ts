@@ -52,6 +52,30 @@ export async function settleMatch(
   }
 }
 
+export async function settleTeamMatch(
+  roomId: string,
+  matchId: string,
+  gameKey: string,
+  teamWon: boolean,
+  placements: Parameters<typeof settleMatch>[3],
+  fingerprint: string,
+): Promise<void> {
+  const { error } = await getSupabase().rpc('yay_settle_team_match_v17', {
+    p_room_id: roomId,
+    p_match_id: matchId,
+    p_game_key: gameKey,
+    p_team_won: teamWon,
+    p_placements: placements,
+    p_fingerprint: fingerprint,
+  })
+  if (error) {
+    if (error.code === 'PGRST202') {
+      throw new Error('Team games need the latest database update, which is not applied yet.')
+    }
+    throw new Error(error.message)
+  }
+}
+
 export async function setMatchPublish(roomId: string, matchId: string, publish: boolean): Promise<void> {
   const { error } = await getSupabase().rpc('yay_set_match_publish_v14', {
     p_room_id: roomId, p_match_id: matchId, p_publish: publish,

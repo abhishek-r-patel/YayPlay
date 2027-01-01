@@ -1,3 +1,5 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { findGameAdapter } from '../games/adapters'
 import { bombPassModule } from '../games/bomb-pass/logic'
@@ -6,7 +8,10 @@ import { FIB_PROMPTS, fibFinderModule } from '../games/fib-finder/logic'
 import { meteorModule } from '../games/hot-potato-meteor/logic'
 import { quizShowModule } from '../games/quiz-show/logic'
 import { QUIZ_QUESTIONS } from '../games/quiz-show/questions'
-import { scoreOpeningRun, simonSaysModule } from '../games/simon-says/logic'
+import SimonHostView from '../games/simon-says/HostView'
+import { READY_MS, scoreOpeningRun, simonSaysModule } from '../games/simon-says/logic'
+import type { SimonState } from '../games/simon-says/logic'
+import SimonPhoneView from '../games/simon-says/PhoneView'
 import { scoreWordRush, wordRushModule } from '../games/word-rush/logic'
 import type { GamePlayer } from '../games/adapter'
 
@@ -32,13 +37,58 @@ describe('party & word 7-game batch', () => {
     expect(s.prompts[3]?.optionCount).toBe(6)
   })
 
-  it('Simon Says scores opening run and advances from playback to input', () => {
+  it('Simon Says scores opening run, and gives a slow TV time to load before the whole first pattern', () => {
     expect(scoreOpeningRun([0, 1, 2, 3], [0, 1, 3, 2])).toBe(2)
-    let s = simonSaysModule.createState('ss1', players, { rounds: '3' }, 0)
+    const ready = simonSaysModule.createState('ss1', players, { rounds: '3' }, 0)
+    expect(ready.stage).toBe('ready')
+    expect(simonSaysModule.publicSnapshot(ready).data.sequence).toEqual([])
+    expect(simonSaysModule.advanceClock(ready, READY_MS - 1).changed).toBe(false)
+    expect(simonSaysModule.dispatch(ready, p1.id, { type: 'submit', taps: [0] }, READY_MS - 1).status).toBe('rejected')
+    // A late clock tick must not shorten the pattern.
+    const s = simonSaysModule.advanceClock(ready, READY_MS + 700).state
     expect(s.stage).toBe('playback')
+    expect(s.playbackEndsAt).toBe(READY_MS + 700 + 3 * 800)
+    expect(simonSaysModule.publicSnapshot(s).data.sequence).toHaveLength(3)
     const adv = simonSaysModule.advanceClock(s, s.playbackEndsAt)
     expect(adv.changed).toBe(true)
     expect(adv.state.stage).toBe('input')
+  })
+
+  it('Simon Says draws the TV and phones at every stage and hides the pattern while players repeat it', () => {
+    const tv = (state: SimonState) =>
+      renderToStaticMarkup(createElement(SimonHostView, { game: simonSaysModule.publicSnapshot(state) }))
+    const phone = (state: SimonState, playerId: string) => renderToStaticMarkup(createElement(SimonPhoneView, {
+      game: simonSaysModule.publicSnapshot(state), playerId, disabled: false, onAction: () => {},
+    }))
+    const submit = (state: SimonState, playerId: string) =>
+      simonSaysModule.dispatch(state, playerId, { type: 'submit', taps: state.sequence }, state.playbackEndsAt + 1).state
+
+    const ready = simonSaysModule.createState('ss2', players, { rounds: '3' }, 0)
+    expect(tv(ready)).toContain('Get ready')
+    expect(phone(ready, p1.id)).toContain('Get ready')
+
+    const playback = simonSaysModule.advanceClock(ready, READY_MS).state
+    expect(tv(playback)).toContain('Alice')
+    expect(phone(playback, p1.id)).toContain('Watch the TV')
+
+    const input = simonSaysModule.advanceClock(playback, playback.playbackEndsAt).state
+    expect(simonSaysModule.publicSnapshot(input).data.sequence).toEqual([])
+    expect(phone(input, p1.id)).toContain('Submit')
+
+    const oneDone = submit(input, p1.id)
+    expect(phone(oneDone, p1.id)).toContain('Waiting for the others')
+    expect(phone(oneDone, p2.id)).toContain('Submit')
+    expect(tv(oneDone).match(/generic-score-chip active/g)).toHaveLength(1)
+
+    let state = submit(oneDone, p2.id)
+    expect(phone(state, p1.id)).not.toContain('Next round')
+    while (state.phase === 'playing') {
+      state = simonSaysModule.dispatch(state, p1.id, { type: 'next-round' }, state.playbackEndsAt + 2).state
+      state = simonSaysModule.advanceClock(state, state.playbackEndsAt).state
+      state = submit(submit(state, p1.id), p2.id)
+    }
+    expect(tv(state)).toContain('a draw!')
+    expect(phone(state, p2.id)).toContain('Simon Says controls')
   })
 
   it('ships well-formed, unrepeated quiz and fib content', () => {
@@ -66,7 +116,7 @@ describe('party & word 7-game batch', () => {
   })
 
   it('Word Rush cancels duplicates and scores +100 per unique word', () => {
-    const scored = scoreWordRush({ [p1.id]: ['Cat', 'Cheetah'], [p2.id]: ['cat', 'Cow'] }, 'C')
+    const scored = scoreWordRush({ [p1.id]: ['Cat', 'Cheetah'], [p2.id]: ['cat', 'Cow'] }, { category: 'Animals', letter: 'C' })
     expect(scored.delta[p1.id]).toBe(100)
     expect(scored.delta[p2.id]).toBe(100)
     const s = wordRushModule.createState('wr1', players, { roundSeconds: '60' }, 0)

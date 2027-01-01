@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { deviceAuthStorage, roomRole } from './deviceStorage'
 
 let client: SupabaseClient | null = null
 
@@ -23,9 +24,20 @@ export function getSupabase(): SupabaseClient {
     throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.')
   }
   client = createClient(url, key, {
-    auth: { storage: sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    auth: {
+      storage: deviceAuthStorage(roomRole(), `sb-${new URL(url).hostname.split('.')[0]}-auth-token`),
+      storageKey: `yayplay.auth.${roomRole()}`,
+      persistSession: true, autoRefreshToken: true, detectSessionInUrl: false,
+    },
+    // Keeps the connection alive while the tab is hidden, where browsers slow ordinary timers.
+    realtime: { worker: typeof Worker !== 'undefined' },
   })
   return client
+}
+
+export async function forgetIdentity(): Promise<void> {
+  const { error } = await getSupabase().auth.signOut({ scope: 'local' })
+  if (error) throw error
 }
 
 export async function existingIdentity(): Promise<string | null> {

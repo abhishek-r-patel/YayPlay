@@ -44,7 +44,7 @@ $env:PLAYWRIGHT_BROWSERS_PATH = '0'
 npm run test:e2e
 ```
 
-The isolated suite starts Vite with placeholder service settings. It verifies layout, routes, dialogs, fallback rendering and local UI behavior. It does not prove hosted Supabase authorization or internet multiplayer.
+The isolated suite starts Vite with placeholder service settings. It verifies layout, routes, dialogs, fallback rendering and local UI behavior. It also plays all 26 games to the end with full rooms and 24-letter names, and fails if any stage scrolls, is cut off or has overlapping buttons on a 960×540 TV or a 360×640 or 844×390 phone ([layout.e2e.spec.ts](../tests/layout.e2e.spec.ts)). It does not prove hosted Supabase authorization or internet multiplayer.
 
 For a local Supabase stack:
 
@@ -60,12 +60,17 @@ Pass `-Reset` to rebuild local state with `supabase start --no-seed`. The script
 
 - Room code: exact alphabet, no modulo bias, six-character normalization, collisions and server validation.
 - Settlement: duplicate taps, stale actions, out-of-turn actions, winner, draw, solo, disqualification and walkover behavior.
-- Queue: lobby grace period, disconnected room players, FIFO promotion and spectator limits.
+- Queue: kept seats, disconnected room players, FIFO promotion and spectator limits.
 - Realtime: anonymous identity, server membership, host/participant topic authorization and private hand isolation.
 - Profile: separate profile and anonymous sessions, 5-minute link token, forward-only linking, opt-out, erasure and sign-out.
 - History: settlement writes personal rows once, never for disqualified seats, and never publishes a guest-only, walkover or solo match.
 - Accessibility: 44-pixel targets, visible focus, keyboard controls, screen-reader labels, 200–400% zoom behavior and reduced motion.
-- Rendering: Three.js failures fall back to readable 2D/CSS views.
+- Rendering: a 3D board that fails or is lost changes to its 2D version, and the 3D/2D choice survives a reload.
+- iPhone stand-in: `npx playwright install webkit`, then `npx playwright test layout --browser=webkit` runs the layout tests in Safari's engine. In the other browser test file the camera tests cannot run there, because Safari's engine on Windows has no test camera.
+- New game or stage: add its moves to [gameStates.ts](../tests/gameStates.ts) so the layout test covers it.
+- Same-device return (step A): [seatReturn.e2e.spec.ts](../tests/seatReturn.e2e.spec.ts) covers closing/reopening, return choices, role coexistence, Web Locks and BroadcastChannel takeover, private-hand recovery, leave, removal and room closure. Run `npx playwright test seatReturn` and `npx playwright test seatReturn --browser=webkit` with the same `PLAYWRIGHT_BROWSERS_PATH` setting. [deviceSeats.test.ts](../src/tests/deviceSeats.test.ts) covers storage fallback, migration and exact 24-hour inactivity expiry. Still manually test Android Chrome, iPhone Safari and host/TV tabs together on a real laptop before release.
+- Full gated return (steps B/C): [seatClaims.e2e.spec.ts](../tests/seatClaims.e2e.spec.ts) simulates host-approved different-phone return, a nonempty yUno and Bluff/Cheat hand, refresh, remote controls, private host-player approval, old-phone duplicate prevention, TV privacy and all request states. The ten-name picker fits 360x640 with at least 44-pixel buttons. Run `npx playwright test seatReturn seatClaims` or add `--browser=webkit`; these mock the feature on while preserving the default-off legacy suite.
+- Database return checks: with `initdb`, `pg_ctl` and `psql` on PATH, run `npx vitest run tests\seatClaims.database.test.ts`. It creates only an owned temporary loopback PostgreSQL cluster, applies the real migrations and exercises SQL permissions, limits and parallel-session races, then stops/removes that cluster. Auth, Realtime and cron use synthetic scaffolding, so this is not hosted Supabase authorization evidence. It also tests the separately guarded retirement draft and post-retirement code-free joining/claims.
 
 Unit and browser tests are useful evidence, but they do not approve a database migration or deployment.
 
@@ -116,17 +121,22 @@ Hosted test success is not production success.
 
 ### Pull request CI
 
-[ci.yml](../.github/workflows/ci.yml) runs on pull requests and pushes to `main`:
+[ci.yml](../.github/workflows/ci.yml) runs on pull requests and pushes to `main`. Its jobs are:
 
-- release-path validation only for PRs targeting `beta` or `main`;
-- Gitleaks secret scanning;
-- Node 22.13.1 setup;
-- `npm ci`;
-- `npm run test:migration-target`;
-- `npm run test:release-path`;
-- `npm test`;
-- `npm run build`;
-- Chromium install and `npm run test:e2e`.
+| Job | What it runs |
+| --- | --- |
+| `release-path` | Release-path validation, only for PRs targeting `beta` or `main` |
+| `unit` | Gitleaks secret scan, Node 22.13.1, `npm ci`, `npm run test:migration-target`, `npm run test:release-path`, `npm test`, `npm run build` |
+| `e2e (1/2)`, `e2e (2/2)` | `npm run test:e2e`, split into two shards that run at the same time |
+| `checks` | Passes only when `unit` and every `e2e` shard passed |
+
+`checks` is the name branch protection requires on `beta` and `main`, so keep it and let it depend on every test job.
+
+A *shard* is one slice of the browser tests on its own runner. The tests are in one file, so CI uses `--fully-parallel` to split them test by test, with `--workers=1` so tests inside a shard still run one after another. To add shards, add numbers to `matrix.shard` in the workflow. To repeat one shard locally:
+
+```powershell
+$env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e -- --fully-parallel --workers=1 --shard=1/2
+```
 
 [codeql.yml](../.github/workflows/codeql.yml) analyzes JavaScript/TypeScript on PRs and pushes to `main`/`beta`, and on schedule. Scheduled/weekly CodeQL and CI history are evidence only if they ran against the exact commit under review.
 
@@ -209,9 +219,15 @@ Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.y
 - limits the branch to `beta`;
 - uses the `beta-testdb` environment;
 - validates the pinned testdb project ref;
-- expects exactly `20270106000000_yayplay_v14_results_history.sql` and `20270107000000_yayplay_v15_claim_seat_result_once.sql` in its preview allow-list, and stops before applying anything if the preview differs.
+- expects exactly `20270108000000_yayplay_v16_sneak_peek_game_key.sql`, `20270109000000_yayplay_v17_bomb_defuse_team_result.sql`, `20270110000000_yayplay_v18_mini_golf_game_key.sql`, `20270111000000_yayplay_v19_bumper_blobs_game_key.sql`, `20270112000000_yayplay_v20_doodle_dash_game_key.sql`, `20270113000000_yayplay_v21_shape_and_guess_game_key.sql`, `20270114000000_yayplay_v22_keep_rooms_and_seats.sql` and `20270115000000_yayplay_v23_seat_claims.sql` and `20270115010000_yayplay_team_wins_standings.sql` in its preview allow-list, and stops before applying anything if the preview differs.
 
-The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration; v14 and v15 are already applied, so running it again with this list stops at the preview.
+The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration. v16 to v23 have not been applied to hosted testdb yet.
+
+### Full return activation and later retirement
+
+`VITE_CODELESS_RETURN_ENABLED` is on unless set to `false` (owner decision, 2027-01-01) and is baked into the build, so v23 must be on the backend before such a client is deployed. Real Android/iPhone acceptance with host and TV together is still to be recorded. An unapplied v23 shows an explicit service-update error, not a silent legacy fallback.
+
+The [v24 draft](../scripts/20270116000000_yayplay_v24_retire_place_codes.sql) is deliberately outside `supabase/migrations/` and absent from the workflow. Only after every old client retires may the owner approve promoting it into a later migration. The script requires the explicit `yayplay.retire_place_codes=confirmed-old-clients-retired` setting, preserves lineage and the new join/claim calls, and removes legacy access/verifiers. The setting is a safeguard against accidental execution, not proof of device updates. Before retirement, rebuilding with the switch off restores legacy UI; after retirement that old-client rollback is no longer compatible. Do not automatically reverse seat transfers or restore old credentials.
 
 **History check (2026-12-31).** testdb had v1-v13 applied, and the stored SQL matched the repo files (ignoring comments, spacing and semicolons). v9-v13 had been applied outside this workflow and were recorded under different version numbers, which would have stopped `supabase db push`. With owner approval, those five rows in `supabase_migrations.schema_migrations` were relabelled to the repo file versions. No schema or game data changed. The old and new versions were:
 
@@ -267,14 +283,20 @@ Use [P13_RELEASE_CHECKLIST.md](P13_RELEASE_CHECKLIST.md) as the signed evidence 
 - [ ] Wi-Fi and mobile data are tested as separate network paths.
 - [ ] A TV/laptop display connects and remains readable from normal viewing distance.
 - [ ] Spectators join and never receive player hands or private controls.
-- [ ] Host refresh and return behavior is tested without overstating recovery support.
+- [ ] Host refresh returns to the same room in the lobby, mid-game and on a result screen; closing and reopening on the same device offers **Go back to room**, not an ended match.
+- [ ] Lock the host phone for 10 minutes, then a player phone for 10 minutes. Both come back by themselves.
+- [ ] Turn a player's Wi-Fi off for a minute. The phone says it is reconnecting and returns to its seat.
+- [ ] Play as host in a second tab for 10 minutes. The player tab and the phones stay connected.
+- [ ] **Leave room** removes the player from the host's list.
 
 ### Room and gameplay
 
-- [ ] Lobby, queue, disconnect grace, reconnect and start eligibility work.
+- [ ] Lobby, queue, kept seats, reconnect and start eligibility work.
 - [ ] Every new game's minimum and maximum player count match the registry.
 - [ ] Memory Match starts solo and reports “Finished: X of Y pairs.”
 - [ ] Word Rush waits for all connected finishes or timer end.
+- [ ] An away player's turn moves on after 60 seconds or when the host presses **Skip**.
+- [ ] Battleships manual placement and the word-game host check work on a real phone and TV.
 - [ ] Non-yUno settlement shows pending/retry if history saving fails.
 - [ ] Draw, solo, disqualified and walkover outcomes settle once.
 - [ ] yUno/private challenge, last-card, quick-game and draw-choice timeout behavior are exercised.
@@ -324,6 +346,20 @@ Recorded newest first.
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 2027-01-01 | Return flow on by default, ahead of the beta release: `npm test`, `npm run build`, full isolated E2E, `npx playwright test seatReturn seatClaims --browser=webkit --workers=1` | Passed: 372 unit/component tests, build (existing >500 kB warning), 134 Chromium, 19 WebKit. Place-code tests now run with the switch off |
+| 2027-01-01 | Full gated return, SEAT-07 to SEAT-15 (uncommitted): `npm test`, `npm run build`, migration-target/release-path, full isolated E2E, `npx playwright test seatReturn seatClaims --browser=webkit --workers=1`, `npx vitest run tests\seatClaims.database.test.ts` | Passed: 372 unit/component tests, build and TypeScript (existing >500 kB warning), 10 and 3 safeguard tests, 134 Chromium tests, 19 WebKit return cases, 2 isolated PostgreSQL tests including real concurrent sessions and guarded v24/post-retirement joins/claims. Browser-mock imports, a 46-pixel picker overflow and nonrepresentative empty-hand/timer assertions were corrected without weakening checks. DB fixtures were corrected and reverified after the required pauses. Synthetic Auth/Realtime/cron are not hosted evidence. No dependencies, hosted migrations or deployment; activation defaults off and v24 remains outside automatic migrations. Not run: physical Android/iPhone/TVs, hosted Supabase, release |
+| 2027-01-01 | Same-device return step A, SEAT-01 to SEAT-06 (uncommitted): `npm test`, `npm run build`, full isolated E2E, `npx playwright test seatReturn --browser=webkit`, `git diff --check` | Passed: 359 unit/component tests, build and TypeScript (existing >500 kB warning), 128 Chromium tests, 13 WebKit return cases, whitespace check. Startup/recovery races and outdated mocks were fixed; a Safari timing assertion now waits for actual asynchronous cleanup. No new migration or dependency. Not run: hosted Supabase, real phones/TVs, deployments |
+| 2027-01-01 | Follow-up: How to play beside the game list, paged word check, uiux-v3 preview (uncommitted): `npm test`, `npm run build`, migration-target, release-path, E2E, layout tests in WebKit | Passed: 347 unit/component tests, build (existing >500 kB chunk warning), 10 and 3 script tests, 115 browser tests, 62 WebKit layout tests. A browser slowed 20 times changed to 2D by itself. Not run: real TVs or phones, an actual old browser, hosted testdb |
+| 2027-01-01 | Family-night fixes UX-02 to UX-27 on `feature/new-games` (uncommitted): `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 346 unit/component tests, build (existing >500 kB chunk warning), 10 and 3 script tests, 112 browser tests. Chromium only, with simulated room services. Not run: real TVs or phones, slow-TV hardware, hosted testdb and `party.hosted.spec.ts` |
+| 2027-01-01 | Simon Says crash, get-ready countdown and board size on `feature/new-games` (uncommitted): `npm test`, `npm run build`, E2E | Passed: 49 files, 323 tests; build (same chunk warning); 53/53. The new tests failed before each fix. Played to the end on simulated TV and phones with 3D on and off; the whole first pattern showed with the board 4 seconds late. Not tried on real devices |
+| 2026-12-31 | Rooms and seats no longer time out, on `feature/new-games` (uncommitted): `npm test`, `npm run build`, migration-target, E2E | Passed: 49 files, 322 tests; build (same chunk warning); 10/10; 53/53. 14 refresh, hidden-tab and lost-connection checks passed twice on simulated host, phone and TV pages. v22 SQL: 17 checks on temporary local PostgreSQL with stand-in tables, without the cron migration. Not tried on hosted testdb or real devices |
+| 2026-12-31 | Known-gap fixes on `feature/new-games`: `npx tsc -b`, `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 48 files, 310 tests; build (same chunk warning); 10/10; 3/3; 53/53. Word check and ship placing checked by screenshot; resume and Skip not tried on hosted testdb or real devices |
+| 2026-12-31 | Shape & Guess on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 47 files, 293 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, builder, guesser and no-3D views checked by screenshot; v21 SQL not run |
+| 2026-12-31 | Bumper Blobs on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 45 files, 278 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, aiming and ghost views checked by screenshot; v19 SQL not run |
+| 2026-12-31 | CI split into two browser-test shards: both shards locally, release-path | Passed: 27 + 26 of 53 tests; 3/3; not yet run on GitHub |
+| 2026-12-31 | Mini-Golf Showdown on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 44 files, 269 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV and phone views checked by screenshot; v18 SQL not run |
+| 2026-12-31 | Bomb Defuse on `feature/new-games`: `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 43 files, 245 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV, defuser and manual views checked by screenshot; v17 SQL checked on temporary local PostgreSQL with stand-in tables |
+| 2026-12-31 | Sneak Peek (commit `e27db04`): `npm test`, `npm run build`, migration-target, release-path, E2E | Passed: 42 files, 234 tests; build (same chunk warning); 10/10; 3/3; 53/53. TV and phone views checked by screenshot; v16 SQL not run |
 | 2026-12-31 | `Migrate beta testdb` [run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/52961119968) | Passed: v14 and v15 applied and recorded on testdb |
 | 2026-12-31 | `npm test` for PR #30 | Passed: 41 files, 228 tests |
 | 2026-12-31 | `npm run build` for PR #30 | Passed; one bundle/chunk warning for Three.js/index chunks above 500 kB |
@@ -368,4 +404,4 @@ The beta password and testdb no-CAPTCHA mode must not run on `main`/live.
 - **Migration preview wrong:** stop. Do not apply extra, missing or renamed migrations.
 - **History write failed:** settlement remains valid and the UI warns/retries. Never claim history was saved unless the database result is confirmed.
 - **Profile link expired:** request a new single-use token. Do not accept a reused or claimed token.
-- **Host disconnect:** verify lease and in-memory state. P09 same-host recovery is not a supported guarantee for a lost host session.
+- **Host refresh or disconnect:** a refresh returns to the room by itself. Closing the tab pauses play; reopen `/host` on the same device and choose **Go back to room**. A room whose host has been away for 24 hours cannot be recovered.

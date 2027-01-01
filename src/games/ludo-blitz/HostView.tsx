@@ -1,9 +1,12 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef } from 'react'
 import * as THREE from 'three'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
 import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
-import { HOME_PROGRESS, RING_LENGTH, SEAT_COLORS, SEAT_SHAPES, ringIndexFor } from './logic'
+import { GameStage } from '../layout'
+import LudoBoard from './LudoBoard'
+import { HOME_PROGRESS, SEAT_COLORS, SEAT_SHAPES } from './logic'
+import { tokenCell } from './track'
 
 const BOARD_SIZE = 7.4
 
@@ -107,44 +110,6 @@ function gridToWorld(r: number, c: number): [number, number] {
   return [(c - 7) * cell, (r - 7) * cell]
 }
 
-const OUTER_PATH: Array<[number, number]> = [
-  [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],
-  [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],
-  [0, 7], [0, 8],
-  [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
-  [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14],
-  [7, 14], [8, 14],
-  [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],
-  [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],
-  [14, 7], [14, 6],
-  [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],
-  [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0],
-  [7, 0], [6, 0],
-]
-
-function tokenWorldPos(playerIdx: number, tokenIdx: number, progress: number): [number, number] {
-  if (progress === -1) {
-    const origins: Array<[number, number]> = [[2, 2], [2, 11], [11, 11], [11, 2]]
-    const [or, oc] = origins[playerIdx % 4]!
-    return gridToWorld(or + (tokenIdx >= 2 ? 2 : 0), oc + (tokenIdx % 2 === 1 ? 2 : 0))
-  }
-  if (progress === HOME_PROGRESS) {
-    const homes: Array<[number, number]> = [[7, 6.4], [6.4, 7], [7, 7.6], [7.6, 7]]
-    const [hr, hc] = homes[playerIdx % 4]!
-    return gridToWorld(hr, hc)
-  }
-  const ring = ringIndexFor(playerIdx, progress)
-  if (ring !== null) {
-    const coord = OUTER_PATH[ring % RING_LENGTH]!
-    return gridToWorld(coord[0], coord[1])
-  }
-  const step = progress - 50 // 1..5
-  if (playerIdx === 0) return gridToWorld(7, step)
-  if (playerIdx === 1) return gridToWorld(step, 7)
-  if (playerIdx === 2) return gridToWorld(7, 14 - step)
-  return gridToWorld(14 - step, 7)
-}
-
 function buildLudoScene(
   ctx: SceneContext,
   players: GenericPublicState['players'],
@@ -184,8 +149,8 @@ function buildLudoScene(
     const pTokens = tokens[p.id] ?? []
     const prevList = prevTokens[p.id] ?? pTokens
     pTokens.forEach((progress, tIdx) => {
-      const [tx, tz] = tokenWorldPos(pIdx, tIdx, progress)
-      const [sx, sz] = tokenWorldPos(pIdx, tIdx, prevList[tIdx] ?? progress)
+      const [tx, tz] = gridToWorld(...tokenCell(pIdx, tIdx, progress))
+      const [sx, sz] = gridToWorld(...tokenCell(pIdx, tIdx, prevList[tIdx] ?? progress))
       const pawn = createLudoPawn(color)
       pawn.position.set(sx, 0.22, sz)
       pawn.userData.pawnTarget = { x: tx, z: tz }
@@ -195,14 +160,12 @@ function buildLudoScene(
 }
 
 export default function LudoHostView({ game }: { game: GenericPublicState }) {
-  const [fallback, setFallback] = useState(false)
   const prevRef = useRef<Record<string, number[]>>({})
   const data = game.data as {
     mode: string; finish: string; tokens: Record<string, number[]>
     current: number; lastRoll: number | null; finishedOrder: string[]; notice: string | null
   }
   const active = game.players[data.current]
-  const winner = game.players.find((p) => p.id === game.winnerId)
 
   const update = useCallback((ctx: SceneContext) => {
     buildLudoScene(ctx, game.players, data.tokens, prevRef.current, data.lastRoll)
@@ -228,52 +191,23 @@ export default function LudoHostView({ game }: { game: GenericPublicState }) {
   }, [])
 
   return (
-    <section className="generic-game-host" aria-label="Ludo Blitz board">
-      <div className="generic-game-header">
-        <h2>Ludo Blitz · {data.mode === 'classic' ? 'Classic (4 tokens)' : 'Blitz (2 tokens)'}</h2>
-        <p className="generic-status">
-          {game.phase === 'finished'
-            ? `${winner?.name ?? 'Player'} wins!`
-            : `${SEAT_SHAPES[data.current % 4]} ${active?.name ?? 'Player'}'s turn${data.lastRoll ? ` · Rolled ${data.lastRoll}` : ''}`}
-        </p>
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p, idx) => {
-          const homeCount = (data.tokens[p.id] ?? []).filter((v) => v === HOME_PROGRESS).length
-          const total = (data.tokens[p.id] ?? []).length
-          return (
-            <div key={p.id} className={`generic-score-chip${data.current === idx && game.phase === 'playing' ? ' active' : ''}`}>
-              <span><i className="token-dot" style={{ background: SEAT_COLORS[idx % 4] }} /> {SEAT_SHAPES[idx % 4]} {p.name}</span>
-              <strong>{homeCount}/{total} Home</strong>
-            </div>
-          )
-        })}
-      </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {fallback ? (
-        <div className="generic-scoreboard" role="list" aria-label="Ludo Blitz positions fallback">
-          {game.players.map((p, idx) => {
-            const pTokens = data.tokens[p.id] ?? []
-            return (
-              <div key={p.id} className="generic-score-chip" role="listitem">
-                <strong>{SEAT_SHAPES[idx % 4]} {p.name}</strong>
-                <span>{pTokens.map((v, t) => `T${t + 1}: ${v === -1 ? 'Yard' : v === HOME_PROGRESS ? 'Home' : v}`).join(' · ')}</span>
-              </div>
-            )
-          })}
-        </div>
-      ) : (
-        <TabletopFrame
-          className="generic-table-scene"
-          ariaLabel="3D Ludo Blitz classic cross board"
-          tableRadius={6.2}
-          cameraPos={[0, 8.8, 5.4]}
-          onUpdate={update}
-          onTick={tick}
-          updateKey={game.version}
-          onFallback={() => setFallback(true)}
-        />
-      )}
-    </section>
+    <GameStage
+      game={game}
+      label="Ludo Blitz board"
+      title={`Ludo Blitz · ${data.mode === 'classic' ? '4 tokens each' : '2 tokens each'}`}
+      status={`${active?.name ?? 'Player'}’s turn${data.lastRoll ? ` · rolled ${data.lastRoll}` : ''}`}
+      notice={data.notice}
+      score={(p, idx) => {
+        const tokens = data.tokens[p.id] ?? []
+        return {
+          value: `${tokens.filter((v) => v === HOME_PROGRESS).length} of ${tokens.length}`,
+          detail: idx === data.current ? undefined : 'home',
+          sign: <i className="seat-sign" style={{ background: SEAT_COLORS[idx % 4] }} aria-hidden="true">{SEAT_SHAPES[idx % 4]}</i>,
+        }
+      }}
+    >
+      <SceneBoard ariaLabel="3D Ludo Blitz board" tableRadius={6.2} cameraPos={[0, 8.8, 5.4]} onUpdate={update} onTick={tick} updateKey={game.version}
+        flat={<LudoBoard game={game} />} />
+    </GameStage>
   )
 }

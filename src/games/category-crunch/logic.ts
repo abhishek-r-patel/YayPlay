@@ -1,6 +1,9 @@
-import { isRecord } from '../adapter'
+import { NEXT_ROUND_MS, isRecord } from '../adapter'
 import type { DispatchOutcome, GameModule, GamePlacement, GamePlayer, GenericPublicState } from '../adapter'
 import type { GameSettings } from '../registry'
+import { answerKey, listedWord } from '../wordLists'
+import { judge, parseReviewAction, REVIEW_MS } from '../wordReview'
+import type { ReviewItem } from '../wordReview'
 
 export type CrunchPrompt = { category: string; letter: string; kidSafe: boolean }
 export const CRUNCH_PROMPTS: ReadonlyArray<CrunchPrompt> = [
@@ -42,7 +45,8 @@ export type CrunchState = {
   gameId: string
   version: number
   phase: 'playing' | 'finished'
-  stage: 'answering' | 'reveal'
+  stage: 'answering' | 'review' | 'reveal'
+  review?: ReviewItem[]
   players: GamePlayer[]
   totalRounds: number
   roundSeconds: number
@@ -58,10 +62,6 @@ export type CrunchState = {
   notice: string | null
 }
 
-function norm(s: string): string {
-  return s.trim().toLowerCase()
-}
-
 function pickPrompts(kidsMode: boolean, count: number): CrunchPrompt[] {
   const pool = [...CRUNCH_PROMPTS.filter((p) => !kidsMode || p.kidSafe)]
   const rand = new Uint32Array(pool.length)
@@ -75,21 +75,26 @@ function pickPrompts(kidsMode: boolean, count: number): CrunchPrompt[] {
   return pool.slice(0, Math.min(count, pool.length))
 }
 
-export function scoreCrunch(answers: Record<string, string>): Record<string, number> {
+export function scoreCrunch(answers: Record<string, string>, { category, letter }: { category: string; letter: string }): {
+  delta: Record<string, number>
+  unlisted: ReviewItem[]
+} {
   const freq = new Map<string, number>()
   for (const val of Object.values(answers)) {
-    const k = norm(val)
+    const k = answerKey(category, letter, val)
     if (k) freq.set(k, (freq.get(k) ?? 0) + 1)
   }
   const delta: Record<string, number> = {}
-  for (const [id, val] of Object.entries(answers)) {
-    const k = norm(val)
-    delta[id] = k && freq.get(k) === 1 ? 10 : 0
+  const unlisted: ReviewItem[] = []
+  for (const [id, word] of Object.entries(answers)) {
+    const unique = freq.get(answerKey(category, letter, word)) === 1
+    const listed = listedWord(category, letter, word) !== null
+    delta[id] = unique && listed ? 10 : 0
+    if (unique && !listed) unlisted.push({ playerId: id, word, accepted: false })
   }
-  return delta
+  return { delta, unlisted }
 }
 
-const REVEAL_MS = 12_000
 
 function isValidCrunchAnswer(word: string, requiredLetter: string): boolean {
   if (word.length < 2) return false
@@ -102,7 +107,22 @@ function isValidCrunchAnswer(word: string, requiredLetter: string): boolean {
 }
 
 function settleCrunch(state: CrunchState, now: number): CrunchState {
-  const delta = scoreCrunch(state.answers)
+  const { unlisted } = scoreCrunch(state.answers, state.prompts[state.round - 1]!)
+  if (unlisted.length === 0) return finishCrunch(state, now)
+  return {
+    ...state,
+    stage: 'review',
+    review: unlisted,
+    turnDeadline: now + REVIEW_MS,
+    notice: 'The host is checking words that are not on the list.',
+  }
+}
+
+function finishCrunch(state: CrunchState, now: number): CrunchState {
+  const { delta } = scoreCrunch(state.answers, state.prompts[state.round - 1]!)
+  for (const item of state.review ?? []) {
+    if (item.accepted) delta[item.playerId] = 10
+  }
   const scores = { ...state.scores }
   for (const p of state.players) {
     scores[p.id] = (scores[p.id] ?? 0) + (delta[p.id] ?? 0)
@@ -114,6 +134,7 @@ function settleCrunch(state: CrunchState, now: number): CrunchState {
     return {
       ...state,
       stage: 'reveal',
+      review: [],
       phase: 'finished',
       scores,
       lastPoints: delta,
@@ -125,9 +146,10 @@ function settleCrunch(state: CrunchState, now: number): CrunchState {
   return {
     ...state,
     stage: 'reveal',
+    review: [],
     scores,
     lastPoints: delta,
-    turnDeadline: now + REVEAL_MS,
+    turnDeadline: now + NEXT_ROUND_MS,
     notice: 'Round settled! Unique answers earned +10.',
   }
 }
@@ -209,12 +231,24 @@ export const categoryCrunchModule: GameModule<CrunchState> = {
     return { state, status: 'rejected', reason: 'Invalid action.' }
   },
 
+  hostAction(state, rawAction, now) {
+    const action = state.phase === 'playing' && state.stage === 'review' ? parseReviewAction(rawAction, state.review!.length) : null
+    if (!action) return { state, status: 'rejected', reason: 'There is nothing to check.' }
+    const next = { ...state, version: state.version + 1 }
+    return {
+      state: action.type === 'confirm' ? finishCrunch(next, now) : { ...next, review: judge(state.review!, action) },
+      status: 'accepted',
+      reason: null,
+    }
+  },
+
   advanceClock(state, now) {
     if (state.phase !== 'playing' || state.turnDeadline === null || now < state.turnDeadline) {
       return { state, changed: false }
     }
-    if (state.stage === 'answering') {
-      return { state: settleCrunch({ ...state, version: state.version + 1 }, now), changed: true }
+    if (state.stage !== 'reveal') {
+      const next = { ...state, version: state.version + 1 }
+      return { state: state.stage === 'review' ? finishCrunch(next, now) : settleCrunch(next, now), changed: true }
     }
     const nextRound = state.round + 1
     return {
@@ -251,6 +285,7 @@ export const categoryCrunchModule: GameModule<CrunchState> = {
       scores,
       answers,
       lastPoints,
+      review: state.review?.map((item) => (item.playerId === previousId ? { ...item, playerId: nextId } : item)),
       winnerId: state.winnerId === previousId ? nextId : state.winnerId,
     }
   },
@@ -291,6 +326,7 @@ export const categoryCrunchModule: GameModule<CrunchState> = {
         answeredIds: Object.keys(state.answers),
         reveal: state.stage === 'reveal' ? state.answers : null,
         lastPoints: state.stage === 'reveal' ? state.lastPoints : null,
+        review: state.stage === 'review' ? state.review : null,
         scores: state.scores,
         notice: state.notice,
       },

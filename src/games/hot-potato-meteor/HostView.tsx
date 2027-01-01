@@ -1,14 +1,13 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import * as THREE from 'three'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
 import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import { GameStage } from '../layout'
 
 export default function MeteorHostView({ game }: { game: GenericPublicState }) {
-  const [fallback, setFallback] = useState(false)
   const data = game.data as { aliveIds: string[]; holderId: string; heat: number; notice: string | null }
   const holder = game.players.find((p) => p.id === data.holderId)
-  const winner = game.players.find((p) => p.id === game.winnerId)
 
   const update = useCallback((ctx: SceneContext) => {
     ctx.content.clear()
@@ -33,31 +32,20 @@ export default function MeteorHostView({ game }: { game: GenericPublicState }) {
   }, [data.heat])
 
   return (
-    <section className="generic-game-host" aria-label="Hot Potato Meteor board">
-      <div className="generic-game-header">
-        <h2>Hot Potato Meteor · Heat {data.heat}</h2>
-        <p className="generic-status">
-          {game.phase === 'finished' ? `${winner?.name ?? 'Player'} survives and wins!` : `Meteor at: ${holder?.name ?? '—'}`}
-        </p>
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p) => {
-          const alive = data.aliveIds.includes(p.id)
-          const won = game.phase === 'finished' && game.winnerId === p.id
-          return (
-            <div key={p.id} className={`generic-score-chip${(p.id === data.holderId && alive) || won ? ' active' : ''}`}>
-              <span>{p.name}</span>
-              <strong>{won ? '🏆 Winner' : alive ? (p.id === data.holderId ? '☄️ Holding' : 'Alive') : '💥 Out'}</strong>
-            </div>
-          )
-        })}
-      </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {fallback ? (
-        <div className="cc-fallback-word" aria-label="Meteor fallback">☄️ Heat {data.heat}</div>
-      ) : (
-        <TabletopFrame className="generic-table-scene" ariaLabel="3D glowing meteor" tableRadius={4.6} cameraPos={[0, 4.8, 6.2]} onUpdate={update} onTick={tick} updateKey={data.heat} onFallback={() => setFallback(true)} />
-      )}
-    </section>
+    <GameStage
+      game={game}
+      label="Hot Potato Meteor board"
+      title={`Hot Potato Meteor · Heat ${data.heat}`}
+      status={`${holder?.name ?? 'Someone'} has the meteor!`}
+      notice={data.notice}
+      score={(p) => {
+        const alive = data.aliveIds.includes(p.id)
+        const holding = alive && p.id === data.holderId && game.phase === 'playing'
+        return { value: alive ? (holding ? '☄️' : 'Safe') : '💥 Out', detail: holding ? 'Has the meteor' : undefined, out: !alive }
+      }}
+    >
+      <SceneBoard ariaLabel="3D glowing meteor" tableRadius={4.6} cameraPos={[0, 4.8, 6.2]} onUpdate={update} onTick={tick} updateKey={data.heat}
+        flat={<div className="big-board"><span className="big-sign is-ticking" aria-hidden="true">☄️</span>{game.phase === 'playing' ? <p className="big-line"><strong>{holder?.name}</strong> · Heat {data.heat}</p> : null}</div>} />
+    </GameStage>
   )
 }

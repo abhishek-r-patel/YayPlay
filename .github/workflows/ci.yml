@@ -33,7 +33,7 @@ jobs:
           RELEASE_REPOSITORY: ${{ github.repository }}
           RELEASE_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
 
-  checks:
+  unit:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -55,5 +55,32 @@ jobs:
       - run: npm run test:release-path
       - run: npm test
       - run: npm run build
+
+  e2e:
+    name: e2e (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22.13.1
+          cache: npm
+      - run: npm ci
       - run: npx playwright install chromium
-      - run: npm run test:e2e
+      # --fully-parallel splits by test (the suite is one file); one worker keeps them serial within a shard.
+      - run: npm run test:e2e -- --fully-parallel --workers=1 --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+  # Branch protection requires a check called "checks". It must run and fail, not skip, when a job above fails.
+  checks:
+    needs: [unit, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.unit.result }}" = success && test "${{ needs.e2e.result }}" = success

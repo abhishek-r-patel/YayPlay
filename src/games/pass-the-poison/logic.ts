@@ -107,7 +107,7 @@ export const passThePoisonModule: GameModule<PoisonState> = {
       turnDeadline: null,
       winnerId: null,
       walkover: false,
-      notice: `${players[0]!.name} holds the two cups — secretly choose to Pass or Keep the poison!`,
+      notice: `${players[0]!.name} secretly chooses who gets a cup, and which one has the poison!`,
     }
   },
 
@@ -145,7 +145,7 @@ export const passThePoisonModule: GameModule<PoisonState> = {
           poisonedChoice: choice,
           targetIndex: targetIdx,
           stage: 'choose-accept',
-          notice: `${holder.name} offers a cup to ${targetName}! Accept (drink) or Swap/Reject?`,
+          notice: `${holder.name} offers a cup to ${targetName}! Drink it, or swap the cups?`,
         },
         status: 'accepted',
         reason: null,
@@ -180,6 +180,17 @@ export const passThePoisonModule: GameModule<PoisonState> = {
   },
 
   advanceClock: (state) => ({ state, changed: false }),
+
+  skipAway(state, playerId, now) {
+    if (state.phase !== 'playing') return null
+    const waitingIndex = state.stage === 'choose-pass' ? state.holderIndex : state.targetIndex
+    if (waitingIndex === null || state.players[waitingIndex]?.id !== playerId) return null
+    const heads = crypto.getRandomValues(new Uint8Array(1))[0]! % 2 === 0
+    const action = state.stage === 'choose-pass'
+      ? { type: 'set-cup', choice: heads ? 'pass' : 'keep' }
+      : { type: 'respond', decision: heads ? 'accept' : 'swap' }
+    return passThePoisonModule.dispatch(state, playerId, action, now).state
+  },
 
   setConnection(state, playerId, connected) {
     return { ...state, version: state.version + 1, players: state.players.map((p) => (p.id === playerId ? { ...p, connected } : p)) }

@@ -16,7 +16,7 @@ A Wild Draw Four is allowed only if you have no card of the active color. The ne
 
 **Settings.** Match format: Classic 500 (default), Quick game or Full podium. Turn timer: Off (default), 30, 60 or 90 seconds.
 
-**Timeouts and disconnects.** A timed-out turn is skipped. A Wild Draw Four decision expires after 60 seconds and is treated as accepting the draw. If a player disconnects during a turn, their remaining turn time is paused and they get 60 seconds to reconnect while at least one other player is connected; after that the turn is skipped. A disconnected player in a playable-drawn-card choice automatically keeps it after 60 seconds. A temporary disconnect preserves the seat; voluntarily leaving is only permitted between rounds and disqualifies the player. A player can rejoin a seat with its private recovery code while the room is open.
+**Timeouts and disconnects.** A timed-out turn is skipped. A Wild Draw Four decision expires after 60 seconds and is treated as accepting the draw. If a player disconnects during a turn, their remaining turn time is paused and they get 60 seconds to reconnect while at least one other player is connected; after that the turn is skipped. The host can press **Skip** to do this at once. A disconnected player in a playable-drawn-card choice automatically keeps it after 60 seconds. A temporary disconnect preserves the seat; voluntarily leaving is only permitted between rounds and disqualifies the player. Reopening the room link on the same phone returns to its seat. Another phone needs host approval, not a remembered credential.
 
 **Content.** One 108-card deck with four colors, number cards, Skip, Reverse, Draw Two, Wild and Wild Draw Four; no prompt pack.
 
@@ -33,11 +33,11 @@ The digital game is based on the 108-card Mattel UNO Deluxe M2062 rules, reviewe
 5. **Last card:** Call when a play leaves one card. Another player may catch the missed call before their first valid move and make the player draw two. A missed call is not penalized automatically.
 6. **Round and match:** Empty your hand to win the round. Resolve a final draw effect first. Score other players' remaining cards: numbers at face value, colored action cards 20, Wilds 50. In Classic 500, the first player reaching 500 wins. The dealer rotates clockwise between rounds. When the draw pile runs out, keep the top discard and shuffle the rest; if no cards can be drawn, draw as many as remain.
 7. **YayPlay rules:** Wild Draw Four decisions time out after 60 seconds as acceptance. Leaving between rounds is disqualification; disconnecting alone is not. A sole eligible player wins by walkover, which is not included in global rankings. Adding a player requires restarting the match.
-8. **Recover a seat:** Keep the private eight-character recovery code safe. It can reclaim the same seat after a lost tab session while the room is open; a name alone cannot recover it. A successful recovery replaces the code. Five failed claims in ten minutes temporarily block further attempts for that new session.
+8. **Get your place back:** Reopen the room link on this phone. On another phone, choose **I was already playing**, pick your name and ask the host to let you back in. Your cards and score stay with the approved place, and the old phone loses access. Requests last three minutes, without ending the room or freeing the seat. A name alone never opens private cards. This is the full local return build behind the off-by-default switch; legacy behavior stays available until the [activation and retirement gates](IMPLEMENTATION_PLAN.md#step-c-remove-the-place-code).
 
 ### Phone CardHandPad
 
-The phone card hand uses a 3D fan when its scene loads and accessible 2D card buttons underneath it. If the 3D hand cannot load, the 2D controls remain available and a notice explains the fallback. Only playable cards are enabled on the player's turn while connected and without an action pending. Left/Right moves keyboard focus across the hand. Draw, Call last card and Catch missed call are separate labeled actions. Playing a Wild opens a color dialog with visible names, shapes and 1–4 keyboard shortcuts; Escape/cancel closes it. The turn banner reports whose action is pending, reconnection or confirmation state.
+The phone shows the whole hand at once: cards shrink as the hand grows, so there is no scrolling. It uses 3D cards when its scene loads, with accessible 2D card buttons underneath. If the 3D hand cannot load, the 2D controls remain and a notice explains why. Only playable cards are enabled on the player's turn while connected and without an action pending. Left/Right moves keyboard focus across the hand. Draw, Call last card and Catch missed call are separate labeled actions. Playing a Wild opens a color dialog with visible names, shapes and 1–4 keyboard shortcuts; Escape/cancel closes it. The turn banner reports whose action is pending, reconnection or confirmation state.
 
 The optional turn timer and recovery flow are YayPlay additions, not standard card-game rules. The challenge recipient may retain information they saw in the private reveal.
 
@@ -59,13 +59,13 @@ In Full podium, a final Skip, Draw Two or Wild Draw Four affects the next unfini
 
 **Setup and turn flow.** Everyone starts with 1,000 virtual chips. Each round, players bet 10–200 chips (up to their remaining stack); after all bets, the game deals two cards to each player and two to the dealer. The dealer's hole card stays hidden while players act. On your turn choose Hit or Stand. On a two-card hand with enough chips, you may Double (double the bet, take exactly one card and stand) or Split a matching-rank pair into two hands. After everyone finishes, the dealer reveals the hole card and draws until reaching 17 or busting. Dealer stands on all 17s, including soft 17. Aces count as 11 or 1 as needed; face cards count 10. A two-card 21 is a natural blackjack.
 
-**Screens.** The shared host/TV shows the dealer's up-card, hidden-card marker, player chip totals, bets and statuses; hands are revealed at round end. The phone shows the player's own cards and total, bet control, Hit/Stand/Double/Split actions and the next-round control. Other players' card identities remain hidden during play.
+**Screens.** The shared host/TV shows the dealer's up-card, hidden-card marker, player chip totals, bets and statuses; hands are revealed at round end. The phone shows the player's own cards and total, bet control, and Hit/Stand/Double/Split actions with a short explanation of each. Other players' card identities remain hidden during play.
 
 **Scoring and placement.** Chips are the score. A bust loses the bet. A normal win returns the bet plus an equal amount; a push returns the bet. A natural blackjack pays 3:2 plus return of the bet (the bonus uses whole-chip rounding). Dealer blackjack beats ordinary hands. After the configured rounds, players are ranked by chip total; a unique chip leader is the match winner, tied leaders share the top rank and no unique winner is recorded.
 
 **Settings.** Rounds: 1, 3, 5 (default) or 10. Turn timer: Off (default), 30 or 60 seconds.
 
-**Timeouts and disconnects.** If the betting timer expires, each player who has not bet is assigned a 50-chip bet (or zero if out of chips). If an action turn expires, the active hand stands. With the timer off, a disconnected player can stall betting or their turn; there is no automatic seat removal.
+**Timeouts and disconnects.** If the betting timer expires, each player who has not bet is assigned a 50-chip bet (or zero if out of chips). If an action turn expires, the active hand stands. For an [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games) the host bets 50 or stands, even with the timer off. Seats are never removed automatically.
 
 **Content.** A shuffled two-deck 104-card shoe; a fresh shoe is made when fewer than 20 cards remain. Virtual stacks begin at 1,000 chips per player.
 
@@ -101,26 +101,52 @@ In Full podium, a final Skip, Draw Two or Wild Draw Four affects the next unfini
 
 **Settings.** None.
 
-**Timeouts and disconnects.** The six-second call window ends automatically with no call. There is no timer for a player's ordinary turn, so if the active player stays disconnected, the game can stall; reconnect or return the room to the lobby.
+**Timeouts and disconnects.** The six-second call window ends automatically with no call. There is no timer for a player's ordinary turn. An [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games)'s turn is skipped without playing any cards, and the next rank moves on as usual.
 
 **Content.** One standard 52-card deck with four suits and thirteen ranks. No content pack.
 
 **Status and limits.** Playable. **Built difference:** the build's point total is `52 − remaining hand size`, not the earlier one-point winner wording. No two-player quick mode is configured; the same rules run for all supported player counts.
 
-## Cabo
+## Sneak Peek
 
-**Goal and players.** The registry description is “A little memory goes a long way.” Player range, objective and full rules are not specified.
+The owner chose this name and our own rules (2026-12-31) to avoid using a commercial card game's name. The game ID is `sneak-peek`. Points marked *(assumption)* were proposed during planning; the owner accepted them as written when the build started.
 
-**Setup and round flow.** Not implemented; the deal, turn order, end condition and any calling rules remain undecided.
+**Goal and players.** 2–8 players. Finish with the lowest card total, remembering cards you have seen only briefly.
 
-**Screens.** No host board or phone controller exists.
+**Setup and round flow.** Each player gets 4 face-down cards and looks at 2 of them once. *(assumption)* On your turn, do one of these:
 
-**Scoring and placement.** Not specified.
+- Draw from the deck, then swap it with one of your cards or discard it. Discarding a power card lets you use its power.
+- Take the top discard and swap it with one of your cards.
+- Call "last round" instead of drawing. Every other player takes one more turn, your cards are locked, and then all cards are revealed.
 
-**Settings.** None are registered.
+*(assumption)* Powers, used only when you discard a card drawn from the deck:
 
-**Timeouts and disconnects.** Not specified; no game logic exists.
+| Card | Power |
+| --- | --- |
+| 7, 8 | Peek at one of your own cards |
+| 9, 10 | Peek at one of another player's cards |
+| J, Q | Swap one of your cards with another player's, without looking |
+| K | Look at any one card, then swap it with one of yours if you like |
 
-**Content.** No deck or content set is defined in this repository.
+*(assumption)* When the deck runs out, the discard pile (except its top card) is reshuffled. There is no out-of-turn matching in the first build.
 
-**Status and limits.** Coming Soon. Keep the short registry concept; do not infer the rules of any similarly named commercial game.
+**Screens.** Shared display: face-down hands, deck, discard top, whose turn it is and who called. Phone: your four positions and the turn choices. A peeked card shows for 5 seconds *(assumption)*, then hides. The phone never receives cards the player is not currently allowed to see.
+
+**Scoring and placement.** *(assumption)* Card values: Joker 0, Ace 1, 2–10 their number, J/Q/K 10. A caller who does not have the single lowest total adds 10. Lowest total across the match wins; equal totals share rank. Platform points are `100 − round total` (not below 0), added over rounds.
+
+**Settings.** Match length: 1 round (default), 3, 5, or until someone reaches 100. *(assumption)* Turn timer Off/30/60 seconds (default 30).
+
+**Timeouts and disconnects.** *(assumption)* When the timer ends, the player draws and discards without using a power. A disconnected player does the same after 60 seconds even with the timer off, so the match never stalls. The host can press **Skip** to do it at once.
+
+**Content.** One 52-card deck plus 2 jokers *(assumption)*. No content pack.
+
+**Choices made while building.** The plan did not cover these, so the owner can still change them:
+
+- The opening peek shows the bottom two cards when the player taps the button. Anyone who has not tapped is shown them after 30 seconds, and play starts.
+- One card starts face up on the discard pile.
+- The starting player moves on by one each round, and a finished round stays revealed for 10 seconds.
+- After "last round", the caller's cards cannot be looked at or swapped by anyone else.
+- One turn timer covers the whole turn, including a power. If it ends while a power is waiting, the power is skipped.
+- A match tied for the lowest total ends in a draw.
+
+**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v16 migration is not applied to testdb, and it has not been played on real devices.

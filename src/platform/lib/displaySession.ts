@@ -5,14 +5,21 @@ import { isGenericPublicState } from '../../games/adapter'
 import { applyGame, applyGenericGame, applyLobby, applyStandings, initialClientState } from './clientState'
 import type { ClientState } from './clientState'
 import { parseAnyGameSnapshot, parseLobbySnapshot, parseStandingsSnapshot } from './snapshots'
-import { broadcast, channel, displayTopic, roomTopic, subscribe } from './realtime'
+import { broadcast, channel, CONNECT_PATIENCE_MS, displayTopic, roomTopic, subscribe } from './realtime'
 import { getSupabase } from './supabase'
 
-export type DisplayStatus = { state: ClientState; connected: boolean; expired: boolean; stale: boolean }
+export type DisplayStatus = {
+  state: ClientState
+  connected: boolean
+  expired: boolean
+  stale: boolean
+  /** This screen's own link is broken, rather than the host being quiet. */
+  linkDown: boolean
+}
 type Listeners = { onUpdate: (status: DisplayStatus) => void; onError: (message: string) => void }
 
 function message(error: unknown): string {
-  return error instanceof Error ? error.message : 'The dashboard connection encountered an unexpected error.'
+  return error instanceof Error ? error.message : 'This screen\'s connection had an unexpected error.'
 }
 
 export class DisplaySession {
@@ -28,6 +35,7 @@ export class DisplaySession {
   private watchTimer: number | null = null
   private lastSync = 0
   private expired = false
+  private sendFailed = false
   private started = false
   private closed = false
 
@@ -44,6 +52,7 @@ export class DisplaySession {
       connected: this.started && !this.expired && this.down.size === 0 && !stale,
       expired: this.expired,
       stale,
+      linkDown: this.started && (this.down.size > 0 || this.sendFailed),
     })
   }
 
@@ -55,13 +64,11 @@ export class DisplaySession {
     })
   }
 
-  private status(key: string, connected: boolean, error?: Error): void {
+  /** A break in the link shows as "reconnecting", not as an error to dismiss. */
+  private status(key: string, connected: boolean): void {
     if (this.closed) return
     if (connected) this.down.delete(key)
-    else {
-      this.down.add(key)
-      this.listeners.onError(error?.message ?? 'The dashboard connection was interrupted.')
-    }
+    else this.down.add(key)
     this.update()
     if (connected && this.started) this.schedule(() => this.sync())
   }
@@ -105,25 +112,28 @@ export class DisplaySession {
         this.update()
       })
     })
-    await subscribe(this.publicChannel, (connected, error) => this.status('public', connected, error))
+    await subscribe(this.publicChannel, (connected) => this.status('public', connected), CONNECT_PATIENCE_MS)
     if (this.closed) throw new Error('The room was closed.')
-    await subscribe(this.joinChannel, (connected, error) => this.status('join', connected, error))
+    await subscribe(this.joinChannel, (connected) => this.status('join', connected), CONNECT_PATIENCE_MS)
     if (this.closed) throw new Error('The room was closed.')
-    await subscribe(this.displayChannel, (connected, error) => this.status('display', connected, error))
+    await subscribe(this.displayChannel, (connected) => this.status('display', connected), CONNECT_PATIENCE_MS)
     if (this.closed) throw new Error('The room was closed.')
     const tracked = await this.displayChannel.track({})
-    if (tracked !== 'ok') throw new Error('Could not announce the dashboard to the host.')
+    if (tracked !== 'ok') throw new Error('Could not tell the host about this screen.')
     if (this.closed) throw new Error('The room was closed.')
     this.started = true
     this.update()
     await this.sync()
     this.watchTimer = window.setInterval(() => {
-      if (Date.now() - this.lastSnapshot >= 30000 && Date.now() - this.lastAvailabilityCheck >= 30000) {
+      const quiet = Date.now() - this.lastSnapshot
+      if (quiet >= 20000 && Date.now() - this.lastSync >= 10000) this.schedule(() => this.sync())
+      if (quiet >= 30000 && Date.now() - this.lastAvailabilityCheck >= 30000) {
         this.lastAvailabilityCheck = Date.now()
         this.schedule(async () => {
-          if (!await roomAvailable(this.join.room.id)) {
-            this.expired = true
-            this.listeners.onError('This room ended or the dashboard seat expired.')
+          try {
+            if (!await roomAvailable(this.join.room.id)) this.expired = true
+          } catch {
+            this.sendFailed = true
           }
           this.update()
         })
@@ -142,9 +152,16 @@ export class DisplaySession {
       return
     }
     this.lastSync = Date.now()
-    await broadcast(this.joinChannel, 'room:sync_request', {
-      v: 1, roomId: this.join.room.id, event: 'room:sync_request',
-    })
+    const failedBefore = this.sendFailed
+    try {
+      await broadcast(this.joinChannel, 'room:sync_request', {
+        v: 1, roomId: this.join.room.id, event: 'room:sync_request',
+      })
+      this.sendFailed = false
+    } catch {
+      this.sendFailed = true
+    }
+    if (this.sendFailed !== failedBefore) this.update()
   }
 
   requestSync(): void {
@@ -158,6 +175,6 @@ export class DisplaySession {
     const results = await Promise.all([
       this.publicChannel, this.joinChannel, this.displayChannel,
     ].map((target) => getSupabase().removeChannel(target)))
-    if (results.some((result) => result !== 'ok')) throw new Error('Could not close all dashboard connections.')
+    if (results.some((result) => result !== 'ok')) throw new Error('Could not close all of this screen\'s connections.')
   }
 }

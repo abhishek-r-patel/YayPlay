@@ -50,9 +50,11 @@ describe('batch-3 full UAT simulations', () => {
     const players = makePlayers(3)
     let s = categoryCrunchModule.createState('cc-uat', players, { rounds: '3', roundSeconds: '15', kidsMode: true }, 1000)
 
+    // Listed words keep this match clear of the host review.
+    s = { ...s, prompts: s.prompts.map(() => ({ category: 'Animals', letter: 'C', kidSafe: true })) }
+
     // Privacy: answers hidden during answering
-    const letter1 = s.prompts[0]!.letter
-    s = categoryCrunchModule.dispatch(s, 'p1', { type: 'submit', answer: `${letter1}alpha` }, 1100).state
+    s = categoryCrunchModule.dispatch(s, 'p1', { type: 'submit', answer: 'cat' }, 1100).state
     let pub = categoryCrunchModule.publicSnapshot(s)
     expect(pub.data.reveal).toBeNull()
     expect(pub.data.lastPoints).toBeNull()
@@ -62,7 +64,7 @@ describe('batch-3 full UAT simulations', () => {
     s = categoryCrunchModule.setConnection(s, 'p2', false, 1200)
     expect(s.players.find((p) => p.id === 'p2')?.connected).toBe(false)
     s = categoryCrunchModule.rebindPlayer(s, 'p1', 'p1-new')
-    expect(s.answers['p1-new']).toBe(`${letter1}alpha`)
+    expect(s.answers['p1-new']).toBe('cat')
     expect(s.answers.p1).toBeUndefined()
 
     // Round 1 ends via timeout -> p1-new gets 10, others get 0
@@ -72,24 +74,22 @@ describe('batch-3 full UAT simulations', () => {
     expect(s.stage).toBe('reveal')
     expect(s.scores['p1-new']).toBe(10)
     pub = categoryCrunchModule.publicSnapshot(s)
-    expect(pub.data.reveal).toEqual({ 'p1-new': `${letter1}alpha` })
+    expect(pub.data.reveal).toEqual({ 'p1-new': 'cat' })
 
     // Round 2 via next-round action; everyone submits duplicate -> 0 pts
     s = categoryCrunchModule.dispatch(s, 'p2', { type: 'next-round' }, 17_000).state
-    const letter2 = s.prompts[1]!.letter
-    s = categoryCrunchModule.dispatch(s, 'p1-new', { type: 'submit', answer: `${letter2}same` }, 17_100).state
-    s = categoryCrunchModule.dispatch(s, 'p2', { type: 'submit', answer: `${letter2}SAME` }, 17_200).state
-    s = categoryCrunchModule.dispatch(s, 'p3', { type: 'submit', answer: `${letter2}same` }, 17_300).state
+    s = categoryCrunchModule.dispatch(s, 'p1-new', { type: 'submit', answer: 'cow' }, 17_100).state
+    s = categoryCrunchModule.dispatch(s, 'p2', { type: 'submit', answer: 'COW' }, 17_200).state
+    s = categoryCrunchModule.dispatch(s, 'p3', { type: 'submit', answer: 'cow' }, 17_300).state
     expect(s.stage).toBe('reveal')
     expect(s.scores['p1-new']).toBe(10)
     expect(s.scores.p2).toBe(0)
 
     // Round 3 via clock auto-advance; p2 scores unique, p1-new & p3 duplicate -> tie for 1st (p1-new & p2 at 10)
     s = categoryCrunchModule.advanceClock(s, (s.turnDeadline ?? 0) + 1).state
-    const letter3 = s.prompts[2]!.letter
-    s = categoryCrunchModule.dispatch(s, 'p1-new', { type: 'submit', answer: `${letter3}dup` }, 40_000).state
-    s = categoryCrunchModule.dispatch(s, 'p3', { type: 'submit', answer: `${letter3}dup` }, 40_100).state
-    s = categoryCrunchModule.dispatch(s, 'p2', { type: 'submit', answer: `${letter3}unique` }, 40_200).state
+    s = categoryCrunchModule.dispatch(s, 'p1-new', { type: 'submit', answer: 'crab' }, 40_000).state
+    s = categoryCrunchModule.dispatch(s, 'p3', { type: 'submit', answer: 'crab' }, 40_100).state
+    s = categoryCrunchModule.dispatch(s, 'p2', { type: 'submit', answer: 'camel' }, 40_200).state
     expect(s.phase).toBe('finished')
     expect(s.winnerId).toBeNull() // draw between p1-new and p2
     const placements = categoryCrunchModule.getPlacements(s)
@@ -281,6 +281,7 @@ describe('batch-3 full UAT simulations', () => {
   it('battleships: full 2-player sinking victory, 3-player timeout skip, privacy, rebind', () => {
     const players = makePlayers(2)
     let s = battleshipsModule.createState('bs-uat', players, { fleetPreset: 'fast', turnSeconds: '30' }, 0)
+    s = battleshipsModule.advanceClock(s, s.turnDeadline!).state
     // p1 sinks every cell of p2's fleet using bonus shots
     for (const ck of [...s.fleets.p2!.ships]) {
       const [r, c] = ck.split(',').map(Number)
@@ -294,13 +295,14 @@ describe('batch-3 full UAT simulations', () => {
 
     // 3-player timeout & rebind check
     let s3 = battleshipsModule.createState('bs-3p', makePlayers(3), { fleetPreset: 'fast', turnSeconds: '30' }, 0)
+    s3 = battleshipsModule.advanceClock(s3, s3.turnDeadline!).state
     s3 = battleshipsModule.setConnection(s3, 'p2', false, 10)
     s3 = battleshipsModule.rebindPlayer(s3, 'p2', 'p2-rebound')
     const pub = battleshipsModule.publicSnapshot(s3)
     expect((pub.data.publicFleets as Record<string, Record<string, unknown>>)['p2-rebound']?.ships).toBeUndefined()
     const priv = battleshipsModule.privateSnapshot(s3, 'p2-rebound')!
     expect((priv.data.ownShips as string[]).length).toBe(7)
-    const timed = battleshipsModule.advanceClock(s3, 30_001)
+    const timed = battleshipsModule.advanceClock(s3, s3.turnDeadline! + 1)
     expect(timed.changed).toBe(true)
     expect(timed.state.current).toBe(1)
   })
@@ -379,13 +381,13 @@ describe('batch-3 HostView & PhoneView SSR smoke checks', () => {
   })
 })
 
-describe('all 20 playable games registry & adapter smoke check', () => {
+describe('all 26 playable games registry & adapter smoke check', () => {
   it('verifies every playable game in registry.ts is registered and passes lifecycle invariants', () => {
     const playable = games.filter((g) => g.status === 'playable')
-    expect(playable).toHaveLength(20)
+    expect(playable).toHaveLength(26)
 
     const adapted = playable.filter((g) => g.id !== 'yuno')
-    expect(adapted).toHaveLength(19)
+    expect(adapted).toHaveLength(25)
 
     for (const entry of adapted) {
       const mod = gameAdapters.get(entry.id)

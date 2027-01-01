@@ -11,16 +11,21 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 - [ ] Host on iPhone/Safari or supported iOS browser creates a room and keeps the tab active.
 - [ ] Host on Android/Chrome or another supported phone creates a room.
 - [ ] Host on laptop creates and closes a room.
-- [ ] TV or laptop `/display` connects and remains readable from normal viewing distance.
+- [ ] TV or laptop `/display` connects by its pairing QR and remains readable from normal viewing distance.
+- [ ] Each family TV (Hisense VIDAA, Fire TV, Android/Google TV) either runs YayPlay or shows the "browser is too old" message, never a blank page.
+- [ ] On each TV a 3D board is smooth or changes to 2D by itself, the 3D/2D button works with the remote, and no edge of the screen is cropped.
+- [ ] With the TV remote only: pair the TV, or host a room, choose a game, start it and press Play again.
 - [ ] One guest joins over the host Wi-Fi or LAN.
 - [ ] One guest joins over mobile data or a separate network.
 - [ ] QR join and manual six-character code both work.
-- [ ] A remote spectator joins, sees public state and receives no private hand.
+- [ ] Someone who is just watching joins remotely, sees public state and receives no private hand.
 - [ ] Theme, text zoom and 320px/phone layouts remain usable.
+- [ ] On an iPhone and an Android phone, a game fits the screen upright and on its side with the browser's own bars showing, and typing games stay usable with the keyboard open.
+- [ ] Sounds play on the TV and phones after the first tap, Android phones vibrate on a turn, and the sound button stops both.
 
 ## 2. Room, lobby and gameplay
 
-- [ ] Lobby admission, queue order and 60-second disconnect grace behave as documented.
+- [ ] Lobby admission, queue order and kept seats behave as documented.
 - [ ] Disconnected lobby players do not block start.
 - [ ] Start rules match each game registry minimum. Memory Match starts solo.
 - [ ] The host player/private tab is opened only through the host page and its `#k=` secret fragment.
@@ -31,8 +36,16 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 - [ ] Word Rush waits for all connected finishes or timer end.
 - [ ] Fib Finder choice IDs do not expose the true answer.
 - [ ] Make 21 skips a player with no chips.
+- [ ] Bomb Defuse: phones show the same countdown as the TV, holding and releasing the button on a digit works over mobile data, and manual pages move when a holder disconnects.
+- [ ] Bomb Defuse saves "Team won" or "Team lost" to each linked profile and adds nothing to the Hall of Fame.
+- [ ] Mini-Golf: drag and button aiming work on a small phone, the ball rolls on the TV and phones at the same time, and a finished match saves to history.
+- [ ] Bumper Blobs: with 4 or more phones, aims stay hidden until launch, the launch plays smoothly on the TV and phones, a ghost can nudge, and a finished match saves to history.
+- [ ] Doodle Dash: lines drawn with a finger appear on the TV and other phones within about a second, the word stays hidden from guessers, a near miss is shown only to that player, a refresh mid-turn keeps the drawing, and a finished match saves to history.
+- [ ] Shape & Guess: the artist can build comfortably on a small phone, the sculpture appears on the TV and other phones within about a second, the word stays hidden from guessers, a refresh mid-turn keeps the sculpture, and a finished match saves to history.
 - [ ] Pass the Poison ranks later-eliminated players higher.
-- [ ] Bluff/Cheat, Pass the Poison and timer-off Ludo are accepted with known disconnect limitations documented.
+- [ ] Away players: disconnect a player on their turn in Bluff/Cheat, Pass the Poison and timer-off Ludo; the game moves on after 60 seconds, and **Skip** moves it at once.
+- [ ] Battleships: fleets can be placed comfortably on a small phone, and unplaced fleets are filled after 60 seconds.
+- [ ] Word Rush and Category Crunch: the host can accept unlisted words and score the round, and phones only watch.
 - [ ] Hall of Fame tied ranks share rank and display-pairing failures show an error.
 
 ## 3. Settlement and history
@@ -70,8 +83,13 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 ## 6. Recovery, dialogs and accessibility
 
 - [ ] Refreshing a player retains the seat only when the anonymous session and recovery path are intact.
-- [ ] Losing the browser session explains that the seat cannot be restored and permits a clear rejoin.
-- [ ] Host refresh/loss is not described as host recovery unless P09 behavior is separately implemented.
+- [ ] On another phone or after losing browser storage, **I was already playing** lists only eligible away places and asks the host; approval preserves the private hand, score and linked profile.
+- [ ] Two approvals, two claimants and an old phone returning first cannot give one place to two people; the old phone can start as someone new only with a fresh identity.
+- [ ] Empty, offline, refused, cancelled and expired return requests explain the next action and fit a 360x640 phone with 44-pixel targets.
+- [ ] Three-minute request expiry does not close the room or free a seat; one request per identity, three per room and two-refusal limits work.
+- [ ] The host and its private player tab can answer with remote/touch controls during play; the TV never shows requests.
+- [ ] Refresh the host mid-match in yUno and at least two other games: the page returns by itself with seats, hands and timers, and the finished result is saved.
+- [ ] Closing the host tab is explained as pausing play; reopening on the same device offers **Go back to room**.
 - [ ] Avatar, Key/Menu, yUno guide, profile and End room dialogs are keyboard and touch usable.
 - [ ] Reduced motion is respected and movement has equivalent text/status feedback.
 - [ ] Walnut Dark and Sunlit Light maintain readable contrast and 44-pixel targets.
@@ -80,6 +98,9 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 ## 7. Hosted authorization and operations
 
 - [ ] The beta/testdb migration ledger is exact and v14 is applied before its matching client.
+- [ ] v23 is applied to the backend before a client with the return flow is deployed (it is on unless `VITE_CODELESS_RETURN_ENABLED=false`).
+- [ ] Real Android/iPhone/host/TV acceptance of the return flow is recorded.
+- [ ] Legacy clients are retired before the separately approved v24 draft enters automatic migrations; its guard, revocations, code-free joins and claims pass.
 - [ ] Private Realtime channels and each room policy behave under real subscriptions.
 - [ ] No other participant can receive another player's private hand or act as host.
 - [ ] Room expiry, cleanup and audit retention behave as recorded.

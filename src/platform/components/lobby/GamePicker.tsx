@@ -3,7 +3,7 @@ import {
   Lightbulb, ListChecks, Palette, PenTool, Repeat, Scale, Spade, Target,
   Type, Users,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { categories, games } from '../../../games/registry'
 import type { GameEntry, GameIcon } from '../../../games/registry'
@@ -75,13 +75,55 @@ function GameIconTile({ game }: { game: GameEntry }) {
 }
 
 type Props = {
-  onSelect?: (gameId: string) => void
+  onSelect?: (gameId: string, byKeyboard: boolean) => void
+  /** The game under the remote's focus or the mouse, or null when it moves away. */
+  onPreview?: (gameId: string | null) => void
   selectedId?: string
   disabled?: boolean
   hideUpcomingDefault?: boolean
+  /** Small one-press tiles that a TV remote can cross quickly, for the host page. */
+  compact?: boolean
 }
 
-export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomingDefault = false }: Props) {
+/** The button to move to for an arrow key: the closest one in that direction, straight lines first. */
+function nearest(from: HTMLElement, buttons: HTMLElement[], key: string): HTMLElement | null {
+  const centre = (el: HTMLElement) => {
+    const box = el.getBoundingClientRect()
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+  }
+  const start = centre(from)
+  const sideways = key === 'ArrowLeft' || key === 'ArrowRight'
+  const sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1
+  let best: { el: HTMLElement; cost: number } | null = null
+  for (const el of buttons) {
+    const { x, y } = centre(el)
+    const along = (sideways ? x - start.x : y - start.y) * sign
+    const across = Math.abs(sideways ? y - start.y : x - start.x)
+    if (along < 4 || (sideways && across > 20)) continue
+    const cost = along + across * 0.4
+    if (!best || cost < best.cost) best = { el, cost }
+  }
+  return best?.el ?? null
+}
+
+export function GamePicker({ onSelect, onPreview, selectedId, disabled = false, hideUpcomingDefault = false, compact = false }: Props) {
+  const picker = useRef<HTMLElement>(null)
+  const [focusedId, setFocusedId] = useState<string | null>(null)
+  useEffect(() => {
+    // On a big screen start inside the list, so a remote does not have to walk through the page first.
+    if (!compact || document.activeElement !== document.body || !window.matchMedia('(min-width: 761px)').matches) return
+    picker.current?.querySelector<HTMLElement>('.pick-tile')?.focus({ preventScroll: true })
+  }, [compact])
+  const moveFocus = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (!compact || !event.key.startsWith('Arrow')) return
+    const active = document.activeElement as HTMLElement
+    const buttons = [...picker.current!.querySelectorAll<HTMLElement>('.filter-pill, .pick-tile')]
+    if (!buttons.includes(active)) return
+    const next = nearest(active, buttons, event.key)
+    if (!next) return
+    event.preventDefault()
+    next.focus()
+  }
   const [category, setCategory] = useState('All')
   const [statusFilter, setStatusFilter] = useState<'all' | 'playable' | 'coming-soon'>(
     hideUpcomingDefault ? 'playable' : 'all',
@@ -115,10 +157,12 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
   const playableCount = games.filter((game) => game.status === 'playable').length
   const toggleStatus = (next: 'playable' | 'coming-soon') =>
     setStatusFilter((current) => (current === next ? 'all' : next))
-  return <section className="game-picker" id="games" aria-labelledby="games-heading">
+  const firstTile = visible.find((game) => game.category === categoryOrder[0])?.id
+  const reachable = visible.some((game) => game.id === focusedId) ? focusedId : firstTile
+  return <section className="game-picker" id="games" aria-labelledby="games-heading" ref={picker} onKeyDown={moveFocus}>
     <div className="section-heading">
-      <div><h2 id="games-heading">{playableCount === 1 ? 'One game ready to play' : `${playableCount} games ready to play right now`}</h2></div>
-      <p>Filter by category, check the rules before you start, and host right from the room lobby.</p>
+      <div><h2 id="games-heading">{compact ? 'Pick a game' : playableCount === 1 ? 'One game ready to play' : `${playableCount} games ready to play right now`}</h2></div>
+      {!compact && <p>Filter by category, check the rules before you start, and host right from the room lobby.</p>}
     </div>
     <div className="game-filters-bar" aria-label="Filter games">
       <div className="game-filters" role="group" aria-label="Filter by category">
@@ -126,22 +170,36 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
           className={`filter-pill ${category === name ? 'filter-active' : ''}`}
           disabled={disabled} aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}
       </div>
-      <div className="status-filter-group" role="group" aria-label="Filter by availability">
+      {!compact && <div className="status-filter-group" role="group" aria-label="Filter by availability">
         <button type="button"
           className={`status-filter-btn is-ready ${statusFilter === 'playable' ? 'is-active' : ''}`}
           disabled={disabled} aria-pressed={statusFilter === 'playable'} onClick={() => toggleStatus('playable')}>
           {statusFilter === 'playable' && <Check aria-hidden="true" />}Playable now ({categoryPlayableCount})
         </button>
-        <button type="button"
+        {(categoryUpcomingCount > 0 || statusFilter === 'coming-soon') && <button type="button"
           className={`status-filter-btn is-soon ${statusFilter === 'coming-soon' ? 'is-active' : ''}`}
           disabled={disabled} aria-pressed={statusFilter === 'coming-soon'} onClick={() => toggleStatus('coming-soon')}>
           {statusFilter === 'coming-soon' && <Check aria-hidden="true" />}Coming soon ({categoryUpcomingCount})
-        </button>
-      </div>
+        </button>}
+      </div>}
     </div>
     <p className="filter-result" role="status">{visible.length} {visible.length === 1 ? 'game' : 'games'} shown.</p>
     {(() => {
-      const renderCard = (game: GameEntry) => (
+      const renderCard = (game: GameEntry) => compact ? (
+        <button type="button" key={game.id} className="pick-tile" data-accent={game.accent} aria-pressed={selectedId === game.id}
+          disabled={disabled} tabIndex={reachable === game.id ? 0 : -1} onFocus={() => {
+            setFocusedId(game.id)
+            onPreview?.(game.id)
+          }}
+          onBlur={() => onPreview?.(null)}
+          onPointerEnter={(event) => event.pointerType === 'mouse' && onPreview?.(game.id)}
+          onPointerLeave={(event) => event.pointerType === 'mouse' && onPreview?.(null)}
+          onClick={(event) => onSelect?.(game.id, event.detail === 0)}>
+          <GameIconTile game={game} />
+          <span><strong>{game.name}</strong><small>{game.players} players{game.duration ? ` · ${game.duration}` : ''}</small></span>
+          {selectedId === game.id && <Check aria-hidden="true" />}
+        </button>
+      ) : (
         <article className={`game-tile ${game.status === 'playable' ? 'game-tile-featured' : 'game-tile-coming-soon'}`}
           data-accent={game.accent} key={game.id}>
           <GameArtwork game={game} />
@@ -161,7 +219,7 @@ export function GamePicker({ onSelect, selectedId, disabled = false, hideUpcomin
           {game.status === 'playable' && (
             <div className="tile-actions">
               {onSelect && <button type="button" className="button button-secondary game-select"
-                disabled={disabled} aria-pressed={selectedId === game.id} onClick={() => onSelect(game.id)}>
+                disabled={disabled} aria-pressed={selectedId === game.id} onClick={(event) => onSelect(game.id, event.detail === 0)}>
                 {selectedId === game.id ? <Check aria-hidden="true" /> : <Gamepad2 aria-hidden="true" />}
                 {selectedId === game.id ? 'Selected' : 'Select game'}
               </button>}

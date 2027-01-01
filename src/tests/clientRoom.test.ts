@@ -6,7 +6,7 @@ vi.mock('../platform/lib/supabase', async (importOriginal) => ({
   getSupabase: () => ({ rpc: fake.rpc }),
 }))
 
-import { createRecoveryCode, forgetParticipant, joinRoom, readParticipant } from '../platform/lib/clientRoom'
+import { createRecoveryCode, forgetParticipant, isFinalJoinError, joinRoom, readParticipant, saveParticipant } from '../platform/lib/clientRoom'
 import { joinDisplay } from '../platform/lib/clientDisplay'
 
 beforeEach(() => {
@@ -20,13 +20,59 @@ beforeEach(() => {
     setItem: (key, value) => { values.set(key, value) },
   }
   vi.stubGlobal('sessionStorage', storage)
+  // Most cases cover the place-code path that remains behind the off switch.
+  vi.stubEnv('VITE_CODELESS_RETURN_ENABLED', 'false')
 })
 afterEach(() => {
   fake.rpc.mockReset()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 describe('saved participant', () => {
+  it('joins without sending or saving a place code unless switched off', async () => {
+    vi.stubEnv('VITE_CODELESS_RETURN_ENABLED', '')
+    const playerId = crypto.randomUUID()
+    fake.rpc.mockResolvedValueOnce({
+      data: {
+        id: crypto.randomUUID(), code: 'ABC234', contractVersion: 4, playerId,
+        name: 'Alice', color: '#b71c1c', avatarId: '01-cat', role: 'player', requestedRole: 'player',
+      }, error: null,
+    })
+    const result = await joinRoom({
+      roomCode: 'ABC234', name: 'Alice', color: '#b71c1c', avatarId: '09-fox',
+      role: 'player', playerId, recoveryCode: 'ABCD2345',
+    })
+    expect(fake.rpc).toHaveBeenCalledWith('yay_join_room_v23', {
+      p_code: 'ABC234', p_name: 'Alice', p_color: '#b71c1c', p_role: 'player', p_avatar_id: '09-fox',
+    })
+    expect(result.participant).not.toHaveProperty('recoveryCode')
+    expect(readParticipant()).not.toHaveProperty('recoveryCode')
+    expect(sessionStorage.getItem('yayplay.participant')).not.toContain('ABCD2345')
+  })
+
+  it('removes an old saved code when reading an enabled seat', () => {
+    const participant = {
+      playerId: crypto.randomUUID(), name: 'Alice', color: '#b71c1c', avatarId: '01-cat' as const,
+      roomCode: 'ABC234', recoveryCode: 'ABCD2345', contractVersion: 4 as const,
+    }
+    saveParticipant(participant)
+    vi.stubEnv('VITE_CODELESS_RETURN_ENABLED', 'true')
+    expect(readParticipant()).not.toHaveProperty('recoveryCode')
+    expect(sessionStorage.getItem('yayplay.participant')).not.toContain('ABCD2345')
+  })
+
+  it('reports an unavailable new contract without falling back to code recovery', async () => {
+    vi.stubEnv('VITE_CODELESS_RETURN_ENABLED', 'true')
+    fake.rpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202', message: 'Missing function' } })
+    await expect(joinRoom({
+      roomCode: 'ABC234', name: 'Alice', color: '#b71c1c', avatarId: '01-cat',
+      role: 'player', playerId: crypto.randomUUID(),
+    })).rejects.toThrow('not ready for the new return feature')
+    expect(fake.rpc).toHaveBeenCalledTimes(1)
+    expect(isFinalJoinError(new Error('Your place moved to another phone'))).toBe(true)
+  })
+
   it('saves the server-returned v4 avatar when a seat already exists', async () => {
     const playerId = crypto.randomUUID()
     const roomId = crypto.randomUUID()

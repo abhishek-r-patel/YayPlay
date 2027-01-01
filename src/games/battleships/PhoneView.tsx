@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { GenericPrivateState, GenericPublicState } from '../adapter'
+import { Fit, PhonePad } from '../layout'
+import PlaceFleet from './PlaceFleet'
 
 export default function BattleshipsPhoneView({
   game,
@@ -20,6 +22,9 @@ export default function BattleshipsPhoneView({
     eliminated: string[]
     current: number
     notice: string | null
+    stage: 'placing' | 'battle'
+    ready: string[]
+    shipSizes: number[]
   }
   const priv = (privateState?.data ?? {}) as { ownShips?: string[]; ownHits?: string[]; ownMisses?: string[] }
   const opponents = game.players.filter((p) => p.id !== playerId && !data.eliminated.includes(p.id))
@@ -30,68 +35,56 @@ export default function BattleshipsPhoneView({
   const isTurn = game.phase === 'playing' && active?.id === playerId && !disabled
 
   const isOut = data.eliminated.includes(playerId)
+  const cells = Array.from({ length: data.gridSize * data.gridSize }, (_, i) => ({ r: Math.floor(i / data.gridSize), c: i % data.gridSize }))
+  const columns = { gridTemplateColumns: `repeat(${data.gridSize}, 1fr)` }
+  const ownFleet = (
+    <div className="bs-mini-grid" style={columns} role="img" aria-label="Your own ships, kept secret">
+      {cells.map(({ r, c }) => {
+        const cell = `${r},${c}`
+        const look = priv.ownHits?.includes(cell) ? ' hit' : priv.ownShips?.includes(cell) ? ' ship' : priv.ownMisses?.includes(cell) ? ' miss' : ''
+        return <span key={cell} className={`bs-mini-cell${look}`} />
+      })}
+    </div>
+  )
+  if (data.stage === 'placing') {
+    return data.ready.includes(playerId)
+      ? <PhonePad label="Battleships controller" title="Your fleet is ready" info="Waiting for the others…" board={<Fit>{ownFleet}</Fit>} />
+      : <PlaceFleet key={game.gameId} gridSize={data.gridSize} shipSizes={data.shipSizes} disabled={disabled} onAction={onAction} />
+  }
   return (
-    <section className="generic-phone-pad" aria-label="Battleships controller">
-      <div className="generic-phone-head">
-        <h2>Battleships</h2>
-        <p>
-          {game.phase === 'finished'
-            ? game.winnerId === playerId ? 'Victory!' : 'Battle finished'
-            : isOut
-              ? 'Your fleet was sunk — watching the battle.'
-              : isTurn ? 'Your turn — tap a square to fire!' : `Waiting for ${active?.name ?? 'captain'}…`}
-        </p>
-      </div>
+    <PhonePad
+      label="Battleships controller"
+      title={isOut ? 'Your ships are sunk' : isTurn ? 'Tap a square to fire' : 'Waiting'}
+      info={opponents.length === 1 ? `Target: ${opponents[0]!.name}` : undefined}
+      notice={data.notice}
+      board={(
+        <Fit>
+          <div className="bs-target-grid" style={columns}>
+            {cells.map(({ r, c }) => {
+              const cell = `${r},${c}`
+              const isHit = targetFleet.hits.includes(cell)
+              const isMiss = targetFleet.misses.includes(cell)
+              return (
+                <button key={cell} type="button" className={`bs-cell${isHit ? ' hit' : isMiss ? ' miss' : ''}`}
+                  disabled={!isTurn || !targetId || isHit || isMiss} aria-label={`Fire at row ${r + 1} column ${c + 1}`}
+                  onClick={() => onAction({ type: 'fire', targetId, r, c })}>
+                  {isHit ? '✕' : isMiss ? '•' : ''}
+                </button>
+              )
+            })}
+          </div>
+        </Fit>
+      )}
+    >
       {opponents.length > 1 ? (
-        <div className="poison-targets" role="group" aria-label="Target fleet">
+        <div className="choice-row" role="group" aria-label="Target fleet">
           {opponents.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`button ${targetId === p.id ? 'button-primary' : 'button-secondary'}`}
-              onClick={() => setSelectedTarget(p.id)}
-            >
-              {p.name}
-            </button>
+            <button key={p.id} type="button" className={`button ${targetId === p.id ? 'button-primary' : 'button-secondary'}`}
+              aria-pressed={targetId === p.id} onClick={() => setSelectedTarget(p.id)}>{p.name}</button>
           ))}
         </div>
       ) : null}
-      <div className="bs-target-grid" style={{ gridTemplateColumns: `repeat(${data.gridSize}, 1fr)` }}>
-        {Array.from({ length: data.gridSize * data.gridSize }, (_, i) => {
-          const r = Math.floor(i / data.gridSize)
-          const c = i % data.gridSize
-          const ck = `${r},${c}`
-          const isHit = targetFleet.hits.includes(ck)
-          const isMiss = targetFleet.misses.includes(ck)
-          return (
-            <button
-              key={ck}
-              type="button"
-              className={`bs-cell${isHit ? ' hit' : isMiss ? ' miss' : ''}`}
-              disabled={!isTurn || !targetId || isHit || isMiss}
-              aria-label={`Fire at row ${r + 1} column ${c + 1}`}
-              onClick={() => onAction({ type: 'fire', targetId, r, c })}
-            >
-              {isHit ? '✕' : isMiss ? '•' : ''}
-            </button>
-          )
-        })}
-      </div>
-      <div className="bs-own-wrap">
-        <small>Your fleet (secret)</small>
-        <div className="bs-mini-grid" style={{ gridTemplateColumns: `repeat(${data.gridSize}, 1fr)` }}>
-          {Array.from({ length: data.gridSize * data.gridSize }, (_, i) => {
-            const r = Math.floor(i / data.gridSize)
-            const c = i % data.gridSize
-            const ck = `${r},${c}`
-            const ship = priv.ownShips?.includes(ck)
-            const hit = priv.ownHits?.includes(ck)
-            const miss = priv.ownMisses?.includes(ck)
-            return <span key={ck} className={`bs-mini-cell${hit ? ' hit' : ship ? ' ship' : miss ? ' miss' : ''}`} />
-          })}
-        </div>
-      </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-    </section>
+      <div className="bs-own-wrap"><span>Your ships (secret)</span>{ownFleet}</div>
+    </PhonePad>
   )
 }

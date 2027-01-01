@@ -1,5 +1,7 @@
 import { getSupabase } from './supabase'
+import type { GameSettings } from '../../games/registry'
 import type { RoomInfo } from '../types/room'
+import { forgetDeviceValue, readDeviceValue, saveDeviceValue } from './deviceStorage'
 
 const HOST_ROOM_KEY = 'yayplay.hostRoom'
 
@@ -11,15 +13,34 @@ export interface HostCheckpointPayload {
   turnRemainingMs: number | null
   challengeRemainingMs: number | null
   snapshot: Record<string, unknown>
+  /** Set for every game except yUno. */
+  gameKey?: string
+  savedAt?: number
+  /** Room user id to match participant id, needed to record the result after a resume. */
+  participants?: Array<[string, string]>
+  /** How the match was started, so it can be played again after a refresh. */
+  start?: { gameId: string; settings: GameSettings; publish: boolean }
+}
+
+/** Moves every saved timestamp forward by the time the host was gone, so timers resume where they stopped. */
+export function shiftTimestamps<T>(value: T, deltaMs: number): T {
+  // Only epoch-millisecond timestamps are this large in game state.
+  if (typeof value === 'number') return (value > 1e12 ? value + deltaMs : value) as T
+  if (Array.isArray(value)) return value.map((entry) => shiftTimestamps(entry, deltaMs)) as T
+  if (typeof value !== 'object' || value === null) return value
+  return Object.fromEntries(
+    Object.entries(value).map(([key, entry]) => [key, shiftTimestamps(entry, deltaMs)]),
+  ) as T
 }
 
 export type LoadedCheckpoint =
   | { status: 'expired' }
-  | { status: 'none'; roomCode: string }
+  | { status: 'none'; roomCode: string; locked: boolean }
   | {
       status: 'found'
       roomId: string
       roomCode: string
+      locked: boolean
       hostGeneration: number
       version: number
       payload: HostCheckpointPayload
@@ -27,16 +48,12 @@ export type LoadedCheckpoint =
     }
 
 export function saveHostRoomHint(room: RoomInfo): void {
-  try {
-    sessionStorage.setItem(HOST_ROOM_KEY, JSON.stringify({ id: room.id, code: room.code }))
-  } catch {
-    // Storage unavailable — recovery hint skipped.
-  }
+  saveDeviceValue(HOST_ROOM_KEY, JSON.stringify({ id: room.id, code: room.code }))
 }
 
 export function readHostRoomHint(): { id: string; code: string } | null {
   try {
-    const raw = sessionStorage.getItem(HOST_ROOM_KEY)
+    const raw = readDeviceValue(HOST_ROOM_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as unknown
     if (typeof parsed === 'object' && parsed !== null &&
@@ -45,18 +62,18 @@ export function readHostRoomHint(): { id: string; code: string } | null {
         parsed.code.length === 6) {
       return { id: parsed.id, code: parsed.code }
     }
+    console.warn('YayPlay discarded an invalid saved host room.')
+    clearHostRoomHint()
     return null
   } catch {
+    console.warn('YayPlay could not read the saved host room.')
+    clearHostRoomHint()
     return null
   }
 }
 
 export function clearHostRoomHint(): void {
-  try {
-    sessionStorage.removeItem(HOST_ROOM_KEY)
-  } catch {
-    // Storage unavailable.
-  }
+  forgetDeviceValue(HOST_ROOM_KEY)
 }
 
 export function remainingMsFromDeadline(deadline: number | null | undefined, now = Date.now()): number | null {
@@ -114,8 +131,9 @@ export async function loadHostCheckpoint(roomId: string): Promise<LoadedCheckpoi
     throw new Error('The server returned an invalid checkpoint response.')
   }
   if (data.status === 'expired') return { status: 'expired' }
+  const locked = 'locked' in data && data.locked === true
   if (data.status === 'none' && 'roomCode' in data && typeof data.roomCode === 'string') {
-    return { status: 'none', roomCode: data.roomCode }
+    return { status: 'none', roomCode: data.roomCode, locked }
   }
   if (data.status === 'found' &&
       'roomId' in data && typeof data.roomId === 'string' &&
@@ -128,6 +146,7 @@ export async function loadHostCheckpoint(roomId: string): Promise<LoadedCheckpoi
       status: 'found',
       roomId: data.roomId,
       roomCode: data.roomCode,
+      locked,
       hostGeneration: data.hostGeneration,
       version: data.version,
       payload: data.payload,

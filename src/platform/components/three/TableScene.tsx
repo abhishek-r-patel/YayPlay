@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import type { PublicGame } from '../../../games/yuno/types'
 import { drawCardFace } from '../../../games/yuno/cardArt'
+import { reportSlowDrawing, slowFrameWatch } from '../../lib/boardView'
 
 const colors = { red: 0xa92d32, blue: 0x1f5796, green: 0x1e6d61, yellow: 0xd5a32b }
 
@@ -64,6 +65,8 @@ export function TableScene({ game, onFailure }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const failure = useRef(onFailure)
   failure.current = onFailure
+  // Kept between cards, because the whole scene is rebuilt for every card played.
+  const watch = useRef(slowFrameWatch(reportSlowDrawing))
   const sceneKey = JSON.stringify([
     game.topCard, game.activeColor, game.direction, game.current, game.phase,
     game.players.map((player) => [player.id, player.color]),
@@ -250,6 +253,9 @@ export function TableScene({ game, onFailure }: Props) {
       resizeFrame = requestAnimationFrame(() => {
         renderer.setSize(width, height, false)
         camera.aspect = width / height
+        // Just wide enough for the whole table, so the cards are as large as the space allows.
+        const halfWidth = Math.tan(THREE.MathUtils.degToRad(20))
+        camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(Math.atan(halfWidth / camera.aspect)) * 2, 27, 52)
         camera.updateProjectionMatrix()
         renderer.render(scene, camera)
       })
@@ -261,6 +267,7 @@ export function TableScene({ game, onFailure }: Props) {
     let t = 0
     const render = () => {
       if (!reduceMotion) {
+        watch.current(performance.now())
         t += 0.008
         card.rotation.y = 0.09 + Math.sin(t) * 0.03
       }

@@ -1,6 +1,8 @@
 import type { GenericPrivateState, GenericPublicState } from '../../games/adapter'
 import type { GameAction, PublicGame } from '../../games/yuno/types'
 import type { PrivateHand } from '../types/room'
+import { parseSeatClaim } from './seatClaims'
+import type { SeatClaim } from './seatClaims'
 
 export type HostPlaySnapshot = {
   roomCode: string
@@ -22,23 +24,31 @@ export type HostPlayMessage =
   | { type: 'state'; snapshot: HostPlaySnapshot }
   | { type: 'action-yuno'; action: GameAction }
   | { type: 'action-generic'; payload: unknown }
+  | { type: 'seat-requests'; roomCode: string; claims: SeatClaim[]; busy: boolean; notice: string | null }
+  | { type: 'seat-answer'; roomCode: string; claimId: string; allow: boolean }
 
 export type HostPlayViewState = {
   snapshot: HostPlaySnapshot | null
   error: string | null
   closed: boolean
   lastSeen: number
+  seatRequests: SeatClaim[]
+  seatRequestBusy: boolean
+  seatRequestNotice: string | null
 }
 
 export const HOST_PLAY_HEARTBEAT_MS = 2000
 export const HOST_PLAY_STALE_MS = 6500
 
 export function initialHostPlayState(): HostPlayViewState {
-  return { snapshot: null, error: null, closed: false, lastSeen: 0 }
+  return {
+    snapshot: null, error: null, closed: false, lastSeen: 0,
+    seatRequests: [], seatRequestBusy: false, seatRequestNotice: null,
+  }
 }
 
 export function isConnectionWarning(message: string): boolean {
-  return /room connection|interrupted|reconnecting/i.test(message)
+  return /room connection|interrupted|reconnecting|could not send the room update|failed to fetch/i.test(message)
 }
 
 export function applyHostPlayMessage(
@@ -48,6 +58,22 @@ export function applyHostPlayMessage(
   now: number,
 ): { state: HostPlayViewState; requestSnapshot: boolean } {
   const code = roomCode.toUpperCase()
+  if (msg.type === 'seat-requests' && typeof msg.roomCode === 'string' && msg.roomCode.toUpperCase() === code) {
+    try {
+      if (!Array.isArray(msg.claims) || typeof msg.busy !== 'boolean' ||
+          (msg.notice !== null && typeof msg.notice !== 'string')) throw new Error('Invalid return message.')
+      const claims = msg.claims.map((claim) => parseSeatClaim(claim))
+      if (claims.some((claim) => claim.roomCode !== code || claim.status !== 'pending') ||
+          new Set(claims.map((claim) => claim.id)).size !== claims.length) throw new Error('Invalid waiting requests.')
+      return {
+        state: { ...state, seatRequests: claims, seatRequestBusy: msg.busy, seatRequestNotice: msg.notice, lastSeen: now },
+        requestSnapshot: false,
+      }
+    } catch (error) {
+      if (!(error instanceof Error)) throw error
+      return { state: { ...state, error: 'An invalid player return message was rejected.' }, requestSnapshot: false }
+    }
+  }
   if (msg.type === 'state' && msg.snapshot.roomCode.toUpperCase() === code) {
     let error = state.error
     if (msg.snapshot.lastError) {
@@ -56,7 +82,7 @@ export function applyHostPlayMessage(
       error = null
     }
     return {
-      state: { snapshot: msg.snapshot, error, closed: false, lastSeen: now },
+      state: { ...state, snapshot: msg.snapshot, error, closed: false, lastSeen: now },
       requestSnapshot: false,
     }
   }
@@ -74,7 +100,7 @@ export function applyHostPlayMessage(
   }
   if (msg.type === 'closed' && msg.roomCode.toUpperCase() === code) {
     return {
-      state: { snapshot: null, error: null, closed: true, lastSeen: state.lastSeen },
+      state: { ...initialHostPlayState(), closed: true, lastSeen: state.lastSeen },
       requestSnapshot: false,
     }
   }
@@ -83,7 +109,7 @@ export function applyHostPlayMessage(
 
 export function applyHostPlayStale(state: HostPlayViewState, now: number): HostPlayViewState {
   if (state.lastSeen > 0 && now - state.lastSeen > HOST_PLAY_STALE_MS) {
-    return { ...state, snapshot: null, closed: true }
+    return { ...state, snapshot: null, closed: true, seatRequests: [], seatRequestBusy: false, seatRequestNotice: null }
   }
   return state
 }

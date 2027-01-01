@@ -24,14 +24,13 @@ export function PlayerList({
       <span className="player-details">
         <strong>{member.name}</strong>
         <small>{member.displayOnly
-          ? 'Shared display'
+          ? 'TV screen'
           : member.role === 'spectator'
-            ? member.requestedRole === 'player' ? 'Waiting for a seat' : 'Spectator'
+            ? member.requestedRole === 'player' ? 'Waiting for a place' : 'Just watching'
             : 'Player'}</small>
       </span>
-      <span className={`presence ${member.connected ? 'presence-online' : 'presence-offline'}`}>
-        {member.connected ? 'Connected' : 'Disconnected'}
-      </span>
+      <span className={`presence ${member.connected ? 'presence-online' : 'presence-offline'}`}
+        role="img" aria-label={member.connected ? 'Connected' : 'Disconnected'}>{member.connected ? null : 'Away'}</span>
       {onKick && member.id !== hostUserId && (
         <button
           type="button"
@@ -48,6 +47,6 @@ export function PlayerList({
   </section>
   return <div className="member-groups">
     {group(players, 'Players', 'Waiting for connected players…')}
-    {group(watching, 'Watching', 'No spectators or queued players yet.')}
+    {group(watching, 'Watching', 'Nobody is watching yet.')}
   </div>
 }

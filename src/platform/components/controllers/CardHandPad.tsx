@@ -3,7 +3,9 @@ import { BellRing, Layers2, X } from 'lucide-react'
 import { COLORS } from '../../../games/yuno/types'
 import type { Card, Color } from '../../../games/yuno/types'
 import { CardFace } from '../../../games/yuno/CardFace'
+import { useBoardView } from '../../lib/boardView'
 import { cardName, colorNames, colorSymbols } from '../../../games/yuno/cardArt'
+import { FitTiles } from '../../../games/layout'
 
 type Props = {
   cards: Card[]
@@ -22,6 +24,7 @@ type Props = {
 
 export function CardHandPad(props: Props) {
   const [wild, setWild] = useState<Card | null>(null)
+  const flat = (useBoardView() ?? '3d') !== '3d'
   const [sceneStatus, setSceneStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [renderedCards, setRenderedCards] = useState<Card[] | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -34,6 +37,7 @@ export function CardHandPad(props: Props) {
     let active = true
     let dispose: (() => void) | undefined
     setSceneStatus('loading')
+    if (flat) return
     void import('../three/PlayerHandScene').then(({ mountPlayerHandScene }) => {
       if (!active || !stage.current || !scroll.current) return
       dispose = mountPlayerHandScene(stage.current, scroll.current, props.cards, () => {
@@ -53,7 +57,7 @@ export function CardHandPad(props: Props) {
       if (active) setSceneStatus('failed')
     })
     return () => { active = false; dispose?.() }
-  }, [props.cards])
+  }, [props.cards, flat])
 
   useEffect(() => {
     if (wild && canAct) dialog.current?.showModal()
@@ -105,7 +109,7 @@ export function CardHandPad(props: Props) {
     <div className={`hand-stage${sceneStatus === 'ready' && renderedCards === props.cards ? ' hand-3d-ready' : ''}`}>
       <div className="hand-scene" ref={stage} aria-hidden="true" />
       <div className="hand-scroll" ref={scroll} aria-label="Card hand" onKeyDown={moveCardFocus}>
-        {props.cards.map((card) => <button
+        <FitTiles ratio={0.7} max={150} gap={6}>{props.cards.map((card) => <button
           key={card.id}
           type="button"
           className={`hand-card${playable.has(card.id) ? ' is-playable' : ''}`}
@@ -114,7 +118,7 @@ export function CardHandPad(props: Props) {
           onClick={() => play(card)}
         >
           <CardFace card={card} />
-        </button>)}
+        </button>)}</FitTiles>
       </div>
     </div>
     <div className="hand-actions">

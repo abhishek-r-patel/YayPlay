@@ -6,7 +6,7 @@ vi.mock('../platform/lib/supabase', async (importOriginal) => ({
   getSupabase: () => ({ rpc: fake.rpc }),
 }))
 
-import { createHostRoom, parseMembers, reserveRoomCode, settleMatch } from '../platform/lib/hostRoom'
+import { createHostRoom, parseMembers, reserveRoomCode, settleMatch, settleTeamMatch } from '../platform/lib/hostRoom'
 
 afterEach(() => fake.rpc.mockReset())
 
@@ -18,6 +18,14 @@ describe('match settlement', () => {
     await settle(null)
     await settle('p1')
     expect(fake.rpc.mock.calls.map(([name]) => name)).toEqual(['yay_settle_match_v14', 'yay_settle_match_v9'])
+  })
+
+  it('records a team result through v17 and explains when it is missing', async () => {
+    fake.rpc.mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({ data: null, error: { code: 'PGRST202', message: 'missing' } })
+    await settleTeamMatch('r', 'm', 'bomb-defuse', false, [], 'f')
+    expect(fake.rpc.mock.calls[0]).toEqual(['yay_settle_team_match_v17', expect.objectContaining({ p_team_won: false })])
+    await expect(settleTeamMatch('r', 'm', 'bomb-defuse', true, [], 'f')).rejects.toThrow('latest database update')
   })
 
   it('explains that a draw needs the database update when v14 is missing', async () => {

@@ -76,11 +76,10 @@ describe('yUno TV view', () => {
     expect(markup).toContain('disabled=""')
   })
 
-  it('shows compact room code and rules button, and can hide duplicate theme control', () => {
+  it('shows compact room code and can hide duplicate theme control', () => {
     const markup = renderToStaticMarkup(<HostView game={game} roomCode="K7M4P9"
       showThemeControl={false} onEnd={() => {}} onBackToLobby={() => {}} />)
     expect(markup).toContain('K7M4P9')
-    expect(markup).toContain('How to play yUno')
     expect(markup).not.toContain('theme-control')
   })
 

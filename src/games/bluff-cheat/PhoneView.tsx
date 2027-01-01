@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GenericPrivateState, GenericPublicState } from '../adapter'
+import { FitTiles, PhonePad } from '../layout'
 import type { BluffCard } from './logic'
 
 export default function BluffCheatPhoneView({
@@ -40,55 +41,36 @@ export default function BluffCheatPhoneView({
   }
 
   return (
-    <section className="generic-phone-pad" aria-label="Bluff / Cheat controller">
-      <div className="generic-phone-head">
-        <h2>Bluff / Cheat</h2>
-        <p>Declare: <strong>{data.declaredRank}</strong> · Pile: <strong>{data.pileSize}</strong></p>
-      </div>
-
+    <PhonePad
+      label="Bluff / Cheat controller"
+      title={<>Play as <strong className="rank-tag">{data.declaredRank}</strong></>}
+      info={`${data.pileSize} in the pile`}
+      notice={data.notice}
+      board={(
+        <FitTiles ratio={0.72} max={110} gap={6} label="Your cards">
+          {hand.map((card) => {
+            const picked = validSelected.includes(card.id)
+            return (
+              <button key={card.id} type="button" className={`play-card ${card.color}${picked ? ' selected' : ''}`}
+                disabled={!isTurn} aria-pressed={picked} onClick={() => toggle(card.id)}>
+                <span>{card.rank}</span><small>{card.suit}</small>
+              </button>
+            )
+          })}
+        </FitTiles>
+      )}
+    >
       {canCallBluff ? (
-        <button
-          type="button"
-          className="button button-danger snap-big-btn is-live"
-          onClick={() => onAction({ type: 'bluff' })}
-        >
-          BLUFF!
-        </button>
-      ) : null}
-
-      <div className="bluff-hand" role="group" aria-label="Your cards">
-        {hand.map((card) => {
-          const picked = validSelected.includes(card.id)
-          return (
-            <button
-              key={card.id}
-              type="button"
-              className={`bluff-card ${card.color}${picked ? ' selected' : ''}`}
-              disabled={!isTurn}
-              onClick={() => toggle(card.id)}
-            >
-              <span>{card.rank}</span>
-              <small>{card.suit}</small>
-            </button>
-          )
-        })}
-      </div>
-
-      {isTurn ? (
-        <button
-          type="button"
-          className="button button-primary"
-          disabled={validSelected.length < 1}
+        <button type="button" className="button button-danger big-action" onClick={() => onAction({ type: 'bluff' })}>BLUFF!</button>
+      ) : (
+        <button type="button" className="button button-primary big-action" disabled={!isTurn || validSelected.length < 1}
           onClick={() => {
             onAction({ type: 'play', cardIds: validSelected })
             setSelected([])
-          }}
-        >
-          Play {validSelected.length} as {data.declaredRank}
+          }}>
+          {!isTurn ? 'Wait for your turn' : validSelected.length ? `Play ${validSelected.length} as ${data.declaredRank}` : 'Pick 1 to 4 cards'}
         </button>
-      ) : null}
-
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-    </section>
+      )}
+    </PhonePad>
   )
 }

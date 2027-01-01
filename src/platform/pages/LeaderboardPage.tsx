@@ -64,7 +64,7 @@ export function LeaderboardPage() {
           </ol>
         </section>
         <div className="actions">
-          <a className="button button-primary" href="/host">Host a game</a>
+          <a className="button button-primary" href="/host">Start a game night</a>
           <a className="button button-secondary" href="/profile"><User aria-hidden="true" />Optional profile</a>
         </div>
       </section>
@@ -76,7 +76,7 @@ export function LeaderboardPage() {
           ? snapshot.message
           : 'Saved results are coming soon. Opted-in games will appear here.'}</p>
         <div className="actions">
-          <a className="button button-primary" href="/host">Host a game</a>
+          <a className="button button-primary" href="/host">Start a game night</a>
           <a className="button button-secondary" href="/profile"><User aria-hidden="true" />Optional profile</a>
           <a className="button button-secondary" href="/"><ArrowLeft aria-hidden="true" />Back to YayPlay</a>
         </div>

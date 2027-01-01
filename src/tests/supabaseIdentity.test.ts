@@ -3,13 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const auth = vi.hoisted(() => ({
   getSession: vi.fn(),
   signInAnonymously: vi.fn(),
+  signOut: vi.fn(),
 }))
 
+const createClient = vi.hoisted(() => vi.fn())
 vi.mock('@supabase/supabase-js', () => ({
-  createClient: () => ({ auth }),
+  createClient,
 }))
 
 beforeEach(() => {
+  vi.resetModules()
+  createClient.mockReturnValue({ auth })
   vi.stubGlobal('sessionStorage', {
     clear: vi.fn(),
     getItem: vi.fn(() => null),
@@ -24,6 +28,7 @@ beforeEach(() => {
   auth.signInAnonymously.mockResolvedValue({
     data: { user: { id: 'synthetic-user', is_anonymous: true } }, error: null,
   })
+  auth.signOut.mockResolvedValue({ error: null })
 })
 
 afterEach(() => {
@@ -46,5 +51,22 @@ describe('Supabase beta identity', () => {
     await expect(identity()).rejects.toThrow('human verification')
     await expect(identity('test-token')).resolves.toBe('synthetic-user')
     expect(auth.signInAnonymously).toHaveBeenLastCalledWith({ options: { captchaToken: 'test-token' } })
+  })
+
+  it.each(['host', 'player', 'display'])('uses the %s role key when constructing the room client', async (role) => {
+    vi.stubGlobal('window', { location: { pathname: role === 'player' ? '/join/ABC234' : `/${role}` } })
+    const { getSupabase } = await import('../platform/lib/supabase')
+    getSupabase()
+    expect(createClient).toHaveBeenCalledWith(expect.any(String), expect.any(String), expect.objectContaining({
+      auth: expect.objectContaining({ storageKey: `yayplay.auth.${role}`, persistSession: true }),
+    }))
+  })
+
+  it('forgets only this browser role without revoking other sessions', async () => {
+    const { forgetIdentity } = await import('../platform/lib/supabase')
+    await forgetIdentity()
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
+    auth.signOut.mockResolvedValueOnce({ error: new Error('Could not sign out') })
+    await expect(forgetIdentity()).rejects.toThrow('Could not sign out')
   })
 })

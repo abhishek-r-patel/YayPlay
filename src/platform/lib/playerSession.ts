@@ -9,7 +9,9 @@ import {
 } from './clientState'
 import type { ClientState } from './clientState'
 import { actionPayload, parseActionResult } from './protocol'
-import { broadcast, channel, ingressTopic, privateTopic, roomTopic, subscribe } from './realtime'
+import {
+  broadcast, channel, CONNECT_PATIENCE_MS, ingressTopic, privateTopic, roomTopic, subscribe,
+} from './realtime'
 import { parseAnyGameSnapshot, parseAnyPrivateState, parseLobbySnapshot, parseStandingsSnapshot } from './snapshots'
 import { getSupabase } from './supabase'
 
@@ -19,6 +21,10 @@ export type PlayerStatus = {
   pending: boolean
   canRetry: boolean
   expired: boolean
+  /** This phone's own link is broken, rather than the host being quiet. */
+  linkDown: boolean
+  /** The host no longer lists this seat, so it has to be claimed again. */
+  seatLost: boolean
 }
 
 type PendingAction = {
@@ -53,6 +59,9 @@ export class PlayerSession {
   private lastSnapshot = Date.now()
   private lastAvailabilityCheck = 0
   private expired = false
+  private seatLost = false
+  private seen = false
+  private sendFailed = false
   private timer: number | null = null
   private syncTimer: number | null = null
   private started = false
@@ -87,6 +96,8 @@ export class PlayerSession {
       pending: this.pending !== null || !confirmed,
       canRetry: this.pending !== null && this.pending.attempts >= 3,
       expired: this.expired,
+      linkDown: this.started && (this.down.size > 0 || this.sendFailed),
+      seatLost: this.seatLost,
     })
   }
 
@@ -98,14 +109,12 @@ export class PlayerSession {
     })
   }
 
-  private status(key: string, connected: boolean, error?: Error): void {
+  /** A break in the link shows as "reconnecting", not as an error to dismiss. */
+  private status(key: string, connected: boolean): void {
     if (this.closed || (key === 'output' && this.retiringOutput)) return
     const recovering = connected && this.down.has(key)
     if (connected) this.down.delete(key)
-    else {
-      this.down.add(key)
-      this.listeners.onError(error?.message ?? 'The room connection was interrupted.')
-    }
+    else this.down.add(key)
     this.update()
     if (recovering && this.started) this.schedule(async () => {
       if (key === 'input') await this.track()
@@ -125,9 +134,11 @@ export class PlayerSession {
         this.lastSnapshot = Date.now()
         this.state = applyLobby(this.state, lobby)
         const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
-        if (this.started && !member) {
+        if (member) this.seen = true
+        // A list sent just before this seat was added does not mean the seat is gone.
+        if (this.started && this.seen && !member) {
           this.expired = true
-          this.listeners.onError('Your seat is no longer part of this room. The room closed, expired, or you left between rounds.')
+          this.seatLost = true
           this.update()
           await this.disconnect()
           return
@@ -171,11 +182,11 @@ export class PlayerSession {
         this.update()
       })
     })
-    await subscribe(this.publicChannel, (connected, error) => this.status('public', connected, error))
+    await subscribe(this.publicChannel, (connected) => this.status('public', connected), CONNECT_PATIENCE_MS)
     if (this.closed) throw new Error('The room was closed.')
-    await subscribe(this.joinChannel, (connected, error) => this.status('join', connected, error))
+    await subscribe(this.joinChannel, (connected) => this.status('join', connected), CONNECT_PATIENCE_MS)
     if (this.closed) throw new Error('The room was closed.')
-    await subscribe(this.input, (connected, error) => this.status('input', connected, error))
+    await subscribe(this.input, (connected) => this.status('input', connected), CONNECT_PATIENCE_MS)
     if (this.closed) throw new Error('The room was closed.')
     await this.track()
     if (this.closed) throw new Error('The room was closed.')
@@ -185,15 +196,22 @@ export class PlayerSession {
     if (this.closed) throw new Error('The room was closed.')
     this.timer = window.setInterval(() => this.schedule(async () => {
       this.update()
-      if (!this.state.members.length || (this.state.gameId !== null && !this.synchronized())) await this.sync()
-      if (!this.expired && Date.now() - this.lastSnapshot >= 30000 &&
-          Date.now() - this.lastAvailabilityCheck >= 30000) {
+      const quiet = Date.now() - this.lastSnapshot
+      if (!this.state.members.length || (this.state.gameId !== null && !this.synchronized()) ||
+          (quiet >= 20000 && Date.now() - this.lastSync >= 10000)) await this.sync()
+      if (!this.expired && quiet >= 30000 && Date.now() - this.lastAvailabilityCheck >= 30000) {
         this.lastAvailabilityCheck = Date.now()
-        if (!await roomAvailable(this.join.room.id)) {
-          this.expired = true
-          this.listeners.onError('This room ended or your seat expired. Rejoin explicitly; a lost host game cannot be recovered.')
-          this.update()
+        let available = true
+        try {
+          available = await roomAvailable(this.join.room.id)
+        } catch {
+          this.sendFailed = true
         }
+        if (!available) {
+          this.expired = true
+          this.seatLost = true
+        }
+        this.update()
       }
     }), 3000)
   }
@@ -247,7 +265,7 @@ export class PlayerSession {
         await this.sync()
       })
     })
-    await subscribe(output, (connected, error) => this.status('output', connected, error))
+    await subscribe(output, (connected) => this.status('output', connected), CONNECT_PATIENCE_MS)
   }
 
   private async sync(): Promise<void> {
@@ -263,7 +281,14 @@ export class PlayerSession {
     this.lastSync = Date.now()
     const payload = { v: 1, roomId: this.join.room.id, event: 'room:sync_request' }
     const member = this.state.members.find((entry) => entry.id === this.join.participant.playerId)
-    await broadcast(member?.role === 'player' ? this.input : this.joinChannel, 'room:sync_request', payload)
+    const failedBefore = this.sendFailed
+    try {
+      await broadcast(member?.role === 'player' ? this.input : this.joinChannel, 'room:sync_request', payload)
+      this.sendFailed = false
+    } catch {
+      this.sendFailed = true
+    }
+    if (this.sendFailed !== failedBefore) this.update()
   }
 
   private async sendPending(): Promise<void> {

@@ -81,6 +81,14 @@ export class GameAuthority {
     this.state = tick(this.state, now)
   }
 
+  /** Runs the away-player timeout now instead of waiting it out. */
+  skipAway(playerId: string, now: number): boolean {
+    if (this.state.players[this.state.current]?.id !== playerId || this.state.disconnectDeadline === null) return false
+    this.state = { ...this.state, disconnectDeadline: now }
+    this.advanceClock(now)
+    return true
+  }
+
   setConnection(playerId: string, connected: boolean, now: number): void {
     this.state = setPlayerConnection(this.state, playerId, connected, now)
   }

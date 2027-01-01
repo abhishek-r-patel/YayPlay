@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, KeyRound, LogOut, Mail, Save, Trash2, User } from 'lucide-react'
+import { findGame } from '../../games/registry'
 import { Brand } from '../components/Brand'
 import { ThemeControl } from '../components/ThemeControl'
 import { avatarColors, PlayerDetails } from '../components/lobby/PlayerDetails'
@@ -298,7 +299,9 @@ export function ProfilePage() {
               <li key={entry.id}>
                 <div>
                   <strong>{entry.gameId.toUpperCase()}</strong>
-                  <span>Rank #{entry.rank}{entry.isWinner ? ' · Winner' : ''}</span>
+                  <span>{findGame(entry.gameId)?.team
+                    ? entry.isWinner ? 'Team won' : 'Team lost'
+                    : `Rank #${entry.rank}${entry.isWinner ? ' · Winner' : ''}`}</span>
                   <small>{new Date(entry.playedAt).toLocaleDateString()}</small>
                 </div>
                 <button type="button" className="button button-secondary" disabled={busy}

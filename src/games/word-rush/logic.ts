@@ -1,6 +1,9 @@
 import { isRecord } from '../adapter'
 import type { DispatchOutcome, GameModule, GamePlacement, GamePlayer, GenericPublicState } from '../adapter'
 import type { GameSettings } from '../registry'
+import { answerKey, listedWord } from '../wordLists'
+import { judge, parseReviewAction, REVIEW_MS } from '../wordReview'
+import type { ReviewItem } from '../wordReview'
 
 export type WordPrompt = { category: string; letter: string; kidSafe: boolean }
 export const WORD_RUSH_PROMPTS: ReadonlyArray<WordPrompt> = [
@@ -26,7 +29,11 @@ export type WordRushState = {
   gameId: string
   version: number
   phase: 'playing' | 'finished'
-  stage: 'typing' | 'reveal'
+  stage: 'typing' | 'review' | 'reveal'
+  /** The words the host is judging now; `reviewed` and `reviewQueue` hold the other pages. */
+  review?: ReviewItem[]
+  reviewed?: ReviewItem[]
+  reviewQueue?: ReviewItem[]
   players: GamePlayer[]
   totalRounds: number
   roundSeconds: number
@@ -56,30 +63,40 @@ function pickPrompts(kidsMode: boolean, count: number): WordPrompt[] {
   return pool.slice(0, Math.min(count, pool.length))
 }
 
+// Both limits keep the shared screen's update within the 8 KB message size.
+const MAX_WORDS = 20
+const REVIEW_PAGE = 40
+
 export function normalizeWord(word: string): string {
   return word.trim().toLowerCase()
 }
 
-export function scoreWordRush(submissions: Record<string, string[]>, letter: string): {
+export function scoreWordRush(submissions: Record<string, string[]>, { category, letter }: { category: string; letter: string }): {
   unique: Record<string, string[]>
   delta: Record<string, number>
+  unlisted: ReviewItem[]
 } {
   const target = letter.toLowerCase()
   const freq = new Map<string, number>()
-  const cleaned: Record<string, string[]> = {}
+  const cleaned: Record<string, Map<string, string>> = {}
   for (const [id, words] of Object.entries(submissions)) {
-    const uniqPlayer = [...new Set(words.map(normalizeWord).filter((w) => w.length > 0 && w.startsWith(target)))]
-    cleaned[id] = uniqPlayer
-    for (const w of uniqPlayer) freq.set(w, (freq.get(w) ?? 0) + 1)
+    const mine = new Map(words.map(normalizeWord)
+      .filter((w) => w.length > 0 && w.startsWith(target))
+      .map((w) => [answerKey(category, letter, w), w]))
+    cleaned[id] = mine
+    for (const key of mine.keys()) freq.set(key, (freq.get(key) ?? 0) + 1)
   }
   const unique: Record<string, string[]> = {}
   const delta: Record<string, number> = {}
+  const unlisted: ReviewItem[] = []
   for (const [id, words] of Object.entries(cleaned)) {
-    const mine = words.filter((w) => freq.get(w) === 1)
-    unique[id] = mine
-    delta[id] = mine.length * 100
+    const scoring = [...words].filter(([key]) => freq.get(key) === 1).map(([, word]) => word)
+    unique[id] = scoring.filter((w) => listedWord(category, letter, w) !== null)
+    delta[id] = unique[id]!.length * 100
+    unlisted.push(...scoring.filter((w) => listedWord(category, letter, w) === null)
+      .map((word) => ({ playerId: id, word, accepted: false })))
   }
-  return { unique, delta }
+  return { unique, delta, unlisted }
 }
 
 export const wordRushModule: GameModule<WordRushState> = {
@@ -153,6 +170,9 @@ export const wordRushModule: GameModule<WordRushState> = {
       if (existing.includes(rawWord)) {
         return { state, status: 'rejected', reason: 'You already submitted that word.' }
       }
+      if (existing.length >= MAX_WORDS) {
+        return { state, status: 'rejected', reason: `That is ${MAX_WORDS} words, the most for one round.` }
+      }
       return {
         state: {
           ...state,
@@ -169,17 +189,29 @@ export const wordRushModule: GameModule<WordRushState> = {
       const done = [...new Set([...(state.done ?? []), actorId])]
       const next = { ...state, version: state.version + 1, done }
       const everyoneDone = state.players.every((p) => !p.connected || done.includes(p.id))
-      return { state: everyoneDone ? settleWordRush(next) : next, status: 'accepted', reason: null }
+      return { state: everyoneDone ? settleWordRush(next, now) : next, status: 'accepted', reason: null }
     }
 
     return { state, status: 'rejected', reason: 'Invalid action.' }
   },
 
+  hostAction(state, rawAction, now) {
+    const action = state.phase === 'playing' && state.stage === 'review' ? parseReviewAction(rawAction, state.review!.length) : null
+    if (!action) return { state, status: 'rejected', reason: 'There is nothing to check.' }
+    const next = { ...state, version: state.version + 1 }
+    return {
+      state: action.type === 'confirm' ? nextReviewPage(next, now) : { ...next, review: judge(state.review!, action) },
+      status: 'accepted',
+      reason: null,
+    }
+  },
+
   advanceClock(state, now) {
-    if (state.phase !== 'playing' || state.stage !== 'typing' || state.turnDeadline === null || now < state.turnDeadline) {
+    if (state.phase !== 'playing' || state.stage === 'reveal' || state.turnDeadline === null || now < state.turnDeadline) {
       return { state, changed: false }
     }
-    return { state: settleWordRush({ ...state, version: state.version + 1 }), changed: true }
+    const next = { ...state, version: state.version + 1 }
+    return { state: state.stage === 'review' ? nextReviewPage(next, now) : settleWordRush(next, now), changed: true }
   },
 
   setConnection(state, playerId, connected) {
@@ -198,6 +230,9 @@ export const wordRushModule: GameModule<WordRushState> = {
       scores,
       submissions: subs,
       done: state.done?.map((id) => (id === previousId ? nextId : id)),
+      review: state.review?.map((item) => (item.playerId === previousId ? { ...item, playerId: nextId } : item)),
+      reviewed: state.reviewed?.map((item) => (item.playerId === previousId ? { ...item, playerId: nextId } : item)),
+      reviewQueue: state.reviewQueue?.map((item) => (item.playerId === previousId ? { ...item, playerId: nextId } : item)),
       winnerId: state.winnerId === previousId ? nextId : state.winnerId,
     }
   },
@@ -237,6 +272,8 @@ export const wordRushModule: GameModule<WordRushState> = {
         prompt,
         wordCounts: Object.fromEntries(state.players.map((p) => [p.id, (state.submissions[p.id] ?? []).length])),
         revealUnique: state.stage === 'reveal' ? state.lastUnique : null,
+        review: state.stage === 'review' ? state.review : null,
+        moreToCheck: (state.reviewQueue?.length ?? 0) > 0,
         doneIds: state.done ?? [],
         scores: state.scores,
         notice: state.notice,
@@ -249,19 +286,52 @@ export const wordRushModule: GameModule<WordRushState> = {
   parsePrivateState: () => null,
 }
 
-function settleWordRush(state: WordRushState): WordRushState {
-  const prompt = state.prompts[state.round - 1]!
-  const { unique, delta } = scoreWordRush(state.submissions, prompt.letter)
+function settleWordRush(state: WordRushState, now: number): WordRushState {
+  const { unlisted } = scoreWordRush(state.submissions, state.prompts[state.round - 1]!)
+  if (unlisted.length === 0) return finishWordRush(state)
+  return {
+    ...state,
+    stage: 'review',
+    review: unlisted.slice(0, REVIEW_PAGE),
+    reviewed: [],
+    reviewQueue: unlisted.slice(REVIEW_PAGE),
+    turnDeadline: now + REVIEW_MS,
+    notice: 'The host is checking words that are not on the list.',
+  }
+}
+
+function nextReviewPage(state: WordRushState, now: number): WordRushState {
+  const queue = state.reviewQueue ?? []
+  if (queue.length === 0) return finishWordRush(state)
+  return {
+    ...state,
+    review: queue.slice(0, REVIEW_PAGE),
+    reviewed: [...(state.reviewed ?? []), ...state.review!],
+    reviewQueue: queue.slice(REVIEW_PAGE),
+    turnDeadline: now + REVIEW_MS,
+    notice: 'More words to check.',
+  }
+}
+
+function finishWordRush(state: WordRushState): WordRushState {
+  const { unique, delta } = scoreWordRush(state.submissions, state.prompts[state.round - 1]!)
+  for (const item of [...(state.reviewed ?? []), ...(state.review ?? [])]) {
+    if (!item.accepted) continue
+    unique[item.playerId] = [...(unique[item.playerId] ?? []), item.word]
+    delta[item.playerId] = (delta[item.playerId] ?? 0) + 100
+  }
   const scores = { ...state.scores }
   for (const p of state.players) {
     scores[p.id] = (scores[p.id] ?? 0) + (delta[p.id] ?? 0)
   }
+  // The checked words belong to this round only.
+  const done = { ...state, review: [], reviewed: [], reviewQueue: [] }
   if (state.round >= state.totalRounds) {
     const sorted = [...state.players].sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0))
     const top = scores[sorted[0]!.id] ?? 0
     const winners = sorted.filter((p) => (scores[p.id] ?? 0) === top)
     return {
-      ...state,
+      ...done,
       stage: 'reveal',
       phase: 'finished',
       scores,
@@ -271,5 +341,5 @@ function settleWordRush(state: WordRushState): WordRushState {
       notice: 'Time up! Final Word Rush scores locked in.',
     }
   }
-  return { ...state, stage: 'reveal', scores, lastUnique: unique, turnDeadline: null, notice: 'Unique answers scored (+100 each)!' }
+  return { ...done, stage: 'reveal', scores, lastUnique: unique, turnDeadline: null, notice: 'Unique answers scored (+100 each)!' }
 }

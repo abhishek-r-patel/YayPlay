@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { reportSlowDrawing, slowFrameWatch } from '../../lib/boardView'
 
 export type TabletopThemeColors = {
   felt: number
@@ -45,7 +46,7 @@ export type SceneContext = {
   colors: TabletopThemeColors
 }
 
-type Props = {
+export type TabletopProps = {
   className?: string
   ariaLabel: string
   tableRadius?: number
@@ -67,10 +68,11 @@ export function TabletopFrame({
   onTick,
   updateKey,
   onFallback,
-}: Props) {
+}: TabletopProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const ctxRef = useRef<SceneContext | null>(null)
   const renderNowRef = useRef<(() => void) | null>(null)
+  const settleRef = useRef<() => void>(() => {})
   const onReadyRef = useRef(onReady)
   const onUpdateRef = useRef(onUpdate)
   const onTickRef = useRef(onTick)
@@ -104,6 +106,8 @@ export function TabletopFrame({
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     el.innerHTML = ''
     el.appendChild(renderer.domElement)
+    const lost = (event: Event) => { event.preventDefault(); onFallbackRef.current() }
+    renderer.domElement.addEventListener('webglcontextlost', lost)
 
     const ambient = new THREE.AmbientLight(0xfff4e0, 0.78)
     scene.add(ambient)
@@ -147,15 +151,23 @@ export function TabletopFrame({
 
     const ctx: SceneContext = { scene, camera, content, colors }
     ctxRef.current = ctx
+    const reduceMotion = typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    // Without animation, pieces go straight to where they would have landed.
+    settleRef.current = () => {
+      if (!reduceMotion) return
+      for (let step = 0; step < 80; step++) onTickRef.current?.(ctx, 0.05, 0)
+    }
     onReadyRef.current?.(ctx)
     onUpdateRef.current?.(ctx)
+    settleRef.current()
 
     let raf = 0
     let last = performance.now()
     const start = last
-    const reduceMotion = typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const watch = slowFrameWatch(reportSlowDrawing)
     const render = (now: number) => {
+      if (!reduceMotion) watch(now)
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const elapsed = (now - start) / 1000
@@ -183,6 +195,7 @@ export function TabletopFrame({
     return () => {
       window.cancelAnimationFrame(raf)
       observer.disconnect()
+      renderer.domElement.removeEventListener('webglcontextlost', lost)
       bump.dispose()
       renderer.dispose()
       renderNowRef.current = null
@@ -204,6 +217,7 @@ export function TabletopFrame({
       }
     })
     onUpdateRef.current?.(ctx)
+    settleRef.current()
     renderNowRef.current?.()
   }, [updateKey])
 

@@ -54,6 +54,8 @@ export type GameEntry = {
   status: 'playable' | 'coming-soon'
   players: string
   duration?: string
+  /** Everyone wins or loses together. */
+  team?: boolean
   settings: ReadonlyArray<GameSettingDefinition>
 }
 
@@ -206,10 +208,22 @@ export const games: GameEntry[] = [
     description: 'Draw on your phone while everyone else guesses.',
     icon: 'pen-tool',
     accent: 'teal',
-    status: 'coming-soon',
+    status: 'playable',
     players: '3–8',
     duration: '15 min',
-    settings: [],
+    settings: [
+      { key: 'turns', label: 'Turns each', kind: 'select', default: '1', options: [
+        { value: '1', label: '1 drawing each' },
+        { value: '2', label: '2 drawings each' },
+        { value: '3', label: '3 drawings each' },
+      ] },
+      { key: 'turnSeconds', label: 'Drawing time', kind: 'select', default: '80', options: [
+        { value: '60', label: '60 seconds' },
+        { value: '80', label: '80 seconds' },
+        { value: '100', label: '100 seconds' },
+      ] },
+      { key: 'kidsMode', label: 'Kids mode', kind: 'boolean', enabledLabel: 'Kid-safe words, no guesses on TV', default: false, hasSafeContent: true },
+    ],
   },
   {
     id: 'four-in-a-row',
@@ -459,15 +473,40 @@ export const games: GameEntry[] = [
     settings: [],
   },
   {
-    id: 'cabo',
-    name: 'Cabo',
+    id: 'sneak-peek',
+    name: 'Sneak Peek',
     category: 'Card',
     description: 'A little memory goes a long way.',
     icon: 'layers',
     accent: 'teal',
-    status: 'coming-soon',
-    players: 'TBD',
-    settings: [],
+    status: 'playable',
+    players: '2–8',
+    duration: '8 min a round',
+    settings: [
+      {
+        key: 'matchLength',
+        label: 'Match length',
+        kind: 'select',
+        default: '1',
+        options: [
+          { value: '1', label: '1 round' },
+          { value: '3', label: '3 rounds' },
+          { value: '5', label: '5 rounds' },
+          { value: 'to100', label: 'Until someone reaches 100' },
+        ],
+      },
+      {
+        key: 'turnSeconds',
+        label: 'Turn timer',
+        kind: 'select',
+        default: '30',
+        options: [
+          { value: 'off', label: 'Off' },
+          { value: '30', label: '30 seconds' },
+          { value: '60', label: '60 seconds' },
+        ],
+      },
+    ],
   },
   {
     id: 'bumper-blobs',
@@ -476,9 +515,22 @@ export const games: GameEntry[] = [
     description: 'A colorful collision course.',
     icon: 'circle-dot',
     accent: 'green',
-    status: 'coming-soon',
-    players: 'TBD',
-    settings: [],
+    status: 'playable',
+    players: '2–8',
+    duration: '5–15 min',
+    settings: [
+      {
+        key: 'rounds',
+        label: 'Rounds',
+        kind: 'select',
+        default: '3',
+        options: [
+          { value: '3', label: '3 rounds' },
+          { value: '5', label: '5 rounds' },
+          { value: '7', label: '7 rounds' },
+        ],
+      },
+    ],
   },
   {
     id: 'hot-potato-meteor',
@@ -511,9 +563,44 @@ export const games: GameEntry[] = [
     description: 'Work together under pressure.',
     icon: 'dices',
     accent: 'amber',
-    status: 'coming-soon',
-    players: 'TBD',
-    settings: [],
+    status: 'playable',
+    players: '2–8',
+    duration: '10 min',
+    team: true,
+    settings: [
+      {
+        key: 'bombs',
+        label: 'Bombs',
+        kind: 'select',
+        default: '3',
+        options: [
+          { value: '3', label: '3 bombs' },
+          { value: '5', label: '5 bombs' },
+        ],
+      },
+      {
+        key: 'bombSeconds',
+        label: 'Time per bomb',
+        kind: 'select',
+        default: '180',
+        options: [
+          { value: '120', label: '2 minutes' },
+          { value: '180', label: '3 minutes' },
+          { value: '240', label: '4 minutes' },
+        ],
+      },
+      {
+        key: 'difficulty',
+        label: 'Difficulty',
+        kind: 'select',
+        default: 'normal',
+        options: [
+          { value: 'easy', label: 'Easy (2 modules)' },
+          { value: 'normal', label: 'Normal (3 modules)' },
+          { value: 'hard', label: 'Hard (4 modules)' },
+        ],
+      },
+    ],
   },
   {
     id: 'pass-the-poison',
@@ -534,20 +621,59 @@ export const games: GameEntry[] = [
     description: 'Line up your perfect shot.',
     icon: 'hash',
     accent: 'green',
-    status: 'coming-soon',
-    players: 'TBD',
-    settings: [],
+    status: 'playable',
+    players: '2–8',
+    duration: '5–30 min',
+    settings: [
+      {
+        key: 'holes',
+        label: 'Holes',
+        kind: 'select',
+        default: '3',
+        options: [
+          { value: '3', label: '3 holes' },
+          { value: '6', label: '6 holes' },
+          { value: '9', label: '9 holes' },
+          { value: '18', label: '18 holes' },
+        ],
+      },
+    ],
   },
   {
-    id: '3d-pictionary',
-    name: '3D Pictionary',
+    id: 'shape-and-guess',
+    name: 'Shape & Guess',
     category: 'Creative',
-    description: 'Make a masterpiece together.',
+    description: 'Build it from 3D shapes while friends guess.',
     icon: 'pen-tool',
     accent: 'teal',
-    status: 'coming-soon',
-    players: 'TBD',
-    settings: [],
+    status: 'playable',
+    players: '3–8',
+    duration: '15 min',
+    settings: [
+      {
+        key: 'turns',
+        label: 'Turns each',
+        kind: 'select',
+        default: '1',
+        options: [
+          { value: '1', label: '1' },
+          { value: '2', label: '2' },
+          { value: '3', label: '3' },
+        ],
+      },
+      {
+        key: 'turnSeconds',
+        label: 'Time to build',
+        kind: 'select',
+        default: '100',
+        options: [
+          { value: '60', label: '60 seconds' },
+          { value: '80', label: '80 seconds' },
+          { value: '100', label: '100 seconds' },
+        ],
+      },
+      { key: 'kidsMode', label: 'Kids mode', kind: 'boolean', enabledLabel: 'Kid-safe words, no guesses on TV', default: false, hasSafeContent: true },
+    ],
   },
   {
     id: 'ludo-blitz',
