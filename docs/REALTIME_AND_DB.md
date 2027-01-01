@@ -207,9 +207,9 @@ Do not touch unrelated cron jobs or history.
 - v23: host-approved seat claims and code-free client join.
 - `20270115010000` team wins follow-up: Bomb Defuse team wins no longer add to a room's win count.
 - v24: guarded legacy recovery retirement, applied to testdb after the owner confirmed old clients retired.
-- v25: explicit profile/history table permissions, prepared after hosted verification exposed a missing profile INSERT grant; not yet applied.
+- v25: explicit profile/history table permissions, applied after hosted verification exposed a missing profile INSERT grant.
 
-v1-v24 and the team-wins follow-up are applied to testdb. v25 grants authenticated profiles only SELECT/INSERT/UPDATE on their owner-protected profile rows and SELECT on owner-protected history, and gives guests/authenticated clients SELECT on published Hall of Fame rows. Result writes remain server-only; no row-level policy changes. This says nothing about a live project.
+v1-v25 and the team-wins follow-up are applied to testdb. v25 grants authenticated profiles only SELECT/INSERT/UPDATE on their owner-protected profile rows and SELECT on owner-protected history, and gives guests/authenticated clients SELECT on published Hall of Fame rows. Result writes remain server-only; no row-level policy changes. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both v24/v25 ledger entries and rolled-back profile/history checks, including anonymous/cross-owner denial and result-write denial. Both hosted browser tests passed after retirement, including saved hands and approved browser transfer. SQL JWT fixtures are not Google/email sign-in proof. This says nothing about a live project.
 
 ## Host save and restore
 
