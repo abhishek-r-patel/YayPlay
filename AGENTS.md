@@ -10,13 +10,9 @@ Current status, open work and verification results are kept in the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) and
 [testing and deployment](docs/TESTING_AND_DEPLOYMENT.md), not in this file.
 
-- Hosted `yayplay-testdb` has migrations `v1`–`v25` and the team-wins
-  follow-up applied (checked 2027-01-02). Retired place codes and hosted
-  return/profile-history SQL checks are verified. Apply each later migration
-  before deploying
-  a client that depends on it.
-- Live `/profile` sign-in smoke testing, multi-device play testing, the
-  Grievance Officer email and `main`/live promotion remain open.
+Apply each required migration before deploying a client that depends on it.
+Keep the applied migration ledger, release results and remaining acceptance
+checks in the owning documents above.
 
 ## Documents, in reading order
 
