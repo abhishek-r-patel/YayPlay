@@ -32,8 +32,7 @@ export function getProfileSupabase(): SupabaseClient {
   if (!url || !key || url.startsWith('your-') || key.startsWith('your-')) {
     throw new Error('Supabase is not configured. Optional profiles are unavailable.')
   }
-  // Isolated storage key & localStorage so profile auth NEVER overwrites
-  // an active anonymous room seat or host tab in sessionStorage.
+  // Profile auth must never overwrite the device's separate anonymous role sign-ins.
   profileClient = createClient(url, key, {
     auth: {
       storage: localStorage,

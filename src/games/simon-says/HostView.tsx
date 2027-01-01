@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as THREE from 'three'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
 import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import { Fit, GameStage } from '../layout'
+import { useSecondsLeft } from '../useSecondsLeft'
 import { SIMON_PADS } from './logic'
 import type { SimonPad } from './logic'
 
 export default function SimonHostView({ game }: { game: GenericPublicState }) {
-  const [fallback, setFallback] = useState(false)
   const [litPad, setLitPad] = useState<SimonPad | null>(null)
   const data = game.data as {
-    stage: 'playback' | 'input' | 'reveal'; round: number; totalRounds: number
+    stage: 'ready' | 'playback' | 'input' | 'reveal'; round: number; totalRounds: number; remainingMs: number
     sequence: SimonPad[]; length: number; submittedIds: string[]; scores: Record<string, number>; notice: string | null
   }
-  const winner = game.players.find((p) => p.id === game.winnerId)
+  const seconds = useSecondsLeft(data.remainingMs)
 
   const sequenceKey = data.sequence.join(',')
   useEffect(() => {
@@ -47,44 +48,29 @@ export default function SimonHostView({ game }: { game: GenericPublicState }) {
     })
   }, [litPad])
 
+  const status = data.stage === 'ready' ? `Get ready… ${seconds}`
+    : data.stage === 'playback' ? `Watch ${data.length} pads`
+      : data.stage === 'input' ? 'Now repeat it on your phone' : 'Round over'
+
   return (
-    <section className="generic-game-host" aria-label="Simon Says board">
-      <div className="generic-game-header">
-        <h2>Simon Says</h2>
-        <p className="generic-status">
-          {game.phase === 'finished'
-            ? winner ? `${winner.name} wins!` : 'Draw!'
-            : `Round ${data.round}/${data.totalRounds} · ${data.length} pads`}
-        </p>
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p) => (
-          <div key={p.id} className={`generic-score-chip${data.submittedIds.includes(p.id) ? ' active' : ''}`}>
-            <span>{p.name}</span>
-            <strong>{data.scores[p.id] ?? 0} pts</strong>
-          </div>
-        ))}
-      </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {fallback ? (
-        <div className="simon-fallback-grid">
+    <GameStage
+      game={game}
+      label="Simon Says board"
+      title={`Simon Says · Round ${data.round} of ${data.totalRounds}`}
+      status={status}
+      notice={data.notice}
+      timer={data.stage !== 'ready'}
+      score={(p) => {
+        const done = data.submittedIds.includes(p.id)
+        return { value: data.scores[p.id] ?? 0, detail: done && data.stage === 'input' ? 'Done ✓' : undefined, active: done }
+      }}
+    >
+      <SceneBoard ariaLabel="3D Simon Says pads" tableRadius={5} cameraPos={[0, 7.2, 4.8]} onUpdate={update} updateKey={`${game.version}-${litPad}`}
+        flat={<Fit ratio={1.6}><div className="simon-fallback-grid">
           {SIMON_PADS.map((p) => (
-            <div key={p.id} className={`simon-pad${litPad === p.id ? ' lit' : ''}`} style={{ background: p.hex }}>
-              {p.shape} {p.label}
-            </div>
+            <div key={p.id} className={`simon-pad${litPad === p.id ? ' lit' : ''}`} style={{ background: p.hex }}>{p.shape} {p.label}</div>
           ))}
-        </div>
-      ) : (
-        <TabletopFrame
-          className="generic-table-scene"
-          ariaLabel="3D Simon Says pads"
-          tableRadius={5.0}
-          cameraPos={[0, 7.2, 4.8]}
-          onUpdate={update}
-          updateKey={`${game.version}-${litPad}`}
-          onFallback={() => setFallback(true)}
-        />
-      )}
-    </section>
+        </div></Fit>} />
+    </GameStage>
   )
 }

@@ -12,7 +12,7 @@ export function CardFace({
   onClick?: () => void
 }) {
   const red = card?.suit === '♥' || card?.suit === '♦'
-  const className = `bluff-card sneak-card${card ? '' : ' back'}${red ? ' red' : ''}${selected ? ' selected' : ''}`
+  const className = `play-card${card ? '' : ' back'}${red ? ' red' : ''}${selected ? ' selected' : ''}`
   const text = card ? `${card.rank} ${card.suit}` : 'face down'
   const face = card ? <><span>{card.rank === 'Joker' ? 'Jkr' : card.rank}</span><small>{card.suit}</small></> : <span>?</span>
   if (!onClick) return <span className={className} role="img" aria-label={`${label}: ${text}`}>{face}</span>

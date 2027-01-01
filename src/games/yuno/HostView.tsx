@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock3, Play, Square, Trophy, UserMinus, Wifi, WifiOff } from 'lucide-react'
 import { TableScene } from '../../platform/components/three/TableScene'
+import { ViewToggle } from '../../platform/components/three/SceneBoard'
+import { useBoardView } from '../../platform/lib/boardView'
 import { PlayerAvatar } from '../../platform/components/lobby/PlayerAvatar'
 import { CardFace } from './CardFace'
 import { cardName } from './cardArt'
 import type { Card, PublicGame } from './types'
 import { TARGET_SCORE } from './types'
 import { ThemeControl } from '../../platform/components/ThemeControl'
-import { YunoGuide } from './YunoGuide'
 
 type Props = {
   game: PublicGame
@@ -26,6 +27,8 @@ export default function HostView({
   showControls = true, showThemeControl = true, roomCode,
 }: Props) {
   const [failed, setFailed] = useState(false)
+  const view = useBoardView()
+  const flat = failed || view === '2d' || view === '2d-auto'
   const [now, setNow] = useState(Date.now())
   const previousSnapshot = useRef({ gameId: game.gameId, round: game.round, topCardId: game.topCard.id, current: game.current })
   const [lastAction, setLastAction] = useState<{ playerId: string; card: Card } | null>(null)
@@ -128,8 +131,8 @@ export default function HostView({
         {game.dqPlayerIds.length > 0 && <p>DQ: {game.dqPlayerIds.map((id) => label(id)).join(', ')}</p>}
         <div className="podium-actions">
           {game.phase === 'round-ended'
-            ? <button type="button" className="button button-primary" disabled={!connected || transitioning || !onNextRound} onClick={onNextRound}><Play aria-hidden="true" />{transitioning ? 'Starting…' : 'Next round'}</button>
-            : <button type="button" className="button button-primary" disabled={!connected || transitioning} onClick={onBackToLobby}><ArrowLeft aria-hidden="true" />Back to lobby</button>}
+            ? onNextRound && <button type="button" className="button button-primary" disabled={!connected || transitioning} onClick={onNextRound}><Play aria-hidden="true" />{transitioning ? 'Starting…' : 'Next round'}</button>
+            : showControls && <button type="button" className="button button-primary" disabled={!connected || transitioning} onClick={onBackToLobby}><ArrowLeft aria-hidden="true" />Choose another game</button>}
         </div>
       </div>
     </section>
@@ -150,7 +153,6 @@ export default function HostView({
         <strong>{secondsLeft}</strong>
         <span>SEC</span>
       </div> : <div className="game-stage-open">No turn timer</div>}
-        <YunoGuide />
         {showThemeControl && <ThemeControl />}
       </div>
     </header>
@@ -185,15 +187,15 @@ export default function HostView({
                   : 'Match the color, number or action'}
           </p>
         </div>
-        <div key={`${game.gameId}-${game.round}-${game.topCard.id}`}
+        <div className="table-area"><div key={`${game.gameId}-${game.round}-${game.topCard.id}`}
           className={['draw2', 'wild4', 'reverse'].includes(game.topCard.kind) ? 'table-deal table-impact' : 'table-deal'}
           role="img" aria-label={`Top card: ${cardName(game.topCard)}`}>
-          {!failed ? <TableScene game={game} onFailure={() => setFailed(true)} /> :
+          {!flat ? <TableScene game={game} onFailure={() => setFailed(true)} /> :
             <div className="table-card-fallback-3d" aria-hidden="true">
               <div className="table-fallback-deck">yUno</div>
               <div className="table-card-fallback"><CardFace card={game.topCard} /></div>
             </div>}
-        </div>
+        </div>{!failed && <ViewToggle flat={flat} />}</div>
         <div className="last-move-copy">
           {lastAction && lastActor
             ? <><strong>{lastActor.name}</strong><span>just played</span><b>{cardName(lastAction.card)}</b></>

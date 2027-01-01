@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Gamepad2, Lock, LogIn, Monitor, ShieldCheck, Trophy, Tv, UserCheck } from 'lucide-react'
 import gameNight from './game-night.jpg'
 import { games } from '../games/registry'
@@ -14,13 +14,15 @@ import { JoinPage } from './pages/JoinPage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 import { LegalPage } from './pages/LegalPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { RoomTabGate } from './components/RoomTabGate'
+import { BackToRoom } from './components/lobby/BackToRoom'
 
 const routeTitles = {
   home: 'YayPlay | Free browser party games, no download or account',
-  host: 'Host a game | YayPlay',
+  host: 'Start a game night | YayPlay',
   hostPlay: 'Host controller | YayPlay',
   join: 'Join a game | YayPlay',
-  display: 'Show dashboard | YayPlay',
+  display: 'Use this as the TV screen | YayPlay',
   leaderboard: 'Hall of Fame | YayPlay',
   profile: 'Profile | YayPlay',
   privacy: 'Privacy Policy | YayPlay',
@@ -30,12 +32,13 @@ const routeTitles = {
 
 function Landing() {
   const choices = useRef<HTMLDivElement>(null)
-  const dashboard = useRef<HTMLAnchorElement>(null)
+  // A phone is nearly always a controller; anything larger is more likely the TV.
+  const [onPhone] = useState(() => window.matchMedia('(max-width: 760px)').matches)
   const playableCount = games.filter((game) => game.status === 'playable').length
 
   useEffect(() => {
     if (!window.location.hash && document.activeElement === document.body) {
-      dashboard.current?.focus({ preventScroll: true })
+      choices.current?.querySelector('a')?.focus({ preventScroll: true })
     }
   }, [])
   const moveFocus = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -49,6 +52,9 @@ function Landing() {
     links[(index + direction + links.length) % links.length]?.focus()
     event.preventDefault()
   }
+  const join = <a key="join" className={`launcher-choice${onPhone ? ' launcher-choice-primary' : ''}`} href="/join">
+    <LogIn aria-hidden="true" /><span><strong>Join a game</strong><small>Enter a code or scan QR</small></span>
+  </a>
   return <main className="page landing-page">
     <header className="site-header">
       <Brand tagline="Browser party games. No apps. No accounts." />
@@ -66,16 +72,16 @@ function Landing() {
       <div className="launcher-copy">
         <h1 id="launcher-title">Your crew.<br />Your game night.</h1>
         <p>Play {playableCount} party, card, board, and word games with friends on the couch or in another city. Host from any phone, tablet, laptop, or TV, and everyone else joins with a 6-character code or QR.</p>
+        <BackToRoom />
         <div className="launcher-choices" ref={choices} onKeyDown={moveFocus} aria-label="Choose how to play">
-          <a ref={dashboard} className="launcher-choice launcher-choice-primary" href="/display">
-            <Monitor aria-hidden="true" /><span><strong>Show dashboard</strong><small>Connect a TV or screen</small></span>
+          {onPhone && join}
+          <a className={`launcher-choice${onPhone ? '' : ' launcher-choice-primary'}`} href="/display">
+            <Monitor aria-hidden="true" /><span><strong>Use this as the TV screen</strong><small>Show the game to the room</small></span>
           </a>
           <a className="launcher-choice" href="/host">
-            <Gamepad2 aria-hidden="true" /><span><strong>Host a game</strong><small>Create a room &amp; start</small></span>
+            <Gamepad2 aria-hidden="true" /><span><strong>Start a game night</strong><small>Make a room and pick a game</small></span>
           </a>
-          <a className="launcher-choice" href="/join">
-            <LogIn aria-hidden="true" /><span><strong>Join a game</strong><small>Enter a code or scan QR</small></span>
-          </a>
+          {!onPhone && join}
         </div>
         <div className="launcher-facts">
           <span>Free to play</span>
@@ -95,9 +101,9 @@ function Landing() {
         <p>Works for everyone in the living room, and the friend joining from miles away.</p>
       </div>
       <div className="steps-grid">
-        <article className="step-card"><span className="step-number">01</span><Tv aria-hidden="true" /><h3>Pick a screen to host</h3><p>Open a room from your phone, tablet, laptop, or TV. Want to join in too? Choose Host &amp; Play so you don’t need a second device.</p></article>
-        <article className="step-card"><span className="step-number">02</span><LogIn aria-hidden="true" /><h3>Share one code or QR</h3><p>Friends scan the QR code or type the 6-character room code. They join as players or spectators in their browser, with no account to create.</p></article>
-        <article className="step-card"><span className="step-number">03</span><Gamepad2 aria-hidden="true" /><h3>Play privately, share the table</h3><p>Each player gets their own controls and private hand on their phone. Keep the public board on the host device or put it on a separate TV dashboard.</p></article>
+        <article className="step-card"><span className="step-number">01</span><Tv aria-hidden="true" /><h3>Pick a screen to host</h3><p>Open a room from your phone, tablet, laptop, or TV. Want to join in too? Choose Run it and play so you don’t need a second device.</p></article>
+        <article className="step-card"><span className="step-number">02</span><LogIn aria-hidden="true" /><h3>Share one code or QR</h3><p>Friends scan the QR code or type the 6-character room code. They join to play or just watch in their browser, with no account to create.</p></article>
+        <article className="step-card"><span className="step-number">03</span><Gamepad2 aria-hidden="true" /><h3>Play privately, share the table</h3><p>Each player gets their own controls and private hand on their phone. Keep the public board on the host device or put it on a separate TV.</p></article>
       </div>
     </section>
     <section className="trust-section" aria-label="How YayPlay works for groups">
@@ -112,7 +118,7 @@ function Landing() {
       <h2 id="closing-heading">Everyone’s already holding a phone.</h2>
       <p>Turn them into controllers, free in the browser.</p>
       <div className="closing-cta-actions">
-        <a className="button button-primary" href="/host"><Gamepad2 aria-hidden="true" />Host a game</a>
+        <a className="button button-primary" href="/host"><Gamepad2 aria-hidden="true" />Start a game night</a>
         <a className="button button-secondary" href="/join"><LogIn aria-hidden="true" />Join with a code</a>
       </div>
     </section>
@@ -169,14 +175,14 @@ export function App() {
   }, [title])
 
   if (path === '/') return <Landing />
-  if (path === '/host') return <HostPage />
+  if (path === '/host') return <RoomTabGate role="host"><HostPage /></RoomTabGate>
   if (hostPlayMatch) return <HostPlayPage roomCode={hostPlayMatch[1]!} />
-  if (path === '/join') return <JoinPage initialCode="" />
-  if (path === '/display') return <DisplayPage />
+  if (path === '/join') return <RoomTabGate role="player"><JoinPage initialCode="" /></RoomTabGate>
+  if (path === '/display') return <RoomTabGate role="display"><DisplayPage /></RoomTabGate>
   if (path === '/leaderboard') return <LeaderboardPage />
   if (path === '/profile') return <ProfilePage />
   if (path === '/privacy') return <LegalPage kind="privacy" />
   if (path === '/terms') return <LegalPage kind="terms" />
-  if (joinMatch) return <JoinPage initialCode={joinMatch[1]!} />
+  if (joinMatch) return <RoomTabGate role="player"><JoinPage initialCode={joinMatch[1]!} /></RoomTabGate>
   return <NotFound />
 }

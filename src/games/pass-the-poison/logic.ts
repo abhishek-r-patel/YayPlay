@@ -107,7 +107,7 @@ export const passThePoisonModule: GameModule<PoisonState> = {
       turnDeadline: null,
       winnerId: null,
       walkover: false,
-      notice: `${players[0]!.name} holds the two cups — secretly choose to Pass or Keep the poison!`,
+      notice: `${players[0]!.name} secretly chooses who gets a cup, and which one has the poison!`,
     }
   },
 
@@ -145,7 +145,7 @@ export const passThePoisonModule: GameModule<PoisonState> = {
           poisonedChoice: choice,
           targetIndex: targetIdx,
           stage: 'choose-accept',
-          notice: `${holder.name} offers a cup to ${targetName}! Accept (drink) or Swap/Reject?`,
+          notice: `${holder.name} offers a cup to ${targetName}! Drink it, or swap the cups?`,
         },
         status: 'accepted',
         reason: null,

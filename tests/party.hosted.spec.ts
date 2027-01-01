@@ -6,7 +6,7 @@ async function waitForTurnChange(phone: import('@playwright/test').Page) {
   } catch (error) {
     const retry = phone.getByRole('button', { name: 'Retry the same action' })
     if (await retry.isVisible()) await retry.click()
-    await phone.getByRole('button', { name: 'Sync room' }).click()
+    await phone.getByRole('button', { name: 'Refresh' }).click()
     try {
       await expect(phone.locator('.turn-banner')).toHaveText(/^Waiting for Test (One|Two)$/, { timeout: 10000 })
     } catch {
@@ -24,7 +24,7 @@ async function waitForDrawDecision(phone: import('@playwright/test').Page, other
   } catch (error) {
     const retry = phone.getByRole('button', { name: 'Retry the same action' })
     if (await retry.isVisible()) await retry.click()
-    await phone.getByRole('button', { name: 'Sync room' }).click()
+    await phone.getByRole('button', { name: 'Refresh' }).click()
     try {
       await expect.poll(async () =>
         await keep.isVisible() || await other.getByRole('button', { name: 'Draw card' }).isEnabled(),
@@ -70,7 +70,7 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     ] as const) {
       await page.goto(`/join/${code}`)
       await page.getByLabel('Player name').fill(name)
-      await page.getByRole('radio', { name: role === 'player' ? 'Player' : 'Spectator', exact: true }).locator('..').click()
+      await page.getByRole('radio', { name: role === 'player' ? 'Player' : 'Just watch', exact: true }).locator('..').click()
       await expect(page.getByRole('button', { name: 'Join room' })).toBeEnabled({ timeout: 30000 })
       await page.getByRole('button', { name: 'Join room' }).click()
       await expect(page.getByRole('heading', { name: `Hi, ${name}!` })).toBeVisible({ timeout: 30000 })
@@ -79,7 +79,7 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
 
     await expect(host.getByText('Test One', { exact: true })).toBeVisible({ timeout: 30000 })
     await expect(host.getByText('Test Two', { exact: true })).toBeVisible({ timeout: 30000 })
-    await host.getByRole('button', { name: 'Select game' }).click()
+    await host.getByRole('button', { name: /^yUno/ }).click()
     await expect(host.getByRole('button', { name: 'Start yUno' })).toBeEnabled({ timeout: 30000 })
     await host.getByRole('button', { name: 'Start yUno' }).click()
     await expect(first.getByRole('button', { name: 'Draw card' })).toBeVisible({ timeout: 30000 })
@@ -179,7 +179,7 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     const outcome = host.getByRole('heading', { name: /wins the round|reaches 500/ })
     await expect(outcome).toBeVisible()
     for (const page of [first, second, spectator]) {
-      await expect(page.getByRole('status').filter({ hasText: /Round complete|wins!/ })).toBeVisible({ timeout: 10000 })
+      await expect(page.getByRole('status').filter({ hasText: /Round complete|You won|wins!/ })).toBeVisible({ timeout: 10000 })
     }
   } finally {
     if (roomCreated) {

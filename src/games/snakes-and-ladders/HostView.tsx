@@ -1,106 +1,15 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef } from 'react'
 import * as THREE from 'three'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
 import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import { GameStage } from '../layout'
 import { BOARD_PRESETS, squareToGrid } from './logic'
 import type { BoardPresetId } from './logic'
 import { DieFace2D } from './DieFace2D'
+import SnakesBoard from './SnakesBoard'
 
 const BOARD_SIZE = 7.4
-
-function ordinal(n: number): string {
-  const mod100 = n % 100
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`
-  switch (n % 10) {
-    case 1: return `${n}st`
-    case 2: return `${n}nd`
-    case 3: return `${n}rd`
-    default: return `${n}th`
-  }
-}
-
-function cellCenterPct(square: number): [number, number] {
-  const { row, col } = squareToGrid(square)
-  return [(col + 0.5) * 10, (row + 0.5) * 10]
-}
-
-function SnakesFallbackOverlay({ presetId }: { presetId: BoardPresetId }) {
-  const preset = BOARD_PRESETS[presetId]
-  return (
-    <svg
-      className="snl-fallback-overlay"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="xMidYMid meet"
-      aria-hidden="true"
-    >
-      {/* Ladders: rails + rungs */}
-      {Object.entries(preset.ladders).map(([from, to]) => {
-        const [x1, y1] = cellCenterPct(Number(from))
-        const [x2, y2] = cellCenterPct(to)
-        const dx = x2 - x1
-        const dy = y2 - y1
-        const len = Math.hypot(dx, dy) || 1
-        const nx = (-dy / len) * 1.15
-        const ny = (dx / len) * 1.15
-        const rungs = Math.max(3, Math.floor(len / 5.5))
-        return (
-          <g key={`ladder-${from}-${to}`} className="snl-svg-ladder">
-            <line x1={x1 - nx} y1={y1 - ny} x2={x2 - nx} y2={y2 - ny} stroke="#6b421c" strokeWidth="1.05" strokeLinecap="round" />
-            <line x1={x1 + nx} y1={y1 + ny} x2={x2 + nx} y2={y2 + ny} stroke="#6b421c" strokeWidth="1.05" strokeLinecap="round" />
-            <line x1={x1 - nx} y1={y1 - ny} x2={x2 - nx} y2={y2 - ny} stroke="#c89248" strokeWidth="0.55" strokeLinecap="round" />
-            <line x1={x1 + nx} y1={y1 + ny} x2={x2 + nx} y2={y2 + ny} stroke="#c89248" strokeWidth="0.55" strokeLinecap="round" />
-            {Array.from({ length: rungs - 1 }, (_, i) => {
-              const t = (i + 1) / rungs
-              const mx = x1 + dx * t
-              const my = y1 + dy * t
-              return (
-                <line
-                  key={i}
-                  x1={mx - nx}
-                  y1={my - ny}
-                  x2={mx + nx}
-                  y2={my + ny}
-                  stroke="#9c662d"
-                  strokeWidth="0.65"
-                  strokeLinecap="round"
-                />
-              )
-            })}
-          </g>
-        )
-      })}
-      {/* Snakes: curved tapered body + head + eyes */}
-      {Object.entries(preset.snakes).map(([from, to], idx) => {
-        const [x1, y1] = cellCenterPct(Number(from))
-        const [x2, y2] = cellCenterPct(to)
-        const dx = x2 - x1
-        const dy = y2 - y1
-        const len = Math.hypot(dx, dy) || 1
-        const nx = -dy / len
-        const ny = dx / len
-        const bend = (idx % 2 === 0 ? 1 : -1) * Math.min(8, Math.max(4, len * 0.16))
-        const c1x = x1 + dx * 0.33 + nx * bend
-        const c1y = y1 + dy * 0.33 + ny * bend
-        const c2x = x1 + dx * 0.66 - nx * bend
-        const c2y = y1 + dy * 0.66 - ny * bend
-        const color = idx % 2 === 0 ? '#b63237' : '#2c6e49'
-        const stripe = idx % 2 === 0 ? '#f0a6a8' : '#8ed0a9'
-        const d = `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`
-        return (
-          <g key={`snake-${from}-${to}`} className="snl-svg-snake">
-            <path d={d} fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="2.3" strokeLinecap="round" />
-            <path d={d} fill="none" stroke={color} strokeWidth="1.65" strokeLinecap="round" />
-            <path d={d} fill="none" stroke={stripe} strokeWidth="0.55" strokeDasharray="1.8 2.4" strokeLinecap="round" />
-            <circle cx={x1} cy={y1} r="1.95" fill={color} stroke="#ffffff" strokeWidth="0.45" />
-            <circle cx={x1 - 0.6} cy={y1 - 0.45} r="0.38" fill="#1b1f27" />
-            <circle cx={x1 + 0.6} cy={y1 - 0.45} r="0.38" fill="#1b1f27" />
-          </g>
-        )
-      })}
-    </svg>
-  )
-}
 
 function squareWorldPos(square: number): [number, number] {
   const { row, col } = squareToGrid(square)
@@ -364,19 +273,14 @@ function buildSnakesScene(
 }
 
 export default function SnakesHostView({ game }: { game: GenericPublicState }) {
-  const [fallback, setFallback] = useState(false)
-  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d')
   const prevPosRef = useRef<Record<string, number>>({})
   const data = game.data as {
     presetId: BoardPresetId; positions: Record<string, number>
     finishedOrder?: string[]
     current: number; lastRoll: number | null; lastMove: string | null
   }
-  const finishedOrder = data.finishedOrder ?? []
   const preset = BOARD_PRESETS[data.presetId]
   const current = game.players[data.current]
-  const winner = game.players.find((p) => p.id === game.winnerId)
-  const show2D = fallback || viewMode === '2d'
 
   const update = useCallback((ctx: SceneContext) => {
     buildSnakesScene(ctx, data.presetId, game.players, data.positions, prevPosRef.current, data.lastRoll)
@@ -409,84 +313,21 @@ export default function SnakesHostView({ game }: { game: GenericPublicState }) {
   }, [])
 
   return (
-    <section className="generic-game-host" aria-label="Snakes and Ladders board">
-      <div className="generic-game-header">
-        <div>
-          <h2>Snakes and Ladders · {preset.label}</h2>
-          <p className="generic-status">
-            {game.phase === 'finished'
-              ? `${winner?.name ?? 'Player'} won the race!`
-              : `${current?.name ?? 'Player'}'s turn${data.lastRoll ? ` · Last roll: ${data.lastRoll}` : ''}`}
-          </p>
-        </div>
-        {!fallback && (
-          <button
-            type="button"
-            className="button button-secondary snl-view-toggle"
-            onClick={() => setViewMode((m) => (m === '3d' ? '2d' : '3d'))}
-          >
-            {show2D ? '3D board' : '2D board'}
-          </button>
-        )}
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p, idx) => {
-          const rank = finishedOrder.indexOf(p.id)
-          return (
-            <div
-              key={p.id}
-              className={`generic-score-chip${data.current === idx && game.phase === 'playing' && rank === -1 ? ' active' : ''}${rank !== -1 ? ' finished' : ''}`}
-            >
-              <span><i className="token-dot" style={{ background: p.color }} /> {p.name}</span>
-              <strong>{rank !== -1 ? `${ordinal(rank + 1)}` : `${data.positions[p.id] ?? 1}/100`}</strong>
-            </div>
-          )
-        })}
-      </div>
-      {data.lastMove ? (
-        <p className="generic-notice snl-host-move" role="status">
-          {data.lastRoll ? <DieFace2D value={data.lastRoll} size={38} className="snl-host-die-svg" /> : null}
-          <span>{data.lastMove}</span>
-        </p>
+    <GameStage
+      game={game}
+      label="Snakes and Ladders board"
+      title={`Snakes and Ladders · ${preset.label}`}
+      status={`${current?.name ?? 'Player'}’s turn`}
+      notice={data.lastMove ? (
+        <>{data.lastRoll ? <DieFace2D value={data.lastRoll} size={34} /> : null}<span>{data.lastMove}</span></>
       ) : null}
-      {show2D ? (
-        <div className="snl-fallback-wrap">
-          <div className="snl-fallback-grid" aria-label="Snakes and Ladders 10 by 10 board">
-            {Array.from({ length: 10 }, (_, row) =>
-              Array.from({ length: 10 }, (_, col) => {
-                const rowFromBottom = 9 - row
-                const sq = rowFromBottom * 10 + (rowFromBottom % 2 === 0 ? col + 1 : 10 - col)
-                const here = game.players.filter((p) => (data.positions[p.id] ?? 1) === sq)
-                return (
-                  <div
-                    key={sq}
-                    className={`snl-cell${preset.ladders[sq] ? ' ladder' : ''}${preset.snakes[sq] ? ' snake' : ''}${sq === 100 ? ' goal' : ''}`}
-                  >
-                    <small>{sq}</small>
-                    {preset.ladders[sq] ? <span>↗{preset.ladders[sq]}</span> : null}
-                    {preset.snakes[sq] ? <span>↘{preset.snakes[sq]}</span> : null}
-                    <div className="snl-tokens">
-                      {here.map((p) => <i key={p.id} style={{ background: p.color }} title={p.name} />)}
-                    </div>
-                  </div>
-                )
-              }),
-            )}
-          </div>
-          <SnakesFallbackOverlay presetId={data.presetId} />
-        </div>
-      ) : (
-        <TabletopFrame
-          className="generic-table-scene"
-          ariaLabel="3D Snakes and Ladders tabletop"
-          tableRadius={6.2}
-          cameraPos={[0, 8.8, 5.6]}
-          onUpdate={update}
-          onTick={tick}
-          updateKey={game.version}
-          onFallback={() => setFallback(true)}
-        />
-      )}
-    </section>
+      score={(p) => {
+        const done = data.finishedOrder?.includes(p.id) ?? false
+        return { value: done ? '🏁' : data.positions[p.id] ?? 1, detail: done ? 'Finished' : undefined }
+      }}
+    >
+      <SceneBoard ariaLabel="3D Snakes and Ladders board" tableRadius={6.2} cameraPos={[0, 8.8, 5.6]} onUpdate={update} onTick={tick} updateKey={game.version}
+        flat={<SnakesBoard game={game} />} />
+    </GameStage>
   )
 }

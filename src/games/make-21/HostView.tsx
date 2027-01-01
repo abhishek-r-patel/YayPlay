@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import * as THREE from 'three'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
 import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import { GameStage } from '../layout'
 import { formatCard } from './logic'
 import type { PlayingCard } from './logic'
 
@@ -74,6 +75,8 @@ function buildBlackjackTable(
     new THREE.MeshStandardMaterial({ map: feltTex, roughness: 0.9 }),
   )
   matMesh.position.y = 0.04
+  // A cylinder's top turns its picture a quarter turn, so turn it back to face the players.
+  matMesh.rotation.y = Math.PI / 2
   matMesh.receiveShadow = true
   ctx.content.add(matMesh)
 
@@ -153,7 +156,6 @@ function buildBlackjackTable(
 }
 
 export default function Make21HostView({ game }: { game: GenericPublicState }) {
-  const [fallback, setFallback] = useState(false)
   const data = game.data as {
     stage: 'betting' | 'acting' | 'round-ended'
     round: number; totalRounds: number
@@ -165,7 +167,6 @@ export default function Make21HostView({ game }: { game: GenericPublicState }) {
     }>
   }
   const active = game.players[data.activePlayerIndex]
-  const winner = game.players.find((p) => p.id === game.winnerId)
   const update = useCallback((ctx: SceneContext) => {
     buildBlackjackTable(ctx, data.dealerVisible, data.dealerHiddenCount, game.players, data.summary)
   }, [data.dealerVisible, data.dealerHiddenCount, game.players, data.summary])
@@ -179,56 +180,31 @@ export default function Make21HostView({ game }: { game: GenericPublicState }) {
   }, [])
 
   return (
-    <section className="generic-game-host" aria-label="Make 21 Blackjack table">
-      <div className="generic-game-header">
-        <h2>Make 21 · Blackjack (play money)</h2>
-        <p className="generic-status">
-          {game.phase === 'finished'
-            ? winner ? `${winner.name} finishes on top with ${data.chips[winner.id]} chips!` : 'Match finished — tied at the top!'
-            : data.stage === 'betting'
-              ? `Round ${data.round} of ${data.totalRounds} · Place bets on your phones`
-              : data.stage === 'round-ended'
-                ? `Round ${data.round} settled`
-                : `Round ${data.round} of ${data.totalRounds} · ${active?.name ?? 'Player'}'s turn`}
-        </p>
+    <GameStage
+      game={game}
+      label="Make 21 Blackjack table"
+      title={`Make 21 · Round ${data.round} of ${data.totalRounds}`}
+      status={data.stage === 'betting' ? 'Place your bets on your phones'
+        : data.stage === 'round-ended' ? 'The dealer has finished' : `${active?.name ?? 'Player'}’s turn`}
+      notice={data.notice}
+      score={(p, idx) => {
+        const sum = data.summary.find((s) => s.playerId === p.id)
+        const playing = data.stage === 'acting' && data.activePlayerIndex === idx
+        return {
+          value: data.chips[p.id] ?? 0,
+          detail: sum?.revealedHands?.length
+            ? sum.revealedHands.map((h) => `${h.total} ${h.outcome ?? ''}`).join(' · ')
+            : playing ? undefined : sum?.totalBet ? `Bet ${sum.totalBet}` : 'Choosing a bet',
+        }
+      }}
+    >
+      <SceneBoard ariaLabel="3D Blackjack table" tableRadius={5.4} cameraPos={[0, 7.1, 5.8]} onUpdate={update} onTick={tick} updateKey={game.version}
+        flat={<div className="big-board bj-felt" />} />
+      <div className="bj-dealer-strip" role="group" aria-label="Dealer’s cards">
+        <strong>Dealer{data.dealerTotal !== null ? `: ${data.dealerTotal}` : ''}</strong>
+        {data.dealerVisible.map((c) => <span key={c.id} className={`bj-mini-card${c.suit === 'H' || c.suit === 'D' ? ' red' : ''}`}>{formatCard(c)}</span>)}
+        {data.dealerHiddenCount > 0 ? <span className="bj-mini-card hidden" aria-label="Hidden card">?</span> : null}
       </div>
-      <div className="bj-dealer-strip">
-        <strong>Dealer:</strong>
-        {data.dealerVisible.map((c) => <span key={c.id} className="bj-mini-card">{formatCard(c)}</span>)}
-        {data.dealerHiddenCount > 0 ? <span className="bj-mini-card hidden" aria-label="Hidden hole card">?</span> : null}
-        {data.dealerTotal !== null ? <span className="bj-total">({data.dealerTotal})</span> : null}
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p, idx) => {
-          const sum = data.summary.find((s) => s.playerId === p.id)
-          return (
-            <div key={p.id} className={`generic-score-chip${data.stage === 'acting' && data.activePlayerIndex === idx ? ' active' : ''}`}>
-              <span>{p.name}</span>
-              <strong>{data.chips[p.id] ?? 0} chips</strong>
-              {sum?.revealedHands ? (
-                <small>
-                  {sum.revealedHands.map((h) => `${h.cards.map(formatCard).join(' ')} (${h.total}) ${h.outcome ?? ''}`).join(' | ')}
-                </small>
-              ) : (
-                <small>{sum?.totalBet ? `Bet ${sum.totalBet}` : 'Waiting'}</small>
-              )}
-            </div>
-          )
-        })}
-      </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {fallback ? null : (
-        <TabletopFrame
-          className="generic-table-scene"
-          ariaLabel="3D Blackjack casino tabletop"
-          tableRadius={5.4}
-          cameraPos={[0, 7.1, 5.8]}
-          onUpdate={update}
-          onTick={tick}
-          updateKey={game.version}
-          onFallback={() => setFallback(true)}
-        />
-      )}
-    </section>
+    </GameStage>
   )
 }

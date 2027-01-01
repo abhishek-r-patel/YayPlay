@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#13161B" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -25,6 +25,24 @@
   </head>
   <body>
     <div id="root"></div>
+    <div id="old-browser" hidden style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;padding:12vh 8vw;background:#13161B;color:#F5F2EB;font:24px/1.5 sans-serif;text-align:center">
+      <h1 style="font-size:36px">This browser is too old for YayPlay</h1>
+      <p>Please open YayPlay on a phone, tablet, laptop or newer TV. You can also plug a streaming stick or laptop into this TV.</p>
+      <p>On this TV, a software update or another browser app may also help.</p>
+      <button type="button" style="margin-top:24px;padding:16px 32px;font-size:24px">Try anyway</button>
+    </div>
+    <script>
+      // Written in old-style JavaScript so that old browsers can run it. These CSS features arrived with the
+      // newest language features the app needs (about Chrome 111, Safari 16.4).
+      (function () {
+        var ok = window.CSS && CSS.supports && CSS.supports("color", "color-mix(in srgb, red, blue)") &&
+          CSS.supports("container-type", "size") && "noModule" in document.createElement("script")
+        if (ok) return
+        var box = document.getElementById("old-browser")
+        box.hidden = false
+        box.getElementsByTagName("button")[0].onclick = function () { box.hidden = true }
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

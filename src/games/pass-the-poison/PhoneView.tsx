@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GenericPrivateState, GenericPublicState } from '../adapter'
+import { PhonePad } from '../layout'
 
 export default function PassThePoisonPhoneView({
   game,
@@ -31,63 +32,44 @@ export default function PassThePoisonPhoneView({
   const isOut = data.eliminated.includes(playerId)
   const hp = data.lives[playerId] ?? 0
 
-  return (
-    <section className="generic-phone-pad" aria-label="Pass the Poison controller">
-      <div className="generic-phone-head">
-        <h2>Pass the Poison</h2>
-        <p>
-          {game.phase === 'finished'
-            ? game.winnerId === playerId ? 'You survived and win!' : 'Match finished'
-            : isOut ? 'You were eliminated.' : `Lives: ${'♥'.repeat(Math.max(0, hp))}`}
-        </p>
-      </div>
+  const targetName = aliveTargets.find((p) => p.id === targetId)?.name ?? 'them'
 
+  return (
+    <PhonePad label="Pass the Poison controller" title={isOut ? 'You are out' : 'Your lives'}
+      info={isOut ? undefined : <span className="hearts" aria-label={`${hp} lives`}>{'♥'.repeat(Math.max(0, hp))}</span>} notice={data.notice}>
       {isHolder && data.stage === 'choose-pass' ? (
-        <div className="poison-controls">
-          <p className="generic-notice">Secretly pick who to offer a cup to, and whether you PASS or KEEP the poison.</p>
+        <>
+          <p className="pad-question">Secret: who gets a cup, and is it poisoned?</p>
           {aliveTargets.length > 1 ? (
-            <div className="poison-targets" role="group" aria-label="Target player">
+            <div className="choice-row" role="group" aria-label="Who gets the cup?">
               {aliveTargets.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={`button ${targetId === p.id ? 'button-primary' : 'button-secondary'}`}
-                  onClick={() => setSelectedTarget(p.id)}
-                >
-                  {p.name}
-                </button>
+                <button key={p.id} type="button" className={`button ${targetId === p.id ? 'button-primary' : 'button-secondary'}`}
+                  aria-pressed={targetId === p.id} onClick={() => setSelectedTarget(p.id)}>{p.name}</button>
               ))}
             </div>
           ) : null}
-          <div className="party-choice-grid">
-            <button type="button" className="button button-primary" disabled={disabled} onClick={() => onAction({ type: 'set-cup', choice: 'pass', targetId })}>
-              Pass Poison
+          <div className="fill-list">
+            <button type="button" className="button button-danger" disabled={disabled} onClick={() => onAction({ type: 'set-cup', choice: 'pass', targetId })}>
+              Give {targetName} the poison
             </button>
-            <button type="button" className="button button-secondary" disabled={disabled} onClick={() => onAction({ type: 'set-cup', choice: 'keep', targetId })}>
-              Keep Poison (Bluff)
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {isTarget && data.stage === 'choose-accept' ? (
-        <div className="poison-controls">
-          <p className="generic-notice">A cup has been slid to you. Do you trust them?</p>
-          <div className="party-choice-grid">
-            <button type="button" className="button button-primary" disabled={disabled} onClick={() => onAction({ type: 'respond', decision: 'accept' })}>
-              Accept &amp; Drink
-            </button>
-            <button type="button" className="button button-danger" disabled={disabled} onClick={() => onAction({ type: 'respond', decision: 'swap' })}>
-              Swap / Reject
+            <button type="button" className="button button-primary" disabled={disabled} onClick={() => onAction({ type: 'set-cup', choice: 'keep', targetId })}>
+              Give a safe cup (I keep the poison)
             </button>
           </div>
-        </div>
-      ) : null}
-
-      {priv.secretChoice ? (
-        <p className="generic-notice">Secret reminder: you chose to <strong>{priv.secretChoice.toUpperCase()}</strong> the poison.</p>
-      ) : null}
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-    </section>
+        </>
+      ) : isTarget && data.stage === 'choose-accept' ? (
+        <>
+          <p className="pad-question">You are offered a cup. Do you trust it?</p>
+          <div className="fill-list">
+            <button type="button" className="button button-primary" disabled={disabled} onClick={() => onAction({ type: 'respond', decision: 'accept' })}>Drink it</button>
+            <button type="button" className="button button-danger" disabled={disabled} onClick={() => onAction({ type: 'respond', decision: 'swap' })}>Swap the cups</button>
+          </div>
+        </>
+      ) : (
+        <p className="pad-message">{priv.secretChoice
+          ? `Keep a straight face! ${priv.secretChoice === 'pass' ? 'You gave away the poison.' : 'You kept the poison.'}`
+          : isOut ? 'Cheer for the others!' : 'Watch their faces. Who is bluffing?'}</p>
+      )}
+    </PhonePad>
   )
 }

@@ -1,4 +1,5 @@
 import type { GameModule } from './adapter'
+import { autoNext } from './autoNext'
 import { battleshipsModule } from './battleships/logic'
 import { bluffCheatModule } from './bluff-cheat/logic'
 import { bombDefuseModule } from './bomb-defuse/logic'
@@ -29,16 +30,16 @@ export const gameAdapters = new Map<string, GameModule<any>>([
   [noughtsModule.id, noughtsModule],
   [fourInARowModule.id, fourInARowModule],
   [snakesModule.id, snakesModule],
-  [make21Module.id, make21Module],
+  [make21Module.id, autoNext(make21Module, 'round-ended')],
   [ludoBlitzModule.id, ludoBlitzModule],
-  [colourClashModule.id, colourClashModule],
-  [simonSaysModule.id, simonSaysModule],
-  [quizShowModule.id, quizShowModule],
-  [wordRushModule.id, wordRushModule],
-  [fibFinderModule.id, fibFinderModule],
+  [colourClashModule.id, autoNext(colourClashModule)],
+  [simonSaysModule.id, autoNext(simonSaysModule)],
+  [quizShowModule.id, autoNext(quizShowModule)],
+  [wordRushModule.id, autoNext(wordRushModule)],
+  [fibFinderModule.id, autoNext(fibFinderModule)],
   [bombPassModule.id, bombPassModule],
   [meteorModule.id, meteorModule],
-  [categoryCrunchModule.id, categoryCrunchModule],
+  [categoryCrunchModule.id, autoNext(categoryCrunchModule)],
   [memoryMatchModule.id, memoryMatchModule],
   [dotsAndBoxesModule.id, dotsAndBoxesModule],
   [snapModule.id, snapModule],

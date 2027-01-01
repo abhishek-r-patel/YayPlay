@@ -13,6 +13,7 @@ const fake = vi.hoisted(() => {
   }
   return {
     FakeChannel, channels: new Map<string, FakeChannel>(),
+    reports: new Map<string, (connected: boolean, error?: Error) => void>(),
     sent: [] as Array<{ topic: string; event: string; payload: unknown }>,
     members: [] as Array<{
       id: string; name: string; color: string; avatarId?: '01-cat' | '02-dog' | '08-star'; role: 'player' | 'spectator';
@@ -60,7 +61,10 @@ vi.mock('../platform/lib/realtime', async (importOriginal) => {
       fake.channels.set(topic, channel)
       return channel
     },
-    subscribe: async (_channel: unknown, status?: (connected: boolean) => void) => status?.(true),
+    subscribe: async (target: { topic: string }, status?: (connected: boolean, error?: Error) => void) => {
+      if (status) fake.reports.set(target.topic, status)
+      status?.(true)
+    },
     broadcast: async (target: InstanceType<typeof fake.FakeChannel>, event: string, payload: unknown) => {
       original.validatePayloadSize(payload)
       fake.sent.push({ topic: target.topic, event, payload: structuredClone(payload) })
@@ -80,6 +84,7 @@ vi.mock('../platform/lib/supabase', () => ({
 
 import { HostSession } from '../platform/lib/hostSession'
 import type { HostStatus } from '../platform/lib/hostSession'
+import { ChannelClosedError } from '../platform/lib/realtime'
 import { isValidCheckpointPayload } from '../platform/lib/hostCheckpoint'
 import type { HostCheckpointPayload } from '../platform/lib/hostCheckpoint'
 import type { GameState } from '../games/yuno/types'
@@ -88,6 +93,7 @@ import * as rules from '../games/yuno/logic'
 afterEach(() => {
   vi.unstubAllGlobals()
   fake.channels.clear()
+  fake.reports.clear()
   fake.sent.length = 0
   fake.members.length = 0
   fake.gameStarts = 0
@@ -153,6 +159,51 @@ describe('away players and resume', () => {
     }
   })
 
+  it('sends the time left instead of trusting each phone\'s clock, and final places at the end', async () => {
+    const { host, statuses } = await startFourInARow()
+    try {
+      expect(statuses.at(-1)?.genericGame?.remainingMs).toBeUndefined()
+      host.lobby()
+      await vi.waitFor(() => expect(statuses.at(-1)?.genericGame).toBeNull())
+      fake.gameId = crypto.randomUUID()
+      host.start('four-in-a-row', { turnSeconds: '30' })
+      await vi.waitFor(() => expect(statuses.at(-1)?.genericGame?.remainingMs).toBeGreaterThan(25_000))
+      const [first, second] = fake.members
+      for (const [id, col] of [[first, 0], [second, 1], [first, 0], [second, 1], [first, 0], [second, 1], [first, 0]] as const) {
+        const version = statuses.at(-1)!.genericGame!.version
+        fake.channels.get([...fake.channels.keys()].find((topic) => topic.includes(id!.id) && !topic.includes(fake.gameId))!)!
+          .emit('game:action', {
+            v: 1, roomId: host['room'].id, event: 'game:action', gameId: fake.gameId, actionId: crypto.randomUUID(), expectedVersion: version,
+            action: { type: 'GAME_ACTION', gameKey: 'four-in-a-row', payload: { type: 'drop', col } },
+          })
+        await vi.waitFor(() => expect(statuses.at(-1)!.genericGame!.version).toBeGreaterThan(version))
+      }
+      const sent = fake.sent.filter(({ event }) => event === 'game:public_state').at(-1)!.payload as { state: { places: number[] } }
+      expect(sent.state.places).toEqual([1, 2])
+    } finally {
+      await host.disconnect(false)
+    }
+  })
+
+  it('plays the same game again with the same settings, even after the host page was refreshed', async () => {
+    const { room, host, listeners, statuses } = await startFourInARow()
+    await host.disconnect(false)
+    const resumed = new HostSession(room, listeners)
+    await resumed.connect({ payload: fake.saved[0] as unknown as HostCheckpointPayload, generation: 2 })
+    try {
+      expect(statuses.at(-1)?.canReplay).toBe(true)
+      fake.gameId = crypto.randomUUID()
+      resumed.playAgain()
+      resumed.playAgain()
+      await vi.waitFor(() => expect(statuses.at(-1)?.genericGame?.gameId).toBe(fake.gameId))
+      expect(statuses.at(-1)?.genericGame?.gameKey).toBe('four-in-a-row')
+      expect(statuses.at(-1)?.genericGame?.turnDeadline).toBeNull()
+      expect(fake.gameStarts).toBe(2)
+    } finally {
+      await resumed.disconnect(false)
+    }
+  })
+
   it('resumes a saved match in a new host session and can still record the result', async () => {
     const { room, host, listeners, statuses, errors } = await startFourInARow()
     await host.disconnect(false)
@@ -160,8 +211,7 @@ describe('away players and resume', () => {
     expect(isValidCheckpointPayload(payload)).toBe(true)
     const resumed = new HostSession(room, listeners)
     try {
-      await resumed.connect()
-      resumed.restore(payload, 2)
+      await resumed.connect({ payload, generation: 2 })
       await vi.waitFor(() => expect(statuses.at(-1)?.genericGame?.gameId).toBe(fake.gameId))
       const [alex, sam] = fake.members
       const inbound = (id: string) => fake.channels.get(`room:${room.code}:${room.id}:in:${id}`)!
@@ -178,6 +228,84 @@ describe('away players and resume', () => {
       expect(errors).toEqual([])
     } finally {
       await resumed.disconnect(false)
+    }
+  })
+})
+
+describe('keeping the room after a break', () => {
+  const lobbyRevisions = () => fake.sent.filter((item) => item.event === 'room:lobby_state')
+    .map((item) => (item.payload as { revision: number }).revision)
+  const player = (name: string) => ({
+    id: crypto.randomUUID(), name, color: '#b71c1c', avatarId: '01-cat' as const,
+    role: 'player' as const, requestedRole: 'player' as const, connected: true,
+  })
+  const quiet = { onUpdate: () => {}, onError: () => {} }
+
+  it('sends lobby updates that phones accept after the host page is refreshed', async () => {
+    vi.stubGlobal('window', globalThis)
+    const room = { id: crypto.randomUUID(), code: 'ABC234' }
+    fake.members.push(player('Alex'))
+    const before = new HostSession(room, quiet)
+    await before.connect()
+    before.requestSync()
+    await vi.waitFor(() => expect(lobbyRevisions().length).toBeGreaterThan(1))
+    await before.disconnect(false)
+    const highest = Math.max(...lobbyRevisions())
+    fake.sent.length = 0
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    const after = new HostSession(room, quiet)
+    try {
+      await after.connect()
+      expect(lobbyRevisions().at(-1)).toBeGreaterThan(highest)
+    } finally {
+      await after.disconnect(false)
+    }
+  })
+
+  it('moves a running match into a new session when the link is rebuilt', async () => {
+    vi.stubGlobal('window', globalThis)
+    const room = { id: crypto.randomUUID(), code: 'ABC234' }
+    fake.gameId = crypto.randomUUID()
+    fake.members.push(player('Alex'), player('Sam'))
+    const old = new HostSession(room, quiet)
+    await old.connect()
+    expect(old.matchPayload()).toBeNull()
+    old.start('four-in-a-row', { turnSeconds: 'off' })
+    await vi.waitFor(() => expect(old.matchPayload()?.gameId).toBe(fake.gameId))
+    const payload = old.matchPayload()!
+    await old.disconnect(false)
+    fake.sent.length = 0
+    const statuses: HostStatus[] = []
+    const rebuilt = new HostSession(room, { ...quiet, onUpdate: (status) => statuses.push(status) })
+    try {
+      await rebuilt.connect({ payload, generation: old.generation })
+      expect(statuses.at(-1)?.genericGame?.gameId).toBe(fake.gameId)
+      const announced = fake.sent.filter((item) => item.event === 'room:lobby_state')
+      expect(announced.length).toBeGreaterThan(0)
+      expect(announced.every((item) => (item.payload as { gameId: string | null }).gameId === fake.gameId)).toBe(true)
+    } finally {
+      await rebuilt.disconnect(false)
+    }
+  })
+
+  it('reopens one player\'s closed channel and stays connected meanwhile', async () => {
+    vi.stubGlobal('window', globalThis)
+    const room = { id: crypto.randomUUID(), code: 'ABC234' }
+    fake.members.push(player('Alex'))
+    const statuses: HostStatus[] = []
+    const errors: string[] = []
+    const host = new HostSession(room, { onUpdate: (status) => statuses.push(status), onError: (error) => errors.push(error) })
+    try {
+      await host.connect()
+      const topic = `room:${room.code}:${room.id}:in:${fake.members[0]!.id}`
+      const first = fake.channels.get(topic)
+      fake.reports.get(topic)!(false, new ChannelClosedError('closed'))
+      expect(statuses.at(-1)?.connected).toBe(true)
+      host.requestSync()
+      await vi.waitFor(() => expect(fake.channels.get(topic)).not.toBe(first))
+      expect(errors).toEqual([])
+    } finally {
+      await host.disconnect(false)
     }
   })
 })

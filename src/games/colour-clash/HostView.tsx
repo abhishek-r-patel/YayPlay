@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import * as THREE from 'three'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
 import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import { GameStage } from '../layout'
 import { CLASH_COLORS } from './logic'
 import type { ClashPrompt } from './logic'
 
@@ -21,11 +22,13 @@ function createWordTexture(word: string, inkHex: string): THREE.CanvasTexture {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(word.toUpperCase(), 256, 128)
-  return new THREE.CanvasTexture(canvas)
+  const texture = new THREE.CanvasTexture(canvas)
+  // Without this the inks look faded, and telling colours apart is the whole game.
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
 }
 
 export default function ColourClashHostView({ game }: { game: GenericPublicState }) {
-  const [fallback, setFallback] = useState(false)
   const data = game.data as {
     stage: 'question' | 'reveal'; round: number; totalRounds: number
     prompt: ClashPrompt; answeredIds: string[]; scores: Record<string, number>
@@ -33,7 +36,6 @@ export default function ColourClashHostView({ game }: { game: GenericPublicState
   }
   const inkInfo = CLASH_COLORS.find((c) => c.id === data.prompt.ink)!
   const wordInfo = CLASH_COLORS.find((c) => c.id === data.prompt.word)!
-  const winner = game.players.find((p) => p.id === game.winnerId)
 
   const update = useCallback((ctx: SceneContext) => {
     ctx.content.clear()
@@ -54,38 +56,20 @@ export default function ColourClashHostView({ game }: { game: GenericPublicState
   }, [])
 
   return (
-    <section className="generic-game-host" aria-label="Colour Clash board">
-      <div className="generic-game-header">
-        <h2>Colour Clash {data.kidsMode ? '· Kids mode' : ''}</h2>
-        <p className="generic-status">
-          {game.phase === 'finished'
-            ? winner ? `${winner.name} wins!` : 'Draw!'
-            : `Round ${data.round} of ${data.totalRounds} · ${data.answeredIds.length}/${game.players.length} answered`}
-        </p>
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p) => (
-          <div key={p.id} className={`generic-score-chip${data.answeredIds.includes(p.id) ? ' active' : ''}`}>
-            <span>{p.name}</span>
-            <strong>{data.scores[p.id] ?? 0} pts</strong>
-          </div>
-        ))}
-      </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {fallback ? (
-        <div className="cc-fallback-word" style={{ color: inkInfo.hex }}>{wordInfo.label.toUpperCase()}</div>
-      ) : (
-        <TabletopFrame
-          className="generic-table-scene"
-          ariaLabel="3D Colour Clash tabletop"
-          tableRadius={5.0}
-          cameraPos={[0, 6.2, 4.8]}
-          onUpdate={update}
-          onTick={tick}
-          updateKey={`${data.round}-${data.stage}`}
-          onFallback={() => setFallback(true)}
-        />
-      )}
-    </section>
+    <GameStage
+      game={game}
+      label="Colour Clash board"
+      title={`Colour Clash · Round ${data.round} of ${data.totalRounds}`}
+      status={data.stage === 'question' ? `${data.answeredIds.length} of ${game.players.length} answered` : `The ink was ${inkInfo.label}`}
+      notice={data.notice}
+      score={(p) => {
+        const done = data.stage === 'question' && data.answeredIds.includes(p.id)
+        return { value: data.scores[p.id] ?? 0, detail: done ? 'Answered ✓' : undefined, active: done }
+      }}
+    >
+      <SceneBoard ariaLabel={`The word ${wordInfo.label} in coloured ink`} tableRadius={5} cameraPos={[0, 6.2, 4.8]}
+        onUpdate={update} onTick={tick} updateKey={`${data.round}-${data.stage}`}
+        flat={<div className="cc-fallback-word"><span style={{ color: inkInfo.hex }}>{wordInfo.label.toUpperCase()}</span></div>} />
+    </GameStage>
   )
 }

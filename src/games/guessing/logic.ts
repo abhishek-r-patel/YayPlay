@@ -95,7 +95,8 @@ function startTurn<Art>(state: GuessState<Art>, turn: number, now: number, empty
     artistAwayAt: null,
   }
   if (next >= total) {
-    return { ...cleared, phase: 'finished', stage: 'done', choices: [], deadline: null, notice: 'Game over!' }
+    // The last picture stays up behind the final scores instead of an empty board.
+    return { ...cleared, art: state.art, word: state.word, phase: 'finished', stage: 'done', choices: [], deadline: null, notice: 'Game over!' }
   }
   const artist = state.players[next % state.players.length]!
   return {

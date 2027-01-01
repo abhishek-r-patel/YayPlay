@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { turnstileSiteKey } from '../../lib/captcha'
-import { betaAccessEnabled, existingIdentity, identity } from '../../lib/supabase'
+import { betaAccessEnabled, existingIdentity, forgetIdentity, identity } from '../../lib/supabase'
 
 type IdentityState =
   | { phase: 'loading' }
@@ -39,5 +39,12 @@ export function useIdentity() {
     }
   }
 
-  return { state, token, setToken, resetKey, establish }
+  async function forget(): Promise<void> {
+    await forgetIdentity()
+    setToken(null)
+    setResetKey((value) => value + 1)
+    setState(betaAccessEnabled() ? { phase: 'beta-access' } : { phase: 'verify', siteKey: turnstileSiteKey() })
+  }
+
+  return { state, token, setToken, resetKey, establish, forget }
 }

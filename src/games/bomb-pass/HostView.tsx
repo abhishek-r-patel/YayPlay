@@ -1,14 +1,13 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import * as THREE from 'three'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
 import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import { GameStage } from '../layout'
 
 export default function BombPassHostView({ game }: { game: GenericPublicState }) {
-  const [fallback, setFallback] = useState(false)
   const data = game.data as { aliveIds: string[]; holderId: string; notice: string | null }
   const holder = game.players.find((p) => p.id === data.holderId)
-  const winner = game.players.find((p) => p.id === game.winnerId)
 
   const update = useCallback((ctx: SceneContext) => {
     ctx.content.clear()
@@ -38,31 +37,20 @@ export default function BombPassHostView({ game }: { game: GenericPublicState })
   }, [])
 
   return (
-    <section className="generic-game-host" aria-label="Bomb Pass board">
-      <div className="generic-game-header">
-        <h2>Bomb Pass</h2>
-        <p className="generic-status">
-          {game.phase === 'finished' ? `${winner?.name ?? 'Player'} survives and wins!` : `Holder: ${holder?.name ?? '—'} (hidden fuse!)`}
-        </p>
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p) => {
-          const alive = data.aliveIds.includes(p.id)
-          const won = game.phase === 'finished' && game.winnerId === p.id
-          return (
-            <div key={p.id} className={`generic-score-chip${(p.id === data.holderId && alive) || won ? ' active' : ''}`}>
-              <span>{p.name}</span>
-              <strong>{won ? '🏆 Winner' : alive ? (p.id === data.holderId ? '💣 Holding' : 'Alive') : '💥 Out'}</strong>
-            </div>
-          )
-        })}
-      </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {fallback ? (
-        <div className="cc-fallback-word" aria-label="Bomb Pass fallback">💣 {holder?.name ?? '—'}</div>
-      ) : (
-        <TabletopFrame className="generic-table-scene" ariaLabel="3D ticking bomb" tableRadius={4.6} cameraPos={[0, 4.8, 6.2]} onUpdate={update} onTick={tick} updateKey="bomb-static" onFallback={() => setFallback(true)} />
-      )}
-    </section>
+    <GameStage
+      game={game}
+      label="Bomb Pass board"
+      title="Bomb Pass"
+      status={`${holder?.name ?? 'Someone'} has the bomb. Nobody knows when it blows!`}
+      notice={data.notice}
+      score={(p) => {
+        const alive = data.aliveIds.includes(p.id)
+        const holding = alive && p.id === data.holderId && game.phase === 'playing'
+        return { value: alive ? (holding ? '💣' : 'Safe') : '💥 Out', detail: holding ? 'Has the bomb' : undefined, out: !alive }
+      }}
+    >
+      <SceneBoard ariaLabel="3D ticking bomb" tableRadius={4.6} cameraPos={[0, 4.8, 6.2]} onUpdate={update} onTick={tick} updateKey="bomb-static"
+        flat={<div className="big-board"><span className="big-sign is-ticking" aria-hidden="true">💣</span>{game.phase === 'playing' ? <p className="big-line"><strong>{holder?.name}</strong></p> : null}</div>} />
+    </GameStage>
   )
 }

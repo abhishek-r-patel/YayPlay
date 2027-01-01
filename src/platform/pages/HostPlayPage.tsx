@@ -4,6 +4,8 @@ import { GenericPhoneView } from '../../games/adapterViews'
 import PhoneView from '../../games/yuno/PhoneView'
 import { Brand } from '../components/Brand'
 import { ThemeControl } from '../components/ThemeControl'
+import { SeatRequests } from '../components/lobby/SeatRequests'
+import { codelessReturnEnabled } from '../lib/clientRoom'
 import {
   applyHostPlayMessage,
   applyHostPlayStale,
@@ -82,6 +84,11 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
           </button>
         </div>
       )}
+      {codelessReturnEnabled() && !closed && snapshot && <>
+        {view.seatRequestNotice && <p className="notice" role="alert">{view.seatRequestNotice}</p>}
+        <SeatRequests claims={view.seatRequests} busy={view.seatRequestBusy || !snapshot.connected}
+          onAnswer={(claimId, allow) => sendAction({ type: 'seat-answer', roomCode: code, claimId, allow })} />
+      </>}
       {!playKey ? (
         <section className="phone-room">
           <Gamepad2 aria-hidden="true" />
@@ -126,7 +133,7 @@ export function HostPlayPage({ roomCode }: { roomCode: string }) {
       ) : !snapshot.localPlayerId ? (
         <section className="phone-room">
           <h1>Not seated as a player</h1>
-          <p>This room is currently in Host-only mode. Join as a player from the host lobby to use this tab.</p>
+          <p>The host is just running the game. Join as a player from the host page to use this tab.</p>
         </section>
       ) : snapshot.genericGame ? (
         <div className="phone-live-shell">

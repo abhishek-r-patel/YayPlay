@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import type { GenericPrivateState, GenericPublicState } from '../adapter'
-import { useSecondsLeft } from '../useSecondsLeft'
+import { PhonePad } from '../layout'
 import { Mask, type GuessData } from './HostView'
 import { MAX_GUESS_LENGTH } from './logic'
 
@@ -54,71 +54,40 @@ export default function GuessingPhoneView(
   { game, privateState, playerId, disabled, onAction, label, heading, verb, rule, picture, pad }: Props,
 ) {
   const data = game.data as GuessData
-  const seconds = useSecondsLeft(data.remainingMs)
   // Private data from an earlier turn must not be shown.
   const secret = privateState && (privateState.data as Secret).turn === data.turn ? (privateState.data as Secret) : null
   const isArtist = data.artistId === playerId
   const me = game.players.findIndex((player) => player.id === playerId)
-  const timed = data.stage === 'choose' || data.stage === 'make'
+  const pads = { label, info: `${data.scores[me] ?? 0} points` }
 
-  let body
-  if (game.phase === 'finished') {
-    body = <p>Game over. You scored {data.scores[me] ?? 0}.</p>
-  } else if (isArtist && data.stage === 'choose') {
-    body = (
-      <>
-        <p>Pick a word to {verb.toLowerCase()}.</p>
-        {secret?.choices.map((word, index) => (
-          <button
-            key={word}
-            type="button"
-            className="button button-primary"
-            disabled={disabled}
-            onClick={() => onAction({ type: 'choose', turn: data.turn, index })}
-          >
-            {word}
-          </button>
-        ))}
-      </>
-    )
-  } else if (isArtist && data.stage === 'make') {
-    body = (
-      <>
-        <p>{verb} <strong>{secret?.word}</strong>. {rule}</p>
-        {pad}
-      </>
-    )
-  } else if (data.stage === 'choose') {
-    body = <p>The artist is choosing a word.</p>
-  } else {
-    const gotIt = data.guessedIds.includes(playerId)
-    body = (
-      <>
-        <Mask mask={data.mask} />
-        {picture}
-        {data.stage !== 'make' ? null : gotIt ? (
-          <p role="status"><strong>You got it!</strong></p>
-        ) : (
-          <>
-            <GuessBox key={data.turn} turn={data.turn} disabled={disabled} onAction={onAction} />
-            {secret?.close ? <p role="status">Very close!</p> : null}
-          </>
-        )}
-      </>
+  if (isArtist && data.stage === 'choose') {
+    return (
+      <PhonePad {...pads} title={`Pick a word to ${verb.toLowerCase()}`}>
+        <div className="fill-list">
+          {secret?.choices.map((word, index) => (
+            <button key={word} type="button" className="button button-primary" disabled={disabled}
+              onClick={() => onAction({ type: 'choose', turn: data.turn, index })}>{word}</button>
+          ))}
+        </div>
+      </PhonePad>
     )
   }
-
+  if (isArtist && data.stage === 'make') {
+    return (
+      <section className="pad has-board maker-pad" aria-label={label}>
+        <header className="pad-head"><strong>{verb}: {secret?.word}</strong><span>{rule}</span></header>
+        {pad}
+      </section>
+    )
+  }
+  if (data.stage === 'choose') {
+    return <PhonePad {...pads} title={`${heading} ${data.turn + 1} of ${data.totalTurns}`}><p className="pad-message">The artist is choosing a word…</p></PhonePad>
+  }
+  const gotIt = data.guessedIds.includes(playerId)
   return (
-    <section className="generic-phone-pad" aria-label={label}>
-      <div className="generic-phone-head">
-        <h2>{heading} {data.turn + 1} of {data.totalTurns}</h2>
-        <p>
-          Your score {data.scores[me] ?? 0}
-          {timed && game.phase !== 'finished' ? <> · <strong role="timer">{seconds}s</strong></> : null}
-        </p>
-      </div>
-      {body}
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-    </section>
+    <PhonePad {...pads} title={<Mask mask={data.mask} />} board={picture}
+      notice={gotIt ? 'You got it!' : secret?.close ? 'Very close!' : data.notice}>
+      {data.stage === 'make' && !gotIt && !isArtist ? <GuessBox key={data.turn} turn={data.turn} disabled={disabled} onAction={onAction} /> : null}
+    </PhonePad>
   )
 }

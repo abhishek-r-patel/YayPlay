@@ -5,9 +5,8 @@ import { fourInARowModule } from '../games/four-in-a-row/logic'
 import { ludoBlitzModule } from '../games/ludo-blitz/logic'
 import { handTotal, isNaturalBlackjack, make21Module } from '../games/make-21/logic'
 import { noughtsModule, ROUND_PAUSE_MS } from '../games/noughts-and-crosses/logic'
-import { isLocalPlayersTurn } from '../games/adapterViews'
+import { isLocalPlayersTurn, turnNeighbors } from '../games/gameInfo'
 import { snakesModule, squareToGrid } from '../games/snakes-and-ladders/logic'
-import { turnNeighbors } from '../platform/components/TurnStrip'
 import type { GamePlayer } from '../games/adapter'
 
 const p1: GamePlayer = { id: '00000000-0000-0000-0000-000000000001', name: 'Alice', color: '#d4474d', avatarId: 'fox', connected: true }
@@ -16,7 +15,7 @@ const p3: GamePlayer = { id: '00000000-0000-0000-0000-000000000003', name: 'Cara
 const players2: GamePlayer[] = [p1, p2]
 const players3: GamePlayer[] = [p1, p2, p3]
 
-describe('shared platform TurnStrip helper', () => {
+describe('turn order helpers', () => {
   it('computes previous, current and next players in forward and reverse order', () => {
     expect(turnNeighbors(players3, 0, 1)).toEqual({ prev: p3, current: p1, next: p2 })
     expect(turnNeighbors(players3, 0, -1)).toEqual({ prev: p2, current: p1, next: p3 })

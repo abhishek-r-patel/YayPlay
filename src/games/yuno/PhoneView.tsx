@@ -7,7 +7,6 @@ import { CardFace } from './CardFace'
 import { cardName, colorNames, colorSymbols } from './cardArt'
 import { COLORS } from './types'
 import type { Color, GameAction, PublicGame } from './types'
-import { YunoGuide } from './YunoGuide'
 
 type Props = {
   game: PublicGame
@@ -122,13 +121,20 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
   const ordinal = (rank: number) =>
     rank === 1 ? '1st' : rank === 2 ? '2nd' : rank === 3 ? '3rd' : `${rank}th`
 
+  // Full podium ends in finishing order; the other formats end on points.
+  const finalOrder = [...game.players].sort((a, b) => {
+    const places = [a, b].map((entry) => entry.id === game.winnerId ? -1 : game.finishedOrder?.indexOf(entry.id) ?? -1)
+    return a.id === game.winnerId ? -1 : b.id === game.winnerId ? 1
+      : places[0]! >= 0 && places[1]! >= 0 ? places[0]! - places[1]!
+        : (game.scores[b.id] ?? 0) - (game.scores[a.id] ?? 0)
+  })
+
   const chooseOpening = (color: Color) => onAction({ type: 'choose-color', color })
   const playDrawn = (color?: Color) => {
     onAction(color ? { type: 'play-drawn', color } : { type: 'play-drawn' })
   }
   return <section className="phone-game">
     <div className="phone-game-status-col">
-      <YunoGuide />
       {secondsLeft !== null && <div className={`phone-turn-countdown ${secondsLeft <= 5 ? 'turn-countdown-urgent' : ''}`}
         role="timer" aria-label={`${game.phase === 'challenge' ? 'Decision' : 'Turn'} time remaining`}>
         <Clock3 aria-hidden="true" />
@@ -141,11 +147,12 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
           <strong>You finished {ordinal(finishedRankIndex + 1)}!</strong> Watching the remaining players finish the podium.
         </p>
       )}
-      <p>Round {game.round} · Active color: <strong>{game.activeColor}</strong> · Score: <strong>{game.scores[playerId] ?? 0}</strong></p>
-      <p>Top card: <strong>{cardName(game.topCard)}</strong></p>
-      {player && game.phase !== 'round-ended' && game.phase !== 'finished' && (
-        <div className="phone-mini-topcard" aria-hidden="true"><CardFace card={game.topCard} /></div>
-      )}
+      <div className="phone-table-line">
+        {player && game.phase !== 'round-ended' && game.phase !== 'finished' && (
+          <div className="phone-mini-topcard" aria-hidden="true"><CardFace card={game.topCard} /></div>
+        )}
+        <p>Top card: <strong>{cardName(game.topCard)}</strong><br />Color now: <strong>{game.activeColor}</strong> · Round {game.round} · {game.scores[playerId] ?? 0} points</p>
+      </div>
       <div className="laptop-turn-rail" aria-label="Turn order">
         <div><span>Previous</span><strong>{prevPlayer?.name ?? '—'}</strong><small>{prevPlayer ? `${game.counts?.[prevPlayer.id] ?? 0} cards` : ''}</small></div>
         <div className="is-current"><span>Current</span><strong>{current?.name ?? '—'}</strong><small>{current ? `${game.counts?.[current.id] ?? 0} cards` : ''}</small></div>
@@ -175,7 +182,16 @@ export default function PhoneView({ game, hand, playerId, connected, pending, on
         onClick={() => onAction({ type: 'dismiss-challenge' })}><X aria-hidden="true" />Dismiss private hand</button>
     </section>}
 
-    {game.phase === 'finished' ? <p role="status">{winner ? `${winner.name} wins!` : 'The game ended without a winner.'}</p> :
+    {game.phase === 'finished' ? <section className={`result-card ${winner?.id === playerId ? 'is-good' : 'is-even'}`} role="status" aria-label="Final result">
+      <div>
+        <span className="result-sign" aria-hidden="true">{winner?.id === playerId ? '🏆' : '🎉'}</span>
+        <h2>{winner?.id === playerId ? 'You won!' : winner ? `${winner.name} wins!` : 'The game ended without a winner.'}</h2>
+        <p>The host picks what’s next.</p>
+      </div>
+      <ol>{finalOrder.map((entry, index) => <li key={entry.id} className={entry.id === playerId ? 'is-me' : ''}>
+        <span>{ordinal(index + 1)}</span><strong>{entry.name} · {game.scores[entry.id] ?? 0}</strong>
+      </li>)}</ol>
+    </section> :
       game.phase === 'round-ended' ? <section className={`phone-round-result ${roundWinner?.id === playerId ? 'phone-round-winner' : 'phone-round-other'}`}
         role="status">
           <span className="phone-round-rank">{roundWinner?.id === playerId ? 'YOU WON' : 'ROUND COMPLETE'}</span>

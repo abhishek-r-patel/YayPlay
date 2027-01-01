@@ -248,7 +248,8 @@ export const noughtsModule: GameModule<NoughtsState> = {
       players: state.players,
       winnerId: state.winnerId,
       walkover: state.walkover,
-      turnDeadline: state.turnDeadline,
+      turnDeadline: state.roundPauseUntil ?? state.turnDeadline,
+      nextRound: state.roundPauseUntil != null,
       data: {
         bestOf: state.bestOf,
         round: state.round,

@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import * as THREE from 'three'
-import { TabletopFrame, type SceneContext } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
+import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import { COLOURS, GRID, KINDS, type Shape } from './shapes'
 
 const CELL = 0.6
@@ -57,11 +57,11 @@ type Props = {
   /** Turns slowly on its own; otherwise it shows the given number of eighth turns. */
   spin?: boolean
   turns?: number
+  /** Whether to offer the 3D/2D switch. */
+  toggle?: boolean
 }
 
-export default function Sculpture({ shapes, spin = false, turns = 1 }: Props) {
-  const [flat, setFlat] = useState(false)
-
+export default function Sculpture({ shapes, spin = false, turns = 1, toggle = true }: Props) {
   const update = ({ content }: SceneContext) => {
     content.clear()
     if (!spin) content.rotation.y = (turns * Math.PI) / 4
@@ -81,21 +81,21 @@ export default function Sculpture({ shapes, spin = false, turns = 1 }: Props) {
     }
   }
 
-  return flat ? (
-    <div className="shape-flat">
-      <FlatView shapes={shapes} from="front" />
-      <FlatView shapes={shapes} from="above" />
-    </div>
-  ) : (
-    <TabletopFrame
-      className="shape-scene"
+  return (
+    <SceneBoard
+      toggle={toggle}
+      flat={(
+        <div className="shape-flat">
+          <FlatView shapes={shapes} from="front" />
+          <FlatView shapes={shapes} from="above" />
+        </div>
+      )}
       ariaLabel={`3D sculpture of ${shapes.length} ${shapes.length === 1 ? 'shape' : 'shapes'}`}
       tableRadius={3.6}
       cameraPos={[0, 6, 8]}
       onUpdate={update}
       onTick={spin ? ({ content }, dt) => { content.rotation.y += dt * 0.4 } : undefined}
       updateKey={`${turns}:${shapes.map((s) => `${s.kind}${s.x}${s.y}${s.z}${s.size}${s.color}`).join()}`}
-      onFallback={() => setFlat(true)}
     />
   )
 }

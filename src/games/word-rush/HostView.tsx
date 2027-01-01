@@ -1,53 +1,51 @@
-import { useState } from 'react'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import { GameStage } from '../layout'
 import WordReviewPanel from '../WordReviewPanel'
 import type { ReviewItem } from '../wordReview'
 import type { WordPrompt } from './logic'
 
 export default function WordRushHostView({ game, onHostAction }: { game: GenericPublicState; onHostAction?: (action: unknown) => void }) {
-  const [fallback, setFallback] = useState(false)
   const data = game.data as {
     stage: 'typing' | 'review' | 'reveal'; round: number; totalRounds: number
     prompt: WordPrompt; wordCounts: Record<string, number>
     revealUnique: Record<string, string[]> | null
-    review: ReviewItem[] | null
+    review: ReviewItem[] | null; doneIds?: string[]
     scores: Record<string, number>; notice: string | null
   }
-  const winner = game.players.find((p) => p.id === game.winnerId)
 
   return (
-    <section className="generic-game-host" aria-label="Word Rush board">
-      <div className="generic-game-header">
-        <h2>Word Rush</h2>
-        <p className="generic-status">
-          {game.phase === 'finished'
-            ? winner ? `${winner.name} wins!` : 'Draw!'
-            : `Round ${data.round}/${data.totalRounds}`}
-        </p>
-      </div>
-      <div className="party-prompt-card">
-        <span className="wr-letter-badge">{data.prompt.letter}</span>
-        <h3>{data.prompt.category}</h3>
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p) => (
-          <div key={p.id} className="generic-score-chip">
-            <span>{p.name}</span>
-            <strong>{data.scores[p.id] ?? 0} pts</strong>
-            <small>
-              {data.revealUnique
-                ? (data.revealUnique[p.id] ?? []).join(', ') || '0 unique'
-                : `${data.wordCounts[p.id] ?? 0} words`}
-            </small>
+    <GameStage
+      game={game}
+      label="Word Rush board"
+      title={`Word Rush · Round ${data.round} of ${data.totalRounds}`}
+      status={data.stage === 'typing' ? 'Type words on your phone' : data.stage === 'review' ? 'Checking words' : 'Words nobody else had'}
+      notice={data.notice}
+      score={(p) => {
+        const words = data.wordCounts[p.id] ?? 0
+        const done = data.stage === 'typing' && (data.doneIds?.includes(p.id) ?? false)
+        return { value: data.scores[p.id] ?? 0, detail: `${words} ${words === 1 ? 'word' : 'words'}${done ? ' · done ✓' : ''}`, active: done }
+      }}
+    >
+      {data.review ? <WordReviewPanel players={game.players} review={data.review} onHostAction={onHostAction} /> : (
+        <div className="big-board">
+          <div className="word-prompt">
+            <span className="wr-letter-badge">{data.prompt.letter}</span>
+            <h3>{data.prompt.category}</h3>
           </div>
-        ))}
-      </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {data.review ? <WordReviewPanel players={game.players} review={data.review} onHostAction={onHostAction} /> : null}
-      {fallback ? null : (
-        <TabletopFrame className="generic-table-scene" ariaLabel="3D Word Rush tabletop" tableRadius={4.8} cameraPos={[0, 6.2, 5.2]} onFallback={() => setFallback(true)} />
+          {data.revealUnique ? (
+            <ul className="answer-list">
+              {game.players.map((p) => {
+                const words = data.revealUnique![p.id] ?? []
+                return (
+                  <li key={p.id} className={words.length ? 'is-good' : ''}>
+                    <strong>{words.join(', ') || 'None this time'}</strong><span>{p.name} +{words.length * 100}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : null}
+        </div>
       )}
-    </section>
+    </GameStage>
   )
 }

@@ -1,22 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef } from 'react'
 import * as THREE from 'three'
 import { ConfettiBurst } from '../../platform/components/ConfettiBurst'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
 import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import { GameStage } from '../layout'
+import NoughtsBoard from './NoughtsBoard'
 import type { Cell } from './logic'
-
-function useCountdownSeconds(deadline: number | null): number | null {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    if (deadline === null) return
-    setNow(Date.now())
-    const id = window.setInterval(() => setNow(Date.now()), 200)
-    return () => window.clearInterval(id)
-  }, [deadline])
-  if (deadline === null) return null
-  return Math.max(0, Math.ceil((deadline - now) / 1000))
-}
 
 function buildBoard(ctx: SceneContext, board: Cell[], winningLine: number[] | null, prevBoard: Cell[]) {
   ctx.content.clear()
@@ -74,7 +64,6 @@ function buildBoard(ctx: SceneContext, board: Cell[], winningLine: number[] | nu
 }
 
 export default function NoughtsHostView({ game }: { game: GenericPublicState }) {
-  const [fallback, setFallback] = useState(false)
   const prevBoardRef = useRef<Cell[]>(Array<Cell>(9).fill(null))
   const data = game.data as {
     bestOf: number; round: number; wins: Record<string, number>
@@ -83,11 +72,8 @@ export default function NoughtsHostView({ game }: { game: GenericPublicState }) 
     roundPauseUntil?: number | null
     notice: string | null
   }
-  const roundPauseUntil = data.roundPauseUntil ?? null
-  const isPaused = game.phase === 'playing' && roundPauseUntil !== null
-  const countdown = useCountdownSeconds(isPaused ? roundPauseUntil : null)
+  const isPaused = game.phase === 'playing' && data.roundPauseUntil != null
   const current = game.players[data.current]
-  const winner = game.players.find((p) => p.id === game.winnerId)
   const roundWinner = data.lastRoundWinnerId && data.lastRoundWinnerId !== 'draw'
     ? game.players.find((p) => p.id === data.lastRoundWinnerId)
     : null
@@ -113,62 +99,27 @@ export default function NoughtsHostView({ game }: { game: GenericPublicState }) 
   }, [])
 
   return (
-    <section className="generic-game-host" aria-label="Noughts and Crosses board">
+    <>
       <ConfettiBurst
         active={isPaused && data.lastRoundWinnerId !== 'draw'}
         kind="spark"
         burstKey={`${game.gameId}-round-${data.round}`}
       />
-      <div className="generic-game-header">
-        <h2>Noughts and Crosses</h2>
-        <p className="generic-status">
-          {game.phase === 'finished'
-            ? winner ? `${winner.name} wins!` : 'Draw!'
-            : isPaused
-              ? `Round ${data.round} complete · Round ${data.round + 1} in ${countdown ?? 0}s`
-              : `Round ${data.round} of ${data.bestOf} · ${current?.name ?? 'Player'}'s turn (${data.current === 0 ? 'X' : 'O'})`}
-        </p>
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p, idx) => (
-          <div key={p.id} className={`generic-score-chip${data.current === idx && game.phase === 'playing' && !isPaused ? ' active' : ''}`}>
-            <span>{idx === 0 ? 'X' : 'O'} · {p.name}</span>
-            <strong>{data.wins[p.id] ?? 0}</strong>
-          </div>
-        ))}
-      </div>
-      {isPaused ? (
-        <div className="ttt-round-banner" role="status">
-          <strong>
-            {data.lastRoundWinnerId === 'draw'
-              ? `Round ${data.round} was a draw!`
-              : `${roundWinner?.name ?? 'Player'} wins Round ${data.round}!`}
-          </strong>
-          <span className="ttt-round-countdown">Starting Round {data.round + 1} in {countdown ?? 0}s…</span>
-        </div>
-      ) : data.notice ? (
-        <p className="generic-notice" role="status">{data.notice}</p>
-      ) : null}
-      {fallback ? (
-        <div className="ttt-fallback-board" role="grid" aria-label="Noughts and Crosses 3 by 3 board">
-          {data.board.map((cell, i) => (
-            <div key={i} className={`ttt-fallback-cell${data.winningLine?.includes(i) ? ' win' : ''}${cell ? ` mark-${cell}` : ''}`}>
-              {cell ?? ''}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <TabletopFrame
-          className="generic-table-scene"
-          ariaLabel="3D Noughts and Crosses tabletop"
-          tableRadius={4.6}
-          cameraPos={[0, 7.2, 4.6]}
-          onUpdate={update}
-          onTick={tick}
-          updateKey={game.version}
-          onFallback={() => setFallback(true)}
-        />
-      )}
-    </section>
+      <GameStage
+        game={game}
+        label="Noughts and Crosses board"
+        title={data.bestOf > 1 ? `Noughts and Crosses · Round ${data.round} of ${data.bestOf}` : 'Noughts and Crosses'}
+        status={!isPaused ? `${current?.name ?? 'Player'}’s turn`
+          : data.lastRoundWinnerId === 'draw' ? 'This round is a draw!' : `${roundWinner?.name ?? 'Player'} wins the round!`}
+        notice={data.notice}
+        score={(p, idx) => ({
+          value: data.bestOf > 1 ? data.wins[p.id] ?? 0 : '',
+          sign: <i className={`seat-mark mark-${idx === 0 ? 'X' : 'O'}`} aria-label={idx === 0 ? 'Crosses' : 'Noughts'}>{idx === 0 ? 'X' : 'O'}</i>,
+        })}
+      >
+        <SceneBoard ariaLabel="3D Noughts and Crosses board" tableRadius={4.6} cameraPos={[0, 7.2, 4.6]} onUpdate={update} onTick={tick} updateKey={game.version}
+          flat={<NoughtsBoard board={data.board} winningLine={data.winningLine} />} />
+      </GameStage>
+    </>
   )
 }

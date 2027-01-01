@@ -170,8 +170,8 @@ const GUIDES: Record<string, GuideContent> = {
     title: 'How to play Pass the Poison',
     players: '2–8 players',
     steps: [
-      'Everyone starts with 3 lives. The holder secretly chooses to Pass or Keep the poisoned cup.',
-      'The target player chooses to Accept (drink) or Swap/Reject back to the holder.',
+      'Everyone starts with 3 lives. The holder picks a player, then secretly gives them the poison or a safe cup.',
+      'That player drinks it, or swaps the two cups.',
       'Whoever drinks poison loses 1 life. Last survivor standing wins!',
     ],
   },
@@ -256,6 +256,27 @@ const GUIDES: Record<string, GuideContent> = {
   },
 }
 
+function Steps({ guide }: { guide: GuideContent }) {
+  return <ol className="guide-steps">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+}
+
+/** The same rules as the pop-up, shown in the page beside the game list. */
+export function HowToPlay({ gameId }: { gameId: string | null }) {
+  const guide = gameId ? GUIDES[gameId] : undefined
+  return (
+    <section className="how-to-play" aria-label="How to play">
+      {guide ? <>
+        <h3>{guide.title}</h3>
+        <p>{guide.players}</p>
+        <Steps guide={guide} />
+      </> : <>
+        <h3>How to play</h3>
+        <p>Choose a game to see how it is played.</p>
+      </>}
+    </section>
+  )
+}
+
 export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const guide = GUIDES[gameId]
@@ -295,9 +316,7 @@ export function GameGuide({ gameId, label = 'Rules' }: { gameId: string; label?:
           <X aria-hidden="true" />Close
         </button>
       </div>
-      <ol className="guide-steps">
-        {guide.steps.map((step, idx) => <li key={idx}>{step}</li>)}
-      </ol>
+      <Steps guide={guide} />
     </dialog>
   </>
 }

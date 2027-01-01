@@ -92,7 +92,7 @@ test('local fonts load and app pages have no em dashes', async ({ page }) => {
   expect(fonts.body).toBeGreaterThan(0)
   expect(fonts.code).toBeGreaterThan(0)
   await expect(page.locator('.site-header .brand')).toHaveCSS('font-family', /Fredoka/)
-  await expect(page.locator('.launcher-choice').filter({ hasText: 'Host a game' })).toHaveCSS('font-family', /Nunito/)
+  await expect(page.locator('.launcher-choice').filter({ hasText: 'Start a game night' })).toHaveCSS('font-family', /Nunito/)
   await expect(page.locator('.game-tile h4').first()).toHaveCSS('font-family', /Fredoka/)
   for (const path of ['/', '/host', '/join']) {
     await page.goto(path)
@@ -236,7 +236,7 @@ test('join form shows six code slots and supports keyboard role selection', asyn
   await expect(code).toHaveValue('ABC235')
 
   const player = page.getByRole('radio', { name: 'Player', exact: true })
-  const spectator = page.getByRole('radio', { name: 'Spectator', exact: true })
+  const spectator = page.getByRole('radio', { name: 'Just watch', exact: true })
   await expect(player).toBeChecked()
   await player.focus()
   await player.press('ArrowRight')
@@ -272,8 +272,8 @@ test('phone join offers 49 avatars and updates the selected icon color', async (
 
 test('yUno guide and lost-session recovery are accessible from entry screens', async ({ page }) => {
   await page.goto('/join')
-  await page.getByRole('button', { name: 'Recover seat' }).click()
-  await expect(page.getByLabel('Private recovery code')).toBeVisible()
+  await page.getByRole('button', { name: 'Get my place back' }).click()
+  await expect(page.getByLabel('My place code')).toBeVisible()
   await expect(page.getByRole('group', { name: 'Join as' })).toHaveCount(0)
   await expect(page.getByText('Anyone who gets this code may take the seat.', { exact: false })).toBeVisible()
   await page.goto('/host')
@@ -288,11 +288,11 @@ test('yUno guide and lost-session recovery are accessible from entry screens', a
 test('action icons preserve accessible labels and role selection cues', async ({ page }) => {
   await page.goto('/')
   const choices = page.locator('.launcher-choice')
-  await expect(choices.filter({ hasText: 'Host a game' }).locator('svg[aria-hidden="true"]')).toBeVisible()
+  await expect(choices.filter({ hasText: 'Start a game night' }).locator('svg[aria-hidden="true"]')).toBeVisible()
   await expect(choices.filter({ hasText: 'Join a game' }).locator('svg[aria-hidden="true"]')).toBeVisible()
   await page.goto('/join')
   const player = page.getByRole('radio', { name: 'Player', exact: true })
-  const spectator = page.getByRole('radio', { name: 'Spectator', exact: true })
+  const spectator = page.getByRole('radio', { name: 'Just watch', exact: true })
   await expect(player.locator('..').locator('svg.role-check[aria-hidden="true"]')).toBeVisible()
   await expect(spectator.locator('..').locator('svg.role-check')).toBeHidden()
   await spectator.check()
@@ -311,19 +311,19 @@ test('TV launcher keeps all three destinations visible and supports direct displ
       element.getBoundingClientRect().bottom <= innerHeight * .95))
     expect(fits, `launcher choices should fit at ${viewport.width}x${viewport.height}`).toBe(true)
   }
-  await page.getByRole('link', { name: 'Show dashboard', exact: false }).click()
+  await page.getByRole('link', { name: 'Use this as the TV screen', exact: false }).click()
   await expect(page).toHaveURL(/\/display$/)
   await expect(page.getByLabel('Room code')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'The room, on the big screen' })).toBeVisible()
-  await expect(page.getByText('Connect a TV, laptop or tablet to follow a room without showing player hands.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Use this as the TV screen' })).toBeVisible()
+  await expect(page.getByText('Players’ cards and controls never appear on this screen.')).toBeVisible()
 })
 
 test('homepage starts on dashboard and supports remote-style navigation', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/')
   const choices = page.locator('.launcher-choice')
-  const dashboard = choices.filter({ hasText: 'Show dashboard' })
-  const host = choices.filter({ hasText: 'Host a game' })
+  const dashboard = choices.filter({ hasText: 'Use this as the TV screen' })
+  const host = choices.filter({ hasText: 'Start a game night' })
   const join = choices.filter({ hasText: 'Join a game' })
   await expect(choices.first()).toHaveAttribute('href', '/display')
   await expect(dashboard).toBeFocused()
@@ -351,7 +351,7 @@ test('homepage uses a platform-wide hero and keeps availability clear', async ({
   await expect(image).toBeVisible()
   await expect(image).toHaveAttribute('alt', '')
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
-  await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).not.toContainText('Test build')
+  await expect(page.getByRole('link', { name: 'Use this as the TV screen', exact: false })).not.toContainText('Test build')
   await expect(page.locator('.game-tile').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(26)
   await expect(page.getByRole('button', { name: /^Coming soon/ })).toHaveCount(0)
 })
@@ -518,15 +518,19 @@ test('phone launcher supports vertical navigation and shows the full screen icon
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const choices = page.locator('.launcher-choice')
-  const dashboard = choices.filter({ hasText: 'Show dashboard' })
-  const host = choices.filter({ hasText: 'Host a game' })
-  await expect(dashboard).toBeFocused()
+  const join = choices.filter({ hasText: 'Join a game' })
+  const screen = choices.filter({ hasText: 'Use this as the TV screen' })
+  // On a phone joining comes first and stands out.
+  await expect(choices.first()).toHaveAttribute('href', '/join')
+  await expect(join).toHaveClass(/launcher-choice-primary/)
+  await expect(screen).not.toHaveClass(/launcher-choice-primary/)
+  await expect(join).toBeFocused()
   await page.keyboard.press('ArrowDown')
-  await expect(host).toBeFocused()
+  await expect(screen).toBeFocused()
   await page.keyboard.press('ArrowRight')
-  await expect(host).toBeFocused()
+  await expect(screen).toBeFocused()
   await page.keyboard.press('ArrowUp')
-  await expect(dashboard).toBeFocused()
+  await expect(join).toBeFocused()
   const fullScreen = page.getByRole('button', { name: 'Full screen', exact: true })
   await expect(fullScreen).toBeVisible()
   const inside = await fullScreen.evaluate((button) => {
@@ -624,12 +628,12 @@ test('scans a room QR locally and stops the camera', async ({ page }) => {
   await page.goto('/join')
   await installFakeCamera(page, `${new URL(page.url()).origin}/join/ABC234`)
   await page.getByLabel('Player name').fill('Alex')
-  await page.getByRole('radio', { name: 'Spectator', exact: true }).check()
+  await page.getByRole('radio', { name: 'Just watch', exact: true }).check()
   expect(await page.evaluate(() => window.testCamera.calls)).toBe(0)
   await page.getByRole('button', { name: 'Join via QR Code' }).click()
   await expect(page.getByLabel('Room code')).toHaveValue('ABC234', { timeout: 15000 })
   await expect(page.getByLabel('Player name')).toHaveValue('Alex')
-  await expect(page.getByRole('radio', { name: 'Spectator', exact: true })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Just watch', exact: true })).toBeChecked()
   await expect.poll(() => page.evaluate(() => window.testCamera.stream.getTracks()[0]?.readyState)).toBe('ended')
   await expect(page).toHaveURL(/\/join$/)
 })
@@ -884,7 +888,7 @@ test('affected Wild Draw Four player can accept or challenge', async ({ page }) 
   await expect(page.locator('output')).toHaveText('{"type":"accept-draw-four"}')
 })
 
-test('3D player hand stays tappable and scrolls to later cards on a narrow phone', async ({ page }) => {
+test('3D player hand shows every card at once and stays tappable on a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await mountYunoHand(page)
   await expect(page.locator('.hand-stage')).toHaveClass(/hand-3d-ready/)
@@ -897,10 +901,13 @@ test('3D player hand stays tappable and scrolls to later cards on a narrow phone
   await page.getByRole('button', { name: 'Green 7' }).click()
   await expect(page.locator('output')).toHaveText('{"type":"play","cardId":"replacement"}')
   const last = page.getByRole('button', { name: 'Red Draw two' })
-  await last.scrollIntoViewIfNeeded()
   await last.click()
   await expect(page.locator('output')).toHaveText('{"type":"play","cardId":"last"}')
-  expect(await page.locator('.hand-scroll').evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+  const allVisible = await page.locator('.hand-card').evaluateAll((cards) => cards.every((card) => {
+    const box = card.getBoundingClientRect()
+    return box.width > 20 && box.left >= 0 && box.right <= innerWidth
+  }))
+  expect(allVisible).toBe(true)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   const contextLost = await page.locator('.hand-scene canvas').evaluate((canvas: HTMLCanvasElement) => {
     const extension = canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')
@@ -944,10 +951,10 @@ test('spectators do not load or see the private player hand', async ({ page }) =
 test('routes set safe browser titles and share the same brand icon mark', async ({ page }) => {
   const expected: Array<[string, string]> = [
     ['/', 'YayPlay | Free browser party games, no download or account'],
-    ['/host', 'Host a game | YayPlay'],
+    ['/host', 'Start a game night | YayPlay'],
     ['/join', 'Join a game | YayPlay'],
     ['/join/ABC234', 'Join a game | YayPlay'],
-    ['/display', 'Show dashboard | YayPlay'],
+    ['/display', 'Use this as the TV screen | YayPlay'],
     ['/leaderboard', 'Hall of Fame | YayPlay'],
     ['/unknown-route', 'Page not found | YayPlay'],
   ]
@@ -967,7 +974,7 @@ test('homepage shows agreed clarity copy and a phone-only How to play shortcut',
   await expect(page.getByText(
     'Play 26 party, card, board, and word games with friends on the couch or in another city.',
   )).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Show dashboard', exact: false })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Use this as the TV screen', exact: false })).toBeVisible()
 
   const shortcut = page.locator('.launcher-how-link')
   await expect(shortcut).toBeVisible()
@@ -1054,6 +1061,7 @@ test('recovery code copy handles success, failure, and unavailable clipboard wit
           resetKey: 0,
           setToken() {},
           async establish() { return 'player-1' },
+          async forget() {},
         }
       }
     `,
@@ -1061,10 +1069,13 @@ test('recovery code copy handles success, failure, and unavailable clipboard wit
   await page.route('**/src/platform/lib/clientRoom.ts', (route) => route.fulfill({
     contentType: 'application/javascript',
     body: `
+      export * from '/src/platform/lib/clientRoom.ts?original'
       export function readParticipant() { return null }
       export function forgetParticipant() {}
       export function saveParticipant() {}
       export function createRecoveryCode() { return 'RECOV234' }
+      export function isFinalJoinError() { return true }
+      export async function leaveRoom() {}
       export async function requestSeat() {}
       export async function roomAvailable() { return true }
       export async function updateMemberAppearance(_roomId, color, avatarId) { return { color, avatarId } }
@@ -1140,22 +1151,22 @@ test('recovery code copy handles success, failure, and unavailable clipboard wit
   await expect(page.getByRole('alert').filter({ hasText: 'Unrelated room warning' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Copy', exact: true }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Recovery code copied.' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Place code copied.' })).toBeVisible()
   await expect(page.getByRole('alert').filter({ hasText: 'Unrelated room warning' })).toBeVisible()
   expect(await page.evaluate(() => Reflect.get(window, 'testClipboard').last)).toBe('RECOV234')
 
   await page.evaluate(() => { Reflect.get(window, 'testClipboard').mode = 'fail' })
   await page.getByRole('button', { name: 'Copy', exact: true }).click()
-  await expect(page.getByText('Recovery code copied.')).toHaveCount(0)
-  await expect(page.getByRole('alert').filter({ hasText: 'Could not copy the recovery code. Select and save it manually.' })).toBeVisible()
+  await expect(page.getByText('Place code copied.')).toHaveCount(0)
+  await expect(page.getByRole('alert').filter({ hasText: 'Could not copy the place code. Select and save it manually.' })).toBeVisible()
   await expect(page.getByRole('alert').filter({ hasText: 'Unrelated room warning' })).toBeVisible()
 
   await page.evaluate(() => { Reflect.get(window, 'testClipboard').mode = 'missing' })
   await page.getByRole('button', { name: 'Copy', exact: true }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'Could not copy the recovery code. Select and save it manually.' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Could not copy the place code. Select and save it manually.' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Leave room' }).click()
-  await expect(page.getByText('Could not copy the recovery code. Select and save it manually.')).toHaveCount(0)
+  await expect(page.getByText('Could not copy the place code. Select and save it manually.')).toHaveCount(0)
 })
 
 test('host invite link copy and accessible End room dialog work cleanly', async ({ page }) => {
@@ -1169,6 +1180,7 @@ test('host invite link copy and accessible End room dialog work cleanly', async 
           resetKey: 0,
           setToken() {},
           async establish() { return 'host-1' },
+          async forget() {},
         }
       }
     `,
@@ -1371,7 +1383,7 @@ test('profile page enforces DPDP 18+ consent gate before sign-in actions', async
 test('display page normalizes room codes, disables invalid connect and explains missing config', async ({ page }) => {
   await page.goto('/display')
   const code = page.getByLabel('Room code')
-  const connect = page.getByRole('button', { name: 'Connect dashboard' })
+  const connect = page.getByRole('button', { name: 'Use this code' })
   const pair = page.getByRole('button', { name: 'Show pairing QR' })
 
   await expect(connect).toBeDisabled()
@@ -1397,6 +1409,7 @@ test('join form validates invalid room code and empty name before joining', asyn
           resetKey: 0,
           setToken() {},
           async establish() { return 'player-1' },
+          async forget() {},
         }
       }
     `,
@@ -1404,10 +1417,13 @@ test('join form validates invalid room code and empty name before joining', asyn
   await page.route('**/src/platform/lib/clientRoom.ts', (route) => route.fulfill({
     contentType: 'application/javascript',
     body: `
+      export * from '/src/platform/lib/clientRoom.ts?original'
       export function readParticipant() { return null }
       export function forgetParticipant() {}
       export function saveParticipant() {}
       export function createRecoveryCode() { return 'RECOV234' }
+      export function isFinalJoinError() { return true }
+      export async function leaveRoom() {}
       export async function requestSeat() {}
       export async function roomAvailable() { return true }
       export async function updateMemberAppearance(_roomId, color, avatarId) { return { color, avatarId } }
@@ -1435,8 +1451,8 @@ test('join form validates invalid room code and empty name before joining', asyn
   await page.getByRole('button', { name: 'Join room' }).click()
   await expect(page.getByRole('alert')).toContainText('Enter your player name.')
 
-  await page.getByRole('button', { name: 'Recover seat' }).click()
-  await page.getByLabel('Private recovery code').fill('ABCD')
+  await page.getByRole('button', { name: 'Get my place back' }).click()
+  await page.getByLabel('My place code').fill('ABCD')
   await page.locator('form button[type="submit"]').click()
   await expect(page.getByRole('alert')).toContainText('Enter the 8-character recovery code.')
 })
@@ -1513,6 +1529,7 @@ test('phone live game shell uses 100dvh layout and opens Key and Menu drawers cl
           resetKey: 0,
           setToken() {},
           async establish() { return 'player-1' },
+          async forget() {},
         }
       }
     `,
@@ -1520,10 +1537,13 @@ test('phone live game shell uses 100dvh layout and opens Key and Menu drawers cl
   await page.route('**/src/platform/lib/clientRoom.ts', (route) => route.fulfill({
     contentType: 'application/javascript',
     body: `
+      export * from '/src/platform/lib/clientRoom.ts?original'
       export function readParticipant() { return null }
       export function forgetParticipant() {}
       export function saveParticipant() {}
       export function createRecoveryCode() { return 'RECOV234' }
+      export function isFinalJoinError() { return true }
+      export async function leaveRoom() {}
       export async function requestSeat() {}
       export async function roomAvailable() { return true }
       export async function updateMemberAppearance(_roomId, color, avatarId) { return { color, avatarId } }
@@ -1598,22 +1618,20 @@ test('phone live game shell uses 100dvh layout and opens Key and Menu drawers cl
 
   const shell = page.locator('.phone-live-shell')
   await expect(shell).toBeVisible()
-  const minHeight = await shell.evaluate((el) => parseFloat(getComputedStyle(el).minHeight))
-  expect(minHeight).toBeGreaterThanOrEqual(700)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  expect((await shell.boundingBox())!.height).toBeGreaterThanOrEqual(700)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth &&
+    document.documentElement.scrollHeight <= window.innerHeight)).toBe(true)
 
-  await page.getByRole('button', { name: 'Key' }).click()
-  const keyDialog = page.getByRole('dialog', { name: 'Private seat key' })
-  await expect(keyDialog).toBeVisible()
-  await expect(keyDialog.getByText('RECOV234')).toBeVisible()
-  await keyDialog.getByRole('button', { name: 'Done' }).click()
-  await expect(keyDialog).toBeHidden()
+  await page.getByRole('button', { name: 'How to play yUno' }).click()
+  await expect(page.getByRole('dialog', { name: 'How to play yUno' })).toBeVisible()
+  await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: 'Menu' }).click()
   const menuDialog = page.getByRole('dialog', { name: 'Room menu · ABC234' })
   await expect(menuDialog).toBeVisible()
+  await expect(menuDialog.getByText('RECOV234')).toBeVisible()
   await expect(menuDialog.getByRole('link', { name: 'Optional profile' })).toHaveAttribute('href', '/profile')
-  await expect(menuDialog.getByRole('button', { name: 'Sync room' })).toBeVisible()
+  await expect(menuDialog.getByRole('button', { name: 'Refresh' })).toBeVisible()
   await expect(menuDialog.getByRole('button', { name: 'Leave room' })).toBeVisible()
   await menuDialog.getByRole('button', { name: 'Close' }).click()
   await expect(menuDialog).toBeHidden()

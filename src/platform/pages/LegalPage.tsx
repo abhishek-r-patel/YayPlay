@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, FileText, Shield } from 'lucide-react'
 import { Brand } from '../components/Brand'
 import { ThemeControl } from '../components/ThemeControl'
+import { codelessReturnEnabled } from '../lib/clientRoom'
 
 export type LegalKind = 'privacy' | 'terms'
 
@@ -29,7 +30,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         )}
       </div>
       <h1 id="legal-title">{isPrivacy ? (lang === 'hi' ? 'गोपनीयता नीति (संक्षिप्त)' : 'Privacy Policy') : 'Terms of Use'}</h1>
-      <p className="legal-updated">Last updated: December 31, 2026</p>
+      <p className="legal-updated">Last updated: January 1, 2027</p>
 
       {isPrivacy && lang === 'hi' ? <>
         <section>
@@ -38,7 +39,9 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         </section>
         <section>
           <h2>अतिथि खेल (बिना अकाउंट)</h2>
-          <p>गेम खेलने के लिए किसी अकाउंट की आवश्यकता नहीं है। रूम कोड, नाम और अवतार केवल सक्रिय रूम के दौरान अस्थायी रूप से सहेजे जाते हैं। आपके कार्ड के हाथ डेटाबेस में सहेजे नहीं जाते।</p>
+          <p>आपकी अस्थायी साइन-इन और सीट इस डिवाइस के ब्राउज़र में localStorage में रहती हैं, ताकि टैब बंद करके दोबारा खोलने पर आप वापस खेल सकें। होस्ट, खिलाड़ी और टीवी की साइन-इन अलग-अलग रहती हैं। रूम छोड़ने, Not you? चुनने, हटाए जाने, रूम बंद होने या 24 घंटे तक इस्तेमाल न होने पर इन्हें भुला दिया जाता है। यह सफ़ाई अगली बार ऐप खोलने पर भी हो सकती है। अगर ब्राउज़र स्टोरेज रोकता है, तो जानकारी केवल टैब में या मेमोरी में रहती है और टैब बंद होने पर खो सकती है।</p>
+          <p>गेम खेलने के लिए किसी अकाउंट की आवश्यकता नहीं है। रूम कोड, नाम और अवतार केवल सक्रिय रूम के दौरान अस्थायी रूप से सहेजे जाते हैं। होस्ट का पेज रीफ़्रेश होने पर गेम जारी रह सके, इसलिए होस्ट का पेज चल रहे गेम की एक निजी कॉपी सहेजता है, जिसमें कार्ड के हाथ भी होते हैं। इसे केवल वही होस्ट खोल सकता है। गेम खत्म होने, होस्ट के दूसरा गेम चुनने या रूम बंद होने पर यह हटा दी जाती है। होस्ट के चले जाने के बाद रूम ज़्यादा से ज़्यादा लगभग 24 घंटे में बंद हो जाता है।</p>
+          {codelessReturnEnabled() && <p>दूसरे फ़ोन से वापस आने के लिए अपना नाम चुनकर होस्ट से अनुमति माँगें। अनुरोध 3 मिनट में समाप्त होता है; इससे रूम या आपकी सीट समाप्त नहीं होती। अनुरोध और उसके निर्णय रूम बंद होने तक सहेजे जाते हैं। केवल अनुरोध करने वाला खिलाड़ी और होस्ट इन्हें देख सकते हैं। अनुमति मिलने पर पुराना फ़ोन उस सीट तक पहुँच खो देता है।</p>}
         </section>
         <section>
           <h2>वैकल्पिक प्रोफ़ाइल (18+ या माता-पिता की सहमति)</h2>
@@ -55,8 +58,9 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         </section>
         <section>
           <h2>Information we collect &amp; why</h2>
-          <p><strong>Guest play (no account):</strong> When you host, join, or connect a shared display, your browser creates a temporary anonymous session stored only in that browser tab (<code>sessionStorage</code>) so you can reconnect during a match. Room codes, display nicknames, chosen avatar color/icon IDs, and temporary room standings live in our Supabase database only while the room is active. Private card hands are transmitted over authorized private channels and are not stored in the database.</p>
+          <p><strong>Guest play (no account):</strong> Your temporary anonymous sign-in and saved seat stay on this device in <code>localStorage</code>, with separate sign-ins for the host, player and TV, so closing and reopening a tab can return you to the game. They are forgotten when you leave, choose <strong>Not you?</strong>, are removed, the room closes, or after 24 hours without use. Cleanup can happen when you next open the app. If browser storage is blocked, we use tab storage, then memory; closing that tab may lose your place. Room codes, display nicknames, chosen avatar color/icon IDs, and temporary room standings live in our Supabase database only while the room is active. Private card hands travel over authorized private channels. The host also saves a private copy of the running game, including hands. Only that host can open it, and it is deleted when the game ends, when the host picks another game, or when the room closes, which is at most about 24 hours after the host leaves.</p>
           <p><strong>Browser preferences:</strong> Light/Dark theme, sound mute state, and optional remembered guest nickname/avatar stay locally in your browser (<code>localStorage</code>) and can be cleared at any time.</p>
+          {codelessReturnEnabled() && <p><strong>Returning on another phone:</strong> You choose a saved player and ask the host for approval. Requests expire after 3 minutes; this does not close the room or remove the seat. Requests and decisions are kept until the room is deleted, to prevent repeated unwanted requests. Only the asking player and host can access them. Approval moves access to the new phone, including the existing seat’s linked profile; the old phone loses access to that seat.</p>}
           <p><strong>Optional profiles (India DPDP: 18+ or verifiable parental consent):</strong> If you choose to sign in via Google OAuth or an email verification code (OTP), we ask for explicit, unbundled consent before processing your email, chosen display alias, avatar color/icon ID, Hall of Fame opt-in preference, and linked personal match history. Your profile session is stored separately from anonymous game seats so signing in or out never interrupts an active match.</p>
           <p><strong>Minimal aggregate audit log:</strong> For reliability monitoring, YayPlay may record aggregate match events (room created/ended timestamps, game ID, player count, and winner type: profile, guest, or none) without player names, card hands, or IP addresses.</p>
         </section>
@@ -66,7 +70,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         </section>
         <section>
           <h2>Data retention &amp; security</h2>
-          <p>Traffic is encrypted in transit (HTTPS/WSS) and database access is restricted by row-level security (RLS). Active room leases expire after five minutes without host renewal and are removed by scheduled cleanup. Unused anonymous identities are eligible for automated cleanup after 30 days of inactivity. Minimal aggregate audit logs are retained for up to 90 days. Optional profile and history records remain until you delete them or delete your account.</p>
+          <p>Traffic is encrypted in transit (HTTPS/WSS) and database access is restricted by row-level security (RLS). A room and its contents are deleted when the host ends it, or by scheduled cleanup once the host has been away for 24 hours. Unused anonymous identities are eligible for automated cleanup after 30 days of inactivity. Minimal aggregate audit logs are retained for up to 90 days. Optional profile and history records remain until you delete them or delete your account.</p>
         </section>
         <section>
           <h2>Hall of Fame &amp; trusted host</h2>
@@ -95,11 +99,11 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         </section>
         <section>
           <h2>Devices, internet &amp; host responsibility</h2>
-          <p>YayPlay requires an active internet connection. Because the host browser owns live game state, refreshing, sleeping, or closing the host page may interrupt or end an active match. Do not share room codes publicly if you want a private session.</p>
+          <p>YayPlay requires an active internet connection. The host browser runs the game, so sleeping or closing it pauses play. Reopen /host on the same device and choose Go back to room to restore a saved match; a refresh returns automatically. Losing the host device or its browser data can still end the match. Do not share room codes publicly if you want a private session.</p>
         </section>
         <section>
           <h2>Optional accounts &amp; Hall of Fame</h2>
-          <p>Optional profile accounts are intended for users aged 18 and older (or with verifiable parental consent under India&rsquo;s DPDP Act). You are responsible for keeping your email account and private seat-recovery codes secure. Published Hall of Fame entries show only opted-in profile aliases and game results.</p>
+          <p>Optional profile accounts are intended for users aged 18 and older (or with verifiable parental consent under India&rsquo;s DPDP Act). You are responsible for keeping your email account{!codelessReturnEnabled() && ' and private seat-recovery codes'} secure. {codelessReturnEnabled() && 'Hosts must check who is asking before approving a return on another phone. '}Published Hall of Fame entries show only opted-in profile aliases and game results.</p>
         </section>
         <section>
           <h2>Intellectual property &amp; trademarks</h2>

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowUp, Eraser, RotateCw, Trash2, Undo2 } from 'lucide-react'
+import { Fit } from '../layout'
 import Sculpture from './Sculpture'
 import { COLOURS, GRID, KINDS, MAX_SHAPES, packShapes, place, shapeAt, SIZES, type Shape } from './shapes'
 
@@ -53,70 +55,55 @@ export default function Builder({ initial, onSend }: Props) {
 
   return (
     <div className="shape-builder">
-      <Sculpture shapes={shapes} turns={turns} />
-      <div className="shape-tools">
-        <button type="button" className="button button-secondary" onClick={() => setTurns(turns + 1)}>Turn view</button>
-        <button type="button" className="button button-secondary" aria-pressed={erasing} onClick={() => setErasing(!erasing)}>Erase</button>
-        <button type="button" className="button button-secondary" disabled={history.length < 2} onClick={() => setHistory(history.slice(0, -1))}>Undo</button>
-        <button type="button" className="button button-secondary" disabled={shapes.length === 0} onClick={() => commit([])}>Clear</button>
+      <div className="shape-preview"><Sculpture shapes={shapes} turns={turns} toggle={false} /></div>
+      <div className="shape-plan">
+        <Fit>
+          <div className="shape-grid" role="group" aria-label="Floor plan, back row first">
+            {CELLS.map(({ x, z }) => {
+              const here = shapeAt(shapes, x, layer, z)
+              const below = shapes.some((shape) => shape.x === x && shape.z === z && shape.y < layer)
+              return (
+                <button
+                  key={`${x}-${z}`}
+                  type="button"
+                  className={below ? 'has-below' : undefined}
+                  aria-label={`Row ${z + 1} column ${x + 1}: ${here ? `${COLOURS[here.color]![0]} ${KINDS[here.kind]}` : 'empty'}`}
+                  style={here ? { color: COLOURS[here.color]![1] } : undefined}
+                  onClick={() => tap(x, z)}
+                >
+                  {here ? SYMBOLS[here.kind] : ''}
+                </button>
+              )
+            })}
+          </div>
+        </Fit>
       </div>
-      <div className="shape-tools" role="group" aria-label="Height">
-        <button type="button" className="button button-secondary" disabled={layer === 0} onClick={() => setLayer(layer - 1)}>Lower</button>
-        <strong aria-live="polite">Height {layer + 1} of {GRID}</strong>
-        <button type="button" className="button button-secondary" disabled={layer === GRID - 1} onClick={() => setLayer(layer + 1)}>Higher</button>
+      <div className="shape-controls">
+        <div className="shape-tools">
+          <button type="button" className="button button-secondary" aria-label="Lower" disabled={layer === 0} onClick={() => setLayer(layer - 1)}><ArrowDown aria-hidden="true" /></button>
+          <strong aria-live="polite">Height {layer + 1}</strong>
+          <button type="button" className="button button-secondary" aria-label="Higher" disabled={layer === GRID - 1} onClick={() => setLayer(layer + 1)}><ArrowUp aria-hidden="true" /></button>
+          <button type="button" className="button button-secondary" aria-label={`Size: ${SIZES[size]}. Tap to change`} onClick={() => setSize((size + 1) % SIZES.length)}>{SIZES[size]}</button>
+        </div>
+        <div className="shape-tools shape-kinds" role="group" aria-label="Shape">
+          {KINDS.map((name, i) => (
+            <button key={name} type="button" className="button button-secondary" aria-label={name} title={name} aria-pressed={kind === i && !erasing}
+              onClick={() => { setKind(i); setErasing(false) }}>{SYMBOLS[i]}</button>
+          ))}
+        </div>
+        <div className="shape-tools shape-colours" role="group" aria-label="Colour">
+          {COLOURS.map(([name, hex], i) => (
+            <button key={name} type="button" className="shape-swatch" style={{ background: hex }} aria-label={name} aria-pressed={color === i} onClick={() => setColor(i)} />
+          ))}
+        </div>
+        <div className="shape-tools shape-edits">
+          <button type="button" className="button button-secondary" aria-label="Turn view" title="Turn view" onClick={() => setTurns(turns + 1)}><RotateCw aria-hidden="true" /></button>
+          <button type="button" className="button button-secondary" aria-label="Erase" title="Erase" aria-pressed={erasing} onClick={() => setErasing(!erasing)}><Eraser aria-hidden="true" /></button>
+          <button type="button" className="button button-secondary" aria-label="Undo" title="Undo" disabled={history.length < 2} onClick={() => setHistory(history.slice(0, -1))}><Undo2 aria-hidden="true" /></button>
+          <button type="button" className="button button-secondary" aria-label="Clear" title="Clear" disabled={shapes.length === 0} onClick={() => commit([])}><Trash2 aria-hidden="true" /></button>
+          <small>{shapes.length}/{MAX_SHAPES}</small>
+        </div>
       </div>
-      <div className="shape-grid" role="group" aria-label="Floor plan, back row first">
-        {CELLS.map(({ x, z }) => {
-          const here = shapeAt(shapes, x, layer, z)
-          const below = shapes.some((shape) => shape.x === x && shape.z === z && shape.y < layer)
-          return (
-            <button
-              key={`${x}-${z}`}
-              type="button"
-              className={below ? 'has-below' : undefined}
-              aria-label={`Row ${z + 1} column ${x + 1}: ${here ? `${COLOURS[here.color]![0]} ${KINDS[here.kind]}` : 'empty'}`}
-              style={here ? { color: COLOURS[here.color]![1] } : undefined}
-              onClick={() => tap(x, z)}
-            >
-              {here ? SYMBOLS[here.kind] : ''}
-            </button>
-          )
-        })}
-      </div>
-      <div className="shape-tools" role="group" aria-label="Shape">
-        {KINDS.map((name, i) => (
-          <button
-            key={name}
-            type="button"
-            className="button button-secondary"
-            aria-pressed={kind === i}
-            onClick={() => { setKind(i); setErasing(false) }}
-          >
-            <span aria-hidden="true">{SYMBOLS[i]}</span> {name}
-          </button>
-        ))}
-      </div>
-      <div className="shape-tools" role="group" aria-label="Size">
-        {SIZES.map((name, i) => (
-          <button key={name} type="button" className="button button-secondary" aria-pressed={size === i} onClick={() => setSize(i)}>
-            {name}
-          </button>
-        ))}
-      </div>
-      <div className="shape-tools" role="group" aria-label="Colour">
-        {COLOURS.map(([name, hex], i) => (
-          <button
-            key={name}
-            type="button"
-            className="shape-swatch"
-            style={{ background: hex }}
-            aria-label={name}
-            aria-pressed={color === i}
-            onClick={() => setColor(i)}
-          />
-        ))}
-      </div>
-      <p className="shape-count">{shapes.length} of {MAX_SHAPES} shapes used</p>
     </div>
   )
 }

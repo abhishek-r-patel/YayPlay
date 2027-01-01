@@ -1,12 +1,16 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef } from 'react'
 import * as THREE from 'three'
-import { TabletopFrame } from '../../platform/components/three/TabletopFrame'
+import { SceneBoard } from '../../platform/components/three/SceneBoard'
 import type { SceneContext } from '../../platform/components/three/TabletopFrame'
 import type { GenericPublicState } from '../adapter'
+import { GameStage } from '../layout'
+import FourBoard from './FourBoard'
 import { COLS, ROWS } from './logic'
 import type { Disc } from './logic'
 
 function buildConnect4(ctx: SceneContext, board: Disc[], winningCells: number[] | null, prevBoard: Disc[]) {
+  // Aim at the middle of the upright rack, not the table it stands on.
+  ctx.camera.lookAt(0, 3.3, 0)
   ctx.content.clear()
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x1f5796, roughness: 0.42, metalness: 0.25 })
   const winMat = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.3, metalness: 0.6, emissive: 0x5c400a })
@@ -53,14 +57,12 @@ function buildConnect4(ctx: SceneContext, board: Disc[], winningCells: number[] 
 }
 
 export default function FourHostView({ game }: { game: GenericPublicState }) {
-  const [fallback, setFallback] = useState(false)
   const prevBoardRef = useRef<Disc[]>(Array<Disc>(ROWS * COLS).fill(null))
   const data = game.data as {
     bestOf: number; round: number; wins: Record<string, number>
     board: Disc[]; current: 0 | 1; winningCells: number[] | null; notice: string | null
   }
   const current = game.players[data.current]
-  const winner = game.players.find((p) => p.id === game.winnerId)
 
   const update = useCallback((ctx: SceneContext) => {
     buildConnect4(ctx, data.board, data.winningCells, prevBoardRef.current)
@@ -88,42 +90,20 @@ export default function FourHostView({ game }: { game: GenericPublicState }) {
   }, [])
 
   return (
-    <section className="generic-game-host" aria-label="Four in a Row board">
-      <div className="generic-game-header">
-        <h2>Four in a Row</h2>
-        <p className="generic-status">
-          {game.phase === 'finished'
-            ? winner ? `${winner.name} wins!` : 'Draw!'
-            : `Round ${data.round} of ${data.bestOf} · ${current?.name ?? 'Player'}'s turn`}
-        </p>
-      </div>
-      <div className="generic-scoreboard">
-        {game.players.map((p, idx) => (
-          <div key={p.id} className={`generic-score-chip${data.current === idx && game.phase === 'playing' ? ' active' : ''}`}>
-            <span><i className={`disc-dot disc-${idx}`} /> {p.name}</span>
-            <strong>{data.wins[p.id] ?? 0}</strong>
-          </div>
-        ))}
-      </div>
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {fallback ? (
-        <div className="c4-fallback-board" role="grid" aria-label="Four in a Row 7 by 6 board">
-          {data.board.map((cell, i) => (
-            <div key={i} className={`c4-cell${cell !== null ? ` disc-${cell}` : ''}${data.winningCells?.includes(i) ? ' win' : ''}`} />
-          ))}
-        </div>
-      ) : (
-        <TabletopFrame
-          className="generic-table-scene"
-          ariaLabel="3D Four in a Row tabletop"
-          tableRadius={5.8}
-          cameraPos={[0, 5.8, 9.8]}
-          onUpdate={update}
-          onTick={tick}
-          updateKey={game.version}
-          onFallback={() => setFallback(true)}
-        />
-      )}
-    </section>
+    <GameStage
+      game={game}
+      label="Four in a Row board"
+      title={data.bestOf > 1 ? `Four in a Row · Round ${data.round} of ${data.bestOf}` : 'Four in a Row'}
+      status={`${current?.name ?? 'Player'}’s turn`}
+      notice={data.notice}
+      score={(p, idx) => ({
+        value: data.bestOf > 1 ? data.wins[p.id] ?? 0 : '',
+        sign: <i className={`seat-disc disc-${idx}`} aria-hidden="true" />,
+      })}
+    >
+      <SceneBoard ariaLabel="3D Four in a Row rack" tableRadius={5.8} cameraPos={[0, 4.6, 11.6]}
+        onUpdate={update} onTick={tick} updateKey={game.version}
+        flat={<FourBoard board={data.board} winningCells={data.winningCells} />} />
+    </GameStage>
   )
 }

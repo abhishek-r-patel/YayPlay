@@ -9,6 +9,7 @@ import {
   readHostPlayKey,
 } from '../platform/lib/hostPlayBridge'
 import type { HostPlaySnapshot } from '../platform/lib/hostPlayBridge'
+import type { SeatClaim } from '../platform/lib/seatClaims'
 
 function makeSnapshot(overrides: Partial<HostPlaySnapshot> = {}): HostPlaySnapshot {
   return {
@@ -26,6 +27,26 @@ function makeSnapshot(overrides: Partial<HostPlaySnapshot> = {}): HostPlaySnapsh
 }
 
 describe('hostPlayBridge state machine', () => {
+  it('preserves waiting requests across snapshots and clears them when the host is lost', () => {
+    const claim: SeatClaim = {
+      id: '00000000-0000-4000-8000-000000000020',
+      playerId: '00000000-0000-4000-8000-000000000002',
+      name: 'Rose', color: '#b71c1c', avatarId: '01-cat',
+      roomCode: 'ABC234', status: 'pending', expiresAt: 180000,
+    }
+    let view = applyHostPlayMessage(initialHostPlayState(), {
+      type: 'seat-requests', roomCode: 'ABC234', claims: [claim], busy: false, notice: null,
+    }, 'ABC234', 1000).state
+    view = applyHostPlayMessage(view, { type: 'state', snapshot: makeSnapshot() }, 'ABC234', 1001).state
+    expect(view.seatRequests).toEqual([claim])
+    expect(applyHostPlayStale(view, 1002 + HOST_PLAY_STALE_MS).seatRequests).toEqual([])
+    expect(applyHostPlayMessage(view, { type: 'closed', roomCode: 'ABC234' }, 'ABC234', 1003).state.seatRequests).toEqual([])
+    expect(applyHostPlayMessage(view, {
+      type: 'seat-requests', roomCode: 'ABC234', claims: [{ ...claim, status: 'expired' }],
+      busy: false, notice: null,
+    }, 'ABC234', 1004).state.error).toContain('invalid player return message')
+  })
+
   it('uses a private channel key carried in the player-tab link', () => {
     const url = new URL(hostPlayPath('abc234', 'secret'), 'https://yayplay.test')
     expect(readHostPlayKey(url.hash)).toBe('secret')

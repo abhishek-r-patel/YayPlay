@@ -95,8 +95,10 @@ export function mountPlayerHandScene(
       const x = rect.left - bounds.left + rect.width / 2
       mesh.visible = x + rect.width / 2 >= 0 && x - rect.width / 2 <= stageWidth
       const angle = Math.max(-1, Math.min(1, (x - stageWidth / 2) / (stageWidth / 2)))
-      mesh.position.set(x - stageWidth / 2, stageHeight / 2 - (rect.top - bounds.top + rect.height / 2) + Math.abs(angle) * 5, angle * 100)
-      mesh.rotation.set(-.12, angle * -.12, angle * -.14)
+      mesh.position.set(x - stageWidth / 2, stageHeight / 2 - (rect.top - bounds.top + rect.height / 2), 0)
+      mesh.scale.setScalar(rect.width / width)
+      // A slight turn shows the card's edge without letting neighbours overlap.
+      mesh.rotation.set(-.1, angle * -.12, 0)
     })
     renderer.render(scene, camera)
   }
@@ -126,6 +128,9 @@ export function mountPlayerHandScene(
     scroll.addEventListener('scroll', renderSafely, { passive: true })
     observer = new ResizeObserver(renderSafely)
     observer.observe(stage)
+    // The cards change size when the phone is turned, which the stage alone does not show.
+    const firstCard = scroll.querySelector('.hand-card')
+    if (firstCard) observer.observe(firstCard)
     render()
   } catch (error) {
     dispose()

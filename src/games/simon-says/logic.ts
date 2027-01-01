@@ -10,11 +10,17 @@ export const SIMON_PADS: ReadonlyArray<{ id: SimonPad; label: string; shape: str
   { id: 3, label: 'Brass', shape: '▲', hex: '#d9a441' },
 ]
 
+/** Time for the TV to load the board, and for everyone to look up, before the first pattern. */
+export const READY_MS = 5_000
+const PAD_MS = 800
+const INPUT_MS = 15_000
+
 export type SimonState = {
   gameId: string
   version: number
   phase: 'playing' | 'finished'
-  stage: 'playback' | 'input' | 'reveal'
+  stage: 'ready' | 'playback' | 'input' | 'reveal'
+  readyEndsAt: number
   players: GamePlayer[]
   totalRounds: number
   round: number
@@ -32,6 +38,11 @@ function makeSequence(length: number): SimonPad[] {
   const rand = new Uint32Array(length)
   crypto.getRandomValues(rand)
   return Array.from({ length }, (_, i) => (rand[i]! % 4) as SimonPad)
+}
+
+function playbackTimes(sequence: SimonPad[], startsAt: number): Pick<SimonState, 'playbackEndsAt' | 'turnDeadline'> {
+  const playbackEndsAt = startsAt + sequence.length * PAD_MS
+  return { playbackEndsAt, turnDeadline: playbackEndsAt + INPUT_MS }
 }
 
 export function scoreOpeningRun(expected: SimonPad[], actual: SimonPad[]): number {
@@ -55,23 +66,22 @@ export const simonSaysModule: GameModule<SimonState> = {
     const rawRounds = Number(settings.rounds)
     const totalRounds = rawRounds === 3 || rawRounds === 5 || rawRounds === 7 || rawRounds === 10 ? rawRounds : 5
     const seq = makeSequence(3)
-    const playbackMs = seq.length * 800
     return {
       gameId,
       version: 0,
       phase: 'playing',
-      stage: 'playback',
+      stage: 'ready',
+      readyEndsAt: now + READY_MS,
       players: players.map((p) => ({ ...p })),
       totalRounds,
       round: 1,
       sequence: seq,
-      playbackEndsAt: now + playbackMs,
-      turnDeadline: now + playbackMs + 15000,
+      ...playbackTimes(seq, now + READY_MS),
       submissions: {},
       scores: Object.fromEntries(players.map((p) => [p.id, 0])),
       winnerId: null,
       walkover: false,
-      notice: 'Watch the pads light up on the TV!',
+      notice: 'Get ready! Look at the TV.',
     }
   },
 
@@ -84,7 +94,6 @@ export const simonSaysModule: GameModule<SimonState> = {
       if (state.stage !== 'reveal') return { state, status: 'rejected', reason: 'Round still in progress.' }
       const nextRound = state.round + 1
       const nextSeq = [...state.sequence, makeSequence(1)[0]!]
-      const playbackMs = nextSeq.length * 800
       return {
         state: {
           ...state,
@@ -92,8 +101,7 @@ export const simonSaysModule: GameModule<SimonState> = {
           round: nextRound,
           sequence: nextSeq,
           stage: 'playback',
-          playbackEndsAt: now + playbackMs,
-          turnDeadline: now + playbackMs + 15000,
+          ...playbackTimes(nextSeq, now),
           submissions: {},
           notice: `Round ${nextRound}: watch ${nextSeq.length} pads!`,
         },
@@ -126,6 +134,18 @@ export const simonSaysModule: GameModule<SimonState> = {
 
   advanceClock(state, now) {
     if (state.phase !== 'playing') return { state, changed: false }
+    if (state.stage === 'ready' && now >= state.readyEndsAt) {
+      return {
+        state: {
+          ...state,
+          version: state.version + 1,
+          stage: 'playback',
+          ...playbackTimes(state.sequence, now),
+          notice: 'Watch the pads light up on the TV!',
+        },
+        changed: true,
+      }
+    }
     if (state.stage === 'playback' && now >= state.playbackEndsAt) {
       return { state: { ...state, version: state.version + 1, stage: 'input', notice: 'Your turn! Repeat the pattern on your phone.' }, changed: true }
     }
@@ -185,9 +205,11 @@ export const simonSaysModule: GameModule<SimonState> = {
         stage: state.stage,
         round: state.round,
         totalRounds: state.totalRounds,
-        // Phones receive this snapshot, so the pattern is left out while they are repeating it.
-        sequence: state.stage === 'input' ? [] : state.sequence,
+        remainingMs: state.stage === 'ready' ? Math.max(0, state.readyEndsAt - Date.now()) : 0,
+        // Phones receive this snapshot, so the pattern is left out before it plays and while they repeat it.
+        sequence: state.stage === 'ready' || state.stage === 'input' ? [] : state.sequence,
         length: state.sequence.length,
+        submittedIds: Object.keys(state.submissions),
         scores: state.scores,
         notice: state.notice,
       },
@@ -213,5 +235,5 @@ function settleSimon(state: SimonState): SimonState {
       notice: 'All rounds complete!',
     }
   }
-  return { ...state, stage: 'reveal', turnDeadline: null, notice: 'Round complete! Start the next pattern.' }
+  return { ...state, stage: 'reveal', turnDeadline: null, notice: 'Round complete!' }
 }

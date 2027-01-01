@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GenericPrivateState, GenericPublicState } from '../adapter'
+import { PhonePad } from '../layout'
 import { useSecondsLeft } from '../useSecondsLeft'
 import { MAX_MISTAKES, formatTimer, type BombModule, type DefuseStage } from './logic'
 import { MANUAL_PAGES, SYMBOL_NAMES, type ModuleKind } from './puzzles'
@@ -139,59 +140,48 @@ export default function BombDefusePhoneView({
   }
   const priv = (privateState?.data ?? {}) as { modules?: BombModule[]; pages?: ModuleKind[] }
   const seconds = useSecondsLeft(data.remainingMs)
+  const [openTab, setOpenTab] = useState<ModuleKind | null>(null)
   const isDefuser = data.defuserId === playerId
   const defuser = game.players.find((p) => p.id === data.defuserId)?.name ?? 'Player'
   const pages = MANUAL_PAGES.filter((page) => priv.pages?.includes(page.kind))
 
+  const modules = isDefuser && data.stage === 'bomb' ? priv.modules ?? [] : []
+  const titleOf = (kind: ModuleKind) => MANUAL_PAGES.find((page) => page.kind === kind)!.title
+  // One part or page at a time fills the screen; the first unsolved one opens by itself.
+  const tabs = isDefuser
+    ? modules.map((module) => ({ kind: module.puzzle.kind, done: module.solved }))
+    : pages.map((page) => ({ kind: page.kind, done: false }))
+  const open = (tabs.find((tab) => tab.kind === openTab && !tab.done) ?? tabs.find((tab) => !tab.done) ?? tabs[0])?.kind
+  const module = modules.find((entry) => entry.puzzle.kind === open)
+  const page = isDefuser ? undefined : pages.find((entry) => entry.kind === open)
+
   return (
-    <section className="generic-phone-pad" aria-label="Bomb Defuse controller">
-      <div className="generic-phone-head">
-        <h2>Bomb Defuse</h2>
-        {game.phase === 'finished' ? (
-          <p><strong>{data.teamWon ? 'Team won!' : 'Team lost.'}</strong> Score {data.score}</p>
-        ) : (
-          <p>
-            {isDefuser ? 'You are the defuser' : `${defuser} is the defuser`} ·{' '}
-            <strong role="timer">{formatTimer(seconds)}</strong>
-            {data.stage === 'bomb' ? ` · Mistakes ${data.mistakes}/${MAX_MISTAKES}` : ''}
-          </p>
-        )}
-      </div>
-
-      {game.phase === 'playing' && isDefuser ? (
-        data.stage === 'bomb' ? (
-          (priv.modules ?? []).map((module) => (
-            <fieldset key={`${data.bombIndex}-${module.puzzle.kind}`} className="defuse-module">
-              <legend>
-                {MANUAL_PAGES.find((page) => page.kind === module.puzzle.kind)!.title}{module.solved ? ' ✓ solved' : ''}
-              </legend>
-              <ModulePad
-                module={module}
-                seconds={seconds}
-                disabled={disabled}
-                send={(action) => onAction({ ...action, bomb: data.bombIndex })}
-              />
-            </fieldset>
-          ))
-        ) : <p>Get ready. Describe what you see; your team has the manual.</p>
-      ) : null}
-
-      {game.phase === 'playing' && !isDefuser ? (
-        <>
-          <p>Your manual pages. Keep them to yourself and talk the defuser through them.</p>
-          {pages.map((page) => (
-            <article key={page.kind} className="defuse-module">
-              <h3>{page.title}</h3>
-              <p>{page.intro}</p>
-              <ol>
-                {page.rules.map((rule) => <li key={rule}>{rule}</li>)}
-              </ol>
-            </article>
+    <PhonePad
+      label="Bomb Defuse controller"
+      title={isDefuser ? 'You are the defuser' : `Help ${defuser}`}
+      info={<><strong role="timer">{formatTimer(seconds)}</strong>{data.stage === 'bomb' ? ` · ${data.mistakes}/${MAX_MISTAKES} mistakes` : ''}</>}
+      notice={data.notice}
+    >
+      {tabs.length > 1 ? (
+        <div className="tabs" role="group" aria-label={isDefuser ? 'Parts of the bomb' : 'Manual pages'}>
+          {tabs.map((tab) => (
+            <button key={tab.kind} type="button" className={tab.kind === open ? 'is-open' : ''} aria-pressed={tab.kind === open}
+              onClick={() => setOpenTab(tab.kind)}>{titleOf(tab.kind)}{tab.done ? ' ✓' : ''}</button>
           ))}
-        </>
+        </div>
       ) : null}
-
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-    </section>
+      {module ? (
+        <fieldset key={`${data.bombIndex}-${module.puzzle.kind}`} className="defuse-module">
+          <legend>{titleOf(module.puzzle.kind)}{module.solved ? ' ✓ solved' : ''}</legend>
+          <ModulePad module={module} seconds={seconds} disabled={disabled} send={(action) => onAction({ ...action, bomb: data.bombIndex })} />
+        </fieldset>
+      ) : page ? (
+        <article className="defuse-module">
+          <h3>{page.title}</h3>
+          <p>{page.intro}</p>
+          <ol>{page.rules.map((rule) => <li key={rule}>{rule}</li>)}</ol>
+        </article>
+      ) : <p className="pad-message">{isDefuser ? 'Get ready. Say what you see; your team has the manual.' : 'Get ready. You will read the manual out loud.'}</p>}
+    </PhonePad>
   )
 }

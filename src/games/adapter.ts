@@ -24,8 +24,19 @@ export type GenericPublicState = {
   winnerId: string | null
   walkover: boolean
   turnDeadline: number | null
+  /** Time left on the deadline when this was sent, because a phone's own clock may be wrong. */
+  remainingMs?: number
+  /** True while everyone looks at a round's results and the next one is about to start. */
+  nextRound?: boolean
+  /** Points made in the round just finished, by player index. */
+  roundPoints?: number[]
+  /** Final places by player index, once finished; 0 means disqualified. */
+  places?: number[]
   data: Record<string, unknown>
 }
+
+/** How long a round's results stay up before the next round starts by itself. */
+export const NEXT_ROUND_MS = 8_000
 
 export type GenericPrivateState = {
   gameKey: string

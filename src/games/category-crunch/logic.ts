@@ -1,4 +1,4 @@
-import { isRecord } from '../adapter'
+import { NEXT_ROUND_MS, isRecord } from '../adapter'
 import type { DispatchOutcome, GameModule, GamePlacement, GamePlayer, GenericPublicState } from '../adapter'
 import type { GameSettings } from '../registry'
 import { answerKey, listedWord } from '../wordLists'
@@ -95,7 +95,6 @@ export function scoreCrunch(answers: Record<string, string>, { category, letter 
   return { delta, unlisted }
 }
 
-const REVEAL_MS = 12_000
 
 function isValidCrunchAnswer(word: string, requiredLetter: string): boolean {
   if (word.length < 2) return false
@@ -150,7 +149,7 @@ function finishCrunch(state: CrunchState, now: number): CrunchState {
     review: [],
     scores,
     lastPoints: delta,
-    turnDeadline: now + REVEAL_MS,
+    turnDeadline: now + NEXT_ROUND_MS,
     notice: 'Round settled! Unique answers earned +10.',
   }
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GenericPublicState } from '../adapter'
+import { PhonePad } from '../layout'
 
 export default function FibPhoneView({
   game,
@@ -21,35 +22,24 @@ export default function FibPhoneView({
   const done = data.submittedIds.includes(playerId)
 
   return (
-    <section className="generic-phone-pad" aria-label="Fib Finder controls">
-      <div className="generic-phone-head">
-        <strong>Round {data.round}/{data.totalRounds}</strong>
-        <span>{data.scores[playerId] ?? 0} pts</span>
-      </div>
-      <p className="generic-notice">{data.question}</p>
-      {data.notice ? <p className="generic-status" role="status">{data.notice}</p> : null}
-      {data.stage === 'writing' ? (
-        done ? <p className="generic-status">Fib submitted! Waiting for others…</p> : (
-          <form onSubmit={(e) => { e.preventDefault(); if (fib.trim()) { onAction({ type: 'submit-fib', text: fib.trim() }); setFib('') } }} className="wr-form">
-            <input type="text" value={fib} maxLength={60} placeholder="Write a sneaky fib…" disabled={disabled} onChange={(e) => setFib(e.target.value)} />
-            <button type="submit" className="btn-primary" disabled={disabled || !fib.trim()}>Submit</button>
-          </form>
-        )
-      ) : data.stage === 'voting' ? (
-        done ? <p className="generic-status">Vote locked in! Waiting for others…</p> : (
-          <div className="bj-hands-list">
-            {data.choices.map((c) => (
-              <button key={c.id} type="button" className="btn-secondary generic-big-action" disabled={disabled} onClick={() => onAction({ type: 'vote', choiceId: c.id })}>
-                {c.text}
-              </button>
-            ))}
-          </div>
-        )
-      ) : game.phase === 'playing' ? (
-        <button type="button" className="btn-primary generic-big-action" disabled={disabled} onClick={() => onAction({ type: 'next-round' })}>
-          Next round
-        </button>
+    <PhonePad label="Fib Finder controls" title={`Round ${data.round} of ${data.totalRounds}`} info={`${data.scores[playerId] ?? 0} points`}>
+      {data.stage === 'writing' && !done ? (
+        <form onSubmit={(e) => { e.preventDefault(); if (fib.trim()) { onAction({ type: 'submit-fib', text: fib.trim() }); setFib('') } }} className="wr-form">
+          <input type="text" value={fib} maxLength={60} placeholder="Write a sneaky fib…" aria-label="Your fib" autoComplete="off"
+            disabled={disabled} onChange={(e) => setFib(e.target.value)} />
+          <button type="submit" className="button button-primary" disabled={disabled || !fib.trim()}>Send</button>
+        </form>
       ) : null}
-    </section>
+      <p className="pad-question">{data.question}</p>
+      {data.stage === 'voting' && !done ? (
+        <div className="fill-list" role="group" aria-label="Which one is true?">
+          {data.choices.map((c) => (
+            <button key={c.id} type="button" className="button button-secondary" disabled={disabled} onClick={() => onAction({ type: 'vote', choiceId: c.id })}>{c.text}</button>
+          ))}
+        </div>
+      ) : (
+        <p className="pad-message">{done ? 'Locked in! Waiting for the others…' : 'Make up a wrong answer that sounds true.'}</p>
+      )}
+    </PhonePad>
   )
 }

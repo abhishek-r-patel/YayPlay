@@ -23,8 +23,11 @@ import {
   returnToLobby, setMatchPublish, setPresence, settleMatch, settleTeamMatch, startRoomGame,
 } from './hostRoom'
 import { isSyncRequest, parseActionEnvelope } from './protocol'
-import { broadcast, channel, displayTopic, ingressTopic, privateTopic, roomTopic, subscribe } from './realtime'
+import {
+  broadcast, channel, ChannelClosedError, CONNECT_PATIENCE_MS, displayTopic, ingressTopic, privateTopic, roomTopic, subscribe,
+} from './realtime'
 import { getSupabase } from './supabase'
+import { startTicker } from './ticker'
 import { validateGameSettings } from './gameSettings'
 
 export type HostStatus = {
@@ -32,6 +35,7 @@ export type HostStatus = {
   game: PublicGame | null
   genericGame?: GenericPublicState | null
   genericLocalPrivate?: GenericPrivateState | null
+  /** The room's own link works. One player's broken link does not count. */
   connected: boolean
   localPlayerId: string | null
   localHand: PrivateHand | null
@@ -43,6 +47,8 @@ export type HostStatus = {
   resultError: string | null
   /** Away players the game is waiting on, who the host may skip now. */
   skippable?: Array<{ id: string; name: string }>
+  /** The same game can be started again with the same settings. */
+  canReplay?: boolean
 }
 type Listeners = { onUpdate: (status: HostStatus) => void; onError: (message: string) => void }
 
@@ -69,9 +75,10 @@ export class HostSession {
   private adapter: GameModule<any> | null = null
   private adapterState: unknown = null
   private readonly seenAdapterActions = new Set<string>()
-  private revision = 0
+  // Starts from the clock so a refreshed host page carries on above what phones have already seen.
+  private revision = Date.now()
   private serial: Promise<void> = Promise.resolve()
-  private timers: number[] = []
+  private timers: Array<() => void> = []
   private closed = false
   private started = false
   private localPending = false
@@ -85,6 +92,7 @@ export class HostSession {
   private readonly settlingMatches = new Set<string>()
   private publishHallOfFame = true
   private hostGeneration = 1
+  private lastStart: { gameId: string; settings: GameSettings; publish: boolean } | null = null
   private lastSavedVersion = -1
   private lastSavedAt = 0
   private checkpointWrite: Promise<unknown> = Promise.resolve()
@@ -111,9 +119,7 @@ export class HostSession {
           challengeReveal: challengeRevealFor(state, localPlayerId),
         }
       : null
-    const genericGame = this.adapter && this.adapterState !== null
-      ? this.adapter.publicSnapshot(this.adapterState)
-      : null
+    const genericGame = this.publicState()
     const genericLocalPrivate = this.adapter && this.adapterState !== null && localPlayerId
       ? this.adapter.privateSnapshot(this.adapterState, localPlayerId)
       : null
@@ -122,7 +128,7 @@ export class HostSession {
       game: state ? publicGame(state) : null,
       genericGame,
       genericLocalPrivate,
-      connected: this.started && this.down.size === 0,
+      connected: this.started && !this.down.has('public') && !this.down.has('join'),
       localPlayerId,
       localHand,
       localPending: this.localPending,
@@ -132,7 +138,23 @@ export class HostSession {
       resultStatus: this.resultStatus,
       resultError: this.resultError,
       skippable: this.skippablePlayers(),
+      canReplay: this.lastStart !== null,
     })
+  }
+
+  /** What every screen sees, plus the time left and final places in a form each can use directly. */
+  private publicState(): GenericPublicState | null {
+    if (!this.adapter || this.adapterState === null) return null
+    const state = this.adapter.publicSnapshot(this.adapterState)
+    if (state.turnDeadline !== null) state.remainingMs = Math.max(0, state.turnDeadline - Date.now())
+    if (state.phase === 'finished' && !this.adapter.teamWon) {
+      const places = this.adapter.getPlacements(this.adapterState)
+      state.places = state.players.map((player) => {
+        const entry = places.find((place) => place.playerId === player.id)
+        return entry && !entry.disqualified ? entry.placement : 0
+      })
+    }
+    return state
   }
 
   private isAway(playerId: string): boolean {
@@ -206,23 +228,50 @@ export class HostSession {
     this.queueCheckpoint(() => clearHostCheckpoint(this.room.id))
   }
 
+  /** The running match in the same form as the saved copy, or null in the lobby. */
+  matchPayload(): HostCheckpointPayload | null {
+    if (this.adapter && this.adapterState !== null) {
+      return {
+        schemaVersion: 1,
+        gameId: this.adapter.getGameId(this.adapterState),
+        gameKey: this.adapter.id,
+        round: 1,
+        phase: this.adapter.getPhase(this.adapterState),
+        turnRemainingMs: null,
+        challengeRemainingMs: null,
+        savedAt: Date.now(),
+        participants: [...this.participantByUserId],
+        ...(this.lastStart ? { start: this.lastStart } : {}),
+        snapshot: this.adapterState as Record<string, unknown>,
+      }
+    }
+    const state = this.authority?.snapshot()
+    if (!state) return null
+    return {
+      schemaVersion: 1,
+      gameId: state.gameId,
+      round: state.round,
+      phase: state.phase,
+      turnRemainingMs: remainingMsFromDeadline(state.turnDeadline),
+      challengeRemainingMs: remainingMsFromDeadline(state.challenge?.deadline),
+      participants: [...this.participantByUserId],
+      ...(this.lastStart ? { start: this.lastStart } : {}),
+      snapshot: state as unknown as Record<string, unknown>,
+    }
+  }
+
+  get generation(): number {
+    return this.hostGeneration
+  }
+
   private saveAdapterMatch(): void {
     if (!this.adapter || this.adapterState === null) return
     const version = this.adapter.getVersion(this.adapterState)
     const now = Date.now()
     if (version <= this.lastSavedVersion || now - this.lastSavedAt < CHECKPOINT_EVERY_MS) return
-    const { phase } = this.adapter.publicSnapshot(this.adapterState)
-    if (phase === 'finished') return
+    if (this.adapter.getPhase(this.adapterState) === 'finished') return
     const payload: HostCheckpointPayload = {
-      schemaVersion: 1,
-      gameId: this.adapter.getGameId(this.adapterState),
-      gameKey: this.adapter.id,
-      round: 1,
-      phase,
-      turnRemainingMs: null,
-      challengeRemainingMs: null,
-      savedAt: now,
-      participants: [...this.participantByUserId],
+      ...this.matchPayload()!,
       snapshot: (this.adapter.compactForCheckpoint?.(this.adapterState) ?? this.adapterState) as Record<string, unknown>,
     }
     this.lastSavedVersion = version
@@ -236,7 +285,12 @@ export class HostSession {
     this.serial = this.serial.then(async () => {
       if (!this.closed) await work()
     }).catch((error: unknown) => {
-      if (!this.closed) this.listeners.onError(message(error))
+      if (this.closed) return
+      const text = message(error)
+      // Background checks run again within seconds, so one failure is only worth a log line.
+      const willRepeat = key !== undefined && key !== 'clock' && !/expired|not authorized/i.test(text)
+      if (willRepeat) console.warn('A room check failed and will run again.', text)
+      else this.listeners.onError(text)
     }).finally(() => {
       if (key) this.scheduled.delete(key)
     })
@@ -246,10 +300,8 @@ export class HostSession {
     if (this.closed || this.retiring.has(key)) return
     const recovering = connected && this.down.has(key)
     if (connected) this.down.delete(key)
-    else {
-      this.down.add(key)
-      this.listeners.onError(error?.message ?? 'The room connection was interrupted.')
-    }
+    else if (error instanceof ChannelClosedError && this.forget(key)) this.down.delete(key)
+    else this.down.add(key)
     this.update()
     if (recovering && this.started) this.schedule(async () => {
       await this.refreshMembers()
@@ -257,7 +309,24 @@ export class HostSession {
     })
   }
 
-  async connect(): Promise<void> {
+  /** Lets the next member refresh open a new channel for this player in place of a closed one. */
+  private forget(key: string): boolean {
+    if (key.startsWith('in:')) return this.inbound.delete(key.slice(3))
+    if (key.startsWith('out:')) return this.outbound.delete(key.slice(4))
+    return false
+  }
+
+  /** The host's screen came back, so renew the room and tell everyone at once. */
+  wake(): void {
+    this.schedule(async () => {
+      await heartbeat(this.room.id)
+      await this.refreshMembers()
+      await this.publish()
+    }, 'wake')
+  }
+
+  /** With esume, the match is back in place before phones hear anything, so they stay in the game. */
+  async connect(resume?: { payload: HostCheckpointPayload; generation: number }): Promise<void> {
     this.joinChannel.on('broadcast', { event: 'room:sync_request' }, ({ payload }) => {
       try {
         if (!isSyncRequest(payload, this.room.id) || !this.allowSync('public')) return
@@ -271,27 +340,29 @@ export class HostSession {
         await this.publish('public')
       })
     })
-    await subscribe(this.publicChannel, (connected, error) => this.status('public', connected, error))
+    await subscribe(this.publicChannel, (connected, error) => this.status('public', connected, error), CONNECT_PATIENCE_MS)
     if (this.closed) throw new Error('The room was closed.')
-    await subscribe(this.joinChannel, (connected, error) => this.status('join', connected, error))
+    await subscribe(this.joinChannel, (connected, error) => this.status('join', connected, error), CONNECT_PATIENCE_MS)
     if (this.closed) throw new Error('The room was closed.')
+    if (resume) this.restore(resume.payload, resume.generation)
     await this.refreshMembers()
     if (this.closed) throw new Error('The room was closed.')
+    if (resume) this.syncConnections()
     this.started = true
     this.standings = await fetchRoomStandings(this.room)
     this.update()
     await this.publish()
     if (this.closed) throw new Error('The room was closed.')
-    this.timers.push(window.setInterval(() => this.schedule(async () => {
+    this.timers.push(startTicker(() => this.schedule(async () => {
       await heartbeat(this.room.id)
       const changed = await this.refreshMembers()
       await this.publish(changed ? 'all' : 'lobby')
     }, 'heartbeat'), 30000))
-    this.timers.push(window.setInterval(() => this.schedule(async () => {
+    this.timers.push(startTicker(() => this.schedule(async () => {
       const changed = await this.refreshMembers()
       await this.publish(changed ? 'all' : 'lobby')
     }, 'members'), 10000))
-    this.timers.push(window.setInterval(() => this.schedule(async () => {
+    this.timers.push(startTicker(() => this.schedule(async () => {
       if (this.adapter && this.adapterState !== null) {
         const now = Date.now()
         const res = this.adapter.advanceClock(this.adapterState, now)
@@ -375,6 +446,8 @@ export class HostSession {
       input.on('presence', { event: 'sync' }, () => {
         const present = Object.keys(input.presenceState()).length > 0
         this.schedule(async () => {
+          // A player who left is already gone from the room, so check before recording it.
+          await this.refreshMembers()
           const current = this.members.find((entry) => entry.id === member.id)
           if (!current || current.connected === present) return
           await setPresence(this.room.id, member.id, present)
@@ -474,7 +547,8 @@ export class HostSession {
           })
         })
       }
-      await subscribe(input, (connected, error) => this.status(`in:${member.id}`, connected, error))
+      // One player's bad connection must not hold up the room; it keeps retrying by itself.
+      void subscribe(input, (connected, error) => this.status(`in:${member.id}`, connected, error)).catch(() => undefined)
     }
     this.update()
     return changed
@@ -489,6 +563,7 @@ export class HostSession {
         const output = channel(privateTopic(this.room, player.id, gameId))
         this.outbound.set(player.id, output)
         await subscribe(output, (connected, error) => this.status(`out:${player.id}`, connected, error))
+          .catch(() => undefined)
       }
       return
     }
@@ -500,6 +575,7 @@ export class HostSession {
       const output = channel(privateTopic(this.room, player.id, game.gameId))
       this.outbound.set(player.id, output)
       await subscribe(output, (connected, error) => this.status(`out:${player.id}`, connected, error))
+          .catch(() => undefined)
     }
   }
 
@@ -507,7 +583,7 @@ export class HostSession {
     if (this.closed) return
     if (this.adapter && this.adapterState !== null) {
       await this.openHands()
-      const pub = this.adapter.publicSnapshot(this.adapterState)
+      const pub = this.publicState()!
       if (mode === 'stream') {
         await broadcast(this.publicChannel, 'game:public_state', {
           v: 1, roomId: this.room.id, event: 'game:public_state', state: pub,
@@ -595,16 +671,8 @@ export class HostSession {
     }
     await Promise.all(broadcasts)
     if (state && mode === 'all' && state.phase !== 'finished' && state.version > this.lastSavedVersion) {
-      const payload: HostCheckpointPayload = {
-        schemaVersion: 1,
-        gameId: state.gameId,
-        round: state.round,
-        phase: state.phase,
-        turnRemainingMs: remainingMsFromDeadline(state.turnDeadline),
-        challengeRemainingMs: remainingMsFromDeadline(state.challenge?.deadline),
-        participants: [...this.participantByUserId],
-        snapshot: state as unknown as Record<string, unknown>,
-      }
+      const payload = this.matchPayload()!
+
       this.lastSavedVersion = state.version
       this.queueCheckpoint(() => saveHostCheckpoint(this.room.id, this.hostGeneration, state.version, payload))
     }
@@ -722,6 +790,7 @@ export class HostSession {
   start(gameId: string, input: GameSettings, publishHallOfFame = true): void {
     if (this.starting || this.authority || this.adapter) return
     this.publishHallOfFame = publishHallOfFame
+    this.lastStart = { gameId, settings: input, publish: publishHallOfFame }
     this.starting = true
     this.resultStatus = 'idle'
     this.resultError = null
@@ -882,10 +951,11 @@ export class HostSession {
     })
   }
 
-  restore(checkpoint: HostCheckpointPayload, hostGeneration: number): void {
+  private restore(checkpoint: HostCheckpointPayload, hostGeneration: number): void {
     const now = Date.now()
     this.hostGeneration = hostGeneration
     this.participantByUserId = new Map(checkpoint.participants ?? [])
+    this.lastStart = checkpoint.start ?? null
     if (checkpoint.gameKey) {
       const adapter = findGameAdapter(checkpoint.gameKey)
       if (!adapter) throw new Error('The saved game is no longer available.')
@@ -910,12 +980,6 @@ export class HostSession {
       this.lastSavedVersion = raw.version
       this.authority = new GameAuthority(raw)
     }
-    this.update()
-    this.schedule(async () => {
-      await this.refreshMembers()
-      this.syncConnections()
-      await this.publish()
-    })
   }
 
   /** A restored game remembers who was connected when saved; bring it up to date. */
@@ -992,9 +1056,17 @@ export class HostSession {
     })
   }
 
+  /** Starts the finished game again with the same settings and whoever is connected now. */
+  playAgain(): void {
+    const last = this.lastStart
+    if (!last || this.transitioning || this.starting) return
+    this.lobby()
+    this.schedule(async () => this.start(last.gameId, last.settings, last.publish))
+  }
+
   async disconnect(endRoom: boolean): Promise<void> {
     this.closed = true
-    this.timers.forEach((timer) => window.clearInterval(timer))
+    this.timers.forEach((stop) => stop())
     let closeError: unknown = null
     if (endRoom) {
       try {

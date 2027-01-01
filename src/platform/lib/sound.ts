@@ -8,6 +8,9 @@ export type SoundEffect =
   | 'actionDrawBig'
   | 'lastCardCall'
   | 'yourTurn'
+  | 'right'
+  | 'wrong'
+  | 'matchOver'
   | 'winFanfare'
 
 let audioCtx: AudioContext | null = null
@@ -97,6 +100,19 @@ export function playSound(effect: SoundEffect, enabled = readSoundEnabled()): vo
     case 'yourTurn':
       tone(ctx, 587, 0, 0.09, 'sine', 0.06)
       tone(ctx, 784, 0.08, 0.14, 'sine', 0.06)
+      break
+    case 'right':
+      tone(ctx, 659, 0, 0.1, 'triangle', 0.07)
+      tone(ctx, 988, 0.09, 0.2, 'triangle', 0.08)
+      break
+    case 'wrong':
+      tone(ctx, 294, 0, 0.14, 'triangle', 0.07)
+      tone(ctx, 220, 0.12, 0.22, 'triangle', 0.07)
+      break
+    case 'matchOver':
+      tone(ctx, 523, 0, 0.12, 'sine', 0.06)
+      tone(ctx, 440, 0.11, 0.12, 'sine', 0.06)
+      tone(ctx, 523, 0.22, 0.22, 'sine', 0.06)
       break
     case 'winFanfare':
       tone(ctx, 523, 0, 0.14, 'triangle', 0.08)

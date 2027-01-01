@@ -3,6 +3,8 @@ import {
   applyOps, COLOURS, encodePoints, GRID_HEIGHT, GRID_WIDTH, inkUsed, MAX_INK, WIDTHS,
   type DrawOp, type Stroke,
 } from './drawing'
+import { Eraser, Undo2 } from 'lucide-react'
+import { Fit } from '../layout'
 import Sketch from './Sketch'
 
 /** At most two messages a second reach the room. */
@@ -91,10 +93,13 @@ export default function DrawingPad({ initial, onSend }: Props) {
   const left = Math.max(0, Math.round((1 - inkUsed(strokes) / MAX_INK) * 100))
 
   return (
-    <div className="doodle-pad">
-      <div className="doodle-surface" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <Sketch strokes={strokes} />
-      </div>
+    <>
+      <div className="pad-board"><Fit ratio={GRID_WIDTH / GRID_HEIGHT}>
+        <div className="doodle-surface" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <Sketch strokes={strokes} />
+        </div>
+      </Fit></div>
+      <div className="pad-controls">
       <div className="doodle-tools" role="group" aria-label="Colour">
         {COLOURS.map(([name, hex], i) => (
           <button
@@ -120,10 +125,11 @@ export default function DrawingPad({ initial, onSend }: Props) {
             {name}
           </button>
         ))}
-        <button type="button" className="button button-secondary" onClick={() => edit('undo')}>Undo</button>
-        <button type="button" className="button button-secondary" onClick={() => edit('clear')}>Clear</button>
+        <button type="button" className="button button-secondary" onClick={() => edit('undo')}><Undo2 aria-hidden="true" />Undo</button>
+        <button type="button" className="button button-secondary" onClick={() => edit('clear')}><Eraser aria-hidden="true" />Clear</button>
       </div>
       <p className="doodle-ink">Ink left {left}%</p>
-    </div>
+      </div>
+    </>
   )
 }

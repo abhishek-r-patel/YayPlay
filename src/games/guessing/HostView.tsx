@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { GenericPublicState } from '../adapter'
-import { useSecondsLeft } from '../useSecondsLeft'
+import { GameStage } from '../layout'
 import type { GuessStage } from './logic'
 
 export type GuessData = {
@@ -38,41 +38,38 @@ type Props = {
 
 export default function GuessingHostView({ game, label, heading, picture }: Props) {
   const data = game.data as GuessData
-  const seconds = useSecondsLeft(data.remainingMs)
-  const status = game.phase === 'finished'
-    ? 'Final scores'
-    : data.stage === 'choose'
-      ? `Choosing a word · ${seconds}s`
-      : data.stage === 'make' ? `Guess now · ${seconds}s` : 'Time to see the word'
+  const artist = game.players.find((player) => player.id === data.artistId)?.name ?? 'The artist'
+  const status = data.stage === 'choose'
+    ? `${artist} is choosing a word`
+    : data.stage === 'make' ? 'Guess on your phone!' : 'The word was…'
 
   return (
-    <section className="generic-game-host" aria-label={label}>
-      <div className="generic-game-header">
-        <h2>{heading} {data.turn + 1} of {data.totalTurns}</h2>
-        <p className="generic-status">{status}</p>
+    <GameStage
+      game={game}
+      label={label}
+      title={`${heading} ${data.turn + 1} of ${data.totalTurns}`}
+      status={status}
+      notice={data.notice}
+      score={(player, i) => {
+        const gotIt = data.guessedIds.includes(player.id)
+        return {
+          value: data.scores[i] ?? 0,
+          detail: player.id === data.artistId
+            ? data.stage === 'reveal' ? `Artist +${data.artistPoints}` : 'Artist'
+            : gotIt ? 'Got it ✓' : undefined,
+          active: gotIt,
+        }
+      }}
+    >
+      <div className="guess-board">
+        {data.stage !== 'choose' && data.mask ? <Mask mask={data.mask} /> : null}
+        <div className="guess-picture">{picture}</div>
+        {data.stage === 'make' && data.wrong.length > 0 ? (
+          <ul className="guess-list" aria-label="Recent guesses">
+            {data.wrong.slice(-3).map((guess, i) => <li key={i}><strong>{guess.name}</strong> {guess.text}</li>)}
+          </ul>
+        ) : null}
       </div>
-      {data.stage === 'make' || data.stage === 'reveal' ? <Mask mask={data.mask} /> : null}
-      {picture}
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-      {data.stage === 'make' && data.wrong.length > 0 ? (
-        <ul className="guess-list" aria-label="Recent guesses">
-          {data.wrong.map((guess, i) => (
-            <li key={i}><strong>{guess.name}</strong> {guess.text}</li>
-          ))}
-        </ul>
-      ) : null}
-      <ul className="guess-list" aria-label="Scores">
-        {game.players.map((player, i) => (
-          <li key={player.id}>
-            <strong>{player.name}</strong> {data.scores[i]}
-            <small>
-              {player.id === data.artistId
-                ? data.stage === 'reveal' ? ` · artist +${data.artistPoints}` : ' · artist'
-                : data.guessedIds.includes(player.id) ? ' · got it ✓' : ''}
-            </small>
-          </li>
-        ))}
-      </ul>
-    </section>
+    </GameStage>
   )
 }

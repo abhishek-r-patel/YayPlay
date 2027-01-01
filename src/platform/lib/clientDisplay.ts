@@ -48,7 +48,7 @@ const DISPLAY_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 export async function joinDisplay(roomCode: string, playerId: string): Promise<JoinResult> {
   if (normalizeCode(roomCode) !== roomCode || roomCode.length !== 6 || !DISPLAY_ID.test(playerId)) {
-    throw new Error('Enter a valid room code before connecting the dashboard.')
+    throw new Error('Enter a valid room code before connecting this screen.')
   }
   let contractVersion: 2 | 4 = 4
   let { data, error } = await getSupabase().rpc('yay_join_display_v4', { p_code: roomCode })

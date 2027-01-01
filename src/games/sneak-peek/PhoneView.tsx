@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GenericPrivateState, GenericPublicState } from '../adapter'
+import { PhonePad } from '../layout'
 import { CardFace } from './CardFace'
 import {
   HAND_SIZE,
@@ -86,89 +87,64 @@ export default function SneakPeekPhoneView({
 
   const showOthers = power === 'peek-other' || power === 'swap' || (power === 'king' && !looked)
 
+  const seesOthers = showOthers || seen.some((entry) => entry.ownerId !== playerId) || data.stage === 'reveal'
+  const help = data.stage === 'peek' && !data.ready.includes(playerId) ? 'Look at two of your cards, once'
+    : taking ? 'Now tap the card you want to replace'
+      : isTurn && data.stage === 'holding' ? 'Tap a card to swap it, or discard'
+        : power ? (looked ? 'Tap your card to swap, or skip' : POWER_HELP[power]) : 'Lowest total wins'
+
   return (
-    <section className="generic-phone-pad" aria-label="Sneak Peek controller">
-      <div className="generic-phone-head">
-        <h2>Sneak Peek</h2>
-        <p>Your total: <strong>{data.totals[playerId] ?? 0}</strong> · Lowest wins</p>
-      </div>
-
-      <div className="sneak-grid" role="group" aria-label="Your cards">
-        {SLOTS.map((slot) => (
-          <CardFace
-            key={slot}
-            card={faceAt(playerId, slot)}
-            label={`Your card ${slot + 1}`}
-            selected={ownSlot === slot}
-            onClick={tapOwn(slot)}
-          />
-        ))}
-      </div>
-
+    <PhonePad
+      label="Sneak Peek controller"
+      title={help}
+      info={`${data.totals[playerId] ?? 0} points`}
+      notice={data.notice}
+      board={(
+        <div className={`sneak-hands${seesOthers ? ' with-others' : ''}`}>
+          <div className="sneak-grid" role="group" aria-label="Your cards">
+            {SLOTS.map((slot) => (
+              <CardFace key={slot} card={faceAt(playerId, slot)} label={`Your card ${slot + 1}`} selected={ownSlot === slot} onClick={tapOwn(slot)} />
+            ))}
+          </div>
+          {isTurn && data.stage === 'holding' && drawn ? (
+            <div className="sneak-drawn"><CardFace card={drawn} label="Drawn card" /><small>You drew</small></div>
+          ) : null}
+          {seesOthers ? (
+            <div className="sneak-others">
+              {game.players.filter((p) => p.id !== playerId).map((p) => (
+                <div key={p.id} className="sneak-other">
+                  <span>{p.name}{p.id === data.callerId ? ' (locked)' : ''}</span>
+                  <div className="sneak-row">
+                    {SLOTS.map((slot) => (
+                      <CardFace key={slot} card={faceAt(p.id, slot)} label={`${p.name} card ${slot + 1}`} onClick={tapOther(p.id, slot)} />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      )}
+    >
       {data.stage === 'peek' && !data.ready.includes(playerId) ? (
-        <button type="button" className="button button-primary" disabled={disabled} onClick={() => onAction({ type: 'peek-start' })}>
-          Peek at my bottom two cards
-        </button>
-      ) : null}
-
-      {isTurn && data.stage === 'turn' ? (
-        <div className="sneak-actions">
-          <button type="button" className="button button-primary" onClick={() => onAction({ type: 'draw' })}>
-            Draw a card
-          </button>
+        <button type="button" className="button button-primary big-action" disabled={disabled} onClick={() => onAction({ type: 'peek-start' })}>Peek at my bottom two cards</button>
+      ) : isTurn && data.stage === 'turn' ? (
+        <div className="choice-row">
+          <button type="button" className="button button-primary" onClick={() => onAction({ type: 'draw' })}>Draw a card</button>
           {data.discardTop ? (
-            <button
-              type="button"
-              className="button button-secondary"
-              aria-pressed={taking}
-              onClick={() => setChoice({ step, taking: !taking, ownSlot: null })}
-            >
-              {taking ? 'Now tap your card (cancel)' : `Take ${data.discardTop.rank}${data.discardTop.suit}`}
+            <button type="button" className="button button-secondary" aria-pressed={taking} onClick={() => setChoice({ step, taking: !taking, ownSlot: null })}>
+              {taking ? 'Cancel' : `Take ${data.discardTop.rank}${data.discardTop.suit}`}
             </button>
           ) : null}
           {data.callerId === null ? (
-            <button type="button" className="button button-danger" onClick={() => onAction({ type: 'call' })}>
-              Call last round
-            </button>
+            <button type="button" className="button button-danger" onClick={() => onAction({ type: 'call' })}>Call last round</button>
           ) : null}
         </div>
+      ) : isTurn && data.stage === 'holding' ? (
+        <button type="button" className="button button-secondary big-action" onClick={() => onAction({ type: 'discard' })}>Discard</button>
+      ) : power ? (
+        <button type="button" className="button button-secondary big-action" onClick={() => onAction({ type: 'skip' })}>Skip</button>
       ) : null}
-
-      {isTurn && data.stage === 'holding' && drawn ? (
-        <div className="sneak-actions">
-          <CardFace card={drawn} label="Drawn card" />
-          <p>Tap one of your cards to swap it in, or discard.</p>
-          <button type="button" className="button button-secondary" onClick={() => onAction({ type: 'discard' })}>
-            Discard
-          </button>
-        </div>
-      ) : null}
-
-      {power ? (
-        <div className="sneak-actions">
-          <p>{looked ? 'Tap one of your cards to swap it with that card, or skip.' : POWER_HELP[power]}</p>
-          <button type="button" className="button button-secondary" onClick={() => onAction({ type: 'skip' })}>
-            Skip
-          </button>
-        </div>
-      ) : null}
-
-      {showOthers || seen.some((entry) => entry.ownerId !== playerId) ? (
-        <div>
-          {game.players.filter((p) => p.id !== playerId).map((p) => (
-            <div key={p.id} className="sneak-other">
-              <span>{p.name}{p.id === data.callerId ? ' (locked)' : ''}</span>
-              <div className="sneak-row">
-                {SLOTS.map((slot) => (
-                  <CardFace key={slot} card={faceAt(p.id, slot)} label={`${p.name} card ${slot + 1}`} onClick={tapOther(p.id, slot)} />
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
-      {data.notice ? <p className="generic-notice" role="status">{data.notice}</p> : null}
-    </section>
+    </PhonePad>
   )
 }
