@@ -155,7 +155,7 @@ Holding the button uses two taps, **Start holding** and **Release now**, so nobo
 
 **Content.** No question bank. Puzzles are generated at random and the manual is fixed; unit tests check generated puzzles can be solved from it.
 
-**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v17 migration is not applied to testdb, and it has not been played on real devices.
+**Status and limits.** Playable; on beta with unit tests, and the v17 migration is applied to testdb. It has not been played on real devices.
 
 ## Mini-Golf Showdown
 
@@ -184,7 +184,7 @@ Balls do not collide with each other.
 
 **Content.** 18 courses in [courses.ts](../src/games/mini-golf-showdown/courses.ts). The shot physics is in [physics.ts](../src/games/mini-golf-showdown/physics.ts); the host computes each shot and sends the path, which other screens replay. A unit test checks every hole can be finished within 4 strokes.
 
-**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v18 migration is not applied to testdb, and it has not been played on real devices.
+**Status and limits.** Playable; on beta with unit tests, and the v18 migration is applied to testdb. It has not been played on real devices.
 
 ## Bumper Blobs
 
@@ -204,4 +204,4 @@ A knocked-out player becomes a ghost. Each turn a ghost picks a living blob and 
 
 **Content.** None. The movement is in [physics.ts](../src/games/bumper-blobs/physics.ts); the host computes each launch and sends the paths, which other screens replay.
 
-**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v19 migration is not applied to testdb, and it has not been played on real devices.
+**Status and limits.** Playable; on beta with unit tests, and the v19 migration is applied to testdb. It has not been played on real devices.

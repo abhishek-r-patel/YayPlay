@@ -109,12 +109,9 @@ Publication is controlled by the match publish flag and the player's opt-in. It 
 
 ## Current status
 
-- Beta 7ccb106 is deployed and includes the 20 playable and 6 Coming Soon registry entries, profile/history UI and review fixes.
-- v1-v15 are applied to the disposable testdb.
-- Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess (the 21st to 26th playable games) are built locally; they are not on beta and their v16 to v21 migrations are not applied.
-- Away-player skips, resume for every game, manual Battleships placement and checked words for the two word games are built locally and not yet on beta.
-- The family-night UI/UX fixes, 24-hour room retention (v22) and return without a code (v23, on by default) are built locally and not yet on beta.
-- Latest local results are in the [verification record](TESTING_AND_DEPLOYMENT.md#verification-record).
+- Beta 16ecb39 is deployed with all 26 games, away-player skips, resume for every game, manual Battleships placement, checked words, the family-night UI/UX fixes, 24-hour room retention and return without a code (on by default).
+- v1-v23 and the team-wins follow-up are applied to the disposable testdb.
+- Latest results are in the [verification record](TESTING_AND_DEPLOYMENT.md#verification-record).
 - v14 SQL passed 32 temporary local PostgreSQL checks. Saved history has not yet been tried on hosted testdb.
 
 ## Open items

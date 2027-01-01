@@ -6,10 +6,10 @@ The app uses a trusted host browser for game rules and state, separate phone con
 
 ## Current status
 
-- Beta 7ccb106 (PR #30: review fixes, saved results and more quiz questions) is deployed to `beta-yayplay`.
-- The code registry has 26 playable games and no Coming Soon games. Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess, the newest six, are built locally and not yet on beta; see the [implementation plan](docs/IMPLEMENTATION_PLAN.md#open-work-and-next-steps).
-- The family-night UI/UX fixes, longer room and seat retention and return without a code are also local only. The [UI preview](docs/proposals/uiux-v3/index.html) shows the current TV and phone screens.
-- v1-v15 are applied to the approved disposable `yayplay-testdb` project. Saved results have not yet been tried on the live beta site.
+- Beta 16ecb39 (PR #32: six more games, family-night UI/UX fixes, longer room and seat retention and return without a code) is deployed to `beta-yayplay` (2027-01-01).
+- The code registry has 26 playable games and no Coming Soon games. The newest six are Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess; see the [implementation plan](docs/IMPLEMENTATION_PLAN.md#open-work-and-next-steps).
+- The [UI preview](docs/proposals/uiux-v3/index.html) shows the current TV and phone screens. Real TV and phone checks are still open.
+- v1-v23 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project. Saved results have not yet been tried on the live beta site.
 - `main`, live production and public acceptance are open.
 
 ## Quick start

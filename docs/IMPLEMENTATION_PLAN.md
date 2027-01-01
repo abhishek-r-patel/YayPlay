@@ -19,7 +19,7 @@ Status meanings: **planned** = approved scope not started; **in progress** = bra
 
 [PR #30](https://github.com/abhishek-r-patel/YayPlay/pull/30) merged into `beta` as `7ccb106` on 2026-12-31. It brought review fixes, the v14 and v15 migrations and a larger Quiz Show and Fib Finder question set. Vercel reported the `beta-yayplay` deployment complete, and both migrations were then applied to testdb.
 
-Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and then Shape & Guess were built locally on one branch, `feature/new-games`, followed by the family-night UI/UX fixes, longer room and seat retention and return without a code. None is on `beta`, and the v16 to v23 migrations are not applied to testdb. The code now has 26 playable titles and no Coming Soon titles:
+Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and then Shape & Guess were built locally on one branch, `feature/new-games`, followed by the family-night UI/UX fixes, longer room and seat retention and return without a code. [PR #32](https://github.com/abhishek-r-patel/YayPlay/pull/32) merged it into `beta` as `16ecb39` on 2027-01-01, and v16 to v23 plus a team-wins follow-up were then applied to testdb. The code now has 26 playable titles and no Coming Soon titles:
 
 - Board: Battleships, Dots and Boxes, Four in a Row, Ludo Blitz, Noughts and Crosses, Snakes and Ladders
 - Card: Bluff / Cheat, Make 21, Snap!, Sneak Peek, yUno
@@ -39,7 +39,7 @@ The v14 migration adds draws and solo results, profile-to-seat linking, personal
 These items need work or owner approval before they are treated as complete.
 
 1. **Test history end to end on beta.** Use synthetic profiles and rooms to verify single-use profile links, forward-only linking, settlement, draws, solo games, opt-out, erasure and sign-out unlinking.
-2. **Release the six new games.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16 to v23. Merge to `beta`, apply all eight to testdb straight after (finished matches of these games cannot settle without v16 to v21, rooms and seats still time out without v22, and the return flow needs v23), then play them on real devices.
+2. **Play the six new games on real devices.** They are on `beta` with their migrations applied to testdb; only automated checks have run.
 3. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, the Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
@@ -50,7 +50,7 @@ No hosted migration, push, deployment or merge is authorized by this document. E
 
 ## Family-night UI/UX fixes
 
-**Status: all 28 items built locally on 2027-01-01. Committed on `feature/new-games` only; not pushed or deployed, and nothing has been tried on a real TV or phone.** The "Problem" column keeps what the audit found. Test results are in the [verification record](TESTING_AND_DEPLOYMENT.md#verification-record).
+**Status: all 28 items built and on `beta` (2027-01-01). Nothing has been tried on a real TV or phone.** The "Problem" column keeps what the audit found. Test results are in the [verification record](TESTING_AND_DEPLOYMENT.md#verification-record).
 
 The goal is a game night that children, adults and older people can follow on an Android TV, Google TV, Fire TV or Hisense VIDAA screen, with Android phones and iPhones as controllers.
 
@@ -241,7 +241,7 @@ All five recommendations below were accepted by the owner. The full gated local 
 - A private window forgets everything when closed. A QR scanner that opens its own browser counts as a different phone. Both use step B.
 - No new dependency or paid service is needed. Requests use database calls, not Realtime messages.
 - Request limits apply to anonymous identities, not physically verified phones. Clearing browser data can create a fresh identity; the host must recognize who is asking.
-- **Still gated:** approved hosted application of v16-v23, real-phone/TV acceptance, deployed activation of the new UI, retirement of old clients and separate v24 approval. No local pass replaces those checks.
+- **Still gated:** real-phone/TV acceptance, retirement of old clients and separate v24 approval. v16-v23 are applied to testdb and the new UI is on `beta` (2027-01-01); no automated pass replaces the remaining checks.
 
 ## Plan for the remaining games
 
@@ -457,7 +457,7 @@ A fix found on the way: a resumed yUno match could not record its result for the
 
 ### Rooms and seats no longer time out
 
-Players reported frequent timeouts on the host and player screens, and could not rejoin after a refresh (2026-12-31). The owner chose: rooms stay open for 24 hours after the host was last seen, and a dropped player keeps the seat until they leave or the host removes them. **Built locally;** the v22 migration is not applied anywhere.
+Players reported frequent timeouts on the host and player screens, and could not rejoin after a refresh (2026-12-31). The owner chose: rooms stay open for 24 hours after the host was last seen, and a dropped player keeps the seat until they leave or the host removes them. **On beta;** the v22 migration is applied to testdb.
 
 | Cause | Fix |
 | --- | --- |

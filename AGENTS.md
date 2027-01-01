@@ -4,15 +4,15 @@
 
 YayPlay is a free-tier hobby party-game platform. Any supported phone, tablet,
 laptop or TV can host. The catalogue has 26 playable games and no Coming Soon
-entries; the newest six are built locally and not yet on `beta`.
+entries; all are on `beta`.
 
 Current status, open work and verification results are kept in the
 [implementation plan](docs/IMPLEMENTATION_PLAN.md) and
 [testing and deployment](docs/TESTING_AND_DEPLOYMENT.md), not in this file.
 
-- Hosted `yayplay-testdb` has migrations `v1`–`v15` applied (checked
-  2026-12-31). Apply each later migration before deploying a client that
-  depends on it.
+- Hosted `yayplay-testdb` has migrations `v1`–`v23` and the team-wins
+  follow-up applied (2027-01-01). Apply each later migration before deploying
+  a client that depends on it.
 - Live `/profile` sign-in smoke testing, multi-device play testing, the
   Grievance Officer email and `main`/live promotion remain open.
 
