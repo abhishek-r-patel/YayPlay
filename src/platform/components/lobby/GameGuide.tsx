@@ -254,6 +254,15 @@ const GUIDES: Record<string, GuideContent> = {
       'Faster correct guesses score more. The artist scores the average of what the guessers earned. The most points wins.',
     ],
   },
+  tambola: {
+    title: 'How to play Tambola',
+    players: '2–10 players',
+    steps: [
+      'Choose 1–3 private tickets. Tap called numbers to mark them, or use automatic marking.',
+      'Claim Early Five, Four Corners, a line or Full House from one ticket. Valid claims stay open for 5 seconds and matching claims share points.',
+      'A wrong claim waits for two numbers. Finish the last Full House; highest points wins. Points only, never money.',
+    ],
+  },
 }
 
 function Steps({ guide }: { guide: GuideContent }) {

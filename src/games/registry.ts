@@ -640,6 +640,31 @@ export const games: GameEntry[] = [
     ],
   },
   {
+    id: 'tambola',
+    name: 'Tambola',
+    category: 'Party',
+    description: 'Mark a private ticket as the TV calls 1–90, then claim each prize.',
+    icon: 'hash',
+    accent: 'amber',
+    status: 'playable',
+    players: '2–10',
+    duration: '10–20 min',
+    settings: [
+      { key: 'tickets', label: 'Tickets each', kind: 'select', default: '1', options: [
+        { value: '1', label: '1 ticket' }, { value: '2', label: '2 tickets' }, { value: '3', label: '3 tickets' },
+      ] },
+      { key: 'callSeconds', label: 'Call speed', kind: 'select', default: '8', options: [
+        { value: '5', label: '5 seconds' }, { value: '8', label: '8 seconds' }, { value: '12', label: '12 seconds' },
+      ] },
+      { key: 'marking', label: 'Marking', kind: 'select', default: 'tap', options: [
+        { value: 'tap', label: 'Tap to mark' }, { value: 'auto', label: 'Mark automatically' },
+      ] },
+      { key: 'fullHouses', label: 'Full Houses', kind: 'select', default: '1', options: [
+        { value: '1', label: '1 Full House' }, { value: '2', label: '2 Full Houses' },
+      ] },
+    ],
+  },
+  {
     id: 'shape-and-guess',
     name: 'Shape & Guess',
     category: 'Creative',

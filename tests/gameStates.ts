@@ -119,6 +119,9 @@ function moves(game: GenericPublicState, secret: Data, id: string): unknown[] {
       { type: 'build', turn: data.turn, scene: packShapes(Array.from({ length: 12 }, (_, i) => ({ kind: i % 7, x: i % 8, y: i % 3, z: (i * 3) % 8, size: i % 3, color: i % 8 }))) },
       { type: 'guess', turn: data.turn, text: pick(['a very long wrong guess', 'boat', 'house']) },
     ]
+    case 'tambola': return [
+      { type: 'claim', prize: pick(['early-five', 'four-corners', 'top-line', 'middle-line', 'bottom-line', 'full-house-1', 'full-house-2']), callCount: data.called.length },
+    ]
     default: throw new Error(`No moves are listed for ${game.gameKey}.`)
   }
 }

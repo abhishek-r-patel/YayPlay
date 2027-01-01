@@ -7,11 +7,6 @@ on:
         description: Type migrate-testdb to confirm this beta migration
         required: true
         type: string
-      retirement_confirmation:
-        description: Type retire-place-codes only after every old beta/testdb tab is closed or refreshed
-        required: true
-        type: string
-
 permissions:
   contents: read
 
@@ -47,7 +42,7 @@ jobs:
         id: migration-preview
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
-          EXPECTED_PENDING_MIGRATION: 20270117000000_yayplay_v25_profile_table_permissions.sql
+          EXPECTED_PENDING_MIGRATION: 20270118000000_yayplay_v26_tambola_game_key.sql
         run: |
           set -o pipefail
           preview="$RUNNER_TEMP/pending-migrations.txt"
@@ -57,9 +52,10 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
           MIGRATION_CONFIRMATION: ${{ inputs.confirmation }}
-          RETIREMENT_CONFIRMATION: ${{ inputs.retirement_confirmation }}
-        run: node scripts/apply-place-code-retirement.mjs
-      - name: Verify retired calls and profile history
+        run: npx supabase db push --remote="$SUPABASE_DB_URL" --yes --skip-vault
+      - name: Verify profile history and game key
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
-        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -v testdb_verification=approved-disposable-testdb -f tests/profileHistory.sql
+        run: |
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -v testdb_verification=approved-disposable-testdb -f tests/profileHistory.sql
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c "select public.yay_allow_game_key('tambola') as tambola_allowed;"

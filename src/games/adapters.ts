@@ -24,6 +24,7 @@ import { simonSaysModule } from './simon-says/logic'
 import { snakesModule } from './snakes-and-ladders/logic'
 import { snapModule } from './snap/logic'
 import { sneakPeekModule } from './sneak-peek/logic'
+import { tambolaModule } from './tambola/logic'
 import { wordRushModule } from './word-rush/logic'
 
 export const gameAdapters = new Map<string, GameModule<any>>([
@@ -52,6 +53,7 @@ export const gameAdapters = new Map<string, GameModule<any>>([
   [bumperBlobsModule.id, bumperBlobsModule],
   [doodleDashModule.id, doodleDashModule],
   [shapeAndGuessModule.id, shapeAndGuessModule],
+  [tambolaModule.id, tambolaModule],
 ])
 
 export function findGameAdapter(gameKey: string): GameModule<any> | undefined {

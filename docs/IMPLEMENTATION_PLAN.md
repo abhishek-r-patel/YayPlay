@@ -261,7 +261,7 @@ All five recommendations below were accepted by the owner. The full gated local 
 
 ## Next two games: Tambola and City Maharaja
 
-**Status: planned.** The owner approved the rules on 2027-01-02. No code, migration or artwork exists yet, and each build step needs the owner's go-ahead. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
+**Status: Tambola built locally; City Maharaja planned next.** The owner approved the rules and gave go-ahead for both builds on 2027-01-02. Tambola has code, v26 and tests; it awaits full verification, beta merge and v26 application. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
 
 ### Decisions for these games
 
@@ -293,11 +293,11 @@ A web search on 2027-01-02 found no game called City Maharaja. That is not legal
 
 | ID | Work | Done when |
 | --- | --- | --- |
-| TAMB-01 | Migration v26 adds `tambola` to `yay_allow_game_key`. Update the testdb workflow, which is still tied to v25 and place-code retirement | Safeguard tests pass; v26 is applied to testdb before the game is merged |
-| TAMB-02 | Rules: tickets, calling, claims, sharing, pause and ending | Unit tests pass for every prize, a shared, wrong and late claim, and both endings |
-| TAMB-03 | Shared screen in 3D and 2D, with the caller voice | Every stage fits a 960×540 TV with 10 players, in both views |
-| TAMB-04 | Phone tickets, marking and claims | 1–3 tickets fit 360×640 and 844×390 without scrolling |
-| TAMB-05 | Registration, rules popup, documents and existing tests | Full checks pass and the catalogue shows 27 games |
+| TAMB-01 | Migration v26 adds `tambola` to `yay_allow_game_key`; generalise the testdb workflow after v25 | Implemented; all local safeguard tests pass, hosted application pending |
+| TAMB-02 | Rules: tickets, calling, claims, sharing, pause and ending | Passed focused and full unit tests, including 2,000 tickets, every prize, shared/late/wrong claims, privacy, pause and stale calls |
+| TAMB-03 | Shared screen in 3D and 2D, with the caller voice | Passed 960×540 layout and 3D-loss fallback tests |
+| TAMB-04 | Phone tickets, marking and claims | Passed 360×640 and 844×390 layout with 10 players and no scrolling |
+| TAMB-05 | Registration, rules popup, documents and existing tests | Passed 383 unit tests, build, safeguard tests and 136 browser tests; catalogue has 27 games |
 | TAMB-06 | Family play test on real phones and a TV | Owner accepts |
 | CITY-01 | Migration v27 adds `city-maharaja` | As TAMB-01 |
 | CITY-02 | Rules: movement, rent, building, cards, debt and ending | Money always balances, and every stage finishes without an away player |
@@ -324,7 +324,7 @@ A web search on 2027-01-02 found no game called City Maharaja. That is not legal
 
 ### Checks
 
-- Unit tests for the rules, plus the existing suites. Update the tests that expect 26 games, and add sample moves to [gameStates.ts](../tests/gameStates.ts) so the layout tests play both games.
+- Unit tests for the rules, plus the existing suites. Tambola updates the 26-game expectations and adds sample moves to [gameStates.ts](../tests/gameStates.ts); City Maharaja will do the same.
 - Thousands of generated tickets follow the ticket rules, and no player's private state contains another player's ticket.
 - Host refresh resumes each stage with the right time left, including a paused Tambola game.
 - The largest public state stays under 8 KiB, and the saved match under 64 KiB.

@@ -1,6 +1,6 @@
 # YayPlay games: catalogue and shared rules
 
-This is the catalogue for the 26 games currently listed by the app. The game registry (`src/games/registry.ts`) decides the current name, category, availability, player range and lobby settings. The game logic decides how a playable game actually works. When an older design note disagrees with either, follow the code and the difference is recorded in that game's entry.
+This is the catalogue for the 27 games currently listed by the app. The game registry (`src/games/registry.ts`) decides the current name, category, availability, player range and lobby settings. The game logic decides how a playable game actually works. When an older design note disagrees with either, follow the code and the difference is recorded in that game's entry.
 
 ## Where to look
 
@@ -15,7 +15,7 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 26 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes all 26 and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 27 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. Tambola is built in this feature branch but awaits its beta migration and merge; the `beta` branch still has 26 games. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
@@ -42,10 +42,11 @@ The registry lists 26 playable games and none Coming Soon. “Playable” descri
 | `pass-the-poison` | [Pass the Poison](GAME_DESIGNS_PARTY.md#pass-the-poison) | Party | 2–8 | 8 min | Playable |
 | `quiz-show` | [Quiz Show](GAME_DESIGNS_PARTY.md#quiz-show) | Party | 2–8 | 10–20 min | Playable |
 | `simon-says` | [Simon Says](GAME_DESIGNS_PARTY.md#simon-says) | Party | 2–8 | 5 min | Playable |
+| `tambola` | [Tambola](GAME_DESIGNS_PARTY.md#tambola) | Party | 2–10 | 10–20 min | Playable |
 | `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable |
 | `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable |
 | `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
-| `—` | **Total** | — | — | — | **26 playable** |
+| `—` | **Total** | — | — | — | **27 playable** |
 
 The library's listed durations are estimates, not timers. A blank duration means that the registry does not provide an estimate.
 

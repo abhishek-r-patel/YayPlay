@@ -112,7 +112,7 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 
 ## Current implementation status
 
-- All 26 catalogue entries are marked playable. Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess are on beta.
+- All 27 code catalogue entries are marked playable. The earlier 26 games are on beta; Tambola is built in the current feature branch and awaits its v26 migration and beta merge.
 - Host, join, spectators, display, host player, private hands and common Three.js presentation are on beta.
 - Profile, profile-to-seat linking and personal/public result UI are on beta; signed-in browser acceptance remains open.
 - v14/v15 history and v25 permissions passed hosted rollback-only SQL. Post-retirement hosted player/host/browser-return tests passed.

@@ -162,6 +162,40 @@
   font-weight: 800;
   cursor: pointer;
 }
+
+.tambola-board { display: grid; grid-template-columns: minmax(9rem, .72fr) minmax(0, 2.5fr); grid-template-rows: minmax(0, 1fr) auto; gap: .7rem; width: 100%; height: 100%; padding: .8rem; }
+.tambola-call { display: grid; align-content: center; justify-items: center; gap: .25rem; min-width: 0; border: 1px solid var(--border); border-radius: 1rem; background: var(--surface-2); }
+.tambola-call > span { color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.tambola-call > strong { color: var(--brass); font: 700 clamp(4rem, 10cqh, 8rem)/1 Fredoka, sans-serif; }
+.tambola-call > div { display: flex; justify-content: center; gap: .25rem; }
+.tambola-call i { display: grid; width: 1.7rem; height: 1.7rem; place-items: center; border-radius: 50%; background: var(--surface); font-style: normal; font-weight: 900; }
+.tambola-call i.latest { background: var(--teal); color: #fff; }
+.tambola-number-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .25rem; min-height: 0; }
+.tambola-number-grid span { display: grid; place-items: center; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface-2); font: 800 clamp(.75rem, 2.4cqh, 1.45rem)/1 Fredoka, sans-serif; }
+.tambola-number-grid span.called { border-color: var(--teal); background: var(--teal); color: #fff; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .18); }
+.tambola-prizes { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; }
+.tambola-prizes > div { display: grid; align-content: center; min-width: 0; padding: .3rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--surface-2); text-align: center; }
+.tambola-prizes strong, .tambola-prizes span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tambola-prizes span { color: var(--muted); font-size: .8rem; font-weight: 800; }
+.tambola-prizes .open { border-color: var(--amber); background: color-mix(in srgb, var(--amber) 18%, var(--surface)); }
+.tambola-prizes .won { border-color: var(--teal); }
+.tambola-ticket { display: grid; width: 100%; max-height: 100%; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: .18rem; padding: .25rem; aspect-ratio: 9 / 3; border: 2px solid var(--brass); border-radius: .7rem; background: var(--surface-2); }
+.tambola-ticket > * { display: grid; min-width: 0; min-height: 0; place-items: center; border-radius: .3rem; font: 900 clamp(.72rem, 4.1cqw, 1.15rem)/1 Fredoka, sans-serif; }
+.tambola-ticket > .empty { background: color-mix(in srgb, var(--surface) 75%, transparent); }
+.tambola-ticket button { border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+.tambola-ticket button:disabled { cursor: default; opacity: 1; }
+.tambola-ticket button.marked { border-color: var(--teal); background: var(--teal); color: #fff; text-decoration: line-through; }
+.tambola-claims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
+.tambola-claims .button { flex-direction: column; gap: 0; min-width: 0; min-height: 2.4rem; padding: .25rem; line-height: 1.05; }
+.tambola-claims small { font-size: .7rem; }
+.tambola-calm-timer { display: inline-grid; width: 2rem; height: 2rem; place-items: center; border: 2px solid var(--teal); border-radius: 50%; color: var(--teal); font: 900 .75rem/1 Nunito, sans-serif; }
+.stage .tambola-board { container-type: size; }
+
+@media (max-width: 900px) {
+  .tambola-board { grid-template-columns: minmax(5.5rem, .55fr) minmax(0, 2.5fr); padding: .35rem; gap: .3rem; }
+  .tambola-call > strong { font-size: 2.7rem; }
+  .tambola-prizes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .view-toggle svg { width: 1.1rem; height: 1.1rem; }
 
 /* A box of fixed shape, as large as its container allows. */

@@ -59,6 +59,8 @@ const DoodleHost = lazy(() => import('./doodle-dash/HostView'))
 const DoodlePhone = lazy(() => import('./doodle-dash/PhoneView'))
 const ShapeHost = lazy(() => import('./shape-and-guess/HostView'))
 const ShapePhone = lazy(() => import('./shape-and-guess/PhoneView'))
+const TambolaHost = lazy(() => import('./tambola/HostView'))
+const TambolaPhone = lazy(() => import('./tambola/PhoneView'))
 const GUESSING_GAMES = ['doodle-dash', 'shape-and-guess']
 
 export function GenericHostView({ game, onHostAction, standings = [] }: {
@@ -108,6 +110,7 @@ export function GenericHostView({ game, onHostAction, standings = [] }: {
       case 'bumper-blobs': return <BumperHost game={game} />
       case 'doodle-dash': return <DoodleHost game={game} />
       case 'shape-and-guess': return <ShapeHost game={game} />
+      case 'tambola': return <TambolaHost game={game} onHostAction={onHostAction} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
@@ -208,6 +211,7 @@ export function GenericPhoneView({
       case 'bumper-blobs': return <BumperPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'doodle-dash': return <DoodlePhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'shape-and-guess': return <ShapePhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'tambola': return <TambolaPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
@@ -224,7 +228,7 @@ export function GenericPhoneView({
         ) : (
           <p>{finished ? 'Game over' : game.nextRound ? 'Round over' : current ? `${current.name}’s turn` : findGame(game.gameKey)?.name}</p>
         )}
-        {game.gameKey === 'bomb-defuse' ? null : <Countdown game={game} />}
+        {game.gameKey === 'bomb-defuse' || game.gameKey === 'tambola' ? null : <Countdown game={game} />}
       </div>
       {finished ? <MatchOver game={game} playerId={playerId} />
         : result && !keepsView ? <RoundOver game={game} playerId={playerId} result={result} />
