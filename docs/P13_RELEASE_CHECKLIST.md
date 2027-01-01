@@ -82,7 +82,7 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 
 ## 6. Recovery, dialogs and accessibility
 
-- [ ] Refreshing a player retains the seat only when the anonymous session and recovery path are intact.
+- [ ] Refreshing a player retains the seat only when the saved sign-in is intact.
 - [ ] On another phone or after losing browser storage, **I was already playing** lists only eligible away places and asks the host; approval preserves the private hand, score and linked profile.
 - [ ] Two approvals, two claimants and an old phone returning first cannot give one place to two people; the old phone can start as someone new only with a fresh identity.
 - [ ] Empty, offline, refused, cancelled and expired return requests explain the next action and fit a 360x640 phone with 44-pixel targets.

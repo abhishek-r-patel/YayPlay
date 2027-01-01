@@ -103,6 +103,10 @@ npm run test:e2e:testdb
 
 For the hosted E2E script, the test mode is explicitly selected by `YAYPLAY_HOSTED_E2E=1` or the helper above. The approved test key, beta-password mode or explicit disposable confirmation decides whether CAPTCHA is bypassed. Never weaken CAPTCHA for main/live.
 
+### Beta password gate
+
+[proxy.ts](../proxy.ts) asks for a shared password when the server setting `YAYPLAY_BETA_ACCESS_REQUIRED` is `true`, using `YAYPLAY_BETA_PASSWORD`. If the password is missing, access is refused rather than opened. The separate build setting `VITE_BETA_ACCESS_ENABLED=true` switches the app to its beta mode without CAPTCHA. Names and sample values are in [.env.example](../.env.example). None of these belong on main/live.
+
 ### Hosted test sequence
 
 1. Confirm the URL/ref is exactly `yayplay-testdb`, not main/live.
@@ -147,6 +151,10 @@ $env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e -- --fully-parallel --work
 ```
 
 [codeql.yml](../.github/workflows/codeql.yml) analyzes JavaScript/TypeScript on PRs and pushes to `main`/`beta`, and on schedule. Scheduled/weekly CodeQL and CI history are evidence only if they ran against the exact commit under review.
+
+### Keep-alive ping
+
+[supabase-keepalive.yml](../.github/workflows/supabase-keepalive.yml) sends a read-only request every three days so a free Supabase project does not pause. It uses the `SUPABASE_URL` and `SUPABASE_ANON_KEY` repository secrets and does nothing if either is missing. A passing run is not a test of the app.
 
 ### CI branch rules
 
@@ -220,7 +228,7 @@ On beta, the workflow runs only from the `beta` branch, and merging also deploys
 
 ### Beta testdb workflow
 
-`Migrate beta testdb` is registered as a workflow-dispatch action and must be run only from `beta` with confirmation text `migrate-testdb`. For the v24 rollout, also supply `retirement_confirmation=retire-place-codes` only after all old beta/testdb tabs closed or refreshed.
+`Migrate beta testdb` is registered as a workflow-dispatch action and must be run only from `beta` with confirmation text `migrate-testdb`. The form also requires `retirement_confirmation`. Its value, `retire-place-codes`, was approved for the v24 rollout after all old beta/testdb tabs closed or refreshed.
 
 Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml):
 
@@ -228,7 +236,8 @@ Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.y
 - uses the `beta-testdb` environment;
 - validates the pinned testdb project ref;
 - expects exactly `20270117000000_yayplay_v25_profile_table_permissions.sql` in its preview allow-list, and stops before applying anything if the preview differs;
-- checks the separate retirement confirmation, revalidates beta/testdb in [apply-place-code-retirement.mjs](../scripts/apply-place-code-retirement.mjs), and generates a temporary migration copy with the approved guard set inside its transaction. The original committed migration is untouched; the installed CLI still applies it and writes the ledger atomically. The owned temporary copy is removed afterward and no connection string is printed.
+- checks the separate retirement confirmation, revalidates beta/testdb in [apply-place-code-retirement.mjs](../scripts/apply-place-code-retirement.mjs), and generates a temporary migration copy with the approved guard set inside its transaction. The original committed migration is untouched; the installed CLI still applies it and writes the ledger atomically. The owned temporary copy is removed afterward and no connection string is printed;
+- then runs [profileHistory.sql](../tests/profileHistory.sql), which rolls back its synthetic data.
 
 The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration. v16 to v23 and the team-wins follow-up were applied to testdb on 2027-01-01 ([run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53150531688)). v24 then applied in [run 53165329448](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53165329448), but its following history step failed because hosted profile-table privileges were missing. Do not rerun the old v24-only preview: v24 is already applied. The approved v25 correction supplies explicit client permissions without changing privacy policies. Its verification checks both ledger versions and rolls back its synthetic data.
 
@@ -392,8 +401,8 @@ Recorded newest first.
 
 Current open verification:
 
-- saved-history smoke tests on hosted testdb;
-- live beta multi-device UAT for the newer 12+ games;
+- signed-in profile and history screens on beta (the database rules passed rolled-back SQL checks);
+- live beta multi-device UAT for the newer games;
 - `/profile` Google/OAuth and Brevo OTP live smoke tests;
 - real TV/display, mobile-data and physical-device behavior;
 - P13 owner acceptance;

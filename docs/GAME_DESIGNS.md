@@ -65,7 +65,7 @@ The library's listed durations are estimates, not timers. A blank duration means
 - **Words to check.** In Word Rush and Category Crunch a long list is split into pages instead of scrolling. The host turns them; other screens turn them every 5 seconds.
 - **Countdowns.** Every timed stage shows its time left on the TV and phones. Two are deliberately not shown: the Bomb Pass and Hot Potato Meteor fuses, and when Snap! deals its next card.
 - **Play again.** At the end the host can press **Play again** for the same game, settings and connected players, or **Choose another game**. Room wins carry on.
-- Personal match history and Hall of Fame results require a linked optional profile. Guest play does not require an account. The history work is on beta and testdb but has not been tried there; see the owning implementation and release documents for status.
+- Personal match history and Hall of Fame results require a linked optional profile. Guest play does not require an account. The history work is on beta and testdb. Its database rules are checked there, but sign-in and the history screens have not been tried; see the owning implementation and release documents for status.
 
 ## Shared settings index
 

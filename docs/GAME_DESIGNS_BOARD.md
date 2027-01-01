@@ -90,7 +90,7 @@ This document describes board games registered in the app. The [catalogue and sh
 
 **Content.** Four fleet-size lists. The lists specify ship lengths, not hand-authored fleet layouts.
 
-**Status and limits.** Playable. Manual placement is built and tested locally; it has not been played on real devices. The public board deliberately hides intact ship locations.
+**Status and limits.** Playable. Manual placement is built, tested and on `beta`; it has not been played on real devices. The public board deliberately hides intact ship locations.
 
 ## Ludo Blitz
 

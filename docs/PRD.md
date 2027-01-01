@@ -73,7 +73,7 @@ Round counts, timers and presets come from the game registry. Each game gets a r
 - Every 3D board must have a 2D version that shows the same game.
 - `/display` is read-only and receives public state only. It cannot receive private hands or player controls.
 - `/host` combines host authority and any host player's private controller. Player controls must remain separate from the shared screen.
-- Reverse-QR display pairing is a live product direction, but physical-device verification remains open.
+- Reverse-QR display pairing is built; physical-device verification remains open.
 
 ### Privacy and profiles
 

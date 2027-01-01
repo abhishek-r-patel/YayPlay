@@ -106,7 +106,7 @@ A running game fills exactly the phone's screen, upright or on its side, with no
 
 When the phone loses its link it says **Connection lost. Reconnecting…** and takes the same seat again by itself. When only the host is quiet it says **Waiting for the host’s screen. Your place is saved.** When the room has closed it says so and offers **Join another room**.
 
-The **Menu** is the same in every game. It holds Refresh, Leave room, sound, appearance, asking to play or watch, room standings and the optional profile link. The full return build shows no private recovery credential or copy button. Legacy recovery remains unchanged while its build switch is off; see the [rollout history and gates](IMPLEMENTATION_PLAN.md#step-c-remove-the-place-code). The appearance drawer updates a joined player's color and avatar. Leaving is a player action; ending the room is not available from the player controller.
+The **Menu** is the same in every game. It holds Refresh, Leave room, sound, appearance, asking to play or watch, room standings and the optional profile link. The full return build shows no private recovery credential or copy button. Legacy recovery remains unchanged while its build switch is off, but no longer works with testdb; see the [rollout history and gates](IMPLEMENTATION_PLAN.md#step-c-remove-the-place-code). The appearance drawer updates a joined player's color and avatar. Leaving is a player action; ending the room is not available from the player controller.
 
 ## `/leaderboard` — Hall of Fame
 
