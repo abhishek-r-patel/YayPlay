@@ -109,10 +109,10 @@ Publication is controlled by the match publish flag and the player's opt-in. It 
 
 ## Current status
 
-- Beta 84bd3d8 is deployed with all 26 games, away-player skips, resume for every game, manual Battleships placement, checked words, the family-night UI/UX fixes, 24-hour room retention and return without a code (on by default).
-- v1-v24 and the team-wins follow-up are applied to the disposable testdb. Old place-code builds are no longer compatible there; the flag-off fallback is only for backends not yet retired.
+- Beta behavior revision 3d396ce is deployed with all 26 games, away-player skips, resume for every game, manual Battleships placement, checked words, the family-night UI/UX fixes, 24-hour room retention and return without a code (on by default).
+- v1-v25 and the team-wins follow-up are applied to the disposable testdb. Old place-code builds are no longer compatible there; the flag-off fallback is only for backends not yet retired.
 - Latest results are in the [verification record](TESTING_AND_DEPLOYMENT.md#verification-record).
-- Hosted profile-history SQL exposed missing profile-table permissions. v25 is prepared and passes local SQL checks; hosted history and Google/email sign-in remain unverified.
+- v25 corrected missing profile-table permissions. Hosted rollback-only SQL verified profile access, linking, results/history, owner privacy, opt-out and erasure; post-retirement hosted return/game tests passed. Google/email sign-in remains unverified.
 
 ## Open items
 

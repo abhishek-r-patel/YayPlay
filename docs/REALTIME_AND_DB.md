@@ -8,8 +8,8 @@ The product contract is in [PRD.md](PRD.md). Runtime components are in [ARCHITEC
 
 ## Current database status
 
-- v1-v23 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project (2027-01-01; see the [testdb workflow](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
-- v14 covers draws, solo Memory Match, profile linking and saved results. v15 lets a finished seat result be saved to one profile only. The history flow has not been tried on hosted testdb yet.
+- v1-v25 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project (verified 2027-01-02; see the [testdb workflow](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
+- v14 covers draws, solo Memory Match, profile linking and saved results. v15 lets a finished seat result be saved to one profile only. Hosted rollback-only SQL verified these history rules and v25 profile permissions; Google/email sign-in and signed-in browser-screen acceptance remain open.
 - Any other project needs these migrations before the matching client. Settling a match in between can leave it without personal or public history.
 - Running the testdb migration workflow needs owner approval.
 
@@ -207,9 +207,9 @@ Do not touch unrelated cron jobs or history.
 - v23: host-approved seat claims and code-free client join.
 - `20270115010000` team wins follow-up: Bomb Defuse team wins no longer add to a room's win count.
 - v24: guarded legacy recovery retirement, applied to testdb after the owner confirmed old clients retired.
-- v25: explicit profile/history table permissions, prepared after hosted verification exposed a missing profile INSERT grant; not yet applied.
+- v25: explicit profile/history table permissions, applied after hosted verification exposed a missing profile INSERT grant.
 
-v1-v24 and the team-wins follow-up are applied to testdb. v25 grants authenticated profiles only SELECT/INSERT/UPDATE on their owner-protected profile rows and SELECT on owner-protected history, and gives guests/authenticated clients SELECT on published Hall of Fame rows. Result writes remain server-only; no row-level policy changes. This says nothing about a live project.
+v1-v25 and the team-wins follow-up are applied to testdb. v25 grants authenticated profiles only SELECT/INSERT/UPDATE on their owner-protected profile rows and SELECT on owner-protected history, and gives guests/authenticated clients SELECT on published Hall of Fame rows. Result writes remain server-only; no row-level policy changes. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both v24/v25 ledger entries and rolled-back profile/history checks, including anonymous/cross-owner denial and result-write denial. Both hosted browser tests passed after retirement, including saved hands and approved browser transfer. SQL JWT fixtures are not Google/email sign-in proof. This says nothing about a live project.
 
 ## Host save and restore
 
@@ -225,9 +225,9 @@ The sign-in and hint now survive closing a tab on the same device. A new `/host`
 
 ## Open database and Realtime work
 
-- Smoke test saved history (v14/v15) on hosted testdb.
+- Check signed-in history screens on the beta website with a disposable profile; the hosted SQL history/permission rules already passed.
 - Test live private-channel authorization and stale subscriptions across real devices.
-- Complete live profile OAuth/OTP and erasure smoke tests.
+- Complete Google/email profile sign-in and browser erasure checks; SQL app-data erasure is verified, not provider-account deletion.
 - Complete and monitor cleanup jobs without logging names, hands or credentials.
 - Verify the real hosted provider limits and direct-API abuse boundary.
 - Complete multi-device UAT for newer games, away-player skips and host resume.
