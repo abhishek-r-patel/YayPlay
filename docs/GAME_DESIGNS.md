@@ -104,9 +104,4 @@ The original app design used “Color Clash Cards” for the UNO-style card game
 
 ## Planned titles
 
-New ideas are added here after planning with the owner. These two have approved rules but are not built, so they are not in the catalogue or the counts above. See the [build plan](IMPLEMENTATION_PLAN.md#next-two-games-tambola-and-city-maharaja).
-
-| ID | Game | Category | Players | Expected duration |
-| --- | --- | --- | ---: | --- |
-| `tambola` | [Tambola](GAME_DESIGNS_PARTY.md#tambola) | Party | 2–10 | 10–15 min |
-| `city-maharaja` | [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja) | Board | 2–6 | 20–45 min |
+No game is waiting to be built. Tambola and City Maharaja are now in the catalogue and counts above; they await only beta release and hosted migration application. Add new ideas here only after planning with the owner.

@@ -10,12 +10,14 @@ function marksKey(gameId: string, playerId: string): string {
   return `yayplay.tambola.marks.${gameId}.${playerId}`
 }
 
-function savedMarks(key: string): number[] {
+function savedMarks(key: string): number[] | null {
   try {
-    const value = JSON.parse(localStorage.getItem(key) ?? '[]') as unknown
+    const raw = localStorage.getItem(key)
+    if (raw === null) return null
+    const value = JSON.parse(raw) as unknown
     return Array.isArray(value) ? value.filter((item): item is number => typeof item === 'number') : []
   } catch {
-    return []
+    return null
   }
 }
 
@@ -32,7 +34,7 @@ export default function TambolaPhoneView({
   const privateData = (privateState?.data ?? {}) as { tickets?: TambolaTicket[]; autoMark?: boolean }
   const tickets = privateData.tickets ?? []
   const key = useMemo(() => marksKey(game.gameId, playerId), [game.gameId, playerId])
-  const [marks, setMarks] = useState<number[]>(() => savedMarks(key))
+  const [marks, setMarks] = useState<number[]>(() => savedMarks(key) ?? [...data.called])
   const [ticketIndex, setTicketIndex] = useState(0)
   const [tapNotice, setTapNotice] = useState('')
   const ticket = tickets[ticketIndex]
@@ -92,7 +94,7 @@ export default function TambolaPhoneView({
               key={prize.id}
               type="button"
               className={`button ${won ? 'button-secondary' : 'button-primary'}`}
-              disabled={disabled || blocked || won || open || data.paused}
+              disabled={disabled || blocked || won || open || data.paused || !prize.available}
               onClick={() => onAction({ type: 'claim', prize: prize.id, callCount: data.called.length })}
             >
               <span>{prize.label}</span><small>{won ? 'Won' : open ? 'Claim open' : `${prize.points} pts`}</small>

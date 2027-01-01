@@ -117,15 +117,26 @@ export default function TambolaHostView({ game, onHostAction }: {
       score={(player) => ({ value: data.scores[player.id] ?? 0, active: false, detail: 'points' })}
       timer={false}
     >
-      <SceneBoard
-        ariaLabel="3D Tambola number board"
-        tableRadius={5.9}
-        cameraPos={[0, 7.8, 7.1]}
-        onUpdate={update}
-        onTick={tick}
-        updateKey={game.version}
-        flat={<TambolaBoard game={game} />}
-      />
+      <div className="tambola-host-board">
+        <SceneBoard
+          ariaLabel={`3D Tambola number board. Current number ${data.currentNumber ?? 'not called yet'}`}
+          tableRadius={5.9}
+          cameraPos={[0, 7.8, 7.1]}
+          onUpdate={update}
+          onTick={tick}
+          updateKey={game.version}
+          flat={<TambolaBoard game={game} compact />}
+        />
+        <div className="tambola-summary" aria-label="Recent calls and prizes">
+          <span>Last calls: {data.called.slice(-5).join(' · ') || 'none yet'}</span>
+          <div>
+            {data.prizes.map((prize) => {
+              const names = prize.winnerIds.map((id) => game.players.find((player) => player.id === id)?.name ?? 'Player').join(' + ')
+              return <i key={prize.id} className={prize.winnerIds.length ? 'won' : prize.open.length ? 'open' : ''}>{prize.label}: {names || (prize.open.length ? 'open' : 'waiting')}</i>
+            })}
+          </div>
+        </div>
+      </div>
     </GameStage>
   )
 }

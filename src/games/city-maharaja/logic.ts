@@ -7,6 +7,7 @@ type Stage = 'roll' | 'jam' | 'buy' | 'action' | 'debt' | 'trade' | 'finished'
 export type CardMix = 'friendly' | 'risky'
 
 export type CityTrade = {
+  id: string
   from: number
   to: number
   givePlaces: number[]
@@ -207,7 +208,7 @@ function payDebt(state: CityState, now: number): CityState {
   const money = [...state.money]
   money[seat] = money[seat]! - amount
   if (creditor !== null) money[creditor] = money[creditor]! + amount
-  const next = { ...state, money, debt: null, stage: 'action' as const, deadline: state.turnMs ? now + state.turnMs : null }
+  const next = { ...state, version: state.version + 1, money, debt: null, stage: 'action' as const, deadline: state.turnMs ? now + state.turnMs : null }
   return next
 }
 
@@ -398,7 +399,7 @@ function offerTrade(state: CityState, action: Record<string, unknown>, now: numb
       ...state,
       version: state.version + 1,
       stage: 'trade',
-      trade: { from: state.current, to, givePlaces, getPlaces, giveMoney, getMoney, deadline: now + 30_000, version: state.turn },
+      trade: { id: `${state.gameId}:${state.turn}:${state.offersUsed + 1}`, from: state.current, to, givePlaces, getPlaces, giveMoney, getMoney, deadline: now + 30_000, version: state.turn },
       offersUsed: state.offersUsed + 1,
       deadline: now + 30_000,
       notice: `${state.players[to]!.name}, decide on the trade.`,
@@ -532,7 +533,10 @@ export const cityMaharajaModule: GameModule<CityState> = {
     }
     if (state.stage === 'debt' && rawAction.type === 'liquidate') return { state: liquidate(state, now), status: 'accepted', reason: null }
     if (state.stage === 'action' && rawAction.type === 'trade') return offerTrade(state, rawAction, now)
-    if (state.stage === 'trade' && (rawAction.type === 'accept' || rawAction.type === 'decline')) return { state: resolveTrade(state, rawAction.type === 'accept', now), status: 'accepted', reason: null }
+    if (state.stage === 'trade' && (rawAction.type === 'accept' || rawAction.type === 'decline')) {
+      if (rawAction.offerId !== state.trade!.id) return reject('That offer has already changed. Refresh the trade.')
+      return { state: resolveTrade(state, rawAction.type === 'accept', now), status: 'accepted', reason: null }
+    }
     if (state.stage === 'action' && rawAction.type === 'end-turn') return { state: nextTurn(state, now), status: 'accepted', reason: null }
     return reject('That action is not available now.')
   },
@@ -581,7 +585,7 @@ export const cityMaharajaModule: GameModule<CityState> = {
   getPhase: (state) => state.phase,
   getPlayers: (state) => state.players,
   getWinnerId: (state) => state.winnerId,
-  isWalkover: (state) => state.players.filter((_, index) => !state.bankrupt[index]).length <= 1,
+  isWalkover: () => false,
   getTurnDeadline: (state) => state.deadline,
   getPlacements(state): GamePlacement[] {
     const outRank = (seat: number) => state.outOrder.includes(seat) ? state.outOrder.length - state.outOrder.indexOf(seat) : 0
@@ -604,7 +608,7 @@ export const cityMaharajaModule: GameModule<CityState> = {
       phase: state.phase,
       players: state.players.map((player) => ({ ...player })),
       winnerId: state.winnerId,
-      walkover: state.players.filter((_, index) => !state.bankrupt[index]).length <= 1,
+      walkover: false,
       turnDeadline: state.deadline,
       data: {
         stage: state.stage,

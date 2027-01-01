@@ -1,6 +1,6 @@
 import type { GenericPublicState } from '../adapter'
 
-type Prize = { id: string; label: string; points: number; winnerIds: string[]; open: string[] }
+type Prize = { id: string; label: string; points: number; available: boolean; winnerIds: string[]; open: string[] }
 
 export type TambolaData = {
   called: number[]

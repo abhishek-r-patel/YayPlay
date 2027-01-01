@@ -6,6 +6,7 @@ import type { GenericPublicState } from '../adapter'
 import { GameStage } from '../layout'
 import { CITY_SPACES, boardCell, moneyInr, shortMoney } from './board'
 import { CityBoard, SEAT_COLORS, SEAT_SIGNS, type CityData } from './CityBoard'
+import { wealthFor } from './logic'
 
 const CELL_X = 0.83
 const CELL_Z = 0.84
@@ -157,8 +158,8 @@ export default function CityMaharajaHostView({ game }: { game: GenericPublicStat
       status={data.stage === 'trade' ? `${game.players[data.current]?.name} is deciding on a trade` : `${game.players[data.current]?.name ?? 'Player'}’s turn`}
       notice={data.notice}
       score={(player, index) => ({
-        value: data.bankrupt[index] ? 'Out' : moneyInr(data.money[index]!),
-        detail: data.bankrupt[index] ? undefined : `${SEAT_SIGNS[index]} · ${CITY_SPACES[data.positions[index]!]?.short}`,
+        value: data.bankrupt[index] ? 'Out' : moneyInr(wealthFor(data, index)),
+        detail: data.bankrupt[index] ? undefined : `${moneyInr(data.money[index]!)} cash · ${SEAT_SIGNS[index]} · ${CITY_SPACES[data.positions[index]!]?.short}`,
         active: index === data.current,
         out: data.bankrupt[index],
         sign: <i className="seat-sign" style={{ background: SEAT_COLORS[index] }} aria-hidden="true">{SEAT_SIGNS[index]}</i>,

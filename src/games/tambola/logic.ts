@@ -112,6 +112,7 @@ export function validPrizeTicket(ticket: TambolaTicket, called: readonly number[
 function prizeAvailable(state: TambolaState, playerId: string, prize: TambolaPrizeId): boolean {
   if (state.prizes[prize] || state.openClaims[prize]?.includes(playerId)) return false
   if (prize === 'full-house-2' && state.fullHouseTarget !== 2) return false
+  if (prize === 'full-house-2' && !state.prizes['full-house-1']) return false
   if (prize === 'full-house-2' && state.prizes['full-house-1']?.playerIds.includes(playerId)) return false
   return state.tickets[playerId]!.some((ticket) => validPrizeTicket(ticket, state.called, prize))
 }
@@ -326,6 +327,7 @@ export const tambolaModule: GameModule<TambolaState> = {
       .filter((prize) => prize.id !== 'full-house-2' || state.fullHouseTarget === 2)
       .map((prize) => ({
         ...prize,
+        available: prize.id !== 'full-house-2' || Boolean(state.prizes['full-house-1']),
         winnerIds: state.prizes[prize.id]?.playerIds ?? [],
         pointsEach: state.prizes[prize.id]?.pointsEach ?? 0,
         open: state.openClaims[prize.id] ?? [],

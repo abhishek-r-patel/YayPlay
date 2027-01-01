@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import type { GamePlayer } from '../games/adapter'
+import TambolaPhoneView from '../games/tambola/PhoneView'
 import {
   createTambolaTicket,
   tambolaModule,
@@ -54,6 +57,19 @@ describe('Tambola tickets', () => {
 })
 
 describe('Tambola rules', () => {
+  it('marks all called numbers when a returning phone has no saved marks', () => {
+    let state = tambolaModule.createState('return', players, {}, 0)
+    state = { ...state, called: state.tickets.p1![0]!.flat().filter((value): value is number => value !== null) }
+    const markup = renderToStaticMarkup(createElement(TambolaPhoneView, {
+      game: tambolaModule.publicSnapshot(state),
+      privateState: tambolaModule.privateSnapshot(state, 'p1'),
+      playerId: 'p1',
+      disabled: false,
+      onAction: () => {},
+    }))
+    expect(markup.match(/class="marked"/g)).toHaveLength(15)
+  })
+
   it('keeps tickets private and public state below the budget', () => {
     const state = tambolaModule.createState('game', players, { tickets: '3' }, 0)
     const publicText = JSON.stringify(tambolaModule.publicSnapshot(state))
@@ -78,6 +94,18 @@ describe('Tambola rules', () => {
     expect(state.scores.p1).toBe(20)
     expect(state.scores.p2).toBe(20)
     expect(state.prizes['full-house-1']!.playerIds).toEqual(['p1', 'p2'])
+  })
+
+  it('keeps Second Full House closed until the first house settles', () => {
+    let state: TambolaState = { ...ready([]), fullHouseTarget: 2 }
+    state = tambolaModule.dispatch(state, 'p1', { type: 'claim', prize: 'full-house-1', callCount: 17 }, 1).state
+    const second = tambolaModule.dispatch(state, 'p1', { type: 'claim', prize: 'full-house-2', callCount: 17 }, 2)
+    expect(second.status).toBe('accepted')
+    expect(second.state.openClaims['full-house-2']).toBeUndefined()
+    state = tambolaModule.advanceClock(state, state.nextCallAt!).state
+    expect(state.prizes['full-house-1']?.playerIds).toEqual(['p1'])
+    state = { ...state, blockedThrough: {} }
+    expect(tambolaModule.dispatch(state, 'p1', { type: 'claim', prize: 'full-house-2', callCount: state.called.length }, 3).state.openClaims['full-house-2']).toBeUndefined()
   })
 
   it('accepts a wrong claim and blocks that player for the next two numbers', () => {

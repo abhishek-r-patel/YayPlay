@@ -65,8 +65,8 @@ export default function CityMaharajaPhoneView({ game, playerId, disabled, onActi
           <span>You give: {data.trade.getMoney ? moneyInr(data.trade.getMoney) : '₹0'}{data.trade.getPlaces.length ? ` + ${data.trade.getPlaces.map((index) => CITY_SPACES[index]!.short).join(', ')}` : ''}</span>
         </div>
         <div className="choice-row">
-          <button type="button" className="button button-secondary" disabled={disabled} onClick={() => send('decline')}>No thanks</button>
-          <button type="button" className="button button-primary" disabled={disabled} onClick={() => send('accept')}>Accept trade</button>
+          <button type="button" className="button button-secondary" disabled={disabled} onClick={() => send('decline', { offerId: data.trade!.id })}>No thanks</button>
+          <button type="button" className="button button-primary" disabled={disabled} onClick={() => send('accept', { offerId: data.trade!.id })}>Accept trade</button>
         </div>
       </PhonePad>
     )

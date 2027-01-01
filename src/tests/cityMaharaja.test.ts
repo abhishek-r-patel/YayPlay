@@ -15,7 +15,7 @@ function cityState(count = 3): CityState {
 
 function act(state: CityState, type: string, extra: Record<string, unknown> = {}, now = 1): CityState {
   const actor = state.stage === 'trade' ? state.trade!.to : state.current
-  return cityMaharajaModule.dispatch(state, state.players[actor]!.id, { type, turn: state.turn, ...extra }, now).state
+  return cityMaharajaModule.dispatch(state, state.players[actor]!.id, { type, turn: state.turn, offerId: state.trade?.id, ...extra }, now).state
 }
 
 function finishGame(count: number): CityState {
@@ -198,6 +198,30 @@ describe('City Maharaja rules', () => {
     expect(state.money[1]).toBe(121000)
     expect(state.owners[1]).toBe(1)
     expect(state.phase).toBe('finished')
+    expect(state.version).toBeGreaterThan(0)
+    expect(cityMaharajaModule.isWalkover(state)).toBe(false)
+    expect(cityMaharajaModule.publicSnapshot(state).walkover).toBe(false)
+  })
+
+  it('bumps the state version when automatic liquidation pays a debt', () => {
+    let state = cityState(2)
+    const owners = [...state.owners]
+    owners[27] = 0
+    state = {
+      ...state,
+      owners,
+      money: [0, 120000],
+      stage: 'debt',
+      debt: { amount: 5000, creditor: 1 },
+      deadline: 60000,
+      version: 7,
+    }
+    state = cityMaharajaModule.advanceClock(state, 60000).state
+    expect(state.stage).toBe('action')
+    expect(state.version).toBeGreaterThan(7)
+    expect(state.money[0]).toBe(11000)
+    expect(state.money[1]).toBe(125000)
+    expect(state.owners[27]).toBeNull()
   })
 
   it('accepts or times out trades without losing money and carries the answerer as current', () => {
@@ -213,7 +237,7 @@ describe('City Maharaja rules', () => {
     state = offered.state
     expect(cityMaharajaModule.publicSnapshot(state).data.current).toBe(1)
     const before = state.money.reduce((sum, money) => sum + money, 0)
-    state = cityMaharajaModule.dispatch(state, 'p2', { type: 'accept', turn: state.turn }, 101).state
+    state = cityMaharajaModule.dispatch(state, 'p2', { type: 'accept', turn: state.turn, offerId: state.trade!.id }, 101).state
     expect(state.owners[1]).toBe(1)
     expect(state.owners[3]).toBe(0)
     expect(state.money.reduce((sum, money) => sum + money, 0)).toBe(before)
@@ -225,6 +249,25 @@ describe('City Maharaja rules', () => {
     const declined = cityMaharajaModule.advanceClock(state, state.deadline!).state
     expect(declined.stage).toBe('action')
     expect(declined.current).toBe(0)
+  })
+
+  it('rejects an answer from an older offer with the same turn number', () => {
+    let state = cityState(2)
+    const owners = [...state.owners]
+    owners[1] = 0
+    owners[3] = 1
+    state = { ...state, owners, stage: 'action' }
+    state = cityMaharajaModule.dispatch(state, 'p1', {
+      type: 'trade', turn: state.turn, targetId: 'p2', givePlaces: [1], getPlaces: [3], giveMoney: 0, getMoney: 0,
+    }, 1).state
+    const oldOfferId = state.trade!.id
+    state = cityMaharajaModule.dispatch(state, 'p2', { type: 'decline', turn: state.turn, offerId: oldOfferId }, 2).state
+    state = cityMaharajaModule.dispatch(state, 'p1', {
+      type: 'trade', turn: state.turn, targetId: 'p2', givePlaces: [1], getPlaces: [], giveMoney: 0, getMoney: 100,
+    }, 3).state
+    expect(state.trade!.id).not.toBe(oldOfferId)
+    expect(cityMaharajaModule.dispatch(state, 'p2', { type: 'accept', turn: state.turn, offerId: oldOfferId }, 4).status).toBe('rejected')
+    expect(state.owners[1]).toBe(0)
   })
 
   it('rejects a repeated stale turn and keeps seat-owned assets through recovery', () => {
