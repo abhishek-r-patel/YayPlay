@@ -104,7 +104,26 @@ describe('batch-3 games', () => {
     expect(pages).toBe(4)
     expect(size()).toBeLessThan(7500)
     // One accepted word from every page counts.
-    expect(Object.values(s.scores).reduce((sum, value) => sum + value, 0)).toBe(400)
+    const total = () => Object.values(s.scores).reduce((sum, value) => sum + value, 0)
+    expect(total()).toBe(400)
+
+    // A later round with nothing to check must not score the earlier words again.
+    s = wordRushModule.dispatch(s, players[0]!.id, { type: 'next-round' }, 40).state
+    s = wordRushModule.advanceClock(s, s.turnDeadline!).state
+    expect(s.stage).toBe('reveal')
+    expect(total()).toBe(400)
+
+    // A page the host leaves to time out makes way for the next one.
+    s = wordRushModule.dispatch(s, players[0]!.id, { type: 'next-round' }, 50).state
+    for (const [p, player] of players.entries()) {
+      for (let n = 0; n < 6; n++) s = wordRushModule.dispatch(s, player.id, { type: 'add-word', word: word(p, n) }, 60).state
+    }
+    s = wordRushModule.advanceClock(s, s.turnDeadline!).state
+    s = wordRushModule.advanceClock(s, s.turnDeadline!).state
+    expect(s.stage).toBe('review')
+    expect(s.review).toHaveLength(8)
+    s = wordRushModule.advanceClock(s, s.turnDeadline!).state
+    expect(s.phase).toBe('finished')
   })
 
   it('memory-match isolates private layouts and scores pairs', () => {

@@ -211,7 +211,7 @@ export const wordRushModule: GameModule<WordRushState> = {
       return { state, changed: false }
     }
     const next = { ...state, version: state.version + 1 }
-    return { state: state.stage === 'review' ? finishWordRush(next) : settleWordRush(next, now), changed: true }
+    return { state: state.stage === 'review' ? nextReviewPage(next, now) : settleWordRush(next, now), changed: true }
   },
 
   setConnection(state, playerId, connected) {
@@ -324,14 +324,15 @@ function finishWordRush(state: WordRushState): WordRushState {
   for (const p of state.players) {
     scores[p.id] = (scores[p.id] ?? 0) + (delta[p.id] ?? 0)
   }
+  // The checked words belong to this round only.
+  const done = { ...state, review: [], reviewed: [], reviewQueue: [] }
   if (state.round >= state.totalRounds) {
     const sorted = [...state.players].sort((a, b) => (scores[b.id] ?? 0) - (scores[a.id] ?? 0))
     const top = scores[sorted[0]!.id] ?? 0
     const winners = sorted.filter((p) => (scores[p.id] ?? 0) === top)
     return {
-      ...state,
+      ...done,
       stage: 'reveal',
-      review: [],
       phase: 'finished',
       scores,
       lastUnique: unique,
@@ -340,5 +341,5 @@ function finishWordRush(state: WordRushState): WordRushState {
       notice: 'Time up! Final Word Rush scores locked in.',
     }
   }
-  return { ...state, stage: 'reveal', review: [], scores, lastUnique: unique, turnDeadline: null, notice: 'Unique answers scored (+100 each)!' }
+  return { ...done, stage: 'reveal', scores, lastUnique: unique, turnDeadline: null, notice: 'Unique answers scored (+100 each)!' }
 }
