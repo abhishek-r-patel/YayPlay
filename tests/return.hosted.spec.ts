@@ -110,7 +110,11 @@ test('same-browser and approved different-browser return preserve the hand, host
       const code = await createRoom(host, markRoomCreated)
       await joinPlayer(oldPlayer, code, 'Hosted Return One')
       await joinPlayer(otherPlayer, code, 'Hosted Return Two')
+      const checkpointSaved = host.waitForResponse((response) =>
+        new URL(response.url()).pathname.endsWith('/rpc/yay_save_checkpoint_v6'), { timeout: 30000 })
       await startYuno(host, [oldPlayer, otherPlayer])
+      const checkpoint = await checkpointSaved
+      expect(checkpoint.status()).toBe(200)
       const handBefore = await cardLabels(oldPlayer)
       expect(handBefore.length).toBeGreaterThan(0)
       await oldPlayer.close()
@@ -124,9 +128,6 @@ test('same-browser and approved different-browser return preserve the hand, host
         .toBeVisible({ timeout: 45000 })
       expect(await cardLabels(oldPlayer)).toEqual(handBefore)
 
-      const checkpoint = await host.waitForResponse((response) =>
-        new URL(response.url()).pathname.endsWith('/rpc/yay_save_checkpoint_v6'), { timeout: 30000 })
-      expect(checkpoint.status()).toBe(200)
       await host.close()
       host = await hostContext.newPage()
       await host.goto('/host')
