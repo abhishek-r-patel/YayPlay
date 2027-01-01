@@ -45,7 +45,7 @@ Approval takes the asking identity's existing join advisory lock before the room
 
 Transfer preserves the member and existing participant/history lineage, updates its current identity and `recovered_from`, and invalidates the old recovery verifier. Existing host rebinding retains hands and scores. New RPCs return seat details, never hands or profile credentials; a stale approval is not usable after the seat moves again.
 
-**Activation and retirement are separate.** The return flow is on unless `VITE_CODELESS_RETURN_ENABLED=false`. v23 keeps old clients compatible and the new join internally creates an opaque legacy verifier without returning it. The [v24 draft](../scripts/20270116000000_yayplay_v24_retire_place_codes.sql) is outside the migration directory: do not move or apply it before separate approval confirms all old clients retired. Its transaction requires `yayplay.retire_place_codes=confirmed-old-clients-retired`; it revokes old joins/recovery, clears verifiers and keeps new joins/claims and lineage. The confirmation setting is an operator guard, not independent evidence that devices updated.
+**Activation and retirement are separate.** The return flow is on unless `VITE_CODELESS_RETURN_ENABLED=false`. Before v24, v23 keeps old clients compatible and internally creates an opaque legacy verifier without returning it. On 2027-01-01 the owner confirmed all old beta/testdb tabs closed or refreshed and approved retirement there only. The [v24 migration](../supabase/migrations/20270116000000_yayplay_v24_retire_place_codes.sql) is prepared, not yet applied. Its transaction requires `yayplay.retire_place_codes=confirmed-old-clients-retired`; it revokes old joins/recovery (including direct v2 joins), clears verifiers and keeps new v23 joins/claims and lineage. A constraint forbids old in-flight requests recreating verifiers. The confirmation setting is an operator guard, not independent evidence that devices updated. Flag-off clients are incompatible after retirement.
 
 ## Room lifecycle
 
@@ -206,7 +206,7 @@ Do not touch unrelated cron jobs or history.
 - v22: 24-hour room lease, kept player seats and an explicit leave call.
 - v23: host-approved seat claims and code-free client join.
 - `20270115010000` team wins follow-up: Bomb Defuse team wins no longer add to a room's win count.
-- v24: legacy recovery retirement draft, deliberately outside automatic migrations until old clients retire and the owner separately approves.
+- v24: guarded legacy recovery retirement, approved for testdb after the owner confirmed old clients retired; prepared but not yet applied.
 
 v1-v23 and the team-wins follow-up are applied to testdb. This says nothing about a live project.
 

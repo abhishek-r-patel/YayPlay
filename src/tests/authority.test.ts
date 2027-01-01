@@ -40,6 +40,28 @@ describe('host game authority', () => {
     expect(host.dispatch('alice', 'player', { ...action, action: { type: 'call' } }, 2).reason).toMatch(/reused/i)
   })
 
+  it('rejects a card action overtaken by a last-card call, then accepts it after synchronization', () => {
+    const host = setup()
+    const before = host.snapshot()
+    before.lastCard = { playerId: 'bob', sinceVersion: before.version }
+    host.replace(before)
+    const draw = {
+      actionId: crypto.randomUUID(), gameId: before.gameId,
+      expectedVersion: before.version, action: { type: 'draw' as const },
+    }
+    expect(host.dispatch('bob', 'player', {
+      actionId: crypto.randomUUID(), gameId: before.gameId,
+      expectedVersion: before.version, action: { type: 'call' },
+    }, 0).status).toBe('accepted')
+    expect(host.dispatch('alice', 'player', draw, 1).reason).toMatch(/game state changed/i)
+    expect(host.snapshot().hands.alice).toEqual(before.hands.alice)
+    expect(host.dispatch('alice', 'player', draw, 2).status).toBe('rejected')
+    expect(host.dispatch('alice', 'player', {
+      ...draw, actionId: crypto.randomUUID(), expectedVersion: host.snapshot().version,
+    }, 500).status).toBe('accepted')
+    expect(host.snapshot().hands.alice).toHaveLength(before.hands.alice!.length + 1)
+  })
+
   it('rejects actions for a different game and enforces the burst limit', () => {
     const host = setup()
     const state = host.snapshot()

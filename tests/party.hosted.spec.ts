@@ -151,7 +151,8 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
           } else {
             const card = playable.first()
             const isWild = (await card.getAttribute('aria-label'))?.startsWith('Wild') ?? false
-            const previousStaleAlerts = await phone.getByRole('alert').filter({ hasText: 'The game state changed' }).count()
+            const dismiss = phone.getByRole('button', { name: 'Dismiss error' })
+            if (await dismiss.isVisible()) await dismiss.click()
             await card.click()
             if (isWild) await phone.getByRole('dialog').getByRole('button', { name: '● Red' }).click()
             try {
@@ -163,7 +164,7 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
               const alerts = phone.getByRole('alert')
               const rateLimited = await alerts.filter({ hasText: 'Too many actions' }).count()
               const staleState = await alerts.filter({ hasText: 'The game state changed' }).count()
-              if (staleState > 0 && previousStaleAlerts === 0 && rateLimited === 0 && staleRetries < 4) {
+              if (staleState > 0 && rateLimited === 0 && staleRetries < 4) {
                 staleRetries++
                 actions++
                 await expect(phone.locator('.turn-banner')).not.toHaveText('Waiting for confirmation…', { timeout: 10000 })

@@ -7,6 +7,10 @@ on:
         description: Type migrate-testdb to confirm this beta migration
         required: true
         type: string
+      retirement_confirmation:
+        description: Type retire-place-codes only after every old beta/testdb tab is closed or refreshed
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -43,7 +47,7 @@ jobs:
         id: migration-preview
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
-          EXPECTED_PENDING_MIGRATION: 20270108000000_yayplay_v16_sneak_peek_game_key.sql,20270109000000_yayplay_v17_bomb_defuse_team_result.sql,20270110000000_yayplay_v18_mini_golf_game_key.sql,20270111000000_yayplay_v19_bumper_blobs_game_key.sql,20270112000000_yayplay_v20_doodle_dash_game_key.sql,20270113000000_yayplay_v21_shape_and_guess_game_key.sql,20270114000000_yayplay_v22_keep_rooms_and_seats.sql,          20270115000000_yayplay_v23_seat_claims.sql,20270115010000_yayplay_team_wins_standings.sql
+          EXPECTED_PENDING_MIGRATION: 20270116000000_yayplay_v24_retire_place_codes.sql
         run: |
           set -o pipefail
           preview="$RUNNER_TEMP/pending-migrations.txt"
@@ -52,4 +56,25 @@ jobs:
       - name: Apply pending migrations
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
-        run: npx supabase db push --remote="$SUPABASE_DB_URL" --yes --skip-vault
+          RETIREMENT_CONFIRMATION: ${{ inputs.retirement_confirmation }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { spawnSync } from 'node:child_process';
+          if (process.env.RETIREMENT_CONFIRMATION !== 'retire-place-codes') {
+            throw new Error('Confirm that all old beta/testdb clients retired before applying v24.');
+          }
+          const target = new URL(process.env.SUPABASE_DB_URL);
+          const options = target.searchParams.get('options') ?? '';
+          target.searchParams.set('options', `${options} -c yayplay.retire_place_codes=confirmed-old-clients-retired`.trim());
+          const result = spawnSync(process.execPath, [
+            'node_modules/supabase/dist/supabase.js', 'db', 'push',
+            `--remote=${target.href}`, '--yes', '--skip-vault',
+          ], { stdio: 'inherit' });
+          if (result.error) throw result.error;
+          process.exit(result.status ?? 1);
+          NODE
+      - name: Verify retired calls and profile history
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
+          PGOPTIONS: -c yayplay.testdb_verification=approved-disposable-testdb
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/profileHistory.sql

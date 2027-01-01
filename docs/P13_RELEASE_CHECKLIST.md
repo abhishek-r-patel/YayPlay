@@ -100,7 +100,7 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 - [ ] The beta/testdb migration ledger is exact and v14 is applied before its matching client.
 - [ ] v23 is applied to the backend before a client with the return flow is deployed (it is on unless `VITE_CODELESS_RETURN_ENABLED=false`).
 - [ ] Real Android/iPhone/host/TV acceptance of the return flow is recorded.
-- [ ] Legacy clients are retired before the separately approved v24 draft enters automatic migrations; its guard, revocations, code-free joins and claims pass.
+- [ ] Apply the separately approved v24 migration on testdb and verify its guard, old-call revocations, verifier clearing, code-free joins and claims. The owner confirmed old beta/testdb tabs closed or refreshed on 2027-01-01; that is not main/live approval.
 - [ ] Private Realtime channels and each room policy behave under real subscriptions.
 - [ ] No other participant can receive another player's private hand or act as host.
 - [ ] Room expiry, cleanup and audit retention behave as recorded.
