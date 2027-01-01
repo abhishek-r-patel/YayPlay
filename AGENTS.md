@@ -3,7 +3,7 @@
 ## What this is
 
 YayPlay is a free-tier hobby party-game platform. Any supported phone, tablet,
-laptop or TV can host. The catalogue has 26 playable games and no Coming Soon
+laptop or TV can host. The catalogue has 28 playable games in code and no Coming Soon
 entries; all are on `beta`.
 
 Current status, open work and verification results are kept in the
@@ -35,9 +35,8 @@ checks in the owning documents above.
   its folder under `src/games/`.
 - The host browser owns game state regardless of device type, so it also
   decides winners. Other clients receive public state and only their own
-  authorized private hand; they do not render the host's 3D scene. The local v2 platform can bind a host player seat
-  to the host identity; the applied v2/v3 schema and a hosted yUno round have
-  been verified on the disposable beta. Physical-device coverage remains open.
+  authorized private hand; they do not render the host's 3D scene. A host
+  player seat is bound to the host identity.
 - Applied Supabase migrations are immutable; use a new reviewed migration.
 - Use only free services or no-charge free tiers. The dedicated
   `yayplay-testdb` project is the default backend for local development and

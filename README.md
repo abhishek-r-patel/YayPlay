@@ -7,7 +7,7 @@ The app uses a trusted host browser for game rules and state, separate phone con
 ## Current status
 
 - Beta behavior revision 3d396ce (PR #36, following the games/UI/UX release in PR #32 and retirement work in PR #34/#35) is deployed to `beta-yayplay` (verified 2027-01-02).
-- The code registry has 26 playable games and no Coming Soon games. The newest six are Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess; see the [implementation plan](docs/IMPLEMENTATION_PLAN.md#open-work-and-next-steps).
+- The code registry has 28 playable games and no Coming Soon games. Tambola and City Maharaja are the newest additions; beta still has the 26 games from the last verified release until their release is merged. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md#open-work-and-next-steps).
 - The [UI preview](docs/proposals/uiux-v3/index.html) shows the current TV and phone screens. Real TV and phone checks are still open.
 - v1-v25 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project. Post-retirement hosted game/return tests and rollback-only profile/history SQL passed, including the corrected profile permissions. Google/email profile sign-in on beta is still open.
 - `main`, live production and public acceptance are open.
@@ -35,7 +35,7 @@ npm run test:release-path
 $env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e
 ```
 
-The verify guide lists browser prerequisites, local hosted tests and release gates.
+The [testing guide](docs/TESTING_AND_DEPLOYMENT.md) lists browser prerequisites, local hosted tests and release gates.
 
 ## How to use YayPlay
 
@@ -45,9 +45,9 @@ The verify guide lists browser prerequisites, local hosted tests and release gat
 4. The host starts and controls the match. Players use their own phone controller, while a TV or laptop can show `/display`.
 5. Optional profiles in `/profile` can save match history and opt into `/leaderboard` public rows.
 
-The local same-device return build remembers your seat after closing a tab. Reopen the room link to return automatically, or use **Back to room** on home or `/join`. **Not you?** forgets the saved player without removing their old seat. A reopened `/host` asks **Go back to room**; refreshing still restores automatically. Host, player and TV sign-ins stay separate, with one active tab per role and **Use this tab instead** to switch. Device details expire after 24 hours without use; blocked storage may remember only the current tab.
+The app remembers your seat after you close a tab. Reopen the room link to return automatically, or use **Back to room** on home or `/join`. **Not you?** forgets the saved player without removing their old seat. A reopened `/host` asks **Go back to room**; refreshing still restores automatically. Host, player and TV sign-ins stay separate, with one active tab per role and **Use this tab instead** to switch. Device details expire after 24 hours without use; blocked storage may remember only the current tab.
 
-The build adds **I was already playing** for another phone: pick your name and ask the host to let you back in. Approval keeps your cards, score and linked profile; the old phone cannot join twice. Requests last three minutes, not rooms or seats. Host approval works on the host page or its private player tab, never the TV board. It is **on by default** and needs migration v23 on the backend. Old place-code recovery is retired on beta/testdb with v24; `VITE_CODELESS_RETURN_ENABLED=false` is compatible only with backends that have not retired it. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md#get-back-in-without-a-code).
+On another phone, use **I was already playing**: pick your name and ask the host to let you back in. Approval keeps your cards, score and linked profile; the old phone cannot join twice. Requests last three minutes, not rooms or seats. Host approval works on the host page or its private player tab, never the TV board. It is **on by default** and needs migration v23 on the backend. Old place-code recovery is retired on beta/testdb with v24; `VITE_CODELESS_RETURN_ENABLED=false` is compatible only with backends that have not retired it. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md#get-back-in-without-a-code).
 
 The footer can link to an optional owner support page. Supporting the project is optional. Hosting, joining and playing remain free.
 

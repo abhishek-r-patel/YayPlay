@@ -75,7 +75,7 @@ Keep these boundaries:
 
 A TV or laptop can show `/display`, but play does not require a separate display. `/host` also owns the common screen and can include a host player. The host player seat is server-bound to the host identity only through reviewed room operations.
 
-`/display` opens a display-only membership and may receive public presence and snapshot state. It cannot convert to a player, request a seat or publish gameplay actions. Reverse-QR pairing is a proposed/partly implemented UX direction and requires live authorization and physical-device verification before it is considered complete.
+`/display` opens a display-only membership and may receive public presence and snapshot state. It cannot convert to a player, request a seat or publish gameplay actions. Reverse-QR pairing is implemented and requires live authorization and physical-device verification before it is considered complete.
 
 ## Services
 
@@ -112,8 +112,8 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 
 ## Current implementation status
 
-- All 26 catalogue entries are marked playable. Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess are on beta.
-- Host, join, spectators, display, host player, private hands and common Three.js presentation are implemented in local code.
+- All 28 code catalogue entries are marked playable. The earlier 26 games are on beta; Tambola and City Maharaja await their v26/v27 migrations and beta merge.
+- Host, join, spectators, display, host player, private hands and common Three.js presentation are on beta.
 - Profile, profile-to-seat linking and personal/public result UI are on beta; signed-in browser acceptance remains open.
 - v14/v15 history and v25 permissions passed hosted rollback-only SQL. Post-retirement hosted player/host/browser-return tests passed.
 - Beta behavior revision 3d396ce is deployed to `beta-yayplay`; main/live is not.

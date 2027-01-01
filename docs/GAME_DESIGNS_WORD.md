@@ -1,6 +1,6 @@
 # Word games
 
-This document describes the Word games in `src/games/registry.ts`. The [catalogue and shared rules](GAME_DESIGNS.md) cover common room behavior. Both games use the same two-step check on answers.
+This document describes the Word games in `src/games/registry.ts`. The [catalogue and shared rules](GAME_DESIGNS.md) cover common room behavior. Word Rush and Category Crunch use the same two-step check on answers. A game marked **Planned** is not in the app yet.
 
 ## How answers are checked
 
@@ -45,3 +45,51 @@ The lists are in [wordLists.ts](../src/games/wordLists.ts). They are not complet
 **Content.** 32 category-and-letter prompts; two (“Movies or shows” and “Famous brands”) are not marked kid-safe, leaving 30 in Kids mode.
 
 **Status and limits.** Playable. “Valid answer” means on the built-in list or accepted by the host.
+
+## Hidden Word Race
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Everyone races to find the same secret 5-letter word. 2–8 players.
+
+**Setup and round flow.** Each player has 6 guesses. After a guess, every letter is marked as in the right place, in the word but elsewhere, or not in the word. Repeated letters are marked only as often as they appear. Any five letters count as a guess; there is no dictionary check. The round ends when everyone has finished or time runs out, and the word shows for 6 seconds.
+
+**Screens.** The shared display shows each player's marks without their letters, in 3D tiles or 2D. Phones show the player's own guesses and an on-screen keyboard. Marks use symbols as well as colours.
+
+**Scoring and placement.** Solving on guess 1–6 scores 100, 90, 80, 70, 60 or 50, plus up to 20 for speed. An unsolved word scores 0. Most points wins; equal totals share rank.
+
+**Settings.** Words 3/5/7 (default 5); minutes each 2/3 (default 3); Kids mode (default Off).
+
+**Timeouts and disconnects.** Nothing waits for a missing player.
+
+**Content.** About 1,000 common words, at least 400 of them for Kids mode. Words spelt differently in British and American English are left out. The secret word stays on the host until the reveal.
+
+## Secret Word Teams
+
+**Planned, not built.** Rules approved on 2027-01-02. It depends on side results in the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Two teams race to find their own words from one-word clues. 4–10 players.
+
+**Setup and turn flow.** Players choose a team and the app evens them out, with at least 2 in each. One player in each team gives the clues and sees the secret map of 25 words.
+
+| Words on the board | Number |
+| --- | ---: |
+| Starting team | 8 |
+| Other team | 7 |
+| Neutral | 9 |
+| Trap | 1 |
+
+The clue-giver types one word and a number. Teammates may then open up to that number of words plus one, or stop early. A neutral or rival word ends the turn. Opening the trap loses the game. The first team to open all its words wins.
+
+- **Voting.** A word opens when more than half the connected guessers pick it. When time ends, the most votes opens; a tie ends the turn.
+- **Clues.** One word that is not on the board and does not contain a board word. The host can cancel an unfair clue, which ends the turn.
+
+**Screens.** The shared display shows the 25 words as 3D or flat 2D cards, and never the secret map. Clue-givers' phones show the map; other phones show the words and voting.
+
+**Scoring and placement.** Each game won is 100 points for the whole team. The winning team shares first place and the other shares second.
+
+**Settings.** Games 1/3 (default 1), with new clue-givers each time; time for a clue, and again for guessing, 60/90/120 seconds (default 90); Kids mode (default Off).
+
+**Timeouts and disconnects.** With no clue in time, the turn passes. If the clue-giver is away for 30 seconds, a teammate takes over.
+
+**Content.** The single words from the 300 drawing words.

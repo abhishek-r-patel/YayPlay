@@ -27,7 +27,7 @@ Postgres functions bind membership to `auth.uid()`. Names and client-supplied ID
 
 ### Returning on another phone
 
-The local [v23 migration](../supabase/migrations/20270115000000_yayplay_v23_seat_claims.sql) adds `yay_seat_claims`. RLS is enabled and public, anonymous and authenticated callers have no direct table access. Rows and decisions are deleted with their room. Only registered anonymous identities use the player RPCs; host RPCs additionally require the room's host identity.
+The [v23 migration](../supabase/migrations/20270115000000_yayplay_v23_seat_claims.sql), applied to testdb, adds `yay_seat_claims`. RLS is enabled and public, anonymous and authenticated callers have no direct table access. Rows and decisions are deleted with their room. Only registered anonymous identities use the player RPCs; host RPCs additionally require the room's host identity.
 
 | RPC | Purpose |
 | --- | --- |
@@ -55,9 +55,9 @@ Transfer preserves the member and existing participant/history lineage, updates 
 4. Membership tracks connected state and requested role. Player and spectator limits include queued requests.
 5. A dropped player keeps the seat, in the lobby and in a game, until they leave (`yay_leave_room_v22`) or the host removes them. A player who is away when a game starts becomes a waiting requester and is seated again for the next game. A player who leaves during a game is removed on the return to the lobby. Watchers and displays away for 30 minutes are cleared.
 6. The host lease renews every 30 seconds and lasts 24 hours, so a room survives a locked phone or a long break. After a refresh, the host page returns to the same room and restores any match from its [saved copy](#host-save-and-restore).
+7. Cleanup removes expired rooms and eligible inactive identities under bounded retention rules. Cleanup is not a host-transfer mechanism.
 
 Rules 5 and 6 need the v22 migration. Before it, the lease is five minutes and a dropped lobby seat lasts 60 seconds.
-7. Cleanup removes expired rooms and eligible inactive identities under bounded retention rules. Cleanup is not a host-transfer mechanism.
 
 ### Staying connected
 
@@ -160,7 +160,7 @@ Rows published before this v14 change may be fabricated or incorrect. They are n
 
 ## Erasure and audit
 
-Profile erasure locks the profile row, removes public rows, personal results and the profile, and prevents concurrent settlement from re-adding history. The SQLerasure function also must be called by a non-anonymous profile session.
+Profile erasure locks the profile row, removes public rows, personal results and the profile, and prevents concurrent settlement from re-adding history. The SQL erasure function must also be called by a non-anonymous profile session.
 
 v14 settlement writes a minimal audit row only after the match settles. The audit stores aggregate room-created time, game ID, player count and winner type. It does not store names, hands or profile credentials. The audit table is purged after 90 days. Audit purging is not a replacement for the privacy review.
 
@@ -208,8 +208,12 @@ Do not touch unrelated cron jobs or history.
 - `20270115010000` team wins follow-up: Bomb Defuse team wins no longer add to a room's win count.
 - v24: guarded legacy recovery retirement, applied to testdb after the owner confirmed old clients retired.
 - v25: explicit profile/history table permissions, applied after hosted verification exposed a missing profile INSERT grant.
+- v26 (pending): adds `tambola` to the game-key allow-list.
+- v27 (pending): adds `city-maharaja` to the game-key allow-list.
 
 v1-v25 and the team-wins follow-up are applied to testdb. v25 grants authenticated profiles only SELECT/INSERT/UPDATE on their owner-protected profile rows and SELECT on owner-protected history, and gives guests/authenticated clients SELECT on published Hall of Fame rows. Result writes remain server-only; no row-level policy changes. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both v24/v25 ledger entries and rolled-back profile/history checks, including anonymous/cross-owner denial and result-write denial. Both hosted browser tests passed after retirement, including saved hands and approved browser transfer. SQL JWT fixtures are not Google/email sign-in proof. This says nothing about a live project.
+
+v26 and v27 are new migrations in the feature branch and are not applied until the reviewed beta-testdb workflow runs after merge.
 
 ## Host save and restore
 

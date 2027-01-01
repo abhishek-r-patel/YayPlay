@@ -32,7 +32,7 @@ The canonical player ranges and settings are in [src/games/registry.ts](../src/g
 
 `beta` also carries the earlier UX refresh and batch-3 games from PRs #25-#29. `main`/live production promotion remains open.
 
-[PR #33](https://github.com/abhishek-r-patel/YayPlay/pull/33) updated the release records and hosted game test. Its merge `cbeb0df` is deployed to beta. The yUno hosted round passed twice with a phone reload; this does not cover hosted seat transfer or profile history.
+[PR #33](https://github.com/abhishek-r-patel/YayPlay/pull/33) updated the release records and hosted game test. Its merge `cbeb0df` is deployed to beta. The yUno hosted round passed twice with a phone reload. Hosted seat transfer and profile history were not covered then; both were checked after v24/v25 (below).
 
 The v14 migration adds draws and solo results, profile-to-seat linking, personal history, publication, Hall of Fame rows and audit handling. v15 lets a finished seat result be saved to one profile only. Both are **applied to testdb**, not to any live project. The beta client deployed a few minutes before the migrations ran, so a match settled in that gap has no history.
 
@@ -45,7 +45,9 @@ These items need work or owner approval before they are treated as complete.
 3. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, the Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
-6. **Check the family-night UI/UX fixes on real devices.** See [Family-night UI/UX fixes](#family-night-uiux-fixes). All 28 are built and tested locally. They still need the owner's review and a check on the owner's real TVs and phones.
+6. **Check the family-night UI/UX fixes on real devices.** See [Family-night UI/UX fixes](#family-night-uiux-fixes). All 28 are built, tested and on `beta`. They still need the owner's review and a check on the owner's real TVs and phones.
+7. **Build Tambola, then City Maharaja.** The rules are approved; building has not started. See [Next two games](#next-two-games-tambola-and-city-maharaja).
+8. **Build the next 14 games.** The rules are approved; building has not started. See [Next 14 games](#next-14-games).
 
 **Completed on beta/testdb:** [Get back in without a code](#get-back-in-without-a-code), v24 place-code retirement and v25 profile permissions. PR #36 behavior revision `3d396ce` is deployed. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both ledger entries and rolled back profile/history fixtures; both post-retirement hosted browser tests passed.
 
@@ -53,7 +55,7 @@ No hosted migration, push, deployment or merge is authorized by this document. E
 
 ## Family-night UI/UX fixes
 
-**Status: all 28 items built and on `beta` (2027-01-01). Nothing has been tried on a real TV or phone.** The "Problem" column keeps what the audit found. Test results are in the [verification record](TESTING_AND_DEPLOYMENT.md#verification-record).
+**Status: all 28 items built and on `beta` (2027-01-01). Nothing has been tried on a real TV or phone.** The "Problem" column keeps what the audit found; "Done locally" in it marks how each item was first finished, before it reached `beta`. Test results are in the [verification record](TESTING_AND_DEPLOYMENT.md#verification-record).
 
 The goal is a game night that children, adults and older people can follow on an Android TV, Google TV, Fire TV or Hisense VIDAA screen, with Android phones and iPhones as controllers.
 
@@ -158,11 +160,11 @@ The place code is removed once the first two work.
 
 No database change. It can be released by itself.
 
-**Done locally:** SEAT-01 to SEAT-06. Role-separated sign-ins, seats and host/TV hints survive tab closure. Matching player room links return automatically; home and `/join` offer a choice. A new host tab asks before restoring, while a refresh returns automatically. Web Locks prevents duplicate role tabs; BroadcastChannel supplies takeover and fallback. Forgetting, removal, closure and 24-hour inactivity clear the relevant credentials, without freeing the old seat on **Not you?**. Both privacy languages and the host warning match this behavior.
+**On beta/testdb:** SEAT-01 to SEAT-06. Role-separated sign-ins, seats and host/TV hints survive tab closure. Matching player room links return automatically; home and `/join` offer a choice. A new host tab asks before restoring, while a refresh returns automatically. Web Locks prevents duplicate role tabs; BroadcastChannel supplies takeover and fallback. Forgetting, removal, closure and 24-hour inactivity clear the relevant credentials, without freeing the old seat on **Not you?**. Both privacy languages and the host warning match this behavior.
 
 **Alternatives considered:** reuse the existing join/checkpoint restore with browser storage and locks, rather than a new service or migration. Locks cover the whole role, a stricter boundary than one room, because the browser remembers only one player seat. Host, player and TV roles can each have a tab. Private hands are not saved in player browser storage.
 
-**Verification:** `npm test` passed 359 tests; `npm run build` passed with the existing >500 kB chunk warning; the full isolated Chromium suite passed 128 tests; `npx playwright test seatReturn --browser=webkit` passed all 13 return cases. These cover blocked/quota-limited storage, one-time migration, role separation, exact 24-hour expiry, tab takeover, host refresh/reopening, TV reopening, **Not you?**, leave, room closure/removal, and returning with yUno and Bluff / Cheat private hands. Earlier startup races and outdated test mocks were fixed, not bypassed. No hosted or real-device checks ran. The hosted room-retention prerequisite remains v22; step A adds no migration.
+**Verification:** `npm test` passed 359 tests; `npm run build` passed with the existing >500 kB chunk warning; the full isolated Chromium suite passed 128 tests; `npx playwright test seatReturn --browser=webkit` passed all 13 return cases. These cover blocked/quota-limited storage, one-time migration, role separation, exact 24-hour expiry, tab takeover, host refresh/reopening, TV reopening, **Not you?**, leave, room closure/removal, and returning with yUno and Bluff / Cheat private hands. Earlier startup races and outdated test mocks were fixed, not bypassed. No hosted or real-device checks ran during step A; later hosted checks are recorded above, and real devices are still open. The hosted room-retention prerequisite remains v22; step A adds no migration.
 
 | ID | Work | Done when |
 | --- | --- | --- |
@@ -181,7 +183,7 @@ Uses the applied testdb migration `20270115000000_yayplay_v23_seat_claims.sql`. 
 
 **Alternatives considered:** server-authorized transfer instead of trusting a name; existing RPC polling and the private host-player bridge instead of another Realtime channel. Waiting players count as saved player seats, not voluntary watchers. All joins and approvals take the same caller-then-room locks, and a returning old owner marks the seat connected before approval can proceed. **Join as someone new** forgets the moved identity first.
 
-**Files:** created the four files above and [seatClaims.test.ts](../src/tests/seatClaims.test.ts), [seatClaims.e2e.spec.ts](../tests/seatClaims.e2e.spec.ts), [seatClaims.setup.sql](../tests/seatClaims.setup.sql), [seatClaims.sql](../tests/seatClaims.sql), [seatClaims.database.test.ts](../tests/seatClaims.database.test.ts). Updated `src/platform/lib/clientRoom.ts`, `src/platform/lib/hostPlayBridge.ts`, `src/platform/pages/JoinPage.tsx`, `src/platform/pages/HostPage.tsx`, `src/platform/pages/HostPlayPage.tsx`, `src/platform/live.css`, `src/tests/clientRoom.test.ts`, `src/tests/hostPlayBridge.test.ts`, `tests/roomScreens.ts` and `tests/app.e2e.spec.ts`. `.github/workflows/migrate-testdb.yml` adds v23 only to the beta migration preview allow-list; no workflow was run.
+**Files:** created the four files above and [seatClaims.test.ts](../src/tests/seatClaims.test.ts), [seatClaims.e2e.spec.ts](../tests/seatClaims.e2e.spec.ts), [seatClaims.setup.sql](../tests/seatClaims.setup.sql), [seatClaims.sql](../tests/seatClaims.sql), [seatClaims.database.test.ts](../tests/seatClaims.database.test.ts). Updated `src/platform/lib/clientRoom.ts`, `src/platform/lib/hostPlayBridge.ts`, `src/platform/pages/JoinPage.tsx`, `src/platform/pages/HostPage.tsx`, `src/platform/pages/HostPlayPage.tsx`, `src/platform/live.css`, `src/tests/clientRoom.test.ts`, `src/tests/hostPlayBridge.test.ts`, `tests/roomScreens.ts` and `tests/app.e2e.spec.ts`. v23 was later applied to testdb through `.github/workflows/migrate-testdb.yml`.
 
 **How it works**
 
@@ -232,7 +234,7 @@ Apply v23 to the backend before deploying a client with this step.
 
 ### Decisions needed before building
 
-All five recommendations below were accepted by the owner. The full gated local build was subsequently requested and approved after a fresh plan review. Approval is not release approval.
+All five recommendations below were accepted by the owner. The full gated local build was subsequently requested and approved after a fresh plan review. Approval is not release approval. The owner later approved retiring the place code on 2027-01-01, before the real-phone checks in the fourth row; those checks are still open.
 
 | Decision | Recommendation |
 | --- | --- |
@@ -258,9 +260,159 @@ All five recommendations below were accepted by the owner. The full gated local 
 - Request limits apply to anonymous identities, not physically verified phones. Clearing browser data can create a fresh identity; the host must recognize who is asking.
 - **Still gated:** real-phone/TV acceptance and Google/email profile sign-in. v24/v25 are applied and hosted return/history checks passed; main/live remains separately gated.
 
+## Next two games: Tambola and City Maharaja
+
+**Status: both games built locally.** The owner approved the rules and gave go-ahead for both builds on 2027-01-02. Tambola and City Maharaja have code, v26/v27 and automated tests; they await final verification, beta merge and hosted migration application. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
+
+### Decisions for these games
+
+| Topic | Decision |
+| --- | --- |
+| Order | Tambola first, then City Maharaja, released separately |
+| Look | Both follow the existing games: a 3D board with a full 2D version on the shared screen, and the standard phone layout |
+| Tambola | 2–10 players, the current room limit; tap to mark by default; points only, never money |
+| City Maharaja | 2–6 players; 20 rounds by default; simple trades included; no auctions or mortgages in version 1 |
+| City economy | Starts at ₹1,20,000; boards use K/L shorthand and phones show Indian-comma amounts |
+| Khabar | Friendly is the default; a Risky 16-card mix is optional |
+| City Maharaja theme | Indian cities and everyday scenes, with an original board, cards and art. No map outline of India |
+| Names | IDs `tambola` and `city-maharaja`. City Tycoon and City Moguls were rejected because games already use them |
+
+A web search on 2027-01-02 found no game called City Maharaja. That is not legal clearance: trademark registers still need checking as part of P14.
+
+### Existing patterns to follow
+
+| Part | Use |
+| --- | --- |
+| Rules | `GameModule` in [adapter.ts](../src/games/adapter.ts), in the game's own folder with `logic.ts`, `HostView.tsx` and `PhoneView.tsx` |
+| Registration | [registry.ts](../src/games/registry.ts), [adapters.ts](../src/games/adapters.ts), [adapterViews.tsx](../src/games/adapterViews.tsx) with lazy loading, and [GameGuide.tsx](../src/platform/components/lobby/GameGuide.tsx) |
+| Shared screen | `GameStage` in [layout.tsx](../src/games/layout.tsx), with the board in [SceneBoard.tsx](../src/platform/components/three/SceneBoard.tsx): a 3D scene plus a `flat` 2D board, the 3D/2D button and the automatic change to 2D |
+| 3D scene | The shared table, lighting and theme colours from [TabletopFrame.tsx](../src/platform/components/three/TabletopFrame.tsx). Draw the printed board as one texture, as [Snakes and Ladders](../src/games/snakes-and-ladders/HostView.tsx) does, to keep TVs fast |
+| Phone | `PhonePad`, `Fit` and `FitTiles` from [layout.tsx](../src/games/layout.tsx); flat 2D only, with no scrolling |
+| Dice | [DieFace2D.tsx](../src/games/snakes-and-ladders/DieFace2D.tsx) for 2D, and the Snakes and Ladders die and pawn for 3D |
+| Turns, sounds and results | [gameInfo.ts](../src/games/gameInfo.ts) and [useGameSounds.ts](../src/games/useGameSounds.ts) |
+| Artwork | `public/game-art/` and `public/game-icons/`; the category default shows until original art is supplied |
+
+### Build steps
+
+| ID | Work | Done when |
+| --- | --- | --- |
+| TAMB-01 | Migration v26 adds `tambola` to `yay_allow_game_key`; generalise the testdb workflow after v25 | Implemented; all local safeguard tests pass, hosted application pending |
+| TAMB-02 | Rules: tickets, calling, claims, sharing, pause and ending | Passed focused and full unit tests, including 2,000 tickets, every prize, shared/late/wrong claims, privacy, pause and stale calls |
+| TAMB-03 | Shared screen in 3D and 2D, with the caller voice | Passed 960×540 layout and 3D-loss fallback tests |
+| TAMB-04 | Phone tickets, marking and claims | Passed 360×640 and 844×390 layout with 10 players and no scrolling |
+| TAMB-05 | Registration, rules popup, documents and existing tests | Passed 383 unit tests, build, safeguard tests and 136 browser tests; catalogue has 27 games |
+| TAMB-06 | Family play test on real phones and a TV | Owner accepts |
+| CITY-01 | Migration v27 adds `city-maharaja` | Implemented; combined v26/v27 workflow and all local safeguard tests pass |
+| CITY-02 | Rules: movement, rent, building, cards, debt and ending | Passed exact-money, 60-second liquidation, out-player and ending tests |
+| CITY-03 | Trades | Passed accepted, declined, timed-out and stale-offer tests |
+| CITY-04 | Balance check with at least 1,000 automatic games for each player count | Passed 5,000 ending games; owner balance review remains open |
+| CITY-05 | Shared screen in 3D and 2D | Passed 960×540 layout and 3D-loss fallback tests |
+| CITY-06 | Phone tabs: Turn, My places and Trade | Passed 360×640 and 844×390 layout with six players and no scrolling |
+| CITY-07 | Registration, rules popup, documents and existing tests | Passed build, safeguard tests and 138 browser tests; catalogue has 28 games |
+| CITY-08 | Family play test on real phones and a TV | Owner accepts |
+
+**Database first.** These games change step 7 of the [standard steps](#standard-steps-for-every-new-game). Merging to `beta` deploys the client, and the migration workflow runs only from `beta`, so a small database-only pull request goes first. Otherwise games finished in the gap cannot save a result.
+
+### Traps to avoid
+
+- **`data.current` is a player index** in the shared turn code. Tambola must name its called number something else.
+- **Tambola marks stay on the phone.** Each normal action resends the public state and every private state. The estimate without marks is already about 7,000 messages for a full 10-player game.
+- **A wrong Tambola claim is an accepted action** that sets the two-number wait. A rejected action would change nothing, and shows the host player an error.
+- **Tickets are private.** Send each one only through `privateSnapshot`, never in the public state.
+- **Two voices.** The host page and `/display` draw the same view, so speech must be off by default on `/display`.
+- **Store City Maharaja ownership by seat number, not player ID,** so a player returning on another phone keeps everything.
+- **Every City Maharaja action carries its turn number,** so a repeated tap cannot roll or buy twice.
+- **During a trade, `turnOrder` must name the person answering.** During a debt it stays with the player who owes.
+- **Notice wording sets off effects.** Words such as "wrong", "boom", "bust" and "snake" shake the shared screen, so choose notices and card text with care.
+
+### Checks
+
+- Unit tests for the rules, plus the existing suites. Tambola updates the 26-game expectations and adds sample moves to [gameStates.ts](../tests/gameStates.ts); City Maharaja will do the same.
+- Thousands of generated tickets follow the ticket rules, and no player's private state contains another player's ticket.
+- Host refresh resumes each stage with the right time left, including a paused Tambola game.
+- The largest public state stays under 8 KiB, and the saved match under 64 KiB.
+- In the 3D view: pieces settle correctly with reduced motion, and losing 3D mid-game changes to 2D without losing play.
+- The game picker still meets its remote-control press limit with one more Party and one more Board game.
+- `npm test`, `npm run build`, the migration and release-path checks, and the full browser suite. Automated checks do not replace TAMB-06 and CITY-08.
+
+## Next 14 games
+
+**Status: planned.** The owner approved these rules on 2027-01-02. No code, migration, content list or artwork exists yet, and each build needs the owner's go-ahead. Every game can be built on its own, apart from the dependencies below. Full rules are in the category guides, linked in the table.
+
+### Shared steps
+
+| ID | Work | Needed by | Done when |
+| --- | --- | --- | --- |
+| PICK-01 | Regroup the game picker. The app would have 42 games, and Party alone would grow from 11 to 18. Proposed new groups: Dice and Talking | Before a new game breaks the remote-control press limit in [layout.e2e.spec.ts](../tests/layout.e2e.spec.ts) | Any game still starts within 15 presses; the owner approves the groups |
+| SIDE-01 | Save results for two sides: a new settlement function with several winners, and the matching history | Night in the Village, Secret Word Teams | Database tests pass for valid and invalid sides; existing results are unchanged |
+| SIDE-02 | Show side results: "You won!" for the whole winning side, room wins for each winner, and no Hall of Fame entry | Same | Host, phone and history screens are tested |
+
+Today a match can save one winner, a draw, or everyone winning or losing together. It cannot save one side winning and the other losing.
+
+### Build order
+
+Play-test with family after each group before starting the next.
+
+| Group | ID | Game and rules | Game key | Players | Size | Work specific to this game |
+| --- | --- | --- | --- | ---: | --- | --- |
+| A | RAJA | [Raja Mantri Chor Sipahi](GAME_DESIGNS_PARTY.md#raja-mantri-chor-sipahi) | `raja-mantri-chor-sipahi` | 4–10 | Small | Fair role rotation; witness |
+| A | FILM | [Filmy Charades](GAME_DESIGNS_PARTY.md#filmy-charades) | `filmy-charades` | 3–10 | Small | 1,500 films; no repeats in a room |
+| A | LIAR | [Liar's Dice](GAME_DESIGNS_BOARD.md#liars-dice) | `liars-dice` | 2–6 | Small | Private dice; smallest legal raise |
+| B | CARR | [Carrom](GAME_DESIGNS_BOARD.md#carrom) | `carrom` | 2–4 | Medium | New physics for 20 pieces; packed paths |
+| B | FIVE | [Five Dice](GAME_DESIGNS_BOARD.md#five-dice) | `five-dice` | 2–8 | Small | Everyone rolls at once; box scoring |
+| B | PAGE | [On the Same Page](GAME_DESIGNS_PARTY.md#on-the-same-page) | `on-the-same-page` | 3–10 | Small | 100 scales; clue checks |
+| C | MOST | [Who's Most Likely To?](GAME_DESIGNS_PARTY.md#whos-most-likely-to) | `most-likely-to` | 3–10 | Small | 150 kind prompts; private skip |
+| C | HIDE | [Hidden Word Race](GAME_DESIGNS_WORD.md#hidden-word-race) | `hidden-word-race` | 2–8 | Small | 1,000 words; repeated-letter marking |
+| C | CALL | [Call Break](GAME_DESIGNS_CARD.md#call-break) | `call-break` | 4 | Medium | Legal-card rules; scores in tenths |
+| D | NITE | [Night in the Village](GAME_DESIGNS_PARTY.md#night-in-the-village) | `night-in-the-village` | 5–10 | Medium | After SIDE-02; role balance |
+| D | TEAM | [Secret Word Teams](GAME_DESIGNS_WORD.md#secret-word-teams) | `secret-word-teams` | 4–10 | Medium | After SIDE-02; teams and secret map |
+| E | FUNY | [Funny Answers](GAME_DESIGNS_PARTY.md#funny-answers) | `funny-answers` | 3–8 | Small | 200 prompts; host can hide an answer |
+| E | RAIL | [Railway Routes](GAME_DESIGNS_BOARD.md#railway-routes) | `railway-routes` | 2–5 | Large | Original board; longest line; balance |
+| E | WHER | [Where in India?](GAME_DESIGNS_PARTY.md#where-in-india) | `where-in-india` | 2–8 | Medium | **Blocked** until the map passes a legal check |
+
+### Steps for each game
+
+Use the game's ID with these step numbers, such as RAJA-01. Follow the [existing patterns](#existing-patterns-to-follow) used for Tambola and City Maharaja.
+
+| Step | Work | Done when |
+| --- | --- | --- |
+| 01 | A migration adds the game key, using the next free number when the build starts | Safeguard tests pass; it is applied to testdb before the game is merged |
+| 02 | Rules in the game's own folder, and any content list | Unit tests cover scoring, ties, every ending, timeouts and an away player at every stage |
+| 03 | Shared screen: 3D with a full 2D version, or 2D only where the rules say so | Every stage fits a 960×540 TV with the most players |
+| 04 | Phone screen | Every stage fits 360×640 and 844×390 without scrolling |
+| 05 | Registration, rules popup, documents and existing tests | `npm test`, `npm run build`, the migration and release-path checks and the full browser suite pass |
+| 06 | Family play test on real phones and a TV | Owner accepts |
+
+Each game has its own pull requests: the migration first, then the game.
+
+### Extra checks
+
+- **Secrets.** For every game with private roles, dice, cards, words or maps, a test proves that no other player's private state and no public state contains them.
+- **Filmy Charades.** Acted films do not return after **Play again**, another game or a host refresh, and a new room starts fresh. Every list entry is unique, at most 8 words long, and has a level and decade.
+- **Carrom.** No piece leaves the board or overlaps another at rest. The busiest shot stays under the 8 KiB message limit.
+- **Call Break.** Across thousands of dealt hands there is always at least one legal card, and each deal has 13 tricks.
+- **Night in the Village and Railway Routes.** At least 1,000 automatic games for each player count; the owner reviews the balance.
+- **Railway Routes.** Every city can be reached, and every journey can be finished.
+
+### Traps to avoid
+
+- **The host's own secrets.** When the host also plays, **Show my controls** puts private controls beside the shared board. Games with secret roles, words or maps need a clear warning to use another phone or the separate controller tab.
+- **No repeats needs new storage.** Each match starts with fresh state, so Filmy Charades must keep its acted films on the host device for the room, and clear them when the room ends.
+- **The film list is large.** Rules load with the app, so measure the download size and load the list only when needed.
+- **Carrom cannot reuse the old physics as it is.** Mini-Golf moves one ball with walls, and Bumper Blobs moves equal pieces without walls. Carrom needs both, plus pockets and a heavier striker. Send only the pieces that moved.
+- **Saved points cannot be negative.** Call Break and Railway Routes must rank on the real total and save at least 0.
+- **Typed text reaches the TV** in Funny Answers, On the Same Page and Secret Word Teams. Keep length limits, and let the host remove it.
+- **Exact player count.** Starting Call Break with more than 4 connected players is refused, so the lobby must say why.
+
+### Content and names
+
+- **Films.** Start from Wikidata, whose data is free to reuse (CC0), ordered by how widely each film is covered. Add good ideas from charades lists, but make our own selection. Remove films that are not Bollywood, English translations of names, repeated names and adult titles. The owner reviews the whole Kids mode list and about 50 films from each level.
+- **All other lists** are original and get an owner review before release.
+- **Names are working titles.** None has been checked against trademark registers. Check each before its migration, because the key is saved with results. Film names and the map are part of the P14 legal review.
+
 ## Plan for the remaining games
 
-Six games were planned with the owner on 2026-12-31 and all six are now built locally. Detailed rules live in the category guides. The decisions and order below are kept as a record.
+Six games were planned with the owner on 2026-12-31 and all six are now built and on `beta`, with their migrations applied to testdb. Detailed rules live in the category guides. The decisions and order below are kept as a record.
 
 ### Owner decisions
 
@@ -282,12 +434,12 @@ Six games were planned with the owner on 2026-12-31 and all six are now built lo
 
 | Step | Game | New platform work it brings | Depends on |
 | --- | --- | --- | --- |
-| 1 | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | **Built locally.** Added the team win/loss result: v17 migration, settlement, history screen | — |
-| 2 | [Sneak Peek](GAME_DESIGNS_CARD.md#sneak-peek) | **Built locally**, ahead of step 1 | — |
-| 3 | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | **Built locally.** Added a small physics module, the aim control and 18 courses | — |
-| 4 | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | **Built locally.** Added blob-to-blob bouncing; shares the aim controls and replay with Mini-Golf | Step 3 |
-| 5 | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | **Built locally.** Added stream actions for drawing, a 300-word list, guessing and scoring | — |
-| 6 | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | **Built locally.** Added the 3D builder and viewer; moved the shared guessing rules to their own folder; renamed `3d-pictionary` | Step 5 |
+| 1 | [Bomb Defuse](GAME_DESIGNS_PARTY.md#bomb-defuse) | **On beta.** Added the team win/loss result: v17 migration, settlement, history screen | — |
+| 2 | [Sneak Peek](GAME_DESIGNS_CARD.md#sneak-peek) | **On beta**, built ahead of step 1 | — |
+| 3 | [Mini-Golf Showdown](GAME_DESIGNS_PARTY.md#mini-golf-showdown) | **On beta.** Added a small physics module, the aim control and 18 courses | — |
+| 4 | [Bumper Blobs](GAME_DESIGNS_PARTY.md#bumper-blobs) | **On beta.** Added blob-to-blob bouncing; shares the aim controls and replay with Mini-Golf | Step 3 |
+| 5 | [Doodle Dash](GAME_DESIGNS_CREATIVE.md#doodle-dash) | **On beta.** Added stream actions for drawing, a 300-word list, guessing and scoring | — |
+| 6 | [Shape & Guess](GAME_DESIGNS_CREATIVE.md#shape--guess) | **On beta.** Added the 3D builder and viewer; moved the shared guessing rules to their own folder; renamed `3d-pictionary` | Step 5 |
 
 ### Standard steps for every new game
 
@@ -487,7 +639,7 @@ See [staying connected](REALTIME_AND_DB.md#staying-connected). Still to do: try 
 
 ## Verification record
 
-Newest records first.
+Newest records first. This table stops at 2026-12-31; later results are in the [testing guide's record](TESTING_AND_DEPLOYMENT.md#verification-record).
 
 | Date | Scope | Result |
 | --- | --- | --- |
@@ -507,12 +659,11 @@ A passing isolated browser test proves UI behavior in that test environment. It 
 
 ## Risks and known limits
 
-- On a TV without 3D, Four in a Row cannot be played and Ludo Blitz has no board; see UX-04 and UX-15.
-- A match resumes only on the same host device and browser, and resume has not been tried on hosted testdb.
+- A match resumes only on the same host device and browser. Hosted resume has been tried with yUno only.
 - The word lists are not complete; the host decides unlisted answers, including their own if they also play.
 - Simon Says sends the sequence during playback for the shared screen, so browser tooling can still record it then.
 - The daily cleanup-history job's first scheduled run on testdb has not been confirmed, and cleanup monitoring is still open.
-- E2E and unit checks do not cover saved history on hosted testdb, live OAuth/OTP, real mobile data or physical devices.
+- Saved history is checked on hosted testdb by rolled-back SQL only. The signed-in screens, live OAuth/OTP, real mobile data and physical devices are not covered.
 - Live beta multi-device UAT, profile smoke testing, Grievance Officer email, real-device acceptance and `main` promotion remain open.
 
 - The old public-results data can include fabricated rows and must not be assumed clean or retroactively verified.

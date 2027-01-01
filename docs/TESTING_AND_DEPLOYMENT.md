@@ -44,7 +44,7 @@ $env:PLAYWRIGHT_BROWSERS_PATH = '0'
 npm run test:e2e
 ```
 
-The isolated suite starts Vite with placeholder service settings. It verifies layout, routes, dialogs, fallback rendering and local UI behavior. It also plays all 26 games to the end with full rooms and 24-letter names, and fails if any stage scrolls, is cut off or has overlapping buttons on a 960×540 TV or a 360×640 or 844×390 phone ([layout.e2e.spec.ts](../tests/layout.e2e.spec.ts)). It does not prove hosted Supabase authorization or internet multiplayer.
+The isolated suite starts Vite with placeholder service settings. It verifies layout, routes, dialogs, fallback rendering and local UI behavior. It also plays all 28 code games to the end with full rooms and 24-letter names, and fails if any stage scrolls, is cut off or has overlapping buttons on a 960×540 TV or a 360×640 or 844×390 phone ([layout.e2e.spec.ts](../tests/layout.e2e.spec.ts)). It does not prove hosted Supabase authorization or internet multiplayer.
 
 For a local Supabase stack:
 
@@ -103,6 +103,10 @@ npm run test:e2e:testdb
 
 For the hosted E2E script, the test mode is explicitly selected by `YAYPLAY_HOSTED_E2E=1` or the helper above. The approved test key, beta-password mode or explicit disposable confirmation decides whether CAPTCHA is bypassed. Never weaken CAPTCHA for main/live.
 
+### Beta password gate
+
+[proxy.ts](../proxy.ts) asks for a shared password when the server setting `YAYPLAY_BETA_ACCESS_REQUIRED` is `true`, using `YAYPLAY_BETA_PASSWORD`. If the password is missing, access is refused rather than opened. The separate build setting `VITE_BETA_ACCESS_ENABLED=true` switches the app to its beta mode without CAPTCHA. Names and sample values are in [.env.example](../.env.example). None of these belong on main/live.
+
 ### Hosted test sequence
 
 1. Confirm the URL/ref is exactly `yayplay-testdb`, not main/live.
@@ -147,6 +151,10 @@ $env:PLAYWRIGHT_BROWSERS_PATH = '0'; npm run test:e2e -- --fully-parallel --work
 ```
 
 [codeql.yml](../.github/workflows/codeql.yml) analyzes JavaScript/TypeScript on PRs and pushes to `main`/`beta`, and on schedule. Scheduled/weekly CodeQL and CI history are evidence only if they ran against the exact commit under review.
+
+### Keep-alive ping
+
+[supabase-keepalive.yml](../.github/workflows/supabase-keepalive.yml) sends a read-only request every three days so a free Supabase project does not pause. It uses the `SUPABASE_URL` and `SUPABASE_ANON_KEY` repository secrets and does nothing if either is missing. A passing run is not a test of the app.
 
 ### CI branch rules
 
@@ -220,19 +228,20 @@ On beta, the workflow runs only from the `beta` branch, and merging also deploys
 
 ### Beta testdb workflow
 
-`Migrate beta testdb` is registered as a workflow-dispatch action and must be run only from `beta` with confirmation text `migrate-testdb`. For the v24 rollout, also supply `retirement_confirmation=retire-place-codes` only after all old beta/testdb tabs closed or refreshed.
+`Migrate beta testdb` is registered as a workflow-dispatch action and must be run only from `beta` with confirmation text `migrate-testdb`.
 
 Current workflow file [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml):
 
 - limits the branch to `beta`;
 - uses the `beta-testdb` environment;
 - validates the pinned testdb project ref;
-- expects exactly `20270117000000_yayplay_v25_profile_table_permissions.sql` in its preview allow-list, and stops before applying anything if the preview differs;
-- checks the separate retirement confirmation, revalidates beta/testdb in [apply-place-code-retirement.mjs](../scripts/apply-place-code-retirement.mjs), and generates a temporary migration copy with the approved guard set inside its transaction. The original committed migration is untouched; the installed CLI still applies it and writes the ledger atomically. The owned temporary copy is removed afterward and no connection string is printed.
+- expects exactly the reviewed pending batch `20270118000000_yayplay_v26_tambola_game_key.sql,20270119000000_yayplay_v27_city_maharaja_game_key.sql`, and stops before applying anything if the preview differs;
+- applies that exact batch with the installed Supabase CLI and the pinned testdb connection;
+- then runs [profileHistory.sql](../tests/profileHistory.sql), which rolls back its synthetic data, and verifies that both game keys are allowed.
 
-The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration. v16 to v23 and the team-wins follow-up were applied to testdb on 2027-01-01 ([run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53150531688)). v24 then applied in [run 53165329448](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53165329448), but its following history step failed because hosted profile-table privileges were missing. Do not rerun the old v24-only preview: v24 is already applied. The approved v25 correction supplies explicit client permissions without changing privacy policies. Its verification checks both ledger versions and rolls back its synthetic data.
+The workflow runs the copy of this file on `beta`, so this list takes effect only after the change is merged. Update the list for each later migration. v16 to v23 and the team-wins follow-up were applied to testdb on 2027-01-01 ([run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53150531688)). v24 then applied in [run 53165329448](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53165329448), but its following history step failed because hosted profile-table privileges were missing. The v25 correction later passed. The separate retirement helper was needed only for v24; it remains in history but the current generic game-key workflow no longer calls it.
 
-**Current state (2027-01-02):** v25 applied and all hosted SQL checks passed in [run 53185758663](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663). All reviewed migrations are applied; redispatching the unchanged allow-list correctly rejects an empty preview. A future migration needs a new reviewed allow-list and approval, not a rerun of v24/v25.
+**Current state (2027-01-02):** v25 applied and all hosted SQL checks passed in [run 53185758663](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663). v26/v27 are reviewed in PR #38 and pending the beta workflow after merge. Redispatching the old v25 allow-list correctly rejects an empty preview; the new batch requires the updated reviewed allow-list and beta approval.
 
 ### Full return activation and later retirement
 
@@ -359,6 +368,8 @@ Recorded newest first.
 | --- | --- | --- |
 | 2027-01-02 | Post-retirement hosted `npm run test:e2e:testdb -- --workers=1` after v24/v25 | Passed: both tests (9.4 minutes). A complete yUno round recovered one stale action within the unchanged four-recovery limit; same-browser player return, saved host match, approved different-browser transfer, private hand preservation and old-identity rejection passed. Test rooms ended through the app. No auth/version safeguards were weakened. |
 | 2027-01-02 | v25 [migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663), PR #36 behavior revision `3d396ce` | Passed: exact v25 preview/application, both v24/v25 ledger entries, legacy revocations/verifier clearing, profile upsert/privacy, public reading, server-only result writes, linking, settlement/history/publication, retries, opt-out, deletion and erasure. All synthetic SQL data rolled back. CI, actual Greptile Review/Security, beta deployment and CodeQL passed. Main/live and Google/email sign-in were not tested. |
+| 2027-01-02 | Tambola on `feature/games`: `npm test`, `npm run build`, migration-target/release-path, full isolated E2E | Passed: 383 unit/component tests, production build with the existing chunk warning, 10 and 3 safeguard tests, and 136 Chromium tests. Generated 2,000 valid tickets and checked private snapshots, shared/late/wrong claims, 5-second sharing, disconnect pause and stale call numbers. Tambola fits 960×540, 360×640 and 844×390 in 3D/fallback 2D. Not run: v26 on testdb, hosted play, or real TV/phone acceptance |
+| 2027-01-02 | City Maharaja and review fixes on `feature/games`: `npm test`, `npm run build`, migration-target/release-path, full isolated E2E | Passed 400 unit/component tests including 5,000 automatic games (1,000 for each 2–6 player count), production build with the existing chunk warning, 10 and 3 safeguard tests, and 138 Chromium tests. Review fixes also check stale trade offers, Full House separation, liquidation versions, normal scored bankruptcy, returning Tambola marks, 3D summaries and the final 3D/2D layout. Not run: v26/v27 on testdb, hosted play, owner balance review or real TV/phone acceptance |
 | 2027-01-02 | v25 preparation: `npx vitest run tests\seatClaims.database.test.ts src\tests\authority.test.ts`, migration-target checks | Passed: 12 combined cases and 10 safeguard tests. With no assumed default privileges, reproduced missing profile permission, applied real v24/v25 through the CLI, verified both ledger entries and rolled back history checks including owner upsert, anonymous/cross-owner denial, public reading and server-only result writes. |
 | 2027-01-01 | Corrected v24 [migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53165329448), PR #35 beta `84bd3d8` | v24 applied successfully; following profile/history verification stopped on missing profile INSERT permission and rolled back its transaction. Beta deployment and CodeQL passed. Paused after the second failed rollout check; owner approved investigating/fixing exact profile permissions. No production or privacy-policy change. |
 | 2027-01-01 | Transactional delivery correction: `npx vitest run tests\seatClaims.database.test.ts src\tests\authority.test.ts`, migration-target checks | Passed: 12 combined cases and 10 safeguard tests. The shared helper applied v24 through the installed CLI without startup options, preserved the original SQL, rejected missing approval before staging, wrote the ledger, and verified rollback-only history with correct/rejected psql confirmation. |
@@ -392,8 +403,8 @@ Recorded newest first.
 
 Current open verification:
 
-- saved-history smoke tests on hosted testdb;
-- live beta multi-device UAT for the newer 12+ games;
+- signed-in profile and history screens on beta (the database rules passed rolled-back SQL checks);
+- live beta multi-device UAT for the newer games;
 - `/profile` Google/OAuth and Brevo OTP live smoke tests;
 - real TV/display, mobile-data and physical-device behavior;
 - P13 owner acceptance;

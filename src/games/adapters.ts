@@ -6,6 +6,7 @@ import { bombDefuseModule } from './bomb-defuse/logic'
 import { bumperBlobsModule } from './bumper-blobs/logic'
 import { bombPassModule } from './bomb-pass/logic'
 import { categoryCrunchModule } from './category-crunch/logic'
+import { cityMaharajaModule } from './city-maharaja/logic'
 import { colourClashModule } from './colour-clash/logic'
 import { doodleDashModule } from './doodle-dash/logic'
 import { shapeAndGuessModule } from './shape-and-guess/logic'
@@ -24,6 +25,7 @@ import { simonSaysModule } from './simon-says/logic'
 import { snakesModule } from './snakes-and-ladders/logic'
 import { snapModule } from './snap/logic'
 import { sneakPeekModule } from './sneak-peek/logic'
+import { tambolaModule } from './tambola/logic'
 import { wordRushModule } from './word-rush/logic'
 
 export const gameAdapters = new Map<string, GameModule<any>>([
@@ -52,6 +54,8 @@ export const gameAdapters = new Map<string, GameModule<any>>([
   [bumperBlobsModule.id, bumperBlobsModule],
   [doodleDashModule.id, doodleDashModule],
   [shapeAndGuessModule.id, shapeAndGuessModule],
+  [tambolaModule.id, tambolaModule],
+  [cityMaharajaModule.id, cityMaharajaModule],
 ])
 
 export function findGameAdapter(gameKey: string): GameModule<any> | undefined {

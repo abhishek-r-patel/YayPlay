@@ -29,7 +29,7 @@ describe('QuickGameFinder', () => {
     ])
 
     const largeGroup = playable.filter((game) => matchesGameFinder(game, '9-10', 'any', false))
-    expect(largeGroup.map((game) => game.id)).toEqual(['yuno'])
+    expect(largeGroup.map((game) => game.id)).toEqual(['yuno', 'tambola'])
   })
 
   it('renders accessible filter controls and playable match status', () => {

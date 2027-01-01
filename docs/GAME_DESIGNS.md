@@ -1,6 +1,6 @@
 # YayPlay games: catalogue and shared rules
 
-This is the catalogue for the 26 games currently listed by the app. The game registry (`src/games/registry.ts`) decides the current name, category, availability, player range and lobby settings. The game logic decides how a playable game actually works. When an older design note disagrees with either, follow the code and the difference is recorded in that game's entry.
+This is the catalogue for the 28 games currently listed by the app. The game registry (`src/games/registry.ts`) decides the current name, category, availability, player range and lobby settings. The game logic decides how a playable game actually works. When an older design note disagrees with either, follow the code and the difference is recorded in that game's entry.
 
 ## Where to look
 
@@ -15,11 +15,12 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 26 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes all 26 and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 28 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. Tambola and City Maharaja await their beta migrations and merge; the `beta` branch still has 26 games. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
 | `battleships` | [Battleships](GAME_DESIGNS_BOARD.md#battleships) | Board | 2–6 | 10 min | Playable |
+| `city-maharaja` | [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja) | Board | 2–6 | 30–45 min | Playable |
 | `dots-and-boxes` | [Dots and Boxes](GAME_DESIGNS_BOARD.md#dots-and-boxes) | Board | 2–4 | 10 min | Playable |
 | `four-in-a-row` | [Four in a Row](GAME_DESIGNS_BOARD.md#four-in-a-row) | Board | 2 | 5–10 min | Playable |
 | `ludo-blitz` | [Ludo Blitz](GAME_DESIGNS_BOARD.md#ludo-blitz) | Board | 2–4 | 10–20 min | Playable |
@@ -42,10 +43,11 @@ The registry lists 26 playable games and none Coming Soon. “Playable” descri
 | `pass-the-poison` | [Pass the Poison](GAME_DESIGNS_PARTY.md#pass-the-poison) | Party | 2–8 | 8 min | Playable |
 | `quiz-show` | [Quiz Show](GAME_DESIGNS_PARTY.md#quiz-show) | Party | 2–8 | 10–20 min | Playable |
 | `simon-says` | [Simon Says](GAME_DESIGNS_PARTY.md#simon-says) | Party | 2–8 | 5 min | Playable |
+| `tambola` | [Tambola](GAME_DESIGNS_PARTY.md#tambola) | Party | 2–10 | 10–20 min | Playable |
 | `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable |
 | `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable |
 | `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
-| `—` | **Total** | — | — | — | **26 playable** |
+| `—` | **Total** | — | — | — | **28 playable** |
 
 The library's listed durations are estimates, not timers. A blank duration means that the registry does not provide an estimate.
 
@@ -65,7 +67,7 @@ The library's listed durations are estimates, not timers. A blank duration means
 - **Words to check.** In Word Rush and Category Crunch a long list is split into pages instead of scrolling. The host turns them; other screens turn them every 5 seconds.
 - **Countdowns.** Every timed stage shows its time left on the TV and phones. Two are deliberately not shown: the Bomb Pass and Hot Potato Meteor fuses, and when Snap! deals its next card.
 - **Play again.** At the end the host can press **Play again** for the same game, settings and connected players, or **Choose another game**. Room wins carry on.
-- Personal match history and Hall of Fame results require a linked optional profile. Guest play does not require an account. The history work is on beta and testdb but has not been tried there; see the owning implementation and release documents for status.
+- Personal match history and Hall of Fame results require a linked optional profile. Guest play does not require an account. The history work is on beta and testdb. Its database rules are checked there, but sign-in and the history screens have not been tried; see the owning implementation and release documents for status.
 
 ## Shared settings index
 
@@ -102,4 +104,23 @@ The original app design used “Color Clash Cards” for the UNO-style card game
 
 ## Planned titles
 
-No designed game is waiting to be built. New ideas are added here after planning with the owner.
+Tambola and City Maharaja are now in the catalogue and counts above; they await only beta release and hosted migration application. Add new ideas here only after planning with the owner.
+
+The 14 games below have approved rules but are not built, so they are not in the catalogue or counts. Their categories may change when the picker is regrouped. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+| ID | Game | Category | Players |
+| --- | --- | --- | ---: |
+| `raja-mantri-chor-sipahi` | [Raja Mantri Chor Sipahi](GAME_DESIGNS_PARTY.md#raja-mantri-chor-sipahi) | Party | 4–10 |
+| `filmy-charades` | [Filmy Charades](GAME_DESIGNS_PARTY.md#filmy-charades) | Party | 3–10 |
+| `liars-dice` | [Liar's Dice](GAME_DESIGNS_BOARD.md#liars-dice) | Board | 2–6 |
+| `carrom` | [Carrom](GAME_DESIGNS_BOARD.md#carrom) | Board | 2–4 |
+| `five-dice` | [Five Dice](GAME_DESIGNS_BOARD.md#five-dice) | Board | 2–8 |
+| `on-the-same-page` | [On the Same Page](GAME_DESIGNS_PARTY.md#on-the-same-page) | Party | 3–10 |
+| `most-likely-to` | [Who's Most Likely To?](GAME_DESIGNS_PARTY.md#whos-most-likely-to) | Party | 3–10 |
+| `hidden-word-race` | [Hidden Word Race](GAME_DESIGNS_WORD.md#hidden-word-race) | Word | 2–8 |
+| `call-break` | [Call Break](GAME_DESIGNS_CARD.md#call-break) | Card | 4 |
+| `night-in-the-village` | [Night in the Village](GAME_DESIGNS_PARTY.md#night-in-the-village) | Party | 5–10 |
+| `secret-word-teams` | [Secret Word Teams](GAME_DESIGNS_WORD.md#secret-word-teams) | Word | 4–10 |
+| `funny-answers` | [Funny Answers](GAME_DESIGNS_PARTY.md#funny-answers) | Party | 3–8 |
+| `railway-routes` | [Railway Routes](GAME_DESIGNS_BOARD.md#railway-routes) | Board | 2–5 |
+| `where-in-india` | [Where in India?](GAME_DESIGNS_PARTY.md#where-in-india) | Party | 2–8 |

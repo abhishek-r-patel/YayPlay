@@ -1,6 +1,6 @@
 # Card games
 
-This document describes the card games in `src/games/registry.ts`. The [catalogue and shared rules](GAME_DESIGNS.md) define platform behavior and status. The name **yUno** is separate from the party game **Colour Clash**.
+This document describes the card games in `src/games/registry.ts`. The [catalogue and shared rules](GAME_DESIGNS.md) define platform behavior and status. A game marked **Planned** is not in the app yet. The name **yUno** is separate from the party game **Colour Clash**.
 
 ## yUno
 
@@ -33,7 +33,7 @@ The digital game is based on the 108-card Mattel UNO Deluxe M2062 rules, reviewe
 5. **Last card:** Call when a play leaves one card. Another player may catch the missed call before their first valid move and make the player draw two. A missed call is not penalized automatically.
 6. **Round and match:** Empty your hand to win the round. Resolve a final draw effect first. Score other players' remaining cards: numbers at face value, colored action cards 20, Wilds 50. In Classic 500, the first player reaching 500 wins. The dealer rotates clockwise between rounds. When the draw pile runs out, keep the top discard and shuffle the rest; if no cards can be drawn, draw as many as remain.
 7. **YayPlay rules:** Wild Draw Four decisions time out after 60 seconds as acceptance. Leaving between rounds is disqualification; disconnecting alone is not. A sole eligible player wins by walkover, which is not included in global rankings. Adding a player requires restarting the match.
-8. **Get your place back:** Reopen the room link on this phone. On another phone, choose **I was already playing**, pick your name and ask the host to let you back in. Your cards and score stay with the approved place, and the old phone loses access. Requests last three minutes, without ending the room or freeing the seat. A name alone never opens private cards. This is the full local return build behind the off-by-default switch; legacy behavior stays available until the [activation and retirement gates](IMPLEMENTATION_PLAN.md#step-c-remove-the-place-code).
+8. **Get your place back:** Reopen the room link on this phone. On another phone, choose **I was already playing**, pick your name and ask the host to let you back in. Your cards and score stay with the approved place, and the old phone loses access. Requests last three minutes, without ending the room or freeing the seat. A name alone never opens private cards. This is on by default, and place codes are retired on beta/testdb; see the [rollout history](IMPLEMENTATION_PLAN.md#step-c-remove-the-place-code).
 
 ### Phone CardHandPad
 
@@ -150,3 +150,25 @@ The owner chose this name and our own rules (2026-12-31) to avoid using a commer
 - A match tied for the lowest total ends in a draw.
 
 **Status and limits.** Playable; on beta with unit tests, and the v16 migration is applied to testdb. It has not been played on real devices.
+
+## Call Break
+
+**Planned, not built.** Rules approved on 2027-01-02. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
+
+**Goal and players.** Say how many tricks you will win, then win at least that many. Exactly 4 players, each for themselves. A fifth player must switch to watching before the game starts.
+
+**Setup and turn flow.** Each player gets 13 cards from one 52-card deck. The cards are dealt again if anyone has no spade, or no J, Q, K or A. Each player calls 1–13. The player after the dealer leads, and the winner of each trick leads the next. The dealer changes every deal.
+
+- Follow the suit that was led, and beat the winning card if you can.
+- If you cannot follow, play a spade that wins if you have one. Otherwise play anything.
+- The highest spade wins the trick; with no spade, the highest card of the suit led wins.
+
+**Screens.** The shared display shows the table in 3D or 2D, the trick, the calls and the tricks won. Phones show the private hand and light up only the cards that may be played.
+
+**Scoring and placement.** Meeting a call scores the call plus 0.1 for each extra trick. Missing it takes the call away. The highest total wins; equal totals share rank. Totals are kept in tenths as whole numbers, and saved points are never below 0.
+
+**Settings.** Deals 3/5 (default 5); turn timer Off/30/60 seconds (default 30).
+
+**Timeouts and disconnects.** The host calls 1, or plays the lowest card that is allowed.
+
+**Content.** One standard deck. There are no computer players.
