@@ -378,7 +378,7 @@ P01A and P02-P08 were deployed through beta/testdb verification at earlier stage
 
 ### P09: same-host recovery
 
-P09 first covered yUno only, using the v6 saved-copy functions. It now covers every game; see [known gaps closed](#known-gaps-closed). Hosted and real-device checks are still open.
+P09 first covered yUno only, using the v6 saved-copy functions. It now covers every game; see [known gaps closed](#known-gaps-closed). Hosted yUno saved-match recovery passed; hosted recovery for other games and real-device acceptance remain open.
 
 ### P10-P12: profiles, history and publication
 
@@ -388,7 +388,7 @@ The P10-P12 screens and tables reached beta earlier, but a later review found th
 - P11: forward-only seat/profile linking, personal history, opt-in, erasure and sign-out unlinking.
 - P12: host publish choice, profile opt-in, settlement history, public Hall of Fame data and latest-100 display grouping.
 
-The exact RPC names and table behavior are in `20270106000000_yayplay_v14_results_history.sql`. These additions are **on beta/testdb** (`7ccb106`), but the history flow has not been tried there yet.
+The exact RPC names and table behavior are in `20270106000000_yayplay_v14_results_history.sql`. These additions are **on beta/testdb**, with v25 profile permissions applied. Hosted rollback-only SQL verified linking, history/publication, owner privacy, opt-out and erasure. Google/email sign-in and signed-in browser-screen acceptance remain open.
 
 ### P13-P14: verification and legal readiness
 

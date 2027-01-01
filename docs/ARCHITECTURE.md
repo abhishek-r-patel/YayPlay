@@ -81,8 +81,8 @@ A TV or laptop can show `/display`, but play does not require a separate display
 
 | Service | Purpose | Current status |
 | --- | --- | --- |
-| Supabase Auth | Anonymous room sessions and optional profile sign-in | Anonymous Auth is in use. Profile auth is implemented locally and needs live smoke testing. |
-| Supabase Postgres | Room, membership, settlement, history and profile functions | v1-v23 and team-wins follow-up applied to testdb. |
+| Supabase Auth | Anonymous room sessions and optional profile sign-in | Anonymous Auth is in use. Profile auth is on beta; Google/email sign-in needs live smoke testing. |
+| Supabase Postgres | Room, membership, settlement, history and profile functions | v1-v25 and team-wins follow-up applied to testdb; hosted rollback-only history/permission checks passed. |
 | Supabase Realtime Broadcast | Transient public and private live state | Private topics use RLS/private channel checks. Live authorization coverage remains open. |
 | Cloudflare Turnstile | Limit automated account creation | Real Turnstile remains for main/live. Disposable beta testdb CAPTCHA is disabled behind the beta gate. |
 | Vercel Middleware | Closed-beta website password gate | Server-only gate is used for beta. It does not protect direct Supabase API calls or replace RLS. |
@@ -114,9 +114,9 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 
 - All 26 catalogue entries are marked playable. Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess are on beta.
 - Host, join, spectators, display, host player, private hands and common Three.js presentation are implemented in local code.
-- Profile, profile-to-seat linking and personal/public result UI are implemented locally.
-- v14 and v15 have local SQL test evidence and are applied to testdb; saved history has not been tried there.
-- Beta 16ecb39 is deployed to `beta-yayplay`; main/live is not.
+- Profile, profile-to-seat linking and personal/public result UI are on beta; signed-in browser acceptance remains open.
+- v14/v15 history and v25 permissions passed hosted rollback-only SQL. Post-retirement hosted player/host/browser-return tests passed.
+- Beta behavior revision 3d396ce is deployed to `beta-yayplay`; main/live is not.
 - Live OAuth/OTP, real-device display, multi-device games and hosted authorization remain open.
 
 ## Open architecture work
@@ -124,6 +124,6 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 - Apply migrations to any other project only with owner approval, before the matching client.
 - Add or improve hosted authorization tests for private channels and stale subscriptions.
 - Try host resume and away-player skips against hosted testdb on real devices.
-- Complete reverse-QR TV pairing and real-device display authorization if that feature is approved for release.
+- Verify the implemented TV pairing QR and display authorization on real devices.
 - Complete live profile OAuth/OTP smoke testing and production project separation.
 - Doodle Dash and Shape & Guess share one [guessing game](../src/games/guessing/logic.ts): each supplies how the artist's work changes and travels. Both send it with [stream actions](REALTIME_AND_DB.md#message-limits-and-failures), an optional `isStreamAction` on a game module. Mini-Golf and Bumper Blobs have their own small physics files and share the [aim controls](../src/games/AimControls.tsx) and [movement replay](../src/games/useFrameIndex.ts).
