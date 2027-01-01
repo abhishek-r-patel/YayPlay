@@ -56,25 +56,10 @@ jobs:
       - name: Apply pending migrations
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
+          MIGRATION_CONFIRMATION: ${{ inputs.confirmation }}
           RETIREMENT_CONFIRMATION: ${{ inputs.retirement_confirmation }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { spawnSync } from 'node:child_process';
-          if (process.env.RETIREMENT_CONFIRMATION !== 'retire-place-codes') {
-            throw new Error('Confirm that all old beta/testdb clients retired before applying v24.');
-          }
-          const target = new URL(process.env.SUPABASE_DB_URL);
-          const options = target.searchParams.get('options') ?? '';
-          target.searchParams.set('options', `${options} -c yayplay.retire_place_codes=confirmed-old-clients-retired`.trim());
-          const result = spawnSync(process.execPath, [
-            'node_modules/supabase/dist/supabase.js', 'db', 'push',
-            `--remote=${target.href}`, '--yes', '--skip-vault',
-          ], { stdio: 'inherit' });
-          if (result.error) throw result.error;
-          process.exit(result.status ?? 1);
-          NODE
+        run: node scripts/apply-place-code-retirement.mjs
       - name: Verify retired calls and profile history
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
-          PGOPTIONS: -c yayplay.testdb_verification=approved-disposable-testdb
-        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -f tests/profileHistory.sql
+        run: psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -v testdb_verification=approved-disposable-testdb -f tests/profileHistory.sql

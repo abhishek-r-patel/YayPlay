@@ -1,10 +1,11 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { stageRetirementMigration } from '../scripts/apply-place-code-retirement.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const bin = (name: string) => {
@@ -257,12 +258,17 @@ describe('local PostgreSQL v23 seat claims', () => {
       'authenticated','public.yay_recover_player_v4(text,text,text)','execute')`).trim()).toBe('t')
 
     const migrationRoot = path.join(clusterPath, 'retirement-cli')
-    mkdirSync(path.join(migrationRoot, 'supabase', 'migrations'), { recursive: true })
-    writeFileSync(path.join(migrationRoot, 'supabase', 'config.toml'), 'project_id = "retirement-test"\n')
-    copyFileSync(path.join(root, 'supabase', 'migrations', retirement),
-      path.join(migrationRoot, 'supabase', 'migrations', retirement))
+    const migrationSource = path.join(clusterPath, 'retirement-source')
+    mkdirSync(migrationSource)
+    const sourcePath = path.join(root, 'supabase', 'migrations', retirement)
+    const reviewedSql = readFileSync(sourcePath, 'utf8')
+    copyFileSync(sourcePath, path.join(migrationSource, retirement))
+    expect(() => stageRetirementMigration(migrationSource, migrationRoot, 'not-confirmed'))
+      .toThrow(/Confirm that all old beta\/testdb clients retired/)
+    expect(existsSync(migrationRoot)).toBe(false)
+    stageRetirementMigration(migrationSource, migrationRoot, 'retire-place-codes')
+    expect(readFileSync(sourcePath, 'utf8')).toBe(reviewedSql)
     const target = new URL(`postgresql://postgres@127.0.0.1:${port}/postgres?sslmode=disable`)
-    target.searchParams.set('options', '-c yayplay.retire_place_codes=confirmed-old-clients-retired')
     command(process.execPath, [
       path.join(root, 'node_modules', 'supabase', 'dist', 'supabase.js'),
       'db', 'push', `--remote=${target.href}`, '--yes', '--skip-vault', '--workdir', migrationRoot,
@@ -350,8 +356,14 @@ describe('local PostgreSQL v23 seat claims', () => {
     expect(result).not.toContain('recoveryCode')
     expect(sql('select count(*) from public.yay_members where recovery_verifier is not null').trim()).toBe('0')
     const profilesBefore = sql('select count(*) from public.yay_profiles').trim()
+    const unapprovedHistory = command(psql, psqlArgs([
+      '-v', 'testdb_verification=not-confirmed',
+      '-f', path.join(root, 'tests', 'profileHistory.sql'),
+    ]), 3)
+    expect(unapprovedHistory).toMatch(/Confirm the disposable testdb/)
+    expect(sql('select count(*) from public.yay_profiles').trim()).toBe(profilesBefore)
     const history = command(psql, psqlArgs([
-      '-c', "set yayplay.testdb_verification = 'approved-disposable-testdb'",
+      '-v', 'testdb_verification=approved-disposable-testdb',
       '-f', path.join(root, 'tests', 'profileHistory.sql'),
     ]))
     expect(history).toContain('Profile history checks passed')
