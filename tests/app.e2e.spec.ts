@@ -103,8 +103,8 @@ test('local fonts load and app pages have no em dashes', async ({ page }) => {
 
 test('home shows the merged catalogue and an honest Hall of Fame preview', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.game-tile')).toHaveCount(27)
-  await expect(page.locator('.badge').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(27)
+  await expect(page.locator('.game-tile')).toHaveCount(28)
+  await expect(page.locator('.badge').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(28)
   await expect(page.locator('.badge').filter({ hasText: 'COMING SOON' })).toHaveCount(0)
   const yuno = page.locator('.game-tile').filter({ has: page.getByRole('heading', { name: 'yUno', exact: true }) })
   await expect(yuno).toHaveCount(1)
@@ -166,7 +166,7 @@ test('game icons load and fall back to category or built-in icons', async ({ pag
   await expect(customIcon).toHaveAttribute('src', /\/game-icons\/yuno\.png$/)
   await expect.poll(() => customIcon.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(512)
 
-  await page.getByRole('button', { name: 'Playable now (27)' }).click()
+  await page.getByRole('button', { name: 'Playable now (28)' }).click()
   const battleships = page.locator('.game-tile').filter({
     has: page.getByRole('heading', { name: 'Battleships', exact: true }),
   })
@@ -359,7 +359,7 @@ test('homepage uses a platform-wide hero and keeps availability clear', async ({
   await expect(image).toHaveAttribute('alt', '')
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
   await expect(page.getByRole('link', { name: 'Use this as the TV screen', exact: false })).not.toContainText('Test build')
-  await expect(page.locator('.game-tile').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(27)
+  await expect(page.locator('.game-tile').filter({ hasText: 'PLAYABLE NOW' })).toHaveCount(28)
   await expect(page.getByRole('button', { name: /^Coming soon/ })).toHaveCount(0)
 })
 
@@ -979,7 +979,7 @@ test('homepage shows agreed clarity copy and a phone-only How to play shortcut',
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await expect(page.getByText(
-    'Play 27 party, card, board, and word games with friends on the couch or in another city.',
+    'Play 28 party, card, board, and word games with friends on the couch or in another city.',
   )).toBeVisible()
   await expect(page.getByRole('link', { name: 'Use this as the TV screen', exact: false })).toBeVisible()
 

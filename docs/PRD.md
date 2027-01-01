@@ -30,9 +30,9 @@ Device type does not define a role. A phone, laptop or TV may host or play when 
 
 ## Catalogue and game rules
 
-The code catalogue is the source of truth. It currently contains 27 playable games; Tambola is built in the feature branch and awaits beta migration and merge:
+The code catalogue is the source of truth. It currently contains 28 playable games; Tambola and City Maharaja await beta migration and merge:
 
-- Board: Battleships 2-6, Dots and Boxes 2-4, Four in a Row 2, Ludo Blitz 2-4, Noughts and Crosses 2, Snakes and Ladders 2-6.
+- Board: Battleships 2-6, City Maharaja 2-6, Dots and Boxes 2-4, Four in a Row 2, Ludo Blitz 2-4, Noughts and Crosses 2, Snakes and Ladders 2-6.
 - Card: Bluff / Cheat 2-8, Make 21 2-6, Snap! 2-8, Sneak Peek 2-8, yUno 2-10.
 - Creative: Doodle Dash 3-8, Shape & Guess 3-8.
 - Party: Bomb Defuse 2-8, Bomb Pass 2-8, Bumper Blobs 2-8, Colour Clash 2-8, Fib Finder 2-8, Hot Potato Meteor 2-8, Mini-Golf Showdown 2-8, Pass the Poison 2-8, Quiz Show 2-8, Simon Says 2-8, Tambola 2-10.
@@ -109,7 +109,7 @@ Publication is controlled by the match publish flag and the player's opt-in. It 
 
 ## Current status
 
-- Beta behavior revision 3d396ce is deployed with 26 games, away-player skips, resume for every game, manual Battleships placement, checked words, the family-night UI/UX fixes, 24-hour room retention and return without a code (on by default). Tambola is the next planned beta release.
+- Beta behavior revision 3d396ce is deployed with 26 games, away-player skips, resume for every game, manual Battleships placement, checked words, the family-night UI/UX fixes, 24-hour room retention and return without a code (on by default). Tambola and City Maharaja are the next beta release.
 - v1-v25 and the team-wins follow-up are applied to the disposable testdb. Old place-code builds are no longer compatible there; the flag-off fallback is only for backends not yet retired.
 - Latest results are in the [verification record](TESTING_AND_DEPLOYMENT.md#verification-record).
 - v25 corrected missing profile-table permissions. Hosted rollback-only SQL verified profile access, linking, results/history, owner privacy, opt-out and erasure; post-retirement hosted return/game tests passed. Google/email sign-in remains unverified.

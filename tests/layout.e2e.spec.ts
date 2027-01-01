@@ -118,7 +118,7 @@ test('any game starts within 15 remote presses after choosing its kind', async (
   await show({})
   await expect(page.locator('.pick-tile').first()).toBeFocused()
   const names = await page.locator('.pick-tile strong').allTextContents()
-  expect(names).toHaveLength(27)
+  expect(names).toHaveLength(28)
   for (const kind of ['Board', 'Card', 'Creative', 'Party', 'Puzzle', 'Word']) {
     await page.getByRole('button', { name: kind, exact: true }).click()
     const count = await page.locator('.pick-tile').count()
@@ -154,7 +154,7 @@ test('the host page shows how to play the focused game beside the list, in full'
   const tiles = page.locator('.pick-tile')
   await expect(tiles.first()).toBeFocused()
   await expect(page.getByRole('heading', { name: 'ABC234' })).toBeInViewport({ ratio: 1 })
-  for (let index = 1; index < 27; index++) {
+  for (let index = 1; index < 28; index++) {
     await page.keyboard.press('ArrowDown')
     await expect(tiles.nth(index)).toBeFocused()
     const name = await tiles.nth(index).locator('strong').innerText()

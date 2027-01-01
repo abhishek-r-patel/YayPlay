@@ -701,6 +701,28 @@ export const games: GameEntry[] = [
     ],
   },
   {
+    id: 'city-maharaja',
+    name: 'City Maharaja',
+    category: 'Board',
+    description: 'Buy Indian cities, trade, build and finish the richest in pretend money.',
+    icon: 'dices',
+    accent: 'amber',
+    status: 'playable',
+    players: '2–6',
+    duration: '30–45 min',
+    settings: [
+      { key: 'rounds', label: 'Length', kind: 'select', default: '20', options: [
+        { value: '12', label: '12 rounds' }, { value: '20', label: '20 rounds' }, { value: '30', label: '30 rounds' },
+      ] },
+      { key: 'turnSeconds', label: 'Turn timer', kind: 'select', default: '60', options: [
+        { value: 'off', label: 'Off' }, { value: '30', label: '30 seconds' }, { value: '60', label: '60 seconds' }, { value: '90', label: '90 seconds' },
+      ] },
+      { key: 'cardMix', label: 'Khabar cards', kind: 'select', default: 'friendly', options: [
+        { value: 'friendly', label: 'Friendly' }, { value: 'risky', label: 'Risky' },
+      ] },
+    ],
+  },
+  {
     id: 'ludo-blitz',
     name: 'Ludo Blitz',
     category: 'Board',

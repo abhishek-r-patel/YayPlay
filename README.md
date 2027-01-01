@@ -7,7 +7,7 @@ The app uses a trusted host browser for game rules and state, separate phone con
 ## Current status
 
 - Beta behavior revision 3d396ce (PR #36, following the games/UI/UX release in PR #32 and retirement work in PR #34/#35) is deployed to `beta-yayplay` (verified 2027-01-02).
-- The code registry has 27 playable games and no Coming Soon games. Tambola is the newest addition; beta still has the 26 games from the last verified release until the Tambola release is merged. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md#open-work-and-next-steps).
+- The code registry has 28 playable games and no Coming Soon games. Tambola and City Maharaja are the newest additions; beta still has the 26 games from the last verified release until their release is merged. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md#open-work-and-next-steps).
 - The [UI preview](docs/proposals/uiux-v3/index.html) shows the current TV and phone screens. Real TV and phone checks are still open.
 - v1-v25 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project. Post-retirement hosted game/return tests and rollback-only profile/history SQL passed, including the corrected profile permissions. Google/email profile sign-in on beta is still open.
 - `main`, live production and public acceptance are open.

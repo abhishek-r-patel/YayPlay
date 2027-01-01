@@ -261,7 +261,7 @@ All five recommendations below were accepted by the owner. The full gated local 
 
 ## Next two games: Tambola and City Maharaja
 
-**Status: Tambola built locally; City Maharaja planned next.** The owner approved the rules and gave go-ahead for both builds on 2027-01-02. Tambola has code, v26 and tests; it awaits full verification, beta merge and v26 application. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
+**Status: both games built locally.** The owner approved the rules and gave go-ahead for both builds on 2027-01-02. Tambola and City Maharaja have code, v26/v27 and automated tests; they await final verification, beta merge and hosted migration application. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
 
 ### Decisions for these games
 
@@ -271,6 +271,8 @@ All five recommendations below were accepted by the owner. The full gated local 
 | Look | Both follow the existing games: a 3D board with a full 2D version on the shared screen, and the standard phone layout |
 | Tambola | 2–10 players, the current room limit; tap to mark by default; points only, never money |
 | City Maharaja | 2–6 players; 20 rounds by default; simple trades included; no auctions or mortgages in version 1 |
+| City economy | Starts at ₹1,20,000; boards use K/L shorthand and phones show Indian-comma amounts |
+| Khabar | Friendly is the default; a Risky 16-card mix is optional |
 | City Maharaja theme | Indian cities and everyday scenes, with an original board, cards and art. No map outline of India |
 | Names | IDs `tambola` and `city-maharaja`. City Tycoon and City Moguls were rejected because games already use them |
 
@@ -299,13 +301,13 @@ A web search on 2027-01-02 found no game called City Maharaja. That is not legal
 | TAMB-04 | Phone tickets, marking and claims | Passed 360×640 and 844×390 layout with 10 players and no scrolling |
 | TAMB-05 | Registration, rules popup, documents and existing tests | Passed 383 unit tests, build, safeguard tests and 136 browser tests; catalogue has 27 games |
 | TAMB-06 | Family play test on real phones and a TV | Owner accepts |
-| CITY-01 | Migration v27 adds `city-maharaja` | As TAMB-01 |
-| CITY-02 | Rules: movement, rent, building, cards, debt and ending | Money always balances, and every stage finishes without an away player |
-| CITY-03 | Trades | An offer can be accepted, declined, timed out or made invalid without losing anything |
-| CITY-04 | Balance check with at least 1,000 automatic games for each player count | Every game ends; the owner reviews length, bankruptcies and first-player advantage |
-| CITY-05 | Shared screen in 3D and 2D | Every stage fits a 960×540 TV with 6 players, in both views |
-| CITY-06 | Phone tabs: Turn, My places and Trade | All three fit 360×640 and 844×390 without scrolling |
-| CITY-07 | Registration, rules popup, documents and existing tests | Full checks pass and the catalogue shows 28 games |
+| CITY-01 | Migration v27 adds `city-maharaja` | Implemented; combined v26/v27 workflow and all local safeguard tests pass |
+| CITY-02 | Rules: movement, rent, building, cards, debt and ending | Passed exact-money, 60-second liquidation, out-player and ending tests |
+| CITY-03 | Trades | Passed accepted, declined, timed-out and stale-offer tests |
+| CITY-04 | Balance check with at least 1,000 automatic games for each player count | Passed 5,000 ending games; owner balance review remains open |
+| CITY-05 | Shared screen in 3D and 2D | Passed 960×540 layout and 3D-loss fallback tests |
+| CITY-06 | Phone tabs: Turn, My places and Trade | Passed 360×640 and 844×390 layout with six players and no scrolling |
+| CITY-07 | Registration, rules popup, documents and existing tests | Passed build, safeguard tests and 138 browser tests; catalogue has 28 games |
 | CITY-08 | Family play test on real phones and a TV | Owner accepts |
 
 **Database first.** These games change step 7 of the [standard steps](#standard-steps-for-every-new-game). Merging to `beta` deploys the client, and the migration workflow runs only from `beta`, so a small database-only pull request goes first. Otherwise games finished in the gap cannot save a result.

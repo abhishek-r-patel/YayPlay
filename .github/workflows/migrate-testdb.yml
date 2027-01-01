@@ -42,7 +42,7 @@ jobs:
         id: migration-preview
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
-          EXPECTED_PENDING_MIGRATION: 20270118000000_yayplay_v26_tambola_game_key.sql
+          EXPECTED_PENDING_MIGRATION: 20270118000000_yayplay_v26_tambola_game_key.sql,20270119000000_yayplay_v27_city_maharaja_game_key.sql
         run: |
           set -o pipefail
           preview="$RUNNER_TEMP/pending-migrations.txt"
@@ -58,4 +58,4 @@ jobs:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
         run: |
           psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -v testdb_verification=approved-disposable-testdb -f tests/profileHistory.sql
-          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c "select public.yay_allow_game_key('tambola') as tambola_allowed;"
+          psql "$SUPABASE_DB_URL" -X -v ON_ERROR_STOP=1 -c "select public.yay_allow_game_key('tambola') as tambola_allowed, public.yay_allow_game_key('city-maharaja') as city_maharaja_allowed;"

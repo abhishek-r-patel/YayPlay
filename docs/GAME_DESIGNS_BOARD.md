@@ -112,13 +112,13 @@ This document describes board games registered in the app. The [catalogue and sh
 
 ## City Maharaja
 
-**Planned, not built.** The owner approved these rules on 2027-01-02. The build steps are in the [implementation plan](IMPLEMENTATION_PLAN.md#next-two-games-tambola-and-city-maharaja).
+**Built in the feature branch; beta migration and merge pending.** The owner approved these rules on 2027-01-02. The build uses the final ₹1,20,000 economy, Friendly/Risky Khabar packs, seat-owned assets, timed debt and trades, and 3D/2D screens.
 
 **Goal and players.** Travel around India, buy cities, collect rent and finish the richest. 2–6 players. All money is pretend.
 
-**Setup and turn flow.** Each player starts with ₹1,200. The first player is picked at random. On your turn:
+**Setup and turn flow.** Each player starts with ₹1,20,000. The first player is picked at random. On your turn:
 
-1. Roll two dice and move. Doubles give no extra turn. Passing or landing on Start pays ₹150.
+1. Roll two dice and move. Doubles give no extra turn. Passing or landing on Start pays ₹15,000.
 2. Settle the space: buy it, pay rent or a bill, or follow a Khabar card. A place you do not buy stays for sale; there are no auctions.
 3. Build, sell or offer a trade if you want to, then end the turn.
 
@@ -126,38 +126,40 @@ This document describes board games registered in the app. The [catalogue and sh
 
 | Spaces | In order |
 | --- | --- |
-| 1–7 | **Start**, Shillong ₹50, Khabar, Shimla ₹70, Auto Stand ₹150, Varanasi ₹90, Kolkata ₹110 |
-| 8–14 | **Monsoon Jam**, Mysuru ₹130, Udaipur ₹130, Khabar, Jaipur ₹150, Local Train ₹150, Toll Plaza (pay ₹100) |
-| 15–21 | **Chai Break**, Kochi ₹170, Goa ₹170, Khabar, Chennai ₹190, Ferry ₹150, Electricity Bill (pay ₹150) |
-| 22–28 | **Mela**, Hyderabad ₹220, Bengaluru ₹240, Khabar, Airport ₹150, Delhi ₹280, Mumbai ₹320 |
+| 1–7 | **Start**; Shillong ₹5,000; Khabar; Shimla ₹7,000; Auto Stand ₹15,000; Varanasi ₹9,000; Kolkata ₹11,000 |
+| 8–14 | **Monsoon Jam**; Mysuru ₹13,000; Udaipur ₹13,000; Khabar; Jaipur ₹15,000; Local Train ₹15,000; Toll Plaza (pay ₹10,000) |
+| 15–21 | **Chai Break**; Kochi ₹17,000; Goa ₹17,000; Khabar; Chennai ₹19,000; Ferry ₹15,000; Electricity Bill (pay ₹15,000) |
+| 22–28 | **Mela**; Hyderabad ₹22,000; Bengaluru ₹24,000; Khabar; Airport ₹15,000; Delhi ₹28,000; Mumbai ₹32,000 |
 
-- **Monsoon Jam:** on your next turn, miss it or pay ₹50 to roll. **Chai Break:** rest. **Mela:** collect ₹50.
+- **Showing money:** phones show full amounts with Indian commas, such as ₹15,000. The boards use short forms, such as ₹15K and ₹1.2L, so they fit.
+- **Monsoon Jam:** on your next turn, miss it or pay ₹5,000 to roll. **Chai Break:** rest. **Mela:** collect ₹5,000.
 - **City sets:** Hills (Shillong, Shimla), Rivers (Varanasi, Kolkata), Royal (Mysuru, Udaipur, Jaipur), Coast (Kochi, Goa, Chennai), Tech (Hyderabad, Bengaluru), Metro (Delhi, Mumbai).
 - Prices are for game balance, not a ranking of cities.
 
 **Rent and building.**
 
-| City rent | Share of the price | Jaipur (₹150) |
+| City rent | Share of the price | Jaipur (₹15,000) |
 | --- | ---: | ---: |
-| City alone | 8% | ₹12 |
-| Full set, no buildings | 16% | ₹24 |
-| 1 building: Chai Stall | 40% | ₹60 |
-| 2 buildings: Dhaba | 90% | ₹135 |
-| 3 buildings: Haveli | 150% | ₹225 |
+| City alone | 8% | ₹1,200 |
+| Full set, no buildings | 16% | ₹2,400 |
+| 1 building: Chai Stall | 40% | ₹6,000 |
+| 2 buildings: Dhaba | 90% | ₹13,500 |
+| 3 buildings: Haveli | 150% | ₹22,500 |
 
-Rent is rounded to the nearest rupee. Each building costs half the city's price. Building needs the full set, and levels in a set may differ by at most one. Transport rent is ₹30, ₹60, ₹120 or ₹200 for owning 1, 2, 3 or 4.
+Each building costs half the city's price. Building needs the full set, and levels in a set may differ by at most one. Transport rent is ₹3,000, ₹6,000, ₹12,000 or ₹20,000 for owning 1, 2, 3 or 4.
 
 **Selling and debt.** The bank pays half price, rounded down. A set's buildings must be sold, evenly, before any of its cities. A player who cannot pay has 60 seconds to sell; then the host sells the cheapest things first, buildings before places. If that is still not enough, the creditor gets all the money raised, the places go back on sale and the player is out.
 
 **Trades.** On your turn you can make up to two offers. Each side can give up to 3 places and some money. The other player has 30 seconds, and no answer means no. A city cannot be traded while its set has buildings.
 
-**Khabar cards.** 16 cards, shuffled and reused. They avoid politics, religion, real people and brands.
+**Khabar cards.** The host picks a Friendly or Risky mix in the lobby. Each mix has 16 cards, shuffled and reused. They avoid politics, religion, real people and brands.
 
-| Type | Cards |
-| --- | --- |
-| Gain | Gully cricket win ₹50; wedding-season orders ₹100; mango harvest ₹80; food stall goes viral ₹70; film crew rents your place ₹90; festival sale ₹60; clever jugaad saves ₹40; birthday, ₹10 from each player |
-| Pay | Scooter puncture ₹30; cousin's wedding gift ₹100; power cut ₹50; monsoon repairs ₹25 per building; chai for everyone, ₹10 to each player |
-| Move | Long weekend in Goa; catch the next transport; stuck in Monsoon Jam |
+| Type | In both mixes | Friendly only | Risky only |
+| --- | --- | --- | --- |
+| Gain | Wedding-season orders ₹10,000; film crew rents your place ₹9,000; mango harvest ₹8,000; food stall goes viral ₹7,000; festival sale ₹6,000; birthday, ₹1,000 from each player | Gully cricket win ₹5,000; clever jugaad saves ₹4,000 | — |
+| Pay | Cousin's wedding gift ₹10,000; generator for a power cut ₹5,000; scooter breaks down ₹3,000; monsoon repairs ₹2,500 per building; chai party for everyone, ₹1,000 to each player | — | Cricket ball breaks a neighbour's window ₹6,000; phone falls in the water ₹4,000 |
+| Move | Long weekend in Goa; catch the next transport; stuck in Monsoon Jam | — | — |
+| Total | 14 cards | 8 gain, 5 pay, 3 move | 6 gain, 7 pay, 3 move |
 
 A card that moves money between players takes only what a player has, so it never starts a debt to several people.
 
@@ -165,10 +167,10 @@ A card that moves money between players takes only what a player has, so it neve
 
 **Scoring and placement.** The game ends after the chosen number of full rounds, or when one player is left. Wealth is money, plus the price of places owned, plus what was spent on standing buildings. The most wealth wins and is crowned City Maharaja; equal wealth shares rank. Players who went out rank below everyone else, latest out first. Points equal wealth, or 0 for a player who is out.
 
-**Settings.** Length 12/20/30 rounds (default 20); turn timer Off/30/60/90 seconds (default 60).
+**Settings.** Length 12/20/30 rounds (default 20); turn timer Off/30/60/90 seconds (default 60); Khabar cards Friendly/Risky (default Friendly).
 
 **Timeouts and disconnects.** When the turn timer runs out, or for an [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games), the host rolls if needed, pays what is owed, declines the purchase and ends the turn. An away player declines trades. Nobody is removed for disconnecting.
 
-**Content.** One board and 16 cards, all original. No auctions or mortgages in the first version.
+**Content.** One board and 18 cards, all original; each mix uses 16 of them. No auctions or mortgages in the first version.
 
-**Status and limits.** Planned. Prices, rents and game length are starting values, to be tuned with automatic test games before release. The name still needs a trademark register search.
+**Status and limits.** Built locally. Both Khabar mixes and all player counts are covered by 5,000 automatic ending-game tests; real-device play and the owner’s balance review remain open. The name still needs a trademark register search.

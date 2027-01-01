@@ -61,6 +61,8 @@ const ShapeHost = lazy(() => import('./shape-and-guess/HostView'))
 const ShapePhone = lazy(() => import('./shape-and-guess/PhoneView'))
 const TambolaHost = lazy(() => import('./tambola/HostView'))
 const TambolaPhone = lazy(() => import('./tambola/PhoneView'))
+const CityMaharajaHost = lazy(() => import('./city-maharaja/HostView'))
+const CityMaharajaPhone = lazy(() => import('./city-maharaja/PhoneView'))
 const GUESSING_GAMES = ['doodle-dash', 'shape-and-guess']
 
 export function GenericHostView({ game, onHostAction, standings = [] }: {
@@ -111,6 +113,7 @@ export function GenericHostView({ game, onHostAction, standings = [] }: {
       case 'doodle-dash': return <DoodleHost game={game} />
       case 'shape-and-guess': return <ShapeHost game={game} />
       case 'tambola': return <TambolaHost game={game} onHostAction={onHostAction} />
+      case 'city-maharaja': return <CityMaharajaHost game={game} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()
@@ -212,6 +215,7 @@ export function GenericPhoneView({
       case 'doodle-dash': return <DoodlePhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'shape-and-guess': return <ShapePhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
       case 'tambola': return <TambolaPhone game={game} privateState={privateState} playerId={playerId} disabled={disabled} onAction={onAction} />
+      case 'city-maharaja': return <CityMaharajaPhone game={game} playerId={playerId} disabled={disabled} onAction={onAction} />
       default: return <p role="alert">Unknown game: {game.gameKey}</p>
     }
   })()

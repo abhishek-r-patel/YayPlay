@@ -263,6 +263,16 @@ const GUIDES: Record<string, GuideContent> = {
       'A wrong claim waits for two numbers. Finish the last Full House; highest points wins. Points only, never money.',
     ],
   },
+  'city-maharaja': {
+    title: 'How to play City Maharaja',
+    players: '2–6 players · Pretend money only',
+    steps: [
+      'Start with ₹1,20,000. Roll two dice, buy cities and transports, or pay rent and bills when you land on them.',
+      'Own a full city set to build a Chai Stall, Dhaba and Haveli. Build evenly, sell evenly, or trade on your turn.',
+      'If you cannot pay, you have 60 seconds to sell. The host then sells cheapest assets first; if you still cannot pay, you are out.',
+      'After the chosen rounds, money plus owned places and standing buildings is your wealth. The richest player is City Maharaja.',
+    ],
+  },
 }
 
 function Steps({ guide }: { guide: GuideContent }) {

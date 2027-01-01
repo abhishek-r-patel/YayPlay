@@ -31,11 +31,12 @@ const originalGames = [
   'Shape & Guess',
   'Ludo Blitz',
   'Tambola',
+  'City Maharaja',
 ]
 
 describe('shared game catalogue', () => {
   it('merges all reference games with the existing card game', () => {
-    expect(games).toHaveLength(27)
+    expect(games).toHaveLength(28)
     expect(games.map((game) => game.name)).toEqual(expect.arrayContaining([
       ...referenceGames,
       ...originalGames,
@@ -43,10 +44,11 @@ describe('shared game catalogue', () => {
     ]))
   })
 
-  it('keeps the 27 built games playable under their own IDs and groups every entry', () => {
+  it('keeps the 28 built games playable under their own IDs and groups every entry', () => {
     expect(games.filter((game) => game.status === 'playable').map((game) => game.id))
       .toEqual([
         'battleships',
+        'city-maharaja',
         'dots-and-boxes',
         'four-in-a-row',
         'ludo-blitz',
@@ -82,6 +84,7 @@ describe('shared game catalogue', () => {
     expect(categories).toEqual(['Board', 'Card', 'Creative', 'Party', 'Puzzle', 'Word'])
     expect(games.map((game) => `${game.category}:${game.name}`)).toEqual([
       'Board:Battleships',
+      'Board:City Maharaja',
       'Board:Dots and Boxes',
       'Board:Four in a Row',
       'Board:Ludo Blitz',

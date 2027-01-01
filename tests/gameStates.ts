@@ -122,6 +122,9 @@ function moves(game: GenericPublicState, secret: Data, id: string): unknown[] {
     case 'tambola': return [
       { type: 'claim', prize: pick(['early-five', 'four-corners', 'top-line', 'middle-line', 'bottom-line', 'full-house-1', 'full-house-2']), callCount: data.called.length },
     ]
+    case 'city-maharaja': return [
+      { type: data.stage === 'roll' ? 'roll' : data.stage === 'jam' ? 'miss' : data.stage === 'buy' ? 'buy' : data.stage === 'debt' ? 'liquidate' : data.stage === 'trade' ? 'decline' : 'end-turn', turn: data.turn },
+    ]
     default: throw new Error(`No moves are listed for ${game.gameKey}.`)
   }
 }

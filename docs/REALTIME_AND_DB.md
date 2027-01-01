@@ -209,10 +209,11 @@ Do not touch unrelated cron jobs or history.
 - v24: guarded legacy recovery retirement, applied to testdb after the owner confirmed old clients retired.
 - v25: explicit profile/history table permissions, applied after hosted verification exposed a missing profile INSERT grant.
 - v26 (pending): adds `tambola` to the game-key allow-list.
+- v27 (pending): adds `city-maharaja` to the game-key allow-list.
 
 v1-v25 and the team-wins follow-up are applied to testdb. v25 grants authenticated profiles only SELECT/INSERT/UPDATE on their owner-protected profile rows and SELECT on owner-protected history, and gives guests/authenticated clients SELECT on published Hall of Fame rows. Result writes remain server-only; no row-level policy changes. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both v24/v25 ledger entries and rolled-back profile/history checks, including anonymous/cross-owner denial and result-write denial. Both hosted browser tests passed after retirement, including saved hands and approved browser transfer. SQL JWT fixtures are not Google/email sign-in proof. This says nothing about a live project.
 
-v26 is a new migration in the feature branch and is not applied until the reviewed beta-testdb workflow runs after merge.
+v26 and v27 are new migrations in the feature branch and are not applied until the reviewed beta-testdb workflow runs after merge.
 
 ## Host save and restore
 

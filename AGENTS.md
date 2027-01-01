@@ -3,7 +3,7 @@
 ## What this is
 
 YayPlay is a free-tier hobby party-game platform. Any supported phone, tablet,
-laptop or TV can host. The catalogue has 27 playable games in code and no Coming Soon
+laptop or TV can host. The catalogue has 28 playable games in code and no Coming Soon
 entries; all are on `beta`.
 
 Current status, open work and verification results are kept in the

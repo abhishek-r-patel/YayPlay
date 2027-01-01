@@ -1,6 +1,6 @@
 # YayPlay games: catalogue and shared rules
 
-This is the catalogue for the 27 games currently listed by the app. The game registry (`src/games/registry.ts`) decides the current name, category, availability, player range and lobby settings. The game logic decides how a playable game actually works. When an older design note disagrees with either, follow the code and the difference is recorded in that game's entry.
+This is the catalogue for the 28 games currently listed by the app. The game registry (`src/games/registry.ts`) decides the current name, category, availability, player range and lobby settings. The game logic decides how a playable game actually works. When an older design note disagrees with either, follow the code and the difference is recorded in that game's entry.
 
 ## Where to look
 
@@ -15,11 +15,12 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 27 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. Tambola is built in this feature branch but awaits its beta migration and merge; the `beta` branch still has 26 games. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 28 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. Tambola and City Maharaja await their beta migrations and merge; the `beta` branch still has 26 games. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
 | `battleships` | [Battleships](GAME_DESIGNS_BOARD.md#battleships) | Board | 2–6 | 10 min | Playable |
+| `city-maharaja` | [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja) | Board | 2–6 | 30–45 min | Playable |
 | `dots-and-boxes` | [Dots and Boxes](GAME_DESIGNS_BOARD.md#dots-and-boxes) | Board | 2–4 | 10 min | Playable |
 | `four-in-a-row` | [Four in a Row](GAME_DESIGNS_BOARD.md#four-in-a-row) | Board | 2 | 5–10 min | Playable |
 | `ludo-blitz` | [Ludo Blitz](GAME_DESIGNS_BOARD.md#ludo-blitz) | Board | 2–4 | 10–20 min | Playable |
@@ -46,7 +47,7 @@ The registry lists 27 playable games and none Coming Soon. “Playable” descri
 | `memory-match` | [Memory Match](GAME_DESIGNS_PUZZLE.md#memory-match) | Puzzle | 1–6 | 5 min | Playable |
 | `category-crunch` | [Category Crunch](GAME_DESIGNS_WORD.md#category-crunch) | Word | 2–8 | 6 min | Playable |
 | `word-rush` | [Word Rush](GAME_DESIGNS_WORD.md#word-rush) | Word | 2–8 | 10 min | Playable |
-| `—` | **Total** | — | — | — | **27 playable** |
+| `—` | **Total** | — | — | — | **28 playable** |
 
 The library's listed durations are estimates, not timers. A blank duration means that the registry does not provide an estimate.
 

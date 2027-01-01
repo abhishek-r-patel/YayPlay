@@ -196,6 +196,46 @@
   .tambola-call > strong { font-size: 2.7rem; }
   .tambola-prizes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.city-board { display: grid; width: 100%; height: 100%; grid-template: repeat(6, minmax(0, 1fr)) / repeat(10, minmax(0, 1fr)); gap: 1px; padding: .35rem; border-radius: .8rem; background: #6e4a2c; }
+.city-space { position: relative; display: grid; align-content: center; justify-items: center; min-width: 0; min-height: 0; padding: .08rem; overflow: hidden; border: 1px solid rgb(80 52 28 / .25); background: #fff5df; color: #332219; text-align: center; }
+.city-space::after { content: ''; position: absolute; inset: auto 0 0; height: .18rem; background: var(--owner); }
+.city-space.is-card { background: #f0c451; }
+.city-space.is-special { background: #e5c8e8; }
+.city-space.is-start, .city-space.is-transport { background: #c7e2da; }
+.city-space strong { max-width: 100%; overflow: hidden; font: 800 clamp(.38rem, 2cqh, .76rem)/1.05 Nunito, sans-serif; text-overflow: ellipsis; }
+.city-space > span { color: #6f4c31; font-size: clamp(.33rem, 1.55cqh, .62rem); font-weight: 900; white-space: nowrap; }
+.city-buildings { height: .55rem; color: #176e5e; font-size: .58rem; font-style: normal; letter-spacing: 1px; }
+.city-pawns { position: absolute; top: .05rem; right: .05rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1px; max-width: 75%; }
+.city-pawns i { display: grid; width: .65rem; height: .65rem; place-items: center; border: 1px solid #fff; border-radius: 50%; color: #fff; font-size: .38rem; font-style: normal; font-weight: 900; }
+.city-center { display: grid; grid-area: 2 / 2 / 6 / 10; place-content: center; justify-items: center; gap: .2rem; padding: .6rem; background: radial-gradient(circle, #fffaf0, #e7d2aa); color: #3e291a; text-align: center; }
+.city-center > span { color: #7a5739; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; }
+.city-center > strong { color: #a33c2f; font: 900 clamp(1.2rem, 7cqh, 3.5rem)/.85 Fredoka, sans-serif; text-transform: uppercase; }
+.city-center p { max-width: 30rem; margin: .15rem 0 0; font-size: clamp(.65rem, 2cqh, 1rem); font-weight: 800; }
+.city-dice { display: flex; gap: .3rem; }
+.city-dice i { display: grid; width: 1.9rem; height: 1.9rem; place-items: center; border: 2px solid #55361f; border-radius: .35rem; background: #fff; font: 900 1.2rem/1 Fredoka, sans-serif; box-shadow: 0 .15rem 0 #b49369; }
+.city-board.compact { padding: 0; }
+.city-board.compact .city-center > strong { font-size: clamp(.7rem, 12cqh, 1.4rem); }
+.city-board.compact .city-center > span, .city-board.compact .city-center small { font-size: clamp(.4rem, 4cqh, .7rem); }
+.city-board.compact .city-space strong { font-size: clamp(.28rem, 2.8cqh, .5rem); }
+.city-board.compact .city-space > span { font-size: clamp(.25rem, 2.2cqh, .42rem); }
+.city-board.compact .city-pawns i { width: .5rem; height: .5rem; font-size: .3rem; }
+.city-tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: .2rem; }
+.city-tabs button { min-height: 2.2rem; padding: .2rem .35rem; border: 1px solid var(--border); border-radius: .55rem; background: var(--surface-2); font-weight: 900; }
+.city-tabs .is-open { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 20%, var(--surface)); }
+.city-select, .city-money { display: grid; gap: .15rem; min-width: 0; color: var(--muted); font-size: .75rem; font-weight: 900; }
+.city-select select, .city-money input { min-width: 0; width: 100%; min-height: 2rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--surface-2); color: var(--ink); font: 800 .8rem/1 Nunito, sans-serif; }
+.city-place-status, .city-trade-summary { display: flex; justify-content: space-between; gap: .5rem; padding: .45rem .6rem; border-radius: .55rem; background: var(--surface-2); font-weight: 800; }
+.city-trade-summary { flex-direction: column; }
+.city-trade-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; }
+.city-trade-fields > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2rem; }
+.city-trade-fields .city-select span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .city-trade-fields .city-select { font-size: .65rem; }
+  .city-select select, .city-money input { min-height: 1.7rem; }
+  .city-tabs button { min-height: 1.8rem; }
+}
 .view-toggle svg { width: 1.1rem; height: 1.1rem; }
 
 /* A box of fixed shape, as large as its container allows. */
