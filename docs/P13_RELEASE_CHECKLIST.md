@@ -98,7 +98,8 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 ## 7. Hosted authorization and operations
 
 - [ ] The beta/testdb migration ledger is exact and v14 is applied before its matching client.
-- [ ] v23 is applied and real Android/iPhone/host/TV acceptance is recorded before enabling `VITE_CODELESS_RETURN_ENABLED` in a deployed build.
+- [ ] v23 is applied to the backend before a client with the return flow is deployed (it is on unless `VITE_CODELESS_RETURN_ENABLED=false`).
+- [ ] Real Android/iPhone/host/TV acceptance of the return flow is recorded.
 - [ ] Legacy clients are retired before the separately approved v24 draft enters automatic migrations; its guard, revocations, code-free joins and claims pass.
 - [ ] Private Realtime channels and each room policy behave under real subscriptions.
 - [ ] No other participant can receive another player's private hand or act as host.

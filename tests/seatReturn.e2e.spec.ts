@@ -260,7 +260,9 @@ for (const phase of ['my turn', 'finished']) {
     await expect(next.locator('.phone-live-shell')).toBeVisible()
     expect(await next.locator('.phone-game-hand-col').innerText()).toBe(before)
     expect(await next.locator('.phone-table-line').innerText()).toBe(score)
-    expect(await next.evaluate(() => Reflect.get(window, 'lastJoin'))).toMatchObject({ playerId: ME, recoveryCode: 'ABCD2345' })
+    const rejoined = await next.evaluate(() => Reflect.get(window, 'lastJoin') as Record<string, unknown>)
+    expect(rejoined).toMatchObject({ playerId: ME })
+    expect(rejoined.recoveryCode).toBeUndefined()
     expect(await next.evaluate(() => JSON.stringify(localStorage))).not.toContain('card-0')
   })
 }

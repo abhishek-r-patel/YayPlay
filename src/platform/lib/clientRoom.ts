@@ -22,7 +22,7 @@ const COLOR = /^#[0-9a-f]{6}$/i
 const RECOVERY_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
 
 export function codelessReturnEnabled(): boolean {
-  return import.meta.env.VITE_CODELESS_RETURN_ENABLED === 'true'
+  return import.meta.env.VITE_CODELESS_RETURN_ENABLED !== 'false'
 }
 
 function isRole(value: unknown): value is Role {

@@ -39,12 +39,12 @@ The v14 migration adds draws and solo results, profile-to-seat linking, personal
 These items need work or owner approval before they are treated as complete.
 
 1. **Test history end to end on beta.** Use synthetic profiles and rooms to verify single-use profile links, forward-only linking, settlement, draws, solo games, opt-out, erasure and sign-out unlinking.
-2. **Release the six new games.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16 to v23. Merge to `beta`, apply all eight to testdb straight after (finished matches of these games cannot settle without v16 to v21, rooms and seats still time out without v22, and the switched-off return flow needs v23), then play them on real devices.
+2. **Release the six new games.** [migrate-testdb.yml](../.github/workflows/migrate-testdb.yml) now expects v16 to v23. Merge to `beta`, apply all eight to testdb straight after (finished matches of these games cannot settle without v16 to v21, rooms and seats still time out without v22, and the return flow needs v23), then play them on real devices.
 3. **Run live beta UAT.** The P13 checklist is required for phones, Wi-Fi/mobile data, TV/display, profile linking, history, Hall of Fame and host recovery.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, the Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
 6. **Check the family-night UI/UX fixes on real devices.** See [Family-night UI/UX fixes](#family-night-uiux-fixes). All 28 are built and tested locally. They still need the owner's review and a check on the owner's real TVs and phones.
-7. **Replace the place code.** See [Get back in without a code](#get-back-in-without-a-code). Steps A to C are built and tested locally. The new return flow is switched off by default, so the place code remains until real-device acceptance, activation and retirement.
+7. **Replace the place code.** See [Get back in without a code](#get-back-in-without-a-code). Steps A to C are built; the new return flow is on by default. Real-device acceptance and retiring the old code (v24) remain.
 
 No hosted migration, push, deployment or merge is authorized by this document. Each commit, push, pull request, merge, migration and deployment requires separate explicit owner approval.
 
@@ -135,11 +135,11 @@ Audit results with 3D off, before these fixes: Noughts and Crosses, Snakes and L
 
 ## Get back in without a code
 
-**Status: full local build complete and verified, committed on `feature/new-games` only; not pushed or deployed.** Step A remains active locally. Steps B and C are built behind `VITE_CODELESS_RETURN_ENABLED`, **off by default**; v24 retirement is a tested draft outside automatic migrations. The owner approved building all local code now while keeping activation, real-device acceptance and irreversible cleanup gated. This replaces the earlier restriction on starting step C, not the release safeguards. No push, hosted migration or deployment is authorized.
+**Status: built and verified locally; being released to beta and testdb with the return flow on.** Steps B and C are on unless `VITE_CODELESS_RETURN_ENABLED=false`; v24 retirement is a tested draft outside automatic migrations. On 2027-01-01 the owner approved the beta release and asked for the flow to be on by default, ahead of real-device acceptance. v24 still needs separate approval.
 
 **Latest verification:** 372 unit/component tests, production build and TypeScript (existing >500 kB chunk warning), 134 isolated Chromium tests, 19 WebKit return cases, 10 migration-target and 3 release-path checks. Two isolated PostgreSQL tests applied the real v1-v23 migrations and exercised permissions, limits, competing approvals, old-owner returns and guarded v24 retirement with post-retirement joins/claims. Their Auth, Realtime and cron scaffolding is synthetic, not hosted Supabase verification. All owned test clusters were stopped and removed. Real Android/iPhone/TV acceptance remains open.
 
-**Problem before step A.** Rooms and seats now last ([v22](#rooms-and-seats-no-longer-time-out)), but the phone's sign-in lived only in its browser tab. Closing the tab lost the seat unless the player saved the eight-character place code, and people forgot it. Closing the host tab lost access to the match. Step A addresses same-device reopening; the gated full build now adds different-device return.
+**Problem before step A.** Rooms and seats now last ([v22](#rooms-and-seats-no-longer-time-out)), but the phone's sign-in lived only in its browser tab. Closing the tab lost the seat unless the player saved the eight-character place code, and people forgot it. Closing the host tab lost access to the match. Step A addresses same-device reopening; the full build adds different-device return.
 
 **Goal.** Nobody has to remember anything:
 
@@ -199,15 +199,15 @@ Uses the new local migration `20270115000000_yayplay_v23_seat_claims.sql`. v22 i
 
 ### Step C: remove the place code
 
-Activate only after steps A and B work on real phones and v23 is applied to the approved backend.
+Apply v23 to the backend before deploying a client with this step.
 
-**Approved local-build change:** build the remaining code now, but keep deployed activation behind those gates. `VITE_CODELESS_RETURN_ENABLED` is a build-time switch, not a runtime permission or a new configuration system. It must be exactly `true`; absent or false retains legacy behavior. An approved disposable test build with v23 is needed for real-phone acceptance before enabling it in a deployed release.
+**Activation (owner decision, 2027-01-01):** the flow is on by default, including beta, ahead of real-phone acceptance. `VITE_CODELESS_RETURN_ENABLED` is a build-time switch, not a runtime permission or a new configuration system; only `false` restores the place-code behavior.
 
-**Built locally: SEAT-13 and SEAT-15; SEAT-14 prepared and tested, not activated.** The enabled join flow never sends or saves a client recovery credential, strips an older saved one, and removes its panel/copy controls and entry mode. Guides and Terms match the selected build. The [v24 draft](../scripts/20270116000000_yayplay_v24_retire_place_codes.sql) stays in `scripts/`, outside migration discovery, so it cannot accidentally run alongside v23. It requires an explicit old-clients-retired confirmation before revoking old calls, clearing verifiers and keeping code-free joins/claims. Do not move it into migrations or apply it without separate approval after every old client retires.
+**Built locally: SEAT-13 and SEAT-15; SEAT-14 prepared and tested, not applied.** The enabled join flow never sends or saves a client recovery credential, strips an older saved one, and removes its panel/copy controls and entry mode. Guides and Terms match the selected build. The [v24 draft](../scripts/20270116000000_yayplay_v24_retire_place_codes.sql) stays in `scripts/`, outside migration discovery, so it cannot accidentally run alongside v23. It requires an explicit old-clients-retired confirmation before revoking old calls, clearing verifiers and keeping code-free joins/claims. Do not move it into migrations or apply it without separate approval after every old client retires.
 
-**Alternatives considered:** prepare guarded retirement SQL separately instead of auto-applying a breaking migration; retain the existing client compatibility branch until activation rather than silently falling back when v23 is missing. The new flow shows a service-update error if activated against an unapplied backend.
+**Alternatives considered:** prepare guarded retirement SQL separately instead of auto-applying a breaking migration; retain the existing client compatibility branch until activation rather than silently falling back when v23 is missing. The new flow shows a service-update error against an unapplied backend.
 
-**Files:** created the v24 draft; updated `src/games/yuno/YunoGuide.tsx`, `src/platform/pages/LegalPage.tsx`, `README.md` and the owning PRD, architecture, database, UI, card/shared game guides, testing guide and P13 checklist. The legacy strings below remain rollout history or the explicitly off-by-default compatibility branch until its retirement gate.
+**Files:** created the v24 draft; updated `src/games/yuno/YunoGuide.tsx`, `src/platform/pages/LegalPage.tsx`, `README.md` and the owning PRD, architecture, database, UI, card/shared game guides, testing guide and P13 checklist. The legacy strings below remain rollout history or the switched-off compatibility branch until its retirement gate.
 
 | ID | Work | Done when |
 | --- | --- | --- |

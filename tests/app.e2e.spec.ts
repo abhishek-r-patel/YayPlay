@@ -270,7 +270,14 @@ test('phone join offers 49 avatars and updates the selected icon color', async (
     getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(8)
 })
 
-test('yUno guide and lost-session recovery are accessible from entry screens', async ({ page }) => {
+test('yUno guide and place-code recovery work with the new return flow switched off', async ({ page }) => {
+  await page.route('**/src/platform/lib/clientRoom.ts', (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: `
+      export * from '/src/platform/lib/clientRoom.ts?original'
+      export const codelessReturnEnabled = () => false
+    `,
+  }))
   await page.goto('/join')
   await page.getByRole('button', { name: 'Get my place back' }).click()
   await expect(page.getByLabel('My place code')).toBeVisible()
@@ -1070,6 +1077,7 @@ test('recovery code copy handles success, failure, and unavailable clipboard wit
     contentType: 'application/javascript',
     body: `
       export * from '/src/platform/lib/clientRoom.ts?original'
+      export const codelessReturnEnabled = () => false
       export function readParticipant() { return null }
       export function forgetParticipant() {}
       export function saveParticipant() {}
@@ -1432,6 +1440,7 @@ test('join form validates invalid room code and empty name before joining', asyn
         if (!name || !name.trim()) throw new Error('Enter your player name.')
         throw new Error('Unexpected join call.')
       }
+      export const codelessReturnEnabled = () => false
       export async function recoverRoom({ roomCode, recoveryCode }) {
         if (!roomCode || roomCode.length !== 6) throw new Error('Enter the 6-character room code.')
         if (!recoveryCode || recoveryCode.length !== 8) throw new Error('Enter the 8-character recovery code.')
@@ -1629,7 +1638,7 @@ test('phone live game shell uses 100dvh layout and opens Key and Menu drawers cl
   await page.getByRole('button', { name: 'Menu' }).click()
   const menuDialog = page.getByRole('dialog', { name: 'Room menu · ABC234' })
   await expect(menuDialog).toBeVisible()
-  await expect(menuDialog.getByText('RECOV234')).toBeVisible()
+  await expect(menuDialog.getByText('RECOV234')).toHaveCount(0)
   await expect(menuDialog.getByRole('link', { name: 'Optional profile' })).toHaveAttribute('href', '/profile')
   await expect(menuDialog.getByRole('button', { name: 'Refresh' })).toBeVisible()
   await expect(menuDialog.getByRole('button', { name: 'Leave room' })).toBeVisible()

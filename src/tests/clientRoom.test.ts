@@ -20,6 +20,8 @@ beforeEach(() => {
     setItem: (key, value) => { values.set(key, value) },
   }
   vi.stubGlobal('sessionStorage', storage)
+  // Most cases cover the place-code path that remains behind the off switch.
+  vi.stubEnv('VITE_CODELESS_RETURN_ENABLED', 'false')
 })
 afterEach(() => {
   fake.rpc.mockReset()
@@ -28,8 +30,8 @@ afterEach(() => {
 })
 
 describe('saved participant', () => {
-  it('joins without sending or saving a place code only when enabled', async () => {
-    vi.stubEnv('VITE_CODELESS_RETURN_ENABLED', 'true')
+  it('joins without sending or saving a place code unless switched off', async () => {
+    vi.stubEnv('VITE_CODELESS_RETURN_ENABLED', '')
     const playerId = crypto.randomUUID()
     fake.rpc.mockResolvedValueOnce({
       data: {

@@ -49,7 +49,7 @@ Navigation is not membership. A route does not grant room or private-channel acc
 
 ### Gated return on another phone
 
-`VITE_CODELESS_RETURN_ENABLED` is a build-time switch, off unless exactly `true`. It enables [SeatReturn](../src/platform/components/lobby/SeatReturn.tsx), host approval and the code-free join contract, and hides the legacy recovery UI. It does not grant database access or substitute for the release gates.
+`VITE_CODELESS_RETURN_ENABLED` is a build-time switch, on unless set to `false`. It enables [SeatReturn](../src/platform/components/lobby/SeatReturn.tsx), host approval and the code-free join contract, and hides the legacy recovery UI. It does not grant database access or substitute for the release gates.
 
 New phone -> validated [seatClaims.ts](../src/platform/lib/seatClaims.ts) RPC -> private `yay_seat_claims` row -> host's five-second poll -> approval RPC -> locked member transfer -> existing `HostSession` member refresh and game `rebindPlayer` -> authorized private controller. The phone checks every 2.5 seconds. RPC errors stay visible; a failed cancellation does not pretend the request ended.
 
