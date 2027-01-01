@@ -27,7 +27,7 @@ Guessing ignores capitals, spaces and punctuation and otherwise needs the exact 
 
 **How the drawing travels.** The picture is stored in the game state on a 256×192 grid, so a screen that joins or refreshes gets all of it at once. To stay under the 8 KiB message limit, one drawing holds a limited amount of "ink": 1,500 points, with each new line costing 4 more. When the ink runs out the pad stops adding lines; undo or clear frees it again. The artist's phone shows lines at once and sends them in batches, at most 2 a second. The code is in [drawing.ts](../src/games/doodle-dash/drawing.ts); see also [stream actions](REALTIME_AND_DB.md#message-limits-and-failures). An estimate for one 80-second turn with about 10 listeners is under 2,000 Realtime messages, within the free 2 million a month.
 
-**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v20 migration is not applied to testdb, and it has not been played on real devices. "No letters or numbers" is a house rule the game cannot check. A batch lost on a weak connection leaves a gap on other screens.
+**Status and limits.** Playable; on beta with unit tests, and the v20 migration is applied to testdb. It has not been played on real devices. "No letters or numbers" is a house rule the game cannot check. A batch lost on a weak connection leaves a gap on other screens.
 
 ## Shape & Guess
 
@@ -56,4 +56,4 @@ This replaced the planned "3D Pictionary" entry, because Pictionary is a commerc
 
 **How the sculpture travels.** The artist's phone sends the whole sculpture (6 bytes a shape) as a [stream action](REALTIME_AND_DB.md#message-limits-and-failures), at most 2 a second, so a lost message is repaired by the next change. The code is in [shape-and-guess](../src/games/shape-and-guess/shapes.ts).
 
-**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v21 migration is not applied to testdb, and it has not been played on real devices. The builder is taller than a small phone screen, so the artist scrolls between the preview and the shape picker. "No letters or numbers" is a house rule the game cannot check.
+**Status and limits.** Playable; on beta with unit tests, and the v21 migration is applied to testdb. It has not been played on real devices. The builder is taller than a small phone screen, so the artist scrolls between the preview and the shape picker. "No letters or numbers" is a house rule the game cannot check.

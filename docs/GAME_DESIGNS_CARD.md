@@ -149,4 +149,4 @@ The owner chose this name and our own rules (2026-12-31) to avoid using a commer
 - One turn timer covers the whole turn, including a power. If it ends while a power is waiting, the power is skipped.
 - A match tied for the lowest total ends in a draw.
 
-**Status and limits.** Playable; built locally with unit tests. Not yet on beta, the v16 migration is not applied to testdb, and it has not been played on real devices.
+**Status and limits.** Playable; on beta with unit tests, and the v16 migration is applied to testdb. It has not been played on real devices.

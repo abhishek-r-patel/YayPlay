@@ -82,7 +82,7 @@ A TV or laptop can show `/display`, but play does not require a separate display
 | Service | Purpose | Current status |
 | --- | --- | --- |
 | Supabase Auth | Anonymous room sessions and optional profile sign-in | Anonymous Auth is in use. Profile auth is implemented locally and needs live smoke testing. |
-| Supabase Postgres | Room, membership, settlement, history and profile functions | v1-v15 applied to testdb. |
+| Supabase Postgres | Room, membership, settlement, history and profile functions | v1-v23 and team-wins follow-up applied to testdb. |
 | Supabase Realtime Broadcast | Transient public and private live state | Private topics use RLS/private channel checks. Live authorization coverage remains open. |
 | Cloudflare Turnstile | Limit automated account creation | Real Turnstile remains for main/live. Disposable beta testdb CAPTCHA is disabled behind the beta gate. |
 | Vercel Middleware | Closed-beta website password gate | Server-only gate is used for beta. It does not protect direct Supabase API calls or replace RLS. |
@@ -112,11 +112,11 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 
 ## Current implementation status
 
-- All 26 catalogue entries are marked playable. Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess are built locally and not yet on beta.
+- All 26 catalogue entries are marked playable. Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess are on beta.
 - Host, join, spectators, display, host player, private hands and common Three.js presentation are implemented in local code.
 - Profile, profile-to-seat linking and personal/public result UI are implemented locally.
 - v14 and v15 have local SQL test evidence and are applied to testdb; saved history has not been tried there.
-- Beta 7ccb106 is deployed to `beta-yayplay`; main/live is not.
+- Beta 16ecb39 is deployed to `beta-yayplay`; main/live is not.
 - Live OAuth/OTP, real-device display, multi-device games and hosted authorization remain open.
 
 ## Open architecture work

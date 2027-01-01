@@ -8,7 +8,7 @@ The product contract is in [PRD.md](PRD.md). Runtime components are in [ARCHITEC
 
 ## Current database status
 
-- v1-v15 are applied to the approved disposable `yayplay-testdb` project (checked 2026-12-31; see the [history check](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
+- v1-v23 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project (2027-01-01; see the [testdb workflow](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
 - v14 covers draws, solo Memory Match, profile linking and saved results. v15 lets a finished seat result be saved to one profile only. The history flow has not been tried on hosted testdb yet.
 - Any other project needs these migrations before the matching client. Settling a match in between can leave it without personal or public history.
 - Running the testdb migration workflow needs owner approval.
@@ -197,18 +197,18 @@ Do not touch unrelated cron jobs or history.
 - v13: appearance RPC fix.
 - v14: profile linking, saved match results and result publish behavior.
 - v15: each finished seat result can be saved to one profile only.
-- v16: adds `sneak-peek` to the game allow-list (written, not applied anywhere).
-- v17: team win/loss settlement for Bomb Defuse, keeps team results off the Hall of Fame and adds `bomb-defuse` to the allow-list (checked on a temporary local database with stand-in tables, not applied anywhere).
-- v18: adds `mini-golf-showdown` to the game allow-list (written, not applied anywhere).
-- v19: adds `bumper-blobs` to the game allow-list (written, not applied anywhere).
-- v20: adds `doodle-dash` to the game allow-list (written, not applied anywhere).
-- v21: adds `shape-and-guess` to the game allow-list (written, not applied anywhere).
-- v22: 24-hour room lease, kept player seats and an explicit leave call (checked on a temporary local database with stand-in tables, not applied anywhere).
-- v23: host-approved seat claims and code-free client join (local build; hosted application and activation remain pending).
-- `20270115010000` team wins follow-up: Bomb Defuse team wins no longer add to a room's win count (checked on a temporary local database, not applied anywhere).
+- v16: adds `sneak-peek` to the game allow-list.
+- v17: team win/loss settlement for Bomb Defuse, keeps team results off the Hall of Fame and adds `bomb-defuse` to the allow-list.
+- v18: adds `mini-golf-showdown` to the game allow-list.
+- v19: adds `bumper-blobs` to the game allow-list.
+- v20: adds `doodle-dash` to the game allow-list.
+- v21: adds `shape-and-guess` to the game allow-list.
+- v22: 24-hour room lease, kept player seats and an explicit leave call.
+- v23: host-approved seat claims and code-free client join.
+- `20270115010000` team wins follow-up: Bomb Defuse team wins no longer add to a room's win count.
 - v24: legacy recovery retirement draft, deliberately outside automatic migrations until old clients retire and the owner separately approves.
 
-v1-v15 are applied to testdb. This says nothing about a live project.
+v1-v23 and the team-wins follow-up are applied to testdb. This says nothing about a live project.
 
 ## Host save and restore
 

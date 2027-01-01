@@ -15,7 +15,7 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 26 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes a 20-game catalogue (without Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and Shape & Guess, which are built locally) and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 26 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. The `beta` branch includes all 26 and is deployed to `beta-yayplay`. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
