@@ -1,6 +1,6 @@
 # Board games
 
-This document describes board games registered in the app. The [catalogue and shared rules](GAME_DESIGNS.md) define availability and platform behavior. Player ranges and settings below match `src/games/registry.ts`; built-game rules are verified against each game's logic and views.
+This document describes board games registered in the app. The [catalogue and shared rules](GAME_DESIGNS.md) define availability and platform behavior. Player ranges and settings below match `src/games/registry.ts`; built-game rules are verified against each game's logic and views. A game marked **Planned** is not in the app yet.
 
 ## Four in a Row
 
@@ -109,3 +109,66 @@ This document describes board games registered in the app. The [catalogue and sh
 **Content.** One fixed 52-square outer route, four home lanes and safe-square map; no random prompt content.
 
 **Status and limits.** Playable. **Built difference:** First-to-finish points are 1/0 and Full podium uses `N − rank`, as the logic implements; these are not normalized to the points of other games. There is no bot opponent, and a disconnected player is not eliminated.
+
+## City Maharaja
+
+**Planned, not built.** The owner approved these rules on 2027-01-02. The build steps are in the [implementation plan](IMPLEMENTATION_PLAN.md#next-two-games-tambola-and-city-maharaja).
+
+**Goal and players.** Travel around India, buy cities, collect rent and finish the richest. 2–6 players. All money is pretend.
+
+**Setup and turn flow.** Each player starts with ₹1,200. The first player is picked at random. On your turn:
+
+1. Roll two dice and move. Doubles give no extra turn. Passing or landing on Start pays ₹150.
+2. Settle the space: buy it, pay rent or a bill, or follow a Khabar card. A place you do not buy stays for sale; there are no auctions.
+3. Build, sell or offer a trade if you want to, then end the turn.
+
+**Board.** 28 spaces in one loop, 10 wide and 6 high. The four special stops are ordinary spaces, not corner squares.
+
+| Spaces | In order |
+| --- | --- |
+| 1–7 | **Start**, Shillong ₹50, Khabar, Shimla ₹70, Auto Stand ₹150, Varanasi ₹90, Kolkata ₹110 |
+| 8–14 | **Monsoon Jam**, Mysuru ₹130, Udaipur ₹130, Khabar, Jaipur ₹150, Local Train ₹150, Toll Plaza (pay ₹100) |
+| 15–21 | **Chai Break**, Kochi ₹170, Goa ₹170, Khabar, Chennai ₹190, Ferry ₹150, Electricity Bill (pay ₹150) |
+| 22–28 | **Mela**, Hyderabad ₹220, Bengaluru ₹240, Khabar, Airport ₹150, Delhi ₹280, Mumbai ₹320 |
+
+- **Monsoon Jam:** on your next turn, miss it or pay ₹50 to roll. **Chai Break:** rest. **Mela:** collect ₹50.
+- **City sets:** Hills (Shillong, Shimla), Rivers (Varanasi, Kolkata), Royal (Mysuru, Udaipur, Jaipur), Coast (Kochi, Goa, Chennai), Tech (Hyderabad, Bengaluru), Metro (Delhi, Mumbai).
+- Prices are for game balance, not a ranking of cities.
+
+**Rent and building.**
+
+| City rent | Share of the price | Jaipur (₹150) |
+| --- | ---: | ---: |
+| City alone | 8% | ₹12 |
+| Full set, no buildings | 16% | ₹24 |
+| 1 building: Chai Stall | 40% | ₹60 |
+| 2 buildings: Dhaba | 90% | ₹135 |
+| 3 buildings: Haveli | 150% | ₹225 |
+
+Rent is rounded to the nearest rupee. Each building costs half the city's price. Building needs the full set, and levels in a set may differ by at most one. Transport rent is ₹30, ₹60, ₹120 or ₹200 for owning 1, 2, 3 or 4.
+
+**Selling and debt.** The bank pays half price, rounded down. A set's buildings must be sold, evenly, before any of its cities. A player who cannot pay has 60 seconds to sell; then the host sells the cheapest things first, buildings before places. If that is still not enough, the creditor gets all the money raised, the places go back on sale and the player is out.
+
+**Trades.** On your turn you can make up to two offers. Each side can give up to 3 places and some money. The other player has 30 seconds, and no answer means no. A city cannot be traded while its set has buildings.
+
+**Khabar cards.** 16 cards, shuffled and reused. They avoid politics, religion, real people and brands.
+
+| Type | Cards |
+| --- | --- |
+| Gain | Gully cricket win ₹50; wedding-season orders ₹100; mango harvest ₹80; food stall goes viral ₹70; film crew rents your place ₹90; festival sale ₹60; clever jugaad saves ₹40; birthday, ₹10 from each player |
+| Pay | Scooter puncture ₹30; cousin's wedding gift ₹100; power cut ₹50; monsoon repairs ₹25 per building; chai for everyone, ₹10 to each player |
+| Move | Long weekend in Goa; catch the next transport; stuck in Monsoon Jam |
+
+A card that moves money between players takes only what a player has, so it never starts a debt to several people.
+
+**Screens.** The shared display shows the board, tokens, dice, owners, buildings, round number and each player's wealth. The 3D version puts the board on the shared table with moving pawns, two tumbling dice and small stall, dhaba and haveli models. The 2D version is a flat board showing the same game. Owners have a shape or letter as well as a colour. Phones have three tabs: **Turn** (a small flat board, the current space and the buttons), **My places** (build and sell) and **Trade**.
+
+**Scoring and placement.** The game ends after the chosen number of full rounds, or when one player is left. Wealth is money, plus the price of places owned, plus what was spent on standing buildings. The most wealth wins and is crowned City Maharaja; equal wealth shares rank. Players who went out rank below everyone else, latest out first. Points equal wealth, or 0 for a player who is out.
+
+**Settings.** Length 12/20/30 rounds (default 20); turn timer Off/30/60/90 seconds (default 60).
+
+**Timeouts and disconnects.** When the turn timer runs out, or for an [away player](GAME_DESIGNS.md#shared-rules-for-the-built-games), the host rolls if needed, pays what is owed, declines the purchase and ends the turn. An away player declines trades. Nobody is removed for disconnecting.
+
+**Content.** One board and 16 cards, all original. No auctions or mortgages in the first version.
+
+**Status and limits.** Planned. Prices, rents and game length are starting values, to be tuned with automatic test games before release. The name still needs a trademark register search.

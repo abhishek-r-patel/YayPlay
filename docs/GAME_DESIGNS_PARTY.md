@@ -1,6 +1,6 @@
 # Party games
 
-This document describes the party games in `src/games/registry.ts`. The [catalogue and shared rules](GAME_DESIGNS.md) define the common room behavior. Built-game settings and content are verified against the registry and logic.
+This document describes the party games in `src/games/registry.ts`. The [catalogue and shared rules](GAME_DESIGNS.md) define the common room behavior. Built-game settings and content are verified against the registry and logic. A game marked **Planned** is not in the app yet.
 
 ## Quiz Show
 
@@ -205,3 +205,41 @@ A knocked-out player becomes a ghost. Each turn a ghost picks a living blob and 
 **Content.** None. The movement is in [physics.ts](../src/games/bumper-blobs/physics.ts); the host computes each launch and sends the paths, which other screens replay.
 
 **Status and limits.** Playable; on beta with unit tests, and the v19 migration is applied to testdb. It has not been played on real devices.
+
+## Tambola
+
+**Planned, not built.** The owner approved these rules on 2027-01-02. The build steps are in the [implementation plan](IMPLEMENTATION_PLAN.md#next-two-games-tambola-and-city-maharaja).
+
+**Goal and players.** Also called Housie. Mark the called numbers on your ticket and be first to claim each prize. 2–10 players. Prizes are points only, never money.
+
+**Setup and round flow.** Each player gets 1–3 private tickets. A ticket has 3 rows and 9 columns with 15 numbers: 5 in each row and at least 1 in each column. Column 1 holds 1–9, column 2 holds 10–19 and so on, and the last holds 80–90. Numbers rise down each column. The host calls 1–90 in random order without repeats.
+
+Players tap a prize to claim it. The host checks the claim against the called numbers, using any one of that player's tickets; a prize cannot be made up from two tickets.
+
+| Prize | What you need on one ticket | Points |
+| --- | --- | ---: |
+| Early Five | Any 5 called numbers | 10 |
+| Four Corners | The first and last numbers of the top and bottom rows | 15 |
+| Top, Middle and Bottom Line | All 5 numbers in that row | 15 each |
+| Full House | All 15 numbers | 40 |
+| Second Full House (optional) | All 15 numbers, by a different player | 20 |
+
+- **Sharing.** The first valid claim for a prize keeps the current number open for at least 5 more seconds. Everyone with a valid claim for it before the next number splits the points, rounded up. This stops a faster connection deciding the winner.
+- **Wrong claim.** That player cannot claim during the next two numbers. The message is gentle.
+- **Late claim.** Allowed while the prize is still open.
+- **Pause.** The host can pause and resume. Calling also pauses while every player is disconnected.
+- **End.** After the last Full House is settled, or 15 seconds after the 90th number. Unclaimed prizes lapse.
+
+**Screens.** The shared display shows the current number in large type, the last five calls, the 1–90 board, the prizes with their winners, and the players. The 3D version is a wooden number board on the shared table: called numbers light up and the newest ball rolls out of a cage. The 2D version is a flat 1–90 board with the same information. Phones show one ticket at a time with a tab for each ticket, and the prize buttons below. Tapping an uncalled number says **Not called yet**. A calm progress ring shows when the next number is due, in place of the red countdown.
+
+**Caller voice.** The browser's own speech reads each number. It is on by default on the host page only, so a second screen does not repeat it; a TV connected through `/display` has a **Voice** button. It follows the sound setting. A screen without speech loses nothing, because the number is always shown.
+
+**Scoring and placement.** The most points wins; equal totals share rank. A unique highest total is the winner, and equal top scores are a draw.
+
+**Settings.** Tickets each 1/2/3 (default 1); call speed 5/8/12 seconds (default 8); marking Tap/Auto (default Tap); Full Houses 1/2 (default 1).
+
+**Timeouts and disconnects.** Nothing waits for one player, so there is no away move. A returning player keeps their tickets and can still claim open prizes. Marks are kept on the phone and are only a reading aid; a phone without saved marks starts with every called number marked.
+
+**Content.** Tickets and the call order are generated at random. There is no prompt pack.
+
+**Status and limits.** Planned. On a 360-pixel phone each ticket square will be about 38 pixels wide, so it needs a check on a real small phone. This will be the first game using the shared stage layout with 10 players.

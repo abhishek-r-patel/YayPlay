@@ -46,6 +46,7 @@ These items need work or owner approval before they are treated as complete.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, the Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
 6. **Check the family-night UI/UX fixes on real devices.** See [Family-night UI/UX fixes](#family-night-uiux-fixes). All 28 are built, tested and on `beta`. They still need the owner's review and a check on the owner's real TVs and phones.
+7. **Build Tambola, then City Maharaja.** The rules are approved; building has not started. See [Next two games](#next-two-games-tambola-and-city-maharaja).
 
 **Completed on beta/testdb:** [Get back in without a code](#get-back-in-without-a-code), v24 place-code retirement and v25 profile permissions. PR #36 behavior revision `3d396ce` is deployed. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both ledger entries and rolled back profile/history fixtures; both post-retirement hosted browser tests passed.
 
@@ -257,6 +258,79 @@ All five recommendations below were accepted by the owner. The full gated local 
 - No new dependency or paid service is needed. Requests use database calls, not Realtime messages.
 - Request limits apply to anonymous identities, not physically verified phones. Clearing browser data can create a fresh identity; the host must recognize who is asking.
 - **Still gated:** real-phone/TV acceptance and Google/email profile sign-in. v24/v25 are applied and hosted return/history checks passed; main/live remains separately gated.
+
+## Next two games: Tambola and City Maharaja
+
+**Status: planned.** The owner approved the rules on 2027-01-02. No code, migration or artwork exists yet, and each build step needs the owner's go-ahead. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
+
+### Decisions for these games
+
+| Topic | Decision |
+| --- | --- |
+| Order | Tambola first, then City Maharaja, released separately |
+| Look | Both follow the existing games: a 3D board with a full 2D version on the shared screen, and the standard phone layout |
+| Tambola | 2–10 players, the current room limit; tap to mark by default; points only, never money |
+| City Maharaja | 2–6 players; 20 rounds by default; simple trades included; no auctions or mortgages in version 1 |
+| City Maharaja theme | Indian cities and everyday scenes, with an original board, cards and art. No map outline of India |
+| Names | IDs `tambola` and `city-maharaja`. City Tycoon and City Moguls were rejected because games already use them |
+
+A web search on 2027-01-02 found no game called City Maharaja. That is not legal clearance: trademark registers still need checking as part of P14.
+
+### Existing patterns to follow
+
+| Part | Use |
+| --- | --- |
+| Rules | `GameModule` in [adapter.ts](../src/games/adapter.ts), in the game's own folder with `logic.ts`, `HostView.tsx` and `PhoneView.tsx` |
+| Registration | [registry.ts](../src/games/registry.ts), [adapters.ts](../src/games/adapters.ts), [adapterViews.tsx](../src/games/adapterViews.tsx) with lazy loading, and [GameGuide.tsx](../src/platform/components/lobby/GameGuide.tsx) |
+| Shared screen | `GameStage` in [layout.tsx](../src/games/layout.tsx), with the board in [SceneBoard.tsx](../src/platform/components/three/SceneBoard.tsx): a 3D scene plus a `flat` 2D board, the 3D/2D button and the automatic change to 2D |
+| 3D scene | The shared table, lighting and theme colours from [TabletopFrame.tsx](../src/platform/components/three/TabletopFrame.tsx). Draw the printed board as one texture, as [Snakes and Ladders](../src/games/snakes-and-ladders/HostView.tsx) does, to keep TVs fast |
+| Phone | `PhonePad`, `Fit` and `FitTiles` from [layout.tsx](../src/games/layout.tsx); flat 2D only, with no scrolling |
+| Dice | [DieFace2D.tsx](../src/games/snakes-and-ladders/DieFace2D.tsx) for 2D, and the Snakes and Ladders die and pawn for 3D |
+| Turns, sounds and results | [gameInfo.ts](../src/games/gameInfo.ts) and [useGameSounds.ts](../src/games/useGameSounds.ts) |
+| Artwork | `public/game-art/` and `public/game-icons/`; the category default shows until original art is supplied |
+
+### Build steps
+
+| ID | Work | Done when |
+| --- | --- | --- |
+| TAMB-01 | Migration v26 adds `tambola` to `yay_allow_game_key`. Update the testdb workflow, which is still tied to v25 and place-code retirement | Safeguard tests pass; v26 is applied to testdb before the game is merged |
+| TAMB-02 | Rules: tickets, calling, claims, sharing, pause and ending | Unit tests pass for every prize, a shared, wrong and late claim, and both endings |
+| TAMB-03 | Shared screen in 3D and 2D, with the caller voice | Every stage fits a 960×540 TV with 10 players, in both views |
+| TAMB-04 | Phone tickets, marking and claims | 1–3 tickets fit 360×640 and 844×390 without scrolling |
+| TAMB-05 | Registration, rules popup, documents and existing tests | Full checks pass and the catalogue shows 27 games |
+| TAMB-06 | Family play test on real phones and a TV | Owner accepts |
+| CITY-01 | Migration v27 adds `city-maharaja` | As TAMB-01 |
+| CITY-02 | Rules: movement, rent, building, cards, debt and ending | Money always balances, and every stage finishes without an away player |
+| CITY-03 | Trades | An offer can be accepted, declined, timed out or made invalid without losing anything |
+| CITY-04 | Balance check with at least 1,000 automatic games for each player count | Every game ends; the owner reviews length, bankruptcies and first-player advantage |
+| CITY-05 | Shared screen in 3D and 2D | Every stage fits a 960×540 TV with 6 players, in both views |
+| CITY-06 | Phone tabs: Turn, My places and Trade | All three fit 360×640 and 844×390 without scrolling |
+| CITY-07 | Registration, rules popup, documents and existing tests | Full checks pass and the catalogue shows 28 games |
+| CITY-08 | Family play test on real phones and a TV | Owner accepts |
+
+**Database first.** These games change step 7 of the [standard steps](#standard-steps-for-every-new-game). Merging to `beta` deploys the client, and the migration workflow runs only from `beta`, so a small database-only pull request goes first. Otherwise games finished in the gap cannot save a result.
+
+### Traps to avoid
+
+- **`data.current` is a player index** in the shared turn code. Tambola must name its called number something else.
+- **Tambola marks stay on the phone.** Each normal action resends the public state and every private state. The estimate without marks is already about 7,000 messages for a full 10-player game.
+- **A wrong Tambola claim is an accepted action** that sets the two-number wait. A rejected action would change nothing, and shows the host player an error.
+- **Tickets are private.** Send each one only through `privateSnapshot`, never in the public state.
+- **Two voices.** The host page and `/display` draw the same view, so speech must be off by default on `/display`.
+- **Store City Maharaja ownership by seat number, not player ID,** so a player returning on another phone keeps everything.
+- **Every City Maharaja action carries its turn number,** so a repeated tap cannot roll or buy twice.
+- **During a trade, `turnOrder` must name the person answering.** During a debt it stays with the player who owes.
+- **Notice wording sets off effects.** Words such as "wrong", "boom", "bust" and "snake" shake the shared screen, so choose notices and card text with care.
+
+### Checks
+
+- Unit tests for the rules, plus the existing suites. Update the tests that expect 26 games, and add sample moves to [gameStates.ts](../tests/gameStates.ts) so the layout tests play both games.
+- Thousands of generated tickets follow the ticket rules, and no player's private state contains another player's ticket.
+- Host refresh resumes each stage with the right time left, including a paused Tambola game.
+- The largest public state stays under 8 KiB, and the saved match under 64 KiB.
+- In the 3D view: pieces settle correctly with reduced motion, and losing 3D mid-game changes to 2D without losing play.
+- The game picker still meets its remote-control press limit with one more Party and one more Board game.
+- `npm test`, `npm run build`, the migration and release-path checks, and the full browser suite. Automated checks do not replace TAMB-06 and CITY-08.
 
 ## Plan for the remaining games
 
