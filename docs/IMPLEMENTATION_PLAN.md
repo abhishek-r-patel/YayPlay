@@ -262,7 +262,7 @@ All five recommendations below were accepted by the owner. The full gated local 
 
 ## Next two games: Tambola and City Maharaja
 
-**Status: both games built locally.** The owner approved the rules and gave go-ahead for both builds on 2027-01-02. Tambola and City Maharaja have code, v26/v27 and automated tests; they await final verification, beta merge and hosted migration application. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
+**Status: both games are on beta.** The owner approved the rules and gave go-ahead for both builds on 2027-01-02. PR #38 merged Tambola and City Maharaja into beta, and v26/v27 are applied to testdb. Automated checks and review gates passed; real-family device acceptance remains open. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
 
 ### Decisions for these games
 
@@ -296,13 +296,13 @@ A web search on 2027-01-02 found no game called City Maharaja. That is not legal
 
 | ID | Work | Done when |
 | --- | --- | --- |
-| TAMB-01 | Migration v26 adds `tambola` to `yay_allow_game_key`; generalise the testdb workflow after v25 | Implemented; all local safeguard tests pass, hosted application pending |
+| TAMB-01 | Migration v26 adds `tambola` to `yay_allow_game_key`; generalise the testdb workflow after v25 | Applied to testdb in migration run 53200176812; the allow-list returned true |
 | TAMB-02 | Rules: tickets, calling, claims, sharing, pause and ending | Passed focused and full unit tests, including 2,000 tickets, every prize, shared/late/wrong claims, privacy, pause and stale calls |
 | TAMB-03 | Shared screen in 3D and 2D, with the caller voice | Passed 960×540 layout and 3D-loss fallback tests |
 | TAMB-04 | Phone tickets, marking and claims | Passed 360×640 and 844×390 layout with 10 players and no scrolling |
 | TAMB-05 | Registration, rules popup, documents and existing tests | Passed 383 unit tests, build, safeguard tests and 136 browser tests; catalogue has 27 games |
 | TAMB-06 | Family play test on real phones and a TV | Owner accepts |
-| CITY-01 | Migration v27 adds `city-maharaja` | Implemented; combined v26/v27 workflow and all local safeguard tests pass |
+| CITY-01 | Migration v27 adds `city-maharaja` | Applied to testdb with v26 in migration run 53200176812; the allow-list returned true |
 | CITY-02 | Rules: movement, rent, building, cards, debt and ending | Passed exact-money, 60-second liquidation, out-player and ending tests |
 | CITY-03 | Trades | Passed accepted, declined, timed-out and stale-offer tests |
 | CITY-04 | Balance check with at least 1,000 automatic games for each player count | Passed 5,000 ending games; owner balance review remains open |

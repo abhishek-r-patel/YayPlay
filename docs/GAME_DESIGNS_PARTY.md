@@ -208,7 +208,7 @@ A knocked-out player becomes a ghost. Each turn a ghost picks a living blob and 
 
 ## Tambola
 
-**Built in the feature branch; beta migration and merge pending.** The owner approved these rules on 2027-01-02. The code has private tickets, timed calls, shared claim checks, host pause, a caller voice and full 3D/2D phone and TV screens.
+**Playable on beta; v26 is applied to testdb.** The owner approved these rules on 2027-01-02. The code has private tickets, timed calls, shared claim checks, host pause, a caller voice and full 3D/2D phone and TV screens.
 
 **Goal and players.** Also called Housie. Mark the called numbers on your ticket and be first to claim each prize. 2–10 players. Prizes are points only, never money.
 
@@ -242,7 +242,7 @@ Players tap a prize to claim it. The host checks the claim against the called nu
 
 **Content.** Tickets and the call order are generated at random. There is no prompt pack.
 
-**Status and limits.** Built locally and covered by rule and layout tests; the v26 migration and beta merge are pending. On a 360-pixel phone each ticket square is about 38 pixels wide, so real small-phone checks remain open. This is the first game using the shared stage layout with 10 players.
+**Status and limits.** On beta and covered by rule and layout tests; v26 is applied to testdb. On a 360-pixel phone each ticket square is about 38 pixels wide, so real small-phone checks remain open. This is the first game using the shared stage layout with 10 players.
 
 ## Raja Mantri Chor Sipahi
 

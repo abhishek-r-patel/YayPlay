@@ -112,7 +112,7 @@ This document describes board games registered in the app. The [catalogue and sh
 
 ## City Maharaja
 
-**Built in the feature branch; beta migration and merge pending.** The owner approved these rules on 2027-01-02. The build uses the final ₹1,20,000 economy, Friendly/Risky Khabar packs, seat-owned assets, timed debt and trades, and 3D/2D screens.
+**Playable on beta; v27 is applied to testdb.** The owner approved these rules on 2027-01-02. The build uses the final ₹1,20,000 economy, Friendly/Risky Khabar packs, seat-owned assets, timed debt and trades, and 3D/2D screens.
 
 **Goal and players.** Travel around India, buy cities, collect rent and finish the richest. 2–6 players. All money is pretend.
 
@@ -173,7 +173,7 @@ A card that moves money between players takes only what a player has, so it neve
 
 **Content.** One board and 18 cards, all original; each mix uses 16 of them. No auctions or mortgages in the first version.
 
-**Status and limits.** Built locally. Both Khabar mixes and all player counts are covered by 5,000 automatic ending-game tests; real-device play and the owner’s balance review remain open. The name still needs a trademark register search.
+**Status and limits.** On beta. Both Khabar mixes and all player counts are covered by 5,000 automatic ending-game tests; real-device play and the owner’s balance review remain open. The name still needs a trademark register search.
 
 ## Carrom
 
