@@ -112,7 +112,7 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 
 ## Current implementation status
 
-- All 28 code catalogue entries are marked playable. The earlier 26 games are on beta; Tambola and City Maharaja await their v26/v27 migrations and beta merge.
+- All 28 code catalogue entries are marked playable and on beta. Tambola and City Maharaja merged in PR #38, and v26/v27 are applied to testdb.
 - Host, join, spectators, display, host player, private hands and common Three.js presentation are on beta.
 - Profile, profile-to-seat linking and personal/public result UI are on beta; signed-in browser acceptance remains open.
 - v14/v15 history and v25 permissions passed hosted rollback-only SQL. Post-retirement hosted player/host/browser-return tests passed.

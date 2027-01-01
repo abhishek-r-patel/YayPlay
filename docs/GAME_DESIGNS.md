@@ -15,7 +15,7 @@ See also the [platform architecture](ARCHITECTURE.md), [Realtime and database ru
 
 ## Catalogue and current status
 
-The registry lists 28 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been deployed or independently tested on real devices. Tambola and City Maharaja await their beta migrations and merge; the `beta` branch still has 26 games. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
+The registry lists 28 playable games and none Coming Soon. “Playable” describes the registry and code at this revision; it is not a promise that every revision has been independently tested on real devices. All 28 are on `beta`; Tambola and City Maharaja have v26/v27 applied to testdb. Main/live production promotion, multi-device acceptance for the newer games, and physical-device checks remain open.
 
 | ID | Game | Category | Players | Listed duration | Status |
 | --- | --- | --- | ---: | --- | --- |
@@ -104,7 +104,7 @@ The original app design used “Color Clash Cards” for the UNO-style card game
 
 ## Planned titles
 
-Tambola and City Maharaja are now in the catalogue and counts above; they await only beta release and hosted migration application. Add new ideas here only after planning with the owner.
+Tambola and City Maharaja are now in the catalogue, on beta and backed by their applied migrations. Add new ideas here only after planning with the owner.
 
 The 14 games below have approved rules but are not built, so they are not in the catalogue or counts. Their categories may change when the picker is regrouped. See the [build plan](IMPLEMENTATION_PLAN.md#next-14-games).
 

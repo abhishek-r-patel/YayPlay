@@ -208,12 +208,12 @@ Do not touch unrelated cron jobs or history.
 - `20270115010000` team wins follow-up: Bomb Defuse team wins no longer add to a room's win count.
 - v24: guarded legacy recovery retirement, applied to testdb after the owner confirmed old clients retired.
 - v25: explicit profile/history table permissions, applied after hosted verification exposed a missing profile INSERT grant.
-- v26 (pending): adds `tambola` to the game-key allow-list.
-- v27 (pending): adds `city-maharaja` to the game-key allow-list.
+- v26: adds `tambola` to the game-key allow-list; applied to testdb with v27.
+- v27: adds `city-maharaja` to the game-key allow-list; applied to testdb with v26.
 
-v1-v25 and the team-wins follow-up are applied to testdb. v25 grants authenticated profiles only SELECT/INSERT/UPDATE on their owner-protected profile rows and SELECT on owner-protected history, and gives guests/authenticated clients SELECT on published Hall of Fame rows. Result writes remain server-only; no row-level policy changes. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both v24/v25 ledger entries and rolled-back profile/history checks, including anonymous/cross-owner denial and result-write denial. Both hosted browser tests passed after retirement, including saved hands and approved browser transfer. SQL JWT fixtures are not Google/email sign-in proof. This says nothing about a live project.
+v1-v27 and the team-wins follow-up are applied to testdb. v25 grants authenticated profiles only SELECT/INSERT/UPDATE on their owner-protected profile rows and SELECT on owner-protected history, and gives guests/authenticated clients SELECT on published Hall of Fame rows. Result writes remain server-only; no row-level policy changes. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both v24/v25 ledger entries and rolled-back profile/history checks, including anonymous/cross-owner denial and result-write denial. Both hosted browser tests passed after retirement, including saved hands and approved browser transfer. SQL JWT fixtures are not Google/email sign-in proof. This says nothing about a live project.
 
-v26 and v27 are new migrations in the feature branch and are not applied until the reviewed beta-testdb workflow runs after merge.
+The v26/v27 [beta-testdb run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53200176812) applied both allow-list migrations and verified that `tambola` and `city-maharaja` both return true.
 
 ## Host save and restore
 

@@ -19,12 +19,12 @@ Status meanings: **planned** = approved scope not started; **in progress** = bra
 
 [PR #30](https://github.com/abhishek-r-patel/YayPlay/pull/30) merged into `beta` as `7ccb106` on 2026-12-31. It brought review fixes, the v14 and v15 migrations and a larger Quiz Show and Fib Finder question set. Vercel reported the `beta-yayplay` deployment complete, and both migrations were then applied to testdb.
 
-Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and then Shape & Guess were built locally on one branch, `feature/new-games`, followed by the family-night UI/UX fixes, longer room and seat retention and return without a code. [PR #32](https://github.com/abhishek-r-patel/YayPlay/pull/32) merged it into `beta` as `16ecb39` on 2027-01-01, and v16 to v23 plus a team-wins follow-up were then applied to testdb. The code now has 26 playable titles and no Coming Soon titles:
+Sneak Peek, Bomb Defuse, Mini-Golf Showdown, Bumper Blobs, Doodle Dash and then Shape & Guess were built locally on one branch, `feature/new-games`, followed by the family-night UI/UX fixes, longer room and seat retention and return without a code. [PR #32](https://github.com/abhishek-r-patel/YayPlay/pull/32) merged it into `beta` as `16ecb39` on 2027-01-01, and v16 to v23 plus a team-wins follow-up were then applied to testdb. [PR #38](https://github.com/abhishek-r-patel/YayPlay/pull/38) later added Tambola and City Maharaja; v26/v27 are applied to testdb. The code now has 28 playable titles and no Coming Soon titles:
 
-- Board: Battleships, Dots and Boxes, Four in a Row, Ludo Blitz, Noughts and Crosses, Snakes and Ladders
+- Board: Battleships, City Maharaja, Dots and Boxes, Four in a Row, Ludo Blitz, Noughts and Crosses, Snakes and Ladders
 - Card: Bluff / Cheat, Make 21, Snap!, Sneak Peek, yUno
 - Creative: Doodle Dash, Shape & Guess
-- Party: Bomb Defuse, Bomb Pass, Bumper Blobs, Colour Clash, Fib Finder, Hot Potato Meteor, Mini-Golf Showdown, Pass the Poison, Quiz Show, Simon Says
+- Party: Bomb Defuse, Bomb Pass, Bumper Blobs, Colour Clash, Fib Finder, Hot Potato Meteor, Mini-Golf Showdown, Pass the Poison, Quiz Show, Simon Says, Tambola
 - Puzzle: Memory Match
 - Word: Category Crunch, Word Rush
 
@@ -46,7 +46,7 @@ These items need work or owner approval before they are treated as complete.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, the Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
 6. **Check the family-night UI/UX fixes on real devices.** See [Family-night UI/UX fixes](#family-night-uiux-fixes). All 28 are built, tested and on `beta`. They still need the owner's review and a check on the owner's real TVs and phones.
-7. **Build Tambola, then City Maharaja.** The rules are approved; building has not started. See [Next two games](#next-two-games-tambola-and-city-maharaja).
+7. **Accept Tambola and City Maharaja on real family devices.** Both are on beta with v26/v27 applied. The owner balance review, real TV/phone play and signed-off acceptance remain open; see [Next two games](#next-two-games-tambola-and-city-maharaja).
 8. **Build the next 14 games.** The rules are approved; building has not started. See [Next 14 games](#next-14-games).
 
 **Completed on beta/testdb:** [Get back in without a code](#get-back-in-without-a-code), v24 place-code retirement and v25 profile permissions. PR #36 behavior revision `3d396ce` is deployed. The [successful migration run](https://github.com/abhishek-r-patel/YayPlay/actions/runs/53185758663) verified both ledger entries and rolled back profile/history fixtures; both post-retirement hosted browser tests passed.
@@ -262,7 +262,7 @@ All five recommendations below were accepted by the owner. The full gated local 
 
 ## Next two games: Tambola and City Maharaja
 
-**Status: both games built locally.** The owner approved the rules and gave go-ahead for both builds on 2027-01-02. Tambola and City Maharaja have code, v26/v27 and automated tests; they await final verification, beta merge and hosted migration application. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
+**Status: both games are on beta.** The owner approved the rules and gave go-ahead for both builds on 2027-01-02. PR #38 merged Tambola and City Maharaja into beta, and v26/v27 are applied to testdb. Automated checks and review gates passed; real-family device acceptance remains open. The full rules are in the category guides: [Tambola](GAME_DESIGNS_PARTY.md#tambola) and [City Maharaja](GAME_DESIGNS_BOARD.md#city-maharaja).
 
 ### Decisions for these games
 
@@ -296,13 +296,13 @@ A web search on 2027-01-02 found no game called City Maharaja. That is not legal
 
 | ID | Work | Done when |
 | --- | --- | --- |
-| TAMB-01 | Migration v26 adds `tambola` to `yay_allow_game_key`; generalise the testdb workflow after v25 | Implemented; all local safeguard tests pass, hosted application pending |
+| TAMB-01 | Migration v26 adds `tambola` to `yay_allow_game_key`; generalise the testdb workflow after v25 | Applied to testdb in migration run 53200176812; the allow-list returned true |
 | TAMB-02 | Rules: tickets, calling, claims, sharing, pause and ending | Passed focused and full unit tests, including 2,000 tickets, every prize, shared/late/wrong claims, privacy, pause and stale calls |
 | TAMB-03 | Shared screen in 3D and 2D, with the caller voice | Passed 960×540 layout and 3D-loss fallback tests |
 | TAMB-04 | Phone tickets, marking and claims | Passed 360×640 and 844×390 layout with 10 players and no scrolling |
 | TAMB-05 | Registration, rules popup, documents and existing tests | Passed 383 unit tests, build, safeguard tests and 136 browser tests; catalogue has 27 games |
 | TAMB-06 | Family play test on real phones and a TV | Owner accepts |
-| CITY-01 | Migration v27 adds `city-maharaja` | Implemented; combined v26/v27 workflow and all local safeguard tests pass |
+| CITY-01 | Migration v27 adds `city-maharaja` | Applied to testdb with v26 in migration run 53200176812; the allow-list returned true |
 | CITY-02 | Rules: movement, rent, building, cards, debt and ending | Passed exact-money, 60-second liquidation, out-player and ending tests |
 | CITY-03 | Trades | Passed accepted, declined, timed-out and stale-offer tests |
 | CITY-04 | Balance check with at least 1,000 automatic games for each player count | Passed 5,000 ending games; owner balance review remains open |
