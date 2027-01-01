@@ -32,6 +32,8 @@ The canonical player ranges and settings are in [src/games/registry.ts](../src/g
 
 `beta` also carries the earlier UX refresh and batch-3 games from PRs #25-#29. `main`/live production promotion remains open.
 
+[PR #33](https://github.com/abhishek-r-patel/YayPlay/pull/33) updated the release records and hosted game test. Its merge `cbeb0df` is deployed to beta. The yUno hosted round passed twice with a phone reload; this does not cover hosted seat transfer or profile history.
+
 The v14 migration adds draws and solo results, profile-to-seat linking, personal history, publication, Hall of Fame rows and audit handling. v15 lets a finished seat result be saved to one profile only. Both are **applied to testdb**, not to any live project. The beta client deployed a few minutes before the migrations ran, so a match settled in that gap has no history.
 
 ## Open work and next steps
@@ -44,7 +46,7 @@ These items need work or owner approval before they are treated as complete.
 4. **Complete P14.** Add the Grievance Officer contact, verify provider DPAs/regions, decide governing law, obtain counsel review and record resolved findings before open public launch.
 5. **Decide remaining product blockers.** Live multi-device UAT, `/profile` OAuth/OTP smoke testing, the Grievance Officer email, real-device acceptance and `main`/live promotion remain owner-gated.
 6. **Check the family-night UI/UX fixes on real devices.** See [Family-night UI/UX fixes](#family-night-uiux-fixes). All 28 are built and tested locally. They still need the owner's review and a check on the owner's real TVs and phones.
-7. **Replace the place code.** See [Get back in without a code](#get-back-in-without-a-code). Steps A to C are built; the new return flow is on by default. Real-device acceptance and retiring the old code (v24) remain.
+7. **Finish place-code retirement and hosted return verification.** See [Get back in without a code](#get-back-in-without-a-code). Steps A to C are built and on beta. On 2027-01-01 the owner confirmed all old beta/testdb tabs closed or refreshed and approved v24 retirement on testdb only. The guarded migration is prepared; application and post-retirement hosted verification are pending.
 
 No hosted migration, push, deployment or merge is authorized by this document. Each commit, push, pull request, merge, migration and deployment requires separate explicit owner approval.
 
@@ -60,7 +62,7 @@ The findings come from an audit on 2026-12-31. The real host, TV and phone pages
 
 | ID | Problem | Fix | Done when |
 | --- | --- | --- | --- |
-| UX-01 | **Done locally.** Simon Says crashed the TV and phones to a blank page. Commit `aa168cf` had dropped `submittedIds` from `publicSnapshot` in [logic.ts](../src/games/simon-says/logic.ts), but both views still read it. On this branch only, not `beta` | `submittedIds` is sent again; the pattern stays hidden while players repeat it | A test renders both views from the real public snapshot at every stage |
+| UX-01 | **Built; on beta.** Simon Says crashed the TV and phones to a blank page. Commit `aa168cf` had dropped `submittedIds` from `publicSnapshot` in [logic.ts](../src/games/simon-says/logic.ts), but both views still read it | `submittedIds` is sent again; the pattern stays hidden while players repeat it | A test renders both views from the real public snapshot at every stage |
 | UX-02 | **Done locally.** Memory Match shows one card per row, about 7 phone screens for 16 cards. `.mm-grid` in [index.css](../src/platform/index.css) has no columns. Also on `beta` | Use 4 columns, or 3 for 12 cards if that reads better | All cards fit a 360×740 phone without scrolling |
 | UX-03 | **Done locally.** Four in a Row hides its top rows on the TV in 3D | Move the camera in [HostView.tsx](../src/games/four-in-a-row/HostView.tsx) to fit the whole rack | All 6 rows and a falling disc are visible |
 | UX-04 | **Done locally.** **Four in a Row cannot be played without 3D.** The 2D board shrinks to a small blue square because `.c4-fallback-board` has no width | Give it a full width; `.simon-fallback-grid` had the same fault and is already fixed | The 7×6 board is large and readable with 3D off |
@@ -124,7 +126,7 @@ Audit results with 3D off, before these fixes: Noughts and Crosses, Snakes and L
 ### Still to check or decide
 
 - Open the app on the owner's Hisense TV, Fire TV, Android or Google TV, iPhone and Android phone. Stand-ins used so far: Safari's engine for the iPhone, and a browser slowed down 20 times for a weak TV, which changed to 2D by itself after 12 to 19 seconds. A really old browser could not be downloaded here, so its message has only been tested by making the browser check fail. See the [P13 checklist](P13_RELEASE_CHECKLIST.md).
-- Apply v22 to testdb after the merge to `beta`. Until then rooms and seats there still time out.
+- v22 is applied to testdb. Check the longer room lifetime and kept seats on physical phones and TVs; the migration alone does not prove their reconnect behavior.
 
 ### Follow-up (2027-01-01)
 
@@ -135,9 +137,9 @@ Audit results with 3D off, before these fixes: Noughts and Crosses, Snakes and L
 
 ## Get back in without a code
 
-**Status: built and verified locally; being released to beta and testdb with the return flow on.** Steps B and C are on unless `VITE_CODELESS_RETURN_ENABLED=false`; v24 retirement is a tested draft outside automatic migrations. On 2027-01-01 the owner approved the beta release and asked for the flow to be on by default, ahead of real-device acceptance. v24 still needs separate approval.
+**Status: built and deployed to beta, with v23 applied to testdb and the return flow on.** Steps B and C are on unless `VITE_CODELESS_RETURN_ENABLED=false`. On 2027-01-01 the owner separately approved v24 retirement for beta/testdb and confirmed the old tabs closed or refreshed. v24 is now prepared in migration discovery with an explicit operator guard; it is not yet applied. Main/live is not approved.
 
-**Latest verification:** 372 unit/component tests, production build and TypeScript (existing >500 kB chunk warning), 134 isolated Chromium tests, 19 WebKit return cases, 10 migration-target and 3 release-path checks. Two isolated PostgreSQL tests applied the real v1-v23 migrations and exercised permissions, limits, competing approvals, old-owner returns and guarded v24 retirement with post-retirement joins/claims. Their Auth, Realtime and cron scaffolding is synthetic, not hosted Supabase verification. All owned test clusters were stopped and removed. Real Android/iPhone/TV acceptance remains open.
+**Latest verification:** 376 unit/component tests, production build and TypeScript (existing >500 kB chunk warning), 10 migration-target and 3 release-path checks, and 134 isolated Chromium browser tests. Two isolated PostgreSQL tests exercised real v1-v24 SQL, permissions, limits, competing approvals, old-owner returns, guarded retirement through the installed CLI and profile-history rules with rollback. Their Auth, Realtime and cron scaffolding is synthetic, not hosted Supabase verification. Earlier WebKit verification covered 19 return cases. The combined hosted suite passed both tests after the anonymous-sign-in cooldown: a complete yUno round and saved-hand/same-browser return, checkpoint-confirmed host recovery, approved different-browser return and old-identity rejection. Post-retirement hosted checks remain pending until v24 is applied. All owned test clusters were stopped and removed. Real Android/iPhone/TV acceptance remains open.
 
 **Problem before step A.** Rooms and seats now last ([v22](#rooms-and-seats-no-longer-time-out)), but the phone's sign-in lived only in its browser tab. Closing the tab lost the seat unless the player saved the eight-character place code, and people forgot it. Closing the host tab lost access to the match. Step A addresses same-device reopening; the full build adds different-device return.
 
@@ -172,9 +174,9 @@ No database change. It can be released by itself.
 
 ### Step B: "I was already playing"
 
-Uses the new local migration `20270115000000_yayplay_v23_seat_claims.sql`. v22 is unchanged by this phase.
+Uses the applied testdb migration `20270115000000_yayplay_v23_seat_claims.sql`. v22 is unchanged by this phase.
 
-**Built locally: SEAT-07 to SEAT-12.** [v23](../supabase/migrations/20270115000000_yayplay_v23_seat_claims.sql), [seatClaims.ts](../src/platform/lib/seatClaims.ts), [SeatReturn.tsx](../src/platform/components/lobby/SeatReturn.tsx) and [SeatRequests.tsx](../src/platform/components/lobby/SeatRequests.tsx) implement the server checks, player screens and host prompts. The join, host and host-player pages and their private bridge reuse existing sessions and game rebinding. Existing browser mocks were updated for the shared join parser; the legacy suite still passes.
+**On beta/testdb: SEAT-07 to SEAT-12.** [v23](../supabase/migrations/20270115000000_yayplay_v23_seat_claims.sql), [seatClaims.ts](../src/platform/lib/seatClaims.ts), [SeatReturn.tsx](../src/platform/components/lobby/SeatReturn.tsx) and [SeatRequests.tsx](../src/platform/components/lobby/SeatRequests.tsx) implement the server checks, player screens and host prompts. The join, host and host-player pages and their private bridge reuse existing sessions and game rebinding. Existing browser mocks were updated for the shared join parser; the legacy suite still passes.
 
 **Alternatives considered:** server-authorized transfer instead of trusting a name; existing RPC polling and the private host-player bridge instead of another Realtime channel. Waiting players count as saved player seats, not voluntary watchers. All joins and approvals take the same caller-then-room locks, and a returning old owner marks the seat connected before approval can proceed. **Join as someone new** forgets the moved identity first.
 
@@ -203,11 +205,15 @@ Apply v23 to the backend before deploying a client with this step.
 
 **Activation (owner decision, 2027-01-01):** the flow is on by default, including beta, ahead of real-phone acceptance. `VITE_CODELESS_RETURN_ENABLED` is a build-time switch, not a runtime permission or a new configuration system; only `false` restores the place-code behavior.
 
-**Built locally: SEAT-13 and SEAT-15; SEAT-14 prepared and tested, not applied.** The enabled join flow never sends or saves a client recovery credential, strips an older saved one, and removes its panel/copy controls and entry mode. Guides and Terms match the selected build. The [v24 draft](../scripts/20270116000000_yayplay_v24_retire_place_codes.sql) stays in `scripts/`, outside migration discovery, so it cannot accidentally run alongside v23. It requires an explicit old-clients-retired confirmation before revoking old calls, clearing verifiers and keeping code-free joins/claims. Do not move it into migrations or apply it without separate approval after every old client retires.
+**On beta: SEAT-13 and SEAT-15; SEAT-14 prepared and tested, not applied.** The enabled join flow never sends or saves a client recovery credential, strips an older saved one, and removes its panel/copy controls and entry mode. Guides and Terms match the selected build. The approved [v24 migration](../supabase/migrations/20270116000000_yayplay_v24_retire_place_codes.sql) requires an explicit old-clients-retired confirmation before revoking old calls and clearing verifiers. A database constraint prevents an in-flight old request from recreating a verifier. Code-free v23 joins, host-approved claims and lineage remain supported.
 
-**Alternatives considered:** prepare guarded retirement SQL separately instead of auto-applying a breaking migration; retain the existing client compatibility branch until activation rather than silently falling back when v23 is missing. The new flow shows a service-update error against an unapplied backend.
+**Alternatives considered:** initially keep retirement outside migration discovery until old clients retire; after explicit approval, promote the guarded SQL rather than bypass the guard or manually alter the hosted ledger. Keep the v23 client route, so the deployed beta remains compatible. Flag-off legacy clients cannot use a retired backend.
 
-**Files:** created the v24 draft; updated `src/games/yuno/YunoGuide.tsx`, `src/platform/pages/LegalPage.tsx`, `README.md` and the owning PRD, architecture, database, UI, card/shared game guides, testing guide and P13 checklist. The legacy strings below remain rollout history or the switched-off compatibility branch until its retirement gate.
+**Retirement files:** move `scripts/20270116000000_yayplay_v24_retire_place_codes.sql` to `supabase/migrations/20270116000000_yayplay_v24_retire_place_codes.sql`; update `.github/workflows/migrate-testdb.yml`, `tests/seatClaims.database.test.ts` and the owning plan, architecture, database, testing guide and P13 checklist. The earlier build also updated `src/games/yuno/YunoGuide.tsx`, `src/platform/pages/LegalPage.tsx` and the other product guides. Legacy client code remains for backends not yet retired; do not deploy it with the switch off against testdb after v24.
+
+**Hosted verification files:** add `tests/return.hosted.spec.ts` for a same-browser player return, saved host match reopening, approved different-browser transfer and old-identity fencing in one room. Add `tests/profileHistory.sql` for rolled-back synthetic identity/profile fixtures on the real hosted schema; update `tests/seatClaims.setup.sql` and the existing database harness to validate it locally. The SQL checks link-token single use, normal/draw/solo/DQ/walkover results, idempotency, owner-only reading, opt-out, deletion/re-import blocking, sign-out unlinking and profile erasure. It supplies SQL JWT identity context, not Google/email authentication, so provider sign-in remains open.
+
+**Card-action investigation:** the authority correctly rejects a tap overtaken by another player's last-card call and accepts a new action after synchronization; `src/tests/authority.test.ts` covers this race. The hosted runner previously mistook a still-visible old error notice for a new failure, refusing its second bounded recovery attempt. `tests/party.hosted.spec.ts` now dismisses the old notice before a new action and keeps the same four-recovery limit. No stale-version, authorization or rate-limit checks were relaxed.
 
 | ID | Work | Done when |
 | --- | --- | --- |
@@ -241,7 +247,7 @@ All five recommendations below were accepted by the owner. The full gated local 
 - A private window forgets everything when closed. A QR scanner that opens its own browser counts as a different phone. Both use step B.
 - No new dependency or paid service is needed. Requests use database calls, not Realtime messages.
 - Request limits apply to anonymous identities, not physically verified phones. Clearing browser data can create a fresh identity; the host must recognize who is asking.
-- **Still gated:** real-phone/TV acceptance, retirement of old clients and separate v24 approval. v16-v23 are applied to testdb and the new UI is on `beta` (2027-01-01); no automated pass replaces the remaining checks.
+- **Still gated:** real-phone/TV acceptance, v24 application and post-retirement hosted verification. The owner confirmed old beta/testdb clients retired and approved v24; main/live remains separately gated.
 
 ## Plan for the remaining games
 
@@ -338,7 +344,7 @@ The decisions below are owner-locked. The first list records the durable platfor
 - The earlier no-database constraint is superseded by the owner-approved Supabase architecture.
 - The earlier Hall of Fame placeholder is superseded by a database-backed leaderboard; v14 is what first fills it with results.
 - The earlier phone-side Three.js exclusion is superseded; approved player-hand 3D is optional and must retain a 2D fallback.
-- P09 same-host recovery remains planned. It is not completed by v14.
+- P09 same-host recovery is implemented for all games and on beta. Hosted and physical-device acceptance remain open; v14 alone did not complete it.
 
 ### P10-P14 owner decisions
 

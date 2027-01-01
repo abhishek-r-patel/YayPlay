@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -18,6 +18,7 @@ const initdb = bin('initdb')
 const pgCtl = bin('pg_ctl')
 const psql = bin('psql')
 const clusterPath = path.join(root, 'tests', `.seat-claims-pg-${process.pid}-${randomUUID()}`)
+const retirement = '20270116000000_yayplay_v24_retire_place_codes.sql'
 let port = 0
 let started = false
 
@@ -107,7 +108,7 @@ beforeAll(async () => {
   started = true
   await commandAsync(psql, psqlArgs(['-f', path.join(root, 'tests', 'seatClaims.setup.sql')]))
   const migrations = readdirSync(path.join(root, 'supabase', 'migrations'))
-    .filter((name) => name.endsWith('.sql'))
+    .filter((name) => name.endsWith('.sql') && name !== retirement)
     .sort()
   for (const migration of migrations) {
     await commandAsync(psql, psqlArgs(['-f', path.join(root, 'supabase', 'migrations', migration)]))
@@ -236,7 +237,7 @@ describe('local PostgreSQL v23 seat claims', () => {
     const missingV23 = command(psql, psqlArgs([
       '-d', 'seat_claims_prerequisite',
       '-c', "select set_config('yayplay.retire_place_codes','confirmed-old-clients-retired',false)",
-      '-f', path.join(root, 'scripts', '20270116000000_yayplay_v24_retire_place_codes.sql'),
+      '-f', path.join(root, 'supabase', 'migrations', retirement),
     ]), 3)
     expect(missingV23).toMatch(/Apply v23 seat claims/i)
 
@@ -246,7 +247,7 @@ describe('local PostgreSQL v23 seat claims', () => {
     expect(beforeGuard).not.toBe('')
     const guarded = command(psql, psqlArgs([
       '-c', "select set_config('yayplay.retire_place_codes','not-confirmed',false)",
-      '-f', path.join(root, 'scripts', '20270116000000_yayplay_v24_retire_place_codes.sql'),
+      '-f', path.join(root, 'supabase', 'migrations', retirement),
     ]), 3)
     expect(guarded).toMatch(/confirmed-old-clients-retired/i)
     expect(sql(`select coalesce(string_agg(user_id::text || ':' || recovery_verifier,
@@ -255,16 +256,27 @@ describe('local PostgreSQL v23 seat claims', () => {
     expect(sql(`select has_function_privilege(
       'authenticated','public.yay_recover_player_v4(text,text,text)','execute')`).trim()).toBe('t')
 
-    command(psql, psqlArgs([
-      '-c', "select set_config('yayplay.retire_place_codes','confirmed-old-clients-retired',false)",
-      '-f', path.join(root, 'scripts', '20270116000000_yayplay_v24_retire_place_codes.sql'),
-    ]))
+    const migrationRoot = path.join(clusterPath, 'retirement-cli')
+    mkdirSync(path.join(migrationRoot, 'supabase', 'migrations'), { recursive: true })
+    writeFileSync(path.join(migrationRoot, 'supabase', 'config.toml'), 'project_id = "retirement-test"\n')
+    copyFileSync(path.join(root, 'supabase', 'migrations', retirement),
+      path.join(migrationRoot, 'supabase', 'migrations', retirement))
+    const target = new URL(`postgresql://postgres@127.0.0.1:${port}/postgres?sslmode=disable`)
+    target.searchParams.set('options', '-c yayplay.retire_place_codes=confirmed-old-clients-retired')
+    command(process.execPath, [
+      path.join(root, 'node_modules', 'supabase', 'dist', 'supabase.js'),
+      'db', 'push', `--remote=${target.href}`, '--yes', '--skip-vault', '--workdir', migrationRoot,
+    ])
+    expect(sql(`select version from supabase_migrations.schema_migrations
+      where version = '20270116000000'`).trim()).toBe('20270116000000')
 
     expect(sql('select count(*) from public.yay_members where recovery_verifier is not null').trim()).toBe('0')
     expect(sql(`select not has_function_privilege(
       'authenticated','public.yay_recover_player_v4(text,text,text)','execute')
       and not has_function_privilege(
       'authenticated','public.yay_recover_player_v3(text,text,text)','execute')
+      and not has_function_privilege(
+      'authenticated','public.yay_join_room_v2(text,text,text,text)','execute')
       and not has_function_privilege(
       'authenticated','public.yay_join_room_v3(text,text,text,text,text)','execute')
       and not has_function_privilege(
@@ -276,6 +288,17 @@ describe('local PostgreSQL v23 seat claims', () => {
         select public.yay_recover_player_v4('DEF345','ABCDEFGH','BCDEFGHJ');`,
     ]), 1)
     expect(legacyCall).toMatch(/permission denied/i)
+    const legacyV2Call = command(psql, psqlArgs([
+      '-c', `select public.test_auth('00000000-0000-0000-0000-000000000030');
+        set role authenticated;
+        select public.yay_join_room_v2('DEF345','Old v2','#123ABC','player');`,
+    ]), 1)
+    expect(legacyV2Call).toMatch(/permission denied/i)
+    const retiredVerifier = command(psql, psqlArgs([
+      '-c', `update public.yay_members set recovery_verifier = 'old-request'
+        where room_id = '10000000-0000-0000-0000-000000000002';`,
+    ]), 1)
+    expect(retiredVerifier).toMatch(/yay_no_place_code_verifier_v24/i)
 
     const v4Join = sql(`select public.test_auth('00000000-0000-0000-0000-000000000030');
       select public.yay_join_room_v23('DEF345','Fresh v4','#123ABC','player','08-star')->>'recoveryCode'`)
@@ -326,5 +349,12 @@ describe('local PostgreSQL v23 seat claims', () => {
     expect(claim.result.participant.contractVersion).toBe(claim.result.room.contractVersion)
     expect(result).not.toContain('recoveryCode')
     expect(sql('select count(*) from public.yay_members where recovery_verifier is not null').trim()).toBe('0')
+    const profilesBefore = sql('select count(*) from public.yay_profiles').trim()
+    const history = command(psql, psqlArgs([
+      '-c', "set yayplay.testdb_verification = 'approved-disposable-testdb'",
+      '-f', path.join(root, 'tests', 'profileHistory.sql'),
+    ]))
+    expect(history).toContain('Profile history checks passed')
+    expect(sql('select count(*) from public.yay_profiles').trim()).toBe(profilesBefore)
   }, 60_000)
 })

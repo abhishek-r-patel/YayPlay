@@ -147,6 +147,8 @@ $$;
 revoke all on function
   public.yay_recover_player_v3(text, text, text),
   public.yay_recover_player_v4(text, text, text),
+  public.yay_join_room_v2(text, text, text, text),
+  public.yay_join_room_v2_legacy(text, text, text, text),
   public.yay_join_room_v3(text, text, text, text, text),
   public.yay_join_room_v4(text, text, text, text, text, text),
   public.yay_join_room_v3_legacy(text, text, text, text, text),
@@ -155,6 +157,10 @@ revoke all on function
 from public, anon, authenticated;
 
 update public.yay_members set recovery_verifier = null where recovery_verifier is not null;
+
+-- An old request already in flight must not recreate a retired verifier.
+alter table public.yay_members
+  add constraint yay_no_place_code_verifier_v24 check (recovery_verifier is null);
 
 revoke all on function public.yay_join_room_v23(text, text, text, text, text)
   from public, anon, authenticated;
