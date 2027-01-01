@@ -1,12 +1,17 @@
 import { expect, test } from '@playwright/test'
 
+async function refresh(phone: import('@playwright/test').Page) {
+  await phone.getByRole('button', { name: 'Menu' }).click()
+  await phone.getByRole('button', { name: 'Refresh' }).click()
+}
+
 async function waitForTurnChange(phone: import('@playwright/test').Page) {
   try {
     await expect(phone.locator('.turn-banner')).toHaveText(/^Waiting for Test (One|Two)$/, { timeout: 10000 })
   } catch (error) {
     const retry = phone.getByRole('button', { name: 'Retry the same action' })
     if (await retry.isVisible()) await retry.click()
-    await phone.getByRole('button', { name: 'Refresh' }).click()
+    await refresh(phone)
     try {
       await expect(phone.locator('.turn-banner')).toHaveText(/^Waiting for Test (One|Two)$/, { timeout: 10000 })
     } catch {
@@ -24,14 +29,14 @@ async function waitForDrawDecision(phone: import('@playwright/test').Page, other
   } catch (error) {
     const retry = phone.getByRole('button', { name: 'Retry the same action' })
     if (await retry.isVisible()) await retry.click()
-    await phone.getByRole('button', { name: 'Refresh' }).click()
+    await refresh(phone)
     try {
       await expect.poll(async () =>
         await keep.isVisible() || await other.getByRole('button', { name: 'Draw card' }).isEnabled(),
       { timeout: 10000 }).toBe(true)
     } catch {
       await phone.reload()
-      await expect(phone.getByText('Connected to the room')).toBeVisible({ timeout: 30000 })
+      await expect(phone.getByRole('status', { name: 'Connected', exact: true })).toBeVisible({ timeout: 30000 })
       const drawAgain = phone.getByRole('button', { name: 'Draw card' })
       if (await drawAgain.isEnabled()) await drawAgain.click()
       await expect.poll(async () =>
@@ -82,6 +87,12 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     await host.getByRole('button', { name: /^yUno/ }).click()
     await expect(host.getByRole('button', { name: 'Start yUno' })).toBeEnabled({ timeout: 30000 })
     await host.getByRole('button', { name: 'Start yUno' }).click()
+    // A wild opening card makes the first player choose a colour before anyone can play.
+    for (const phone of [first, second]) {
+      const chooseColor = phone.getByRole('heading', { name: 'Choose the opening color' })
+      await expect(chooseColor.or(phone.getByRole('button', { name: 'Draw card' }))).toBeVisible({ timeout: 30000 })
+      if (await chooseColor.isVisible()) await phone.getByRole('button', { name: '● Red' }).click()
+    }
     await expect(first.getByRole('button', { name: 'Draw card' })).toBeVisible({ timeout: 30000 })
     await expect(second.getByRole('button', { name: 'Draw card' })).toBeVisible({ timeout: 30000 })
     await expect(spectator.getByText(/Watching ·/)).toBeVisible({ timeout: 30000 })
@@ -98,7 +109,7 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     await waitForTurnChange(actor)
     await expect(next.getByRole('button', { name: 'Draw card' })).toBeEnabled({ timeout: 30000 })
     await actor.reload()
-    await expect(actor.getByText('Connected to the room')).toBeVisible({ timeout: 30000 })
+    await expect(actor.getByRole('status', { name: 'Connected', exact: true })).toBeVisible({ timeout: 30000 })
     await expect(actor.getByRole('region', { name: 'Your cards' })).toBeVisible({ timeout: 30000 })
 
     const podium = host.locator('.podium')
@@ -179,12 +190,12 @@ test('host, two phones and a spectator play through a winner', async ({ browser 
     const outcome = host.getByRole('heading', { name: /wins the round|reaches 500/ })
     await expect(outcome).toBeVisible()
     for (const page of [first, second, spectator]) {
-      await expect(page.getByRole('status').filter({ hasText: /Round complete|You won|wins!/ })).toBeVisible({ timeout: 10000 })
+      await expect(page.getByRole('status').filter({ hasText: /round complete|you won|wins!/i })).toBeVisible({ timeout: 10000 })
     }
   } finally {
     if (roomCreated) {
-      host.once('dialog', (dialog) => void dialog.accept())
       await host.getByRole('button', { name: 'End room' }).click()
+      await host.getByRole('dialog', { name: 'End this room?' }).getByRole('button', { name: 'End room' }).click()
       await expect(host.getByRole('button', { name: 'Create room' })).toBeVisible()
     }
     await Promise.allSettled([hostContext.close(), firstContext.close(), secondContext.close(), spectatorContext.close()])
