@@ -8,8 +8,8 @@ The product contract is in [PRD.md](PRD.md). Runtime components are in [ARCHITEC
 
 ## Current database status
 
-- v1-v23 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project (2027-01-01; see the [testdb workflow](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
-- v14 covers draws, solo Memory Match, profile linking and saved results. v15 lets a finished seat result be saved to one profile only. The history flow has not been tried on hosted testdb yet.
+- v1-v25 and the team-wins follow-up are applied to the approved disposable `yayplay-testdb` project (verified 2027-01-02; see the [testdb workflow](TESTING_AND_DEPLOYMENT.md#beta-testdb-workflow)).
+- v14 covers draws, solo Memory Match, profile linking and saved results. v15 lets a finished seat result be saved to one profile only. Hosted rollback-only SQL verified these history rules and v25 profile permissions; Google/email sign-in and signed-in browser-screen acceptance remain open.
 - Any other project needs these migrations before the matching client. Settling a match in between can leave it without personal or public history.
 - Running the testdb migration workflow needs owner approval.
 
@@ -225,9 +225,9 @@ The sign-in and hint now survive closing a tab on the same device. A new `/host`
 
 ## Open database and Realtime work
 
-- Smoke test saved history (v14/v15) on hosted testdb.
+- Check signed-in history screens on the beta website with a disposable profile; the hosted SQL history/permission rules already passed.
 - Test live private-channel authorization and stale subscriptions across real devices.
-- Complete live profile OAuth/OTP and erasure smoke tests.
+- Complete Google/email profile sign-in and browser erasure checks; SQL app-data erasure is verified, not provider-account deletion.
 - Complete and monitor cleanup jobs without logging names, hands or credentials.
 - Verify the real hosted provider limits and direct-API abuse boundary.
 - Complete multi-device UAT for newer games, away-player skips and host resume.
