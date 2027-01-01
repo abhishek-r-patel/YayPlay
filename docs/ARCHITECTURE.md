@@ -116,7 +116,7 @@ A game-specific implementation owns rules and state. Shared platform code owns r
 - Host, join, spectators, display, host player, private hands and common Three.js presentation are implemented in local code.
 - Profile, profile-to-seat linking and personal/public result UI are implemented locally.
 - v14 and v15 have local SQL test evidence and are applied to testdb; saved history has not been tried there.
-- Beta 7ccb106 is deployed to `beta-yayplay`; main/live is not.
+- Beta 16ecb39 is deployed to `beta-yayplay`; main/live is not.
 - Live OAuth/OTP, real-device display, multi-device games and hosted authorization remain open.
 
 ## Open architecture work
