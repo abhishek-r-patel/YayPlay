@@ -101,6 +101,7 @@ Detailed commands and release rules: [TESTING_AND_DEPLOYMENT.md](TESTING_AND_DEP
 - [ ] v23 is applied to the backend before a client with the return flow is deployed (it is on unless `VITE_CODELESS_RETURN_ENABLED=false`).
 - [ ] Real Android/iPhone/host/TV acceptance of the return flow is recorded.
 - [ ] Apply the separately approved v24 migration on testdb and verify its guard, old-call revocations, verifier clearing, code-free joins and claims. The owner confirmed old beta/testdb tabs closed or refreshed on 2027-01-01; that is not main/live approval.
+- [ ] Apply approved v25 profile/history permissions and pass rollback-only hosted checks for owner access, anonymous denial, result-write denial, linking, settlement, opt-out and erasure. v24 applied successfully, but the following history step exposed missing profile INSERT permission; this is not Google/email sign-in proof.
 - [ ] Private Realtime channels and each room policy behave under real subscriptions.
 - [ ] No other participant can receive another player's private hand or act as host.
 - [ ] Room expiry, cleanup and audit retention behave as recorded.

@@ -47,7 +47,7 @@ jobs:
         id: migration-preview
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_TESTDB_DB_URL }}
-          EXPECTED_PENDING_MIGRATION: 20270116000000_yayplay_v24_retire_place_codes.sql
+          EXPECTED_PENDING_MIGRATION: 20270117000000_yayplay_v25_profile_table_permissions.sql
         run: |
           set -o pipefail
           preview="$RUNNER_TEMP/pending-migrations.txt"

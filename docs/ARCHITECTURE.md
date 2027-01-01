@@ -55,7 +55,7 @@ New phone -> validated [seatClaims.ts](../src/platform/lib/seatClaims.ts) RPC ->
 
 The [SeatRequests](../src/platform/components/lobby/SeatRequests.tsx) prompt is shared by the host and [HostPlayPage](../src/platform/pages/HostPlayPage.tsx). Their existing secret-fragment BroadcastChannel carries requests and answers, but only the host's server-authorized RPC can move a seat. The TV never receives this packet. Snapshots preserve pending prompts, and a lost host clears them. Approval never pauses the game.
 
-Legacy joins and approvals use the same caller-then-room lock order. A returning old owner marks the seat connected before approval can proceed. Lineage prevents an old identity becoming a duplicate member. Starting as someone new first forgets that identity. v23 keeps legacy compatibility until the guarded v24 retirement is applied; the owner approved this for beta/testdb after confirming old tabs closed or refreshed. The v23 client route stays compatible after retirement; flag-off legacy builds do not. See [database behavior](REALTIME_AND_DB.md#returning-on-another-phone).
+Legacy joins and approvals use the same caller-then-room lock order. A returning old owner marks the seat connected before approval can proceed. Lineage prevents an old identity becoming a duplicate member. Starting as someone new first forgets that identity. Guarded v24 retirement is applied on beta/testdb after the owner's confirmation that old tabs closed or refreshed. The v23 client route stays compatible after retirement; flag-off legacy builds do not. See [database behavior](REALTIME_AND_DB.md#returning-on-another-phone).
 
 ## Trust boundaries
 

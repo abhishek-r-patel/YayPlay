@@ -20,6 +20,7 @@ const pgCtl = bin('pg_ctl')
 const psql = bin('psql')
 const clusterPath = path.join(root, 'tests', `.seat-claims-pg-${process.pid}-${randomUUID()}`)
 const retirement = '20270116000000_yayplay_v24_retire_place_codes.sql'
+const profilePermissions = '20270117000000_yayplay_v25_profile_table_permissions.sql'
 let port = 0
 let started = false
 
@@ -109,7 +110,7 @@ beforeAll(async () => {
   started = true
   await commandAsync(psql, psqlArgs(['-f', path.join(root, 'tests', 'seatClaims.setup.sql')]))
   const migrations = readdirSync(path.join(root, 'supabase', 'migrations'))
-    .filter((name) => name.endsWith('.sql') && name !== retirement)
+    .filter((name) => name.endsWith('.sql') && name !== retirement && name !== profilePermissions)
     .sort()
   for (const migration of migrations) {
     await commandAsync(psql, psqlArgs(['-f', path.join(root, 'supabase', 'migrations', migration)]))
@@ -256,6 +257,13 @@ describe('local PostgreSQL v23 seat claims', () => {
       where recovery_verifier is not null`).trim()).toBe(beforeGuard)
     expect(sql(`select has_function_privilege(
       'authenticated','public.yay_recover_player_v4(text,text,text)','execute')`).trim()).toBe('t')
+    const missingProfileGrant = command(psql, psqlArgs([
+      '-c', `begin; select public.test_auth('00000000-0000-0000-0000-000000000100', false);
+        set local role authenticated;
+        update public.yay_profiles set alias = 'Permission check'
+          where user_id = '00000000-0000-0000-0000-000000000100'; rollback;`,
+    ]), 1)
+    expect(missingProfileGrant).toMatch(/permission denied for table yay_profiles/i)
 
     const migrationRoot = path.join(clusterPath, 'retirement-cli')
     const migrationSource = path.join(clusterPath, 'retirement-source')
@@ -263,6 +271,8 @@ describe('local PostgreSQL v23 seat claims', () => {
     const sourcePath = path.join(root, 'supabase', 'migrations', retirement)
     const reviewedSql = readFileSync(sourcePath, 'utf8')
     copyFileSync(sourcePath, path.join(migrationSource, retirement))
+    copyFileSync(path.join(root, 'supabase', 'migrations', profilePermissions),
+      path.join(migrationSource, profilePermissions))
     expect(() => stageRetirementMigration(migrationSource, migrationRoot, 'not-confirmed'))
       .toThrow(/Confirm that all old beta\/testdb clients retired/)
     expect(existsSync(migrationRoot)).toBe(false)
@@ -275,6 +285,8 @@ describe('local PostgreSQL v23 seat claims', () => {
     ])
     expect(sql(`select version from supabase_migrations.schema_migrations
       where version = '20270116000000'`).trim()).toBe('20270116000000')
+    expect(sql(`select version from supabase_migrations.schema_migrations
+      where version = '20270117000000'`).trim()).toBe('20270117000000')
 
     expect(sql('select count(*) from public.yay_members where recovery_verifier is not null').trim()).toBe('0')
     expect(sql(`select not has_function_privilege(
